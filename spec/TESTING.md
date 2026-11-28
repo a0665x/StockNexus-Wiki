@@ -1,4 +1,26 @@
-# Arena 3D acceptance
+# Galaxy forum follow-up acceptance
+
+November 28, 2026 (Asia/Taipei), branch `llm_debate_arena`, after `311ef9f`. This supersedes the first Arena handoff below. Source changes, fixture checks and actual model evidence are separate.
+
+| User journey / failure | Executable verification | Observed result |
+| --- | --- | --- |
+| Direct `/arena` entry has a real stock/question; books open actual stored content. | `NODE_PATH=/tmp/arena-browser-tools/node_modules node tests/arena_workbench.cjs` with `tests/arena_workbench_server.py` | Seven acceptance groups passed using real isolated SQLite/HTTP endpoints. Model catalog/history are fixtures; no inference is submitted. |
+| Workbench language reaches the court; NVDA → TSLA → no-Wiki AMD → NVDA updates the background datasets and retains per-stock handwriting. | Same browser journey, including native model dialog and quick seating | Checks actual News node counts and Wiki node titles, round-trip navigation, no stale opinions, no horizontal mobile overflow, zero uncaught browser errors. |
+| Synchronized stock looked selected but showed a failure message. | Browser sync-state assertion + real News count + previously selected quick-date mode | Reproduced inclusive date window exceeding the calendar-year limit. Corrected to 365 inclusive days. The later browser run confirms both data and success status, and the date mode/summary match the loaded interval. |
+| Current library is bounded, deduplicated and read-only. | `PYTHONPATH=.:tests python3 -m unittest test_arena -q` | Six tests passed, including exact original identities, explicit empty Wiki, 160-node cap with truthful total, unknown instrument rejection and no provider calls. |
+| Real LLM speeches were rejected for citation formats not described in their prompts. | `node tests/arena.test.mjs`, followed by explicitly authorized actual Codex hearing | Thirteen tests passed, including one bounded correction, repeated fabricated-quote rejection, model capability filtering, cancellation, persistence and adapter routes. See actual hearing below. |
+| Scene still supports drag/drop, one actor per seat, bounded paths, read highlights, mobile targets, reduced motion and lost WebGL. | `NODE_PATH=/tmp/arena-browser-tools/node_modules node tests/arena_browser.cjs` | All seven browser groups passed. New scene: 12,572 triangles / 39 draw calls at 1,025 × 620 in the fixture; idle and hidden frames stop. No FPS or power claim. |
+| Changes preserve server/merge behavior and existing client state contracts. | `PYTHONPATH=.:tests python3 -m unittest test_merge_data test_arena test_server test_docker_launcher -q`; `node tests/wiki-cache.test.mjs`; `NODE_PATH=/tmp/arena-browser-tools/node_modules node tests/arena_ui.cjs`; `node tests/arena_motion.test.cjs` | 81 Python, 4 Wiki-cache, 4 DOM and 3 navigation/graph tests passed. Python emitted a launcher `ResourceWarning`; no test failed. |
+
+The read-only production journey is committed as `tests/arena_production.cjs`: set `ARENA_RUN_ID` to an already completed hearing, optionally `ARENA_BASE_URL` and `CHROME_BIN`, and use the same `NODE_PATH` as the browser fixtures. It opens the actual stock library, checks background News/Wiki, changes languages, reads model help, opens the sealed hearing and reloads its deep link. Model-start, observer and provider-search submissions are blocked. For the recorded NVDA example: `ARENA_RUN_ID=ed8ebfda-70f5-462a-b697-4ad9c1b2ec14 NODE_PATH=/tmp/arena-browser-tools/node_modules node tests/arena_production.cjs`.
+
+Actual authorized inference: NVDA hearing `ed8ebfda-70f5-462a-b697-4ad9c1b2ec14`, Codex `gpt-6.1-sol`, eight debate seats and one independent reviewer. **Completed**: 13 turns, eight claims, eight reviews, 47 exact source quotations, zero failed turns and zero format corrections. Aggregate reported usage: 283,878 input / 9,306 output tokens, including 126,464 cached input tokens. The previous failed hearing remains recorded; its failure led to the prompt/validator fix. This is not a model-quality calibration or proof of every provider's authentication.
+
+Production deployment and final smoke results are recorded in [CURRENT_STATE.md](CURRENT_STATE.md). The live library currently contains NVDA L1 v980; shown/total news nodes 160/12,286 with zero edges in the latest snapshot, Wiki 160/8,031 with 143 edges among the selected nodes. These counts are observations, not fixed assertions about future data.
+
+The official Modern Web Guidance `accessibility` guide informed shared document language, native dialogs, keyboard-accessible node reading and editable text without translating original evidence. Real-user touch, screen-reader sessions, Safari/Firefox and hardware power remain outstanding.
+
+# Earlier Arena 3D acceptance
 
 November 28, 2026; branch `llm_debate_arena`, based on `96d8446`. These are fresh checks for the court/data work, separate from the historical results below.
 

@@ -49,9 +49,10 @@ export function decision(run) {
   return {winner,weights,ballots,total};
 }
 export function instructions(stage,task) {
-  if(task==='research')return '依據題目與來源目錄指定要實際調閱的資料，最多 8 筆。說明查閱目的、預判對方假設，將工作簡報交給同隊規劃員。回傳 {"ids":["E1","K1"],"note":"..."}，無可用資料時 ids 為空。';
-  if(task==='brief')return '閱讀同隊簡報與調閱的材料。提出可公開檢驗的策略摘要、攻防路線與需要追查的問題。回傳 {"note":"..."}。';
-  if(stage==='judge')return '獨立評審。逐一核對所有公開命題的原文、關聯與時序。可判定雙方均缺乏依據。回傳 {"reviews":[{"claim":"C1","finding":"supported|contradicted|insufficient|abstain","citations":[{"id":"E1","quote":"逐字原句"}],"scores":{"credibility":0,"logic":0,"rebuttal":0,"completeness":0},"reason":"..."}]}。每項分數 0–4。';
+  const citation=' citations 必須是陣列，每一命題或評核最多 3 筆，沒有直接原文可用時傳 []。每筆只含 id 與 quote；id 必須是 material.sources 的 E 編號，不能用 K 編號、Wiki ID 或來源網址。quote 必須從該來源的 text 複製連續 3–600 字元，保留原語言、空白和標點；禁止翻譯、加省略號或改寫。K 項目是模型觀點，不是原始事實。';
+  if(task==='research')return '依據題目與來源目錄指定要實際調閱的資料，最多 8 筆。說明查閱目的、預判對方假設，將工作簡報交給同隊規劃員。回傳 {"ids":["E1","K1"],"note":"..."}，無可用資料時 ids 為空。note 最多 1200 字元。';
+  if(task==='brief')return '閱讀同隊簡報與調閱的材料。提出可公開檢驗的策略摘要、攻防路線與需要追查的問題。回傳 {"note":"..."}。note 最多 1200 字元。';
+  if(stage==='judge')return '獨立評審。逐一核對所有公開命題的原文、關聯與時序。可判定雙方均缺乏依據。回傳 {"reviews":[{"claim":"C1","finding":"supported|contradicted|insufficient|abstain","citations":[{"id":"E1","quote":"逐字原句"}],"scores":{"credibility":0,"logic":0,"rebuttal":0,"completeness":0},"reason":"..."}]}。reviews 必須恰好涵蓋所有 prior_claims，每個 claim 一次。finding 選一個列出的值。每項分數為 0–4 整數；reason 最多 700 字元。supported / contradicted 至少一筆有效引文。'+citation;
   const objective={opening:'由原始資料立論，提出一項可檢驗主張。',rebuttal:'針對對手上一個具體論點反擊，同時防守己方的假設。',deepen:'針對上一個反駁深化論證，檢驗替代解釋與失效條件。',closing:'總結可成立的路線，回應對方最強異議與仍未解決的問題。'}[stage];
-  return objective+' 有 reply_target 時必須在 responds_to 指定該 ID 並具體說明如何回應。在攻防後希望總答辯員召集隊內重整才設 regroup 為 true。回傳 {"statement":"...","reason":"...","responds_to":null,"regroup":false,"citations":[{"id":"E1","quote":"逐字原句"}]}。';
+  return objective+' 有 reply_target 時必須在 responds_to 指定該 ID 並具體說明如何回應。在攻防後希望總答辯員召集隊內重整才設 regroup 為 true。回傳 {"statement":"...","reason":"...","responds_to":null,"regroup":false,"citations":[{"id":"E1","quote":"逐字原句"}]}。statement 最多 900 字元，reason 最多 1200 字元。'+citation;
 }

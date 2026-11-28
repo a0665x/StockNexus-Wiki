@@ -1,6 +1,6 @@
 # StockNexus-Wiki — 專案入口
 
-Arena 3D 場景、真實封存星圖、路徑移動與資料合併驗收：[Debate Arena](DEBATE_ARENA.md#6-3d-research-court--november-28-2026)。目前工作分支為 `llm_debate_arena`；本次使用者指定分支優先於下方歷史 main 指引。
+Arena 語系／股票連動、真實圖譜庫、模型登入、銀河場景與實際 NVDA 討論：[Debate Arena](DEBATE_ARENA.md#7-galaxy-forum-and-connected-research--november-28-follow-up)。目前工作分支為 `llm_debate_arena`；本次使用者指定分支優先於下方歷史 main 指引。
 
 L1 新聞如何補引文、修訂或延伸舊觀點、建立新主題，以及日期範圍、舊新聞連線與 NVDA × VIX 的分組驗收，見 [L1 觀點鏈](references/l1-opinion-lineage.md)。
 

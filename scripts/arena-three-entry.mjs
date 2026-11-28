@@ -4,5 +4,6 @@ export {
   BoxGeometry, CylinderGeometry, SphereGeometry, MeshStandardMaterial,
   MeshBasicMaterial, AmbientLight, DirectionalLight, HemisphereLight,
   Vector3, Vector2, BufferGeometry, Float32BufferAttribute,
-  LineBasicMaterial, LineSegments, Color, Raycaster,
+  LineBasicMaterial, LineSegments, Color, Raycaster, InstancedMesh, Object3D,
 } from 'three';
+export {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';

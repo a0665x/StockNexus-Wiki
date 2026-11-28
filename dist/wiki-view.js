@@ -496,9 +496,9 @@
   }
   activity();
  }
- async function load(restoreSettings=false,saved=null,verifiedState=null){
+ async function load(restoreSettings=false,saved=null,verifiedState=null,background=false){
   const mine=++request,ident=current();if(!ident)return false;
-  const valid=()=>mine===request&&!panel.hidden&&current()===ident;
+  const valid=()=>mine===request&&(background||!panel.hidden)&&current()===ident;
   loading++;let prepared=false,restoredFilters=false;
   function prepare(meta){
    if(restoreSettings&&!prepared&&meta){
@@ -537,7 +537,7 @@
    if(shared&&valid()&&key===String(query())&&meta.epoch&&entry.epoch!==meta.epoch)entry=await cache.graph(key);
    if(!valid()||key!==String(query()))return false;
    showEntry(entry,key,meta);
-   if(String(query())!==key)return load();
+   if(String(query())!==key)return load(false,null,null,background);
    if(restoreSettings){
     schedulePreview();
     if(saved&&$('wikiLayer').value!=='L1'&&!researchRun)root.dispatchEvent(new CustomEvent('atlas-wiki-layer',{detail:{runId:saved.research_run}}));
@@ -545,7 +545,7 @@
    if(!busy)status('');return true;
   }catch(e){
    if(valid()&&$('wikiVersion').value&&e.message.includes('只保留最近 10 個可切換版本')){
-    $('wikiVersion').value='';const ok=await load();if(ok)status(t('先前固定的版本已超出保留範圍，已開啟最新版。','The pinned version expired. Showing the latest version.'));return ok;
+    $('wikiVersion').value='';const ok=await load(false,null,null,background);if(ok)status(t('先前固定的版本已超出保留範圍，已開啟最新版。','The pinned version expired. Showing the latest version.'));return ok;
    }
    if(valid()){graphLoadError=e.message;status(e.message,true);}return false;
   }
@@ -961,6 +961,26 @@
    }catch{if(warmKey===requested)warmAt=0;} // The foreground read retries a failed prefetch.
   },80);
  }
+ let externalStockEpoch=0;
+ async function selectInstrument(ident){
+  const ticket=++externalStockEpoch;
+  if(current()!==ident||data?.instrument!==ident)clearStock();
+  $('wikiSaved').value='';$('wikiInstrument').replaceChildren(option(ident,ident));$('wikiInstrument').value=ident;
+  status(t('正在讀取已保存的 Wiki 圖譜…','Loading saved Wiki graph…'),false,true);
+  try{
+   const catalog=await cache.catalog('status',0);if(ticket!==externalStockEpoch||current()!==ident)return;
+   info=catalog;savedChoices(true);
+   const exists=info.instruments.some(s=>s.instrument===ident);
+   $('wikiSaved').value=exists?ident:'';instrumentChoices(ident);
+   if(!exists){status(t('此股票尚無已保存的 Wiki 觀點。','This stock has no saved Wiki opinions.'));return;}
+   const meta=await cache.state(ident);if(ticket!==externalStockEpoch||current()!==ident)return;
+   const ok=await load(true,rememberedView(ident),meta,true);
+   if(ticket!==externalStockEpoch||current()!==ident)return;
+   if(panel.hidden||document.body.classList.contains('arena-open'))graph?.pauseAnimation();
+   if(!ok)throw Error(graphLoadError||t('Wiki 圖譜讀取失敗','Wiki graph could not load'));
+   saveRuntime();return {instrument:ident,version:data?.version};
+  }catch(e){if(ticket===externalStockEpoch)status(e.message,true);throw e;}
+ }
  function show(){
   if(showPending)return showPending;
   const ticket=++openEpoch;
@@ -1063,7 +1083,7 @@
  root.addEventListener('storage',event=>{
   if(event.key==='stocknexus.documentImport'&&!panel.hidden&&$('wikiScope').value==='global')schedulePreview(true);
  });
- root.addEventListener('pagehide',saveRuntime);root.addEventListener('atlas-language',translate);preset();translate();appliedSettings=draftSettings();root.AtlasWiki={show,preload,refresh:load,setResearch,filterTerm,selectNode:id=>{const node=data?.nodes.find(n=>n.id===id);if(!node)return;focusGalaxy(id);details(node);if(node.kind!=='ArticleRevision'&&node.layer!=='L2')return openViewpoint(node);},graph:()=>graph,l1Busy:()=>lastJobs.some(j=>['queued','running'].includes(j.status)),classification:()=>data?.taxonomy};
+ root.addEventListener('pagehide',saveRuntime);root.addEventListener('atlas-language',translate);preset();translate();appliedSettings=draftSettings();root.AtlasWiki={show,preload,selectInstrument,refresh:load,setResearch,filterTerm,selectNode:id=>{const node=data?.nodes.find(n=>n.id===id);if(!node)return;focusGalaxy(id);details(node);if(node.kind!=='ArticleRevision'&&node.layer!=='L2')return openViewpoint(node);},graph:()=>graph,l1Busy:()=>lastJobs.some(j=>['queued','running'].includes(j.status)),classification:()=>data?.taxonomy};
  let chatRevision=0,chatFingerprint='';
  const wikiRuntime={
   state(){const scope=focusIds?[...focusIds]:selectedDetail?.id?[selectedDetail.id]:(graph?.graphData().nodes||[]).map(n=>n.id);const controls=['wikiLayer','wikiKind','wikiRelation','wikiAssessment','wikiVersion'].map(id=>({id,kind:'set',value:$(id).value,options:[...$(id).options].map(o=>({value:o.value,label:o.textContent})),disabled:$(id).disabled}));const state={surface:'wiki',layer:$('wikiLayer').value,research_run:researchRun?.id||null,research_question:researchRun?.bundle.lens.query||null,language:language(),instrument:current(),version:data?.version||0,dataset:JSON.stringify([current(),data?.version,range(),$('wikiLayer').value,researchRun?.id,data?.taxonomy?.revision_id,classStamp]),date_range:range(),scope_ids:scope,scope_kind:focusIds?'galaxy':selectedDetail?'node':'wiki',selected_node:selectedDetail,root_ids:focusRoot?[focusRoot]:[],counts:{loaded:data?.nodes.length||0,visible:graph?.graphData().nodes.length||0,scope:scope.length,edges:data?.edges.length||0},controls,busy:{wiki:lastJobs.some(j=>['queued','running'].includes(j.status))}};const fingerprint=JSON.stringify(state);if(fingerprint!==chatFingerprint){chatFingerprint=fingerprint;chatRevision++;}return {...state,revision:chatRevision};},

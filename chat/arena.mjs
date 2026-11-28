@@ -30,7 +30,7 @@ function setup(b){
  return {id:b.id,instrument:string(b.instrument||'',40,true),topic,seats};
 }
 function quote(refs,packet){
- if(!Array.isArray(refs)||refs.length>3)throw bad('引文格式錯誤');
+ if(!Array.isArray(refs)||refs.length>3)throw bad('引文格式錯誤：citations 必須是 0–3 筆的陣列');
  return refs.map(r=>{
   const source=packet.sources.find(s=>s.id===r?.id),q=string(r?.quote,600);
   if(!source||q.length<3||!source.text.includes(q))throw bad('引文無法在封存原文逐字找到');
@@ -160,6 +160,7 @@ export function createArena({directory,adapters,timeout=180000,chooseFirst=()=>b
     }
     data=await issue(true);
    }
+   function accept(data){
    if(task==='research'){
     lookup(data.ids);record.note=string(data.note,1200);
    }else if(task==='brief'){
@@ -172,6 +173,16 @@ export function createArena({directory,adapters,timeout=180000,chooseFirst=()=>b
     record.claim={id:'C'+(prior.length+1),statement:string(data.statement,900),
       reason:string(data.reason,1200),responds_to:target,citations};
     record.regroup=data.regroup===true;
+   }
+   }
+   try{accept(data);}catch(error){
+    if(!['speech','ballot'].includes(task))throw error;
+    // One bounded format correction, under the same timeout and exact quote checks.
+    // The rejected response is never published as a claim or a valid citation.
+    record.validation_errors=[String(error.message).slice(0,240)];
+    context.correction={error:record.validation_errors[0],rejected_response:data,
+      instruction:'修正 JSON 與引文，回傳完整結果；只複製 material.sources.text 中存在的原文。沒有直接證據請明確保留並用 citations:[]，評審選 insufficient 或 abstain。不可再 lookup。'};
+    save(run);data=await issue(true);accept(data);
    }
    const verified=record.claim?.citations||record.reviews?.flatMap(r=>r.citations)||[];
    if(verified.length){

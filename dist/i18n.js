@@ -229,9 +229,9 @@
   const originals=new WeakMap(),attributes=new WeakMap();let observer=null;
   function translateNode(node){
     if(node.nodeType===3){if(!node.parentElement||node.parentElement.closest('script,style,textarea,.raw,.json-tree,[data-own-i18n]'))return;const old=originals.get(node),current=node.nodeValue;const source=old&&current===old.rendered?old.source:current;const rendered=t(source);originals.set(node,{source,rendered});if(current!==rendered)node.nodeValue=rendered;return;}
-    if(node.nodeType!==1||node.closest('[data-own-i18n]')||node.matches('script,style,textarea,.raw,.json-tree,[data-own-i18n]'))return;
+    if(node.nodeType!==1||node.closest('[data-own-i18n]')||node.matches('script,style,.raw,.json-tree,[data-own-i18n]'))return;
     for(const name of ['placeholder','aria-label','title']){if(!node.hasAttribute(name))continue;let state=attributes.get(node);if(!state){state={};attributes.set(node,state);}const current=node.getAttribute(name),old=state[name],source=old&&current===old.rendered?old.source:current,rendered=t(source);state[name]={source,rendered};if(current!==rendered)node.setAttribute(name,rendered);}
-    for(const child of node.childNodes)translateNode(child);
+    if(!node.matches('textarea'))for(const child of node.childNodes)translateNode(child);
   }
   function refresh(){if(typeof document==='undefined')return;document.documentElement.lang=lang;document.title='StockNexus Wiki';translateNode(document.body);}
   function setLanguage(value,{persist=true}={}){lang=value==='en'?'en':'zh-Hant';if(persist)try{localStorage.setItem('graphnews.language',JSON.stringify(lang));}catch{}refresh();if(typeof document!=='undefined'){const picker=document.getElementById('language');if(picker)picker.value=lang;}if(typeof root.dispatchEvent==='function')root.dispatchEvent(new Event('atlas-language'));}
@@ -239,5 +239,6 @@
   function start(){if(typeof MutationObserver==='undefined')return;refresh();observer=new MutationObserver(records=>{for(const r of records){if(r.type==='childList')for(const n of r.addedNodes)translateNode(n);else translateNode(r.target);}});observer.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['placeholder','aria-label','title']});}
   const termEnglish={'topic.data_center':'Data centers','topic.ai_hardware':'AI hardware','topic.cloud':'Cloud','topic.energy':'Energy','driver.demand':'Demand','driver.capex':'Capital expenditure','driver.earnings':'Earnings','driver.supply':'Supply','driver.regulation':'Regulation','driver.valuation':'Valuation','analysis.narrative_momentum':'Narrative momentum','analysis.price_momentum':'Price momentum','analysis.fundamentals':'Fundamentals','analysis.risk':'Risk','analysis.noise':'Low relevance / noise','analysis.fact_check':'Fact check / correction'};
   function termLabel(term){if(!term)return '';if(lang!=='en')return term.label||term.id;return term.translations?.en?.label||termEnglish[term.id]||(!/[\u3400-\u9fff]/.test(term.label||'')?term.label:term.id)||term.id;}
-  root.AtlasI18n={t,format,termLabel,language:()=>lang,setLanguage,start};if(typeof module!=='undefined'&&module.exports)module.exports=root.AtlasI18n;
+  function extend(values,expressions=[]){Object.assign(dictionary,values);keys.splice(0,keys.length,...Object.keys(dictionary).sort((a,b)=>b.length-a.length));patterns.unshift(...expressions);}
+  root.AtlasI18n={t,format,termLabel,language:()=>lang,setLanguage,start,extend};if(typeof module!=='undefined'&&module.exports)module.exports=root.AtlasI18n;
 })(globalThis);

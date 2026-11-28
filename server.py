@@ -198,6 +198,8 @@ class Handler(BaseHTTPRequestHandler):
                       '/arena-scene.js':('dist/arena-scene.js','text/javascript; charset=utf-8'),
                       '/vendor/arena-three.min.js':('dist/vendor/arena-three.min.js','text/javascript; charset=utf-8'),
                       '/arena.css':('dist/arena.css','text/css; charset=utf-8'),
+                      '/arena-i18n.js':('dist/arena-i18n.js','text/javascript; charset=utf-8'),
+                      '/arena-handwriting.woff2':('dist/arena-handwriting.woff2','font/woff2'),
                       '/arena.js':('dist/arena.js','text/javascript; charset=utf-8')})
         for character in ('scout','planner','challenger','lead','judge'):
             asset='arena-characters/'+character+'.png'

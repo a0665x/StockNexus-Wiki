@@ -11,7 +11,16 @@
   shell.append(frame);document.body.append(shell);
   const anchor=document.createComment('workbench modes');
   modes.before(anchor);
-  let active=false,fromWiki=false,sourceUrl='/',loadedStock=null;
+  let active=false,fromWiki=false,sourceUrl='/',loadedStock=null,syncTicket=0,syncedStock=null;
+  function language(){frame.contentWindow?.postMessage({arenaLanguage:window.AtlasI18n?.language()||'zh-Hant'},location.origin);}
+  async function syncStock(ident){
+    if(!ident)return;
+    const ticket=++syncTicket;
+    const results=await Promise.allSettled([window.AtlasWikiContext?.selectInstrument?.(ident),window.AtlasWiki?.selectInstrument?.(ident)]);
+    if(ticket!==syncTicket)return;
+    syncedStock=results.every(r=>r.status==='fulfilled')?ident:null;
+    frame.contentWindow?.postMessage({arenaSync:{instrument:ident,news:results[0].status,wiki:results[1].status,error:results.filter(r=>r.status==='rejected').map(r=>r.reason?.message||String(r.reason)).join(' / ')}},location.origin);
+  }
   function returnFocus(){(fromWiki?$('wikiArena'):trigger).focus();}
   function fit(){
     if(!active)return;
@@ -49,7 +58,7 @@
     if(!fromWiki)window.AtlasWikiContext?.visible(true);
     trigger.classList.add('active');trigger.setAttribute('aria-pressed','true');
     for(const b of modes.querySelectorAll('button'))if(b!==trigger){b.dataset.arenaActive=b.classList.contains('active')?'1':'0';b.classList.remove('active');b.setAttribute('aria-pressed','false');}
-    if(loadedStock!==ident){loadedStock=ident;frame.src='/arena/court'+(ident?'?'+new URLSearchParams({instrument:ident}):'');}
+    if(loadedStock!==ident){loadedStock=ident;const query=new URLSearchParams(ident?{instrument:ident}:{});const run=new URLSearchParams(location.search).get('run');if(run)query.set('run',run);frame.src='/arena/court?'+query;}
     fit();
   }
   function leave(dest){
@@ -79,9 +88,13 @@
   window.addEventListener('message',e=>{
     if(!active||e.origin!==location.origin||e.source!==frame.contentWindow||typeof e.data?.arenaStock!=='string')return;
     loadedStock=e.data.arenaStock;
-    history.replaceState({arena:true},'', '/arena'+(loadedStock?'?'+new URLSearchParams({instrument:loadedStock}):''));
+    const query=new URLSearchParams(loadedStock?{instrument:loadedStock}:{});
+    if(e.data.arenaRun)query.set('run',e.data.arenaRun);
+    history.replaceState({arena:true},'', '/arena'+(query.size?'?'+query:''));
+    if(syncedStock!==loadedStock||e.data.arenaRetry)syncStock(loadedStock);
   });
-  frame.addEventListener('load',fit);
+  frame.addEventListener('load',()=>{fit();language();});
+  window.addEventListener('atlas-language',language);
   if(window.ResizeObserver){const observer=new ResizeObserver(fit);observer.observe($('workbenchHeader'));observer.observe(modes);}
   shell.addEventListener('keydown',e=>{if(e.key==='Escape' && e.target!==frame){leave(sourceUrl);returnFocus();}});
   window.addEventListener('resize',fit);

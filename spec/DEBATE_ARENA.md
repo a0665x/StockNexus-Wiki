@@ -41,7 +41,7 @@
 | 深化、總答辯 | 兩方繼續交替發言。規劃員檢驗替代解釋，總答辯員說明哪些推論仍然站得住腳。每次公開發言最多主動補查一次封存索引。 | 新命題、回應鏈、補查對象及實際通過比對的引文。 |
 | 獨立評審 | 評審平行查看完整發言及相同封存材料，逐條核對原文、評分與說明。 | 個別判斷、加權裁決、優勝方或平手／未決。 |
 
-準備四席、公開交替八席、評審一至三席。加上至多兩席隊內重整與八次補查後的追加呼叫，每庭上限為 23–25 次席位模型呼叫。每席 180 秒期限涵蓋該席補查。逾時或失敗會記錄於該席，下一席可接續已成功的論點。觀察員只在使用者提問時另行呼叫，並行讀取當時的庭次快照。
+準備四席、公開交替八席、評審一至三席。加上至多兩席隊內重整與八次補查後的追加呼叫，每庭上限為 32–36 次席位模型呼叫，含每次發言／評核至多一次格式修正。每席 180 秒期限涵蓋補查與格式修正。逾時或失敗會記錄於該席，下一席可接續已成功的論點。觀察員只在使用者提問時另行呼叫，並行讀取當時的庭次快照。
 
 **法庭工作台**　保留原頁首、圖譜模式按鈕和已載入的背景工作區。左欄排席，中欄觀看法庭，右欄在「索引來源」和「Chat Agent」之間切換。角色以帽子、煙斗、書、領帶、評審假髮區分。實際的調閱、引文核對與簡報交接事件會驅動席位與書堆動作；偏好減少動畫時保留文字與高亮。點書堆顯示本庭封存的新聞快照邊、Wiki 節點／關係與引用。點某一條歷史調閱事件可看到當時的高亮。沒有節點或快照邊時如實顯示。
 
@@ -67,7 +67,7 @@
 
 ## 5. 儲存與介面契約
 
-- `dist/arena.html`、`arena.js`、`arena.css` 管理席庫、U 形法庭、草稿與逐項裁決顯示。首次入席時把角色指示、runtime 與 model 存入本機席庫，可重用至其他標的。股票的題目與席位分開保存。
+- `dist/arena.html`、`arena.js`、`arena.css` 管理席庫、銀河知識樹場景、主題白板與逐項裁決顯示。首次入席時把角色指示、runtime 與 model 存入本機席庫，可重用至其他標的。股票的題目與席位分開保存。
 - `news_atlas/arena.py` 是知識與來源邊界。沿用同源檢查及唯讀 SQLite 連線，經私有 Unix socket 派給 `chat/service.mjs`。所選股票是資料邊界。未指定股票時庭次使用空證據包。
 - `chat/arena-adapters.mjs` 對外提供 `catalog()` 與 `turn(profile, prompt, signal)`。後者回傳文字及實際可取得的用量。新 runtime 的測試須涵蓋可用性、失敗、取消及結果擷取。
 - `chat/arena.mjs` 按席位建構上下文、分派回合、驗證 Schema、比對引文及彙總權重。逐庭檔案存於橋接資料目錄的 `private/arena/<uuid>.json`，以暫存檔原子更名保存。第一版一次接一庭，所有已授權使用此本機工作台的人共用庭次歷史。
@@ -75,6 +75,8 @@
 - 自動驗證分為證據閘道、辯論與投票、adapter 契約、介面操作四組。Python 執行 `python -m unittest discover -s tests -p test_arena.py`；Node 執行 `node --test tests/arena.test.mjs`；介面測試使用 jsdom，在 Debian 安裝 node-jsdom 的環境執行 `NODE_PATH=/usr/share/nodejs node --test tests/arena_ui.cjs`。測試資料與正式資料隔離。
 
 ## 6. 3D research court — November 28, 2026
+
+Historical first implementation. Section 7 supersedes the room design, draft library and workbench integration below.
 
 The court keeps the existing graphite workbench, teal evidence, mist-blue Wiki and restrained team colors. `dist/arena-scene.js` owns an orthographic, low-poly cutaway court and disposable 3D graph inspector. `dist/arena-motion.js` owns deterministic graph placement and obstacle-aware aisle navigation. Three.js r182 renders WebGL; native HTML seat buttons, forms and source lists stay keyboard accessible above the canvas. The local vendor and rebuild recipe are in [arena-three.README.md](../dist/vendor/arena-three.README.md).
 
@@ -109,3 +111,39 @@ Modern Web Guidance was installed from the official GoogleChrome repository into
 - Actual multi-provider login, quota, model quality and a paid hearing remain unverified by fixture tests. Verify those with an intentionally configured short hearing.
 - Mobile uses tap-to-seat as the reliable alternative to desktop drag. Safari and Firefox and physical touch hardware still need device testing. Software Chromium rendering validates behavior, not Jetson hardware FPS or power usage.
 - The scene uses procedural gait on existing character art; directional sprite sheets can improve turning later if the current readable, lightweight motion proves insufficient.
+
+
+## 7. Galaxy forum and connected research — November 28 follow-up
+
+The user's correction requires one research journey across Arena, News and LLM Wiki. A standalone court screenshot or a fixture-only hearing cannot establish that integration. The new scene is a graphite observatory with eleven modeled knowledge-tree desks/chairs, restrained star lights, existing character art and actual evidence constellations. Three.js uses WebGL; these are complementary layers, not competing rendering options. Tree branches are decorative furniture. Only the two archive graphs represent data relationships.
+
+### Stock, language and evidence
+
+- Direct entry uses the explicit stock, otherwise the saved Arena stock, NVDA if available, then a stock in the real local catalog. A stock-specific editable question is created without inventing research findings. Existing drafts remain per stock.
+- Selecting a stock immediately clears the old background graph and loads cached News plus the saved Wiki. News reads an inclusive 365-day window, with no provider search. Wiki uses its version-aware cache and can load while hidden. Both owners reject stale responses. Empty Wiki means empty opinions, not the previous stock. Failures leave an explicit retry control.
+- The shared workbench language preference reaches the iframe immediately, including already-open controls. Original news, model statements, user questions and quotations stay verbatim. Textarea placeholders are translated without modifying values.
+- `GET /api/arena/library?instrument=...` is read-only and independent of the bridge. Each archive displays at most 160 real nodes, total stored node count, version/snapshot provenance, and real edges whose endpoints are present. News edges come only from the latest saved snapshot; no edge is invented to fill an empty graph. Wiki includes recent opinions and their stored neighbours. The response reports zero provider/model calls. Full graphs remain available in News / LLM Wiki.
+- Loading, genuinely empty and failed reads have different states. Opening a book shows a modal 3D inspector, a native node list, original content, quotations and source links. The selected hearing continues to display its **sealed packet**, separate from the broader current library.
+- History is filtered by stock, a recent completed/running discussion is discoverable below the board, and `/arena?instrument=...&run=...` reopens a specific hearing across reloads.
+
+### Models and whiteboard
+
+The visible Model connections control explains all four runtimes, host setup and availability. Each seat can choose a different runtime/model. Quick setup fills only empty debate seats and one reviewer; it never starts inference. Local Ollama does not require authentication; cloud models require Ollama sign-in. Claude Code uses host `claude auth login`; Codex reuses host login. The current Gemini adapter specifically requires host `GEMINI_API_KEY` and does not reuse CLI browser OAuth. Credentials never enter the UI. Ollama models with explicit non-completion capabilities (for example embeddings) are excluded; older servers without capabilities preserve compatibility. Claude/Gemini manual model access and quota are validated on use.
+
+The board edits through a labeled textarea and renders its unchanged text in a real handwritten typeface after blur or Ctrl/Command+Enter. Clicking the text resumes editing; drafts survive stock switches. LXGW WenKai TC Regular is self-hosted as WOFF2, with `font-display: swap` and the upstream OFL license. Source: Google Fonts commit `590eaaa6aa9447b4b7165d7768511a3ace35af5a`; full CJK coverage costs approximately 4.9 MB. No font/CDN request leaves the application at runtime.
+
+### Real-model defect and correction
+
+The first authorized NVDA execution (`bb1fb3d8-3280-48d8-9a85-e9b541a36f59`) completed preparation but rejected all eight speeches: the prompt omitted citation-count/length limits and did not sufficiently distinguish raw E text from K interpretations. The validator remains strict. Prompts now give every applicable schema limit, require unchanged contiguous source-language quotations and explain the E/K boundary. A speech or ballot may make one format-correction request under the same deadline; its rejected response never becomes evidence. Repeated fabricated quotes still fail. A hearing is bounded by `30 + 2 × reviewer count` model calls including optional lookups, regrouping and corrections.
+
+The second authorized run (`ed8ebfda-70f5-462a-b697-4ad9c1b2ec14`) used Codex `gpt-6.1-sol`, eight debate seats and one reviewer. It completed 13 turns, eight claims and eight reviews with no failed turn or format correction; all 47 speech/review citations passed a fresh exact-text audit. Its one reviewer voted against by a narrow aggregate score. This is an observed model decision over the sealed evidence, not an independently validated investment conclusion or multi-reviewer consensus. Both histories remain saved; nothing was rewritten to disguise the first failure.
+
+### Remaining checks
+
+- Physical Jetson FPS/power, touch hardware, Safari and Firefox remain unmeasured. Chromium verifies functionality and rendering budgets. Stationary geometry is batched by material, graph nodes are instanced, and the idle/hidden scene stops rendering.
+- Actor routes avoid furniture, but simultaneous actors do not reserve shared aisles. Directional sprite sheets may improve turning; the existing eight-pose gait remains procedural.
+- Claude/Gemini authentication and real inference have not been performed on this host; they currently report unavailable. A successful Codex hearing does not prove cross-provider quality or quota.
+- The library is an explicit bounded view, not a full graph export. Topic/date-specific browsing, source paging and broader evidence selection remain useful follow-ups.
+- The sample has one reviewer. Judge diversity, calibration, shared-source/model bias and semantic relevance of technically valid quotations still need research evaluation.
+
+See [current BDD and production evidence](TESTING.md#galaxy-forum-follow-up-acceptance).

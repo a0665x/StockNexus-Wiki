@@ -9,6 +9,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 from news_atlas.arena import evidence_packet, handle
+from news_atlas.arena_library import library, LIMIT
 from news_atlas.documents import import_stream
 from news_atlas.graph_storage import GraphRepository
 from news_atlas.wiki.compiler import WikiService
@@ -35,6 +36,28 @@ class ArenaGatewayTests(unittest.TestCase):
             for name in ("Orders", "Forecast")
         ]
         self.news.save("massive", "q", self.rows, [])
+
+    def test_library_reads_real_stock_data_and_keeps_empty_wiki_explicit(self):
+        with patch('news_atlas.providers.fetch', side_effect=AssertionError('provider called')):
+            result = library(self.root, self.stock)
+        graph = result['library']['news']
+        self.assertEqual({n['id'] for n in graph['nodes']}, {a['id'] for a in self.rows})
+        self.assertEqual(graph['total'], 2)
+        self.assertEqual(graph['links'], [])
+        self.assertEqual(result['library']['wiki']['nodes'], [])
+        self.assertEqual(result['model_calls'], 0)
+        self.assertFalse((self.root/'llm_wiki'/'TSLA').exists())
+        with self.assertRaises(ValueError):
+            library(self.root, 'NYSE:TSLA')
+
+    def test_library_display_budget_does_not_hide_total_or_fabricate_edges(self):
+        rows = [row(title='Report '+str(i), suffix='bulk'+str(i), day=self.day) for i in range(LIMIT+9)]
+        self.news.save('massive', 'q', rows, [])
+        result = library(self.root, self.stock)['library']['news']
+        self.assertEqual(len(result['nodes']), LIMIT)
+        self.assertEqual(result['total'], LIMIT+11)
+        self.assertEqual(len({n['id'] for n in result['nodes']}), LIMIT)
+        self.assertEqual(result['links'], [])
 
     def test_reproducible_graph_sources_and_bound_document_before_wiki(self):
         a, b = self.rows

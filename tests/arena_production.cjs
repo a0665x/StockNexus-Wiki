@@ -1,0 +1,34 @@
+/* Read-only production acceptance. Requires ARENA_RUN_ID for an already completed hearing. */
+const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('node:fs');
+(async()=>{let browser;try{
+ browser=await chromium.launch({executablePath:process.env.CHROME_BIN||'/usr/bin/chromium',headless:true,args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+ const page=await browser.newPage({viewport:{width:1600,height:1100}}),errors=[],modelWrites=[];
+ page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(r.method()==='POST'&&/\/api\/(arena\/(start|observe)|wiki\/(start|configure))/.test(r.url()))modelWrites.push(r.url());});
+ const base=process.env.ARENA_BASE_URL||'http://127.0.0.1:8765',run=process.env.ARENA_RUN_ID;
+ assert.ok(run,'Set ARENA_RUN_ID to an existing completed hearing; this test never starts inference.');
+ const recorded=await (await page.request.get(base+'/api/arena/run?id='+encodeURIComponent(run))).json();
+ assert.equal(recorded.status,'completed');const stock=recorded.instrument,turns=recorded.turns.length;
+ await page.route('**/api/**',route=>/\/api\/(arena\/(start|observe)|wiki\/(start|configure)|search)(?:[?]|$)/.test(route.request().url())?route.abort():route.continue());
+ const library=await (await page.request.get(base+'/api/arena/library?instrument='+encodeURIComponent(stock))).json();
+ assert.equal(library.instrument,stock);console.log('LIBRARY',JSON.stringify({version:library.wiki_version,news:{shown:library.library.news.nodes.length,total:library.library.news.total,edges:library.library.news.links.length},wiki:{shown:library.library.wiki.nodes.length,total:library.library.wiki.total,edges:library.library.wiki.links.length}}));
+ await page.goto(base+'/arena?instrument='+encodeURIComponent(stock),{waitUntil:'domcontentloaded'});
+ await page.waitForFunction(()=>document.querySelector('#arenaPanel iframe')?.contentWindow?.ArenaDiagnostics,null,{timeout:60000});
+ let court=page.frames().find(f=>f.url().includes('/arena/court'));
+ await court.waitForFunction(()=>document.querySelector('#sourceIndex').getAttribute('aria-busy')==='false',null,{timeout:90000});
+ await page.waitForFunction(stock=>AtlasRuntime.state().search.ticker===stock.split(':')[1]&&AtlasRuntime.state().counts.loaded>0&&AtlasWiki.runtime.state().instrument===stock&&AtlasWiki.runtime.state().counts.loaded>0,stock,{timeout:90000});
+ await court.waitForFunction(()=>document.querySelector('#syncStatus').textContent.includes('已同步'),null,{timeout:90000});
+ console.log('SYNC',JSON.stringify(await page.evaluate(()=>({news:AtlasRuntime.state().counts,wiki:AtlasWiki.runtime.state().counts,version:AtlasWiki.runtime.state().version}))));
+ for(const book of ['news','wiki']){await court.locator('#'+book+'Book').click();assert.equal(await court.locator('#graphNodes button').count(),library.library[book].nodes.length);const first=library.library[book].nodes[0];await court.locator('#graphNodes button').first().click();assert.ok((await court.locator('#nodeDetail').innerText()).includes(first.label));await court.locator('#closeGalaxy').click();}
+ await page.locator('#language').selectOption('en');await court.waitForFunction(()=>document.documentElement.lang==='en');assert.equal(await court.locator('.court-head h1').innerText(),'Galaxy forum');
+ const untranslated=await court.evaluate(()=>{const walk=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),out=[];while(walk.nextNode()){const n=walk.currentNode,p=n.parentElement;if(p&&!p.closest('.raw,[data-own-i18n],script,style,textarea')&&p.getClientRects().length&&/[\u3400-\u9fff]/.test(n.textContent))out.push(n.textContent);}return out;});
+ fs.writeFileSync('/tmp/arena-v2-untranslated.json',JSON.stringify(untranslated,null,2));assert.deepEqual(untranslated,[]);console.log('PASS English interface preserves raw evidence');
+ await court.locator('#openConnections').click();console.log('AUTH',await court.locator('#runtimeCards').innerText());await court.locator('#closeConnections').click();
+ await page.locator('#language').selectOption('zh-Hant');await court.waitForFunction(()=>document.documentElement.lang==='zh-Hant');
+ await court.evaluate(()=>document.fonts.ready);await page.screenshot({path:'/tmp/arena-v2-real-library.png'});
+ await court.locator('#history').selectOption(run);await court.waitForFunction(()=>document.querySelector('#record').textContent.includes('已結束'));
+ await page.waitForURL(u=>u.searchParams.get('run')===run,{timeout:30000});assert.equal(new URL(page.url()).searchParams.get('run'),run);assert.equal(await court.locator('.seat .occupant').count(),Object.keys(recorded.seats).length);
+ assert.ok((await court.locator('#record').innerText()).includes(turns+' 回合完成'));await court.locator('#newsBook').click();assert.match(await court.locator('#galaxyScope').innerText(),/本庭封存/);await court.locator('#closeGalaxy').click();
+ await page.screenshot({path:'/tmp/arena-v2-real-discussion.png'});
+ await page.reload({waitUntil:'domcontentloaded'});await page.waitForFunction(turns=>document.querySelector('#arenaPanel iframe')?.contentWindow?.document.querySelector('#record')?.textContent.includes(turns+' 回合完成'),turns,{timeout:90000});
+ assert.deepEqual(errors,[]);assert.deepEqual(modelWrites,[]);console.log('PASS production source content, background datasets, languages, model help, completed real discussion and deep-link reload; no new model calls');
+}finally{await browser?.close();}})().catch(e=>{console.error(e);process.exitCode=1;});

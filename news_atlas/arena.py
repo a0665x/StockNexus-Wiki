@@ -256,6 +256,7 @@ def handle(handler):
     if (handler.command, action) not in {
         ("GET", "catalog"),
         ("GET", "packet"),
+        ("GET", "library"),
         ("GET", "runs"),
         ("GET", "run"),
         ("POST", "start"),
@@ -266,9 +267,10 @@ def handle(handler):
         return
     conn = None
     try:
-        if action == "packet":
+        if action in ("packet", "library"):
             stock = urllib.parse.parse_qs(route.query).get("instrument", [""])[0]
-            handler.json_response(200, evidence_packet(root, stock))
+            from .arena_library import library
+            handler.json_response(200, (library if action == "library" else evidence_packet)(root, stock))
             return
         body = None
         if handler.command == "POST":

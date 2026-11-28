@@ -1,5 +1,9 @@
 # AI 開發協作與互動驗證偏好
 
+## Connected Arena journey and galaxy direction — November 28 follow-up (active)
+
+Scope: this project's Arena; confirmed by the user's direct correction. Keep workbench language and selected stock aligned across Arena, News and Wiki, preload actual background data, make source books open useful real content, explain runtime authentication visibly, and show a stock-specific research question. The requested visual direction is a galaxy forum with knowledge-tree furniture and a handwritten editable whiteboard, superseding the literal cutaway courtroom. Verify the full workbench path and real model execution when explicitly authorized; do not treat standalone iframe fixtures as proof of integrated usability. [Behavior, actual failures and remaining limits](DEBATE_ARENA.md#7-galaxy-forum-and-connected-research--november-28-follow-up).
+
 ## Arena visual continuity and behavior checks — November 28, 2026 (active)
 
 Scope: this project's Debate Arena. The user's explicit November 28 request preserves the News Graph / LLM Wiki workbench style while adding restrained 3D court modeling, drag feedback, actual evidence graphs and plausible character movement. Use lightweight geometry and event-driven animation; verify data merge idempotence and user-visible interactions through executable BDD, including browser gestures and reduced motion. Record remaining functional and experiential limits, and start the application when requested. [Contract, scenarios and follow-up checks](DEBATE_ARENA.md#6-3d-research-court--november-28-2026).

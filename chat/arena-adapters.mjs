@@ -88,7 +88,13 @@ export function createArenaAdapters({makeWikiThread,listModels}){
     const [codex,local,claude,gemini]=await Promise.allSettled([
       (async()=>{if(!makeWikiThread||!listModels)throw Error();return (await listModels()).models.map(m=>m.id);})(),
       (async()=>{const r=await fetch(ollama+'/api/tags',{signal:AbortSignal.timeout(2500),redirect:'error'});
-        if(!r.ok)throw Error();return (await r.json()).models.map(m=>m.name);})(),
+        if(!r.ok)throw Error();const names=(await r.json()).models.map(m=>m.name);
+        const supported=await Promise.all(names.map(async name=>{
+          try{const show=await fetch(ollama+'/api/show',{method:'POST',redirect:'error',signal:AbortSignal.timeout(2500),headers:{'Content-Type':'application/json'},body:JSON.stringify({model:name})});
+            if(show.ok){const info=await show.json();if(Array.isArray(info.capabilities)&&!info.capabilities.includes('completion'))return null;}
+          }catch{} // Older Ollama versions may not expose capabilities.
+          return name;
+        }));return supported.filter(Boolean);})(),
       claudeAccess(),executable('gemini')
     ]);
     return [

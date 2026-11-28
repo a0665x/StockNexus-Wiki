@@ -1,6 +1,6 @@
 # Arena rendering vendor
 
-Three.js **0.182.0**, MIT; license in `arena-three.LICENSE`. This local IIFE exports only the renderer primitives used by `arena-scene.js`; there is no runtime CDN or application build step. The separate News/Wiki graph renderer is unchanged. Arena creates one room WebGL context and a second only while its graph inspector is open.
+Three.js **0.182.0**, MIT; license in `arena-three.LICENSE`. This local IIFE exports only the renderer primitives and static-geometry merging used by `arena-scene.js`; there is no runtime CDN or application build step. The separate News/Wiki graph renderer is unchanged. Arena creates one room WebGL context and a second only while its graph inspector is open.
 
 Rebuild from the repository root using Node.js and a temporary package directory:
 
@@ -11,4 +11,4 @@ cp scripts/arena-three-entry.mjs /tmp/stocknexus-arena-vendor/entry.mjs
 cp /tmp/stocknexus-arena-vendor/node_modules/three/LICENSE dist/vendor/arena-three.LICENSE
 ```
 
-No scene textures, shadow maps, postprocessing, physics engine or additional model downloads. Existing licensed character PNGs remain unchanged; the eight gait poses are compositor transforms in `arena.css`.
+Stationary furniture is batched by material and graph nodes use instancing. No scene textures, shadow maps, postprocessing, physics engine or additional model downloads. Existing licensed character PNGs remain unchanged; the eight gait poses are compositor transforms in `arena.css`.

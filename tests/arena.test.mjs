@@ -18,6 +18,40 @@ function hearing(n=2) {
     packet:{instrument:'NASDAQ:NVDA',sources:[{id:'E1',text:'Orders grew in the quarter.'}],context:[]}};
 }
 const citation={id:'E1',quote:'Orders grew'};
+test('Given local embedding and chat models, only a completion-capable model is offered for a seat',async t=>{
+ const {createArenaAdapters}=await import('../chat/arena-adapters.mjs');
+ const previous=globalThis.fetch;t.after(()=>{globalThis.fetch=previous;});
+ globalThis.fetch=async(url,options)=>({ok:true,json:async()=>String(url).endsWith('/tags')?{models:[{name:'chat'},{name:'vectors'}]}:{capabilities:JSON.parse(options.body).model==='chat'?['completion']:['embedding']}});
+ const adapter=createArenaAdapters({makeWikiThread:()=>{},listModels:async()=>({models:[]})});
+ const local=(await adapter.catalog()).find(a=>a.id==='ollama');
+ assert.deepEqual(local.models,['chat']);assert.equal(local.available,true);
+});
+test('Given a response with too many citations, one correction may publish only after exact quote validation',async()=>{
+ let corrected=0;
+ const arena=createArena({adapters:{catalog,turn(p,prompt){
+  const context=JSON.parse(prompt.split('\n').at(-1)),out=response(p,prompt);
+  if(context.task==='speech'&&context.seat==='pro-scout'){
+   if(!context.correction){const d=JSON.parse(out.text);d.citations=Array(4).fill(citation);out.text=JSON.stringify(d);}
+   else {corrected++;assert.match(context.correction.error,/0–3/);assert.ok(context.material.sources.some(s=>s.id==='E1'));}
+  }
+  return out;
+ }}});
+ const run=await finish(await arena.start(hearing(1)));
+ assert.equal(run.status,'completed');assert.equal(corrected,1);
+ const turn=run.turns.find(t=>t.seat==='pro-scout'&&t.task==='speech');
+ assert.equal(turn.validation_errors.length,1);assert.deepEqual(turn.claim.citations,[citation]);
+});
+test('Given repeated invented citations, correction is bounded and neither response becomes evidence',async()=>{
+ let calls=0;
+ const arena=createArena({adapters:{catalog,turn(p,prompt){
+  const context=JSON.parse(prompt.split('\n').at(-1)),out=response(p,prompt);
+  if(context.task==='speech'&&context.seat==='pro-scout'){calls++;const d=JSON.parse(out.text);d.citations=[{id:'E1',quote:'Invented words'}];out.text=JSON.stringify(d);}
+  return out;
+ }}});
+ const run=await finish(await arena.start(hearing(1)));
+ assert.equal(calls,2);assert.equal(run.status,'partial');
+ assert.equal(run.turns.find(t=>t.seat==='pro-scout'&&t.task==='speech').claim,undefined);
+});
 function response(seat,prompt) {
   const {prior_claims,task,reply_target,index}=JSON.parse(prompt.split('\n').at(-1));
   if(task==='research')return {text:JSON.stringify({ids:index.map(i=>i.id).slice(0,4),note:'Investigate filings.'})};
