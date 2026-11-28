@@ -1,5 +1,11 @@
 # 變更與驗證 log
 
+## 2026-11-28 — Plush character correction and material concepts
+
+- Recorded the user's rejection of metallic D10 characters while retaining the selected D01 environment. New direction: soft, varied body silhouettes with pastel gradients and opaque / translucent / transparent material options.
+- Added twelve concepts in three matching sheets, the original reference, full built-in imagegen prompts and SHA-256 provenance. [Compare the proposals](../design/arena-plush-v2/README.md).
+- Inspected the generated sheets and verified verbatim image copies, decoding, document links and diff whitespace. These are unselected concept images; no runtime character replacement, new BDD result, deployment or paid stock inference is claimed.
+
 
 ## 2026-11-28 — Approved D01 environment and short D10 scholars
 

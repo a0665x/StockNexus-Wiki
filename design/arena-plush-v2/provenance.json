@@ -1,0 +1,75 @@
+{
+  "date": "2026-11-28",
+  "baseline_commit": "364c34b",
+  "status": "unselected character concepts; D10 robot direction rejected; D01 environment retained",
+  "generation": "3 built-in imagegen calls; no raster post-processing; no generated mesh or runtime material",
+  "artifacts": [
+    {
+      "file": "reference-plush.jpg",
+      "source": "/tmp/codex-remote-attachments/01a22088-229f-72c2-82c7-806475ee05a0/D31C572F-13B4-473B-BD3E-CDDB46B053A7/1-照片-1.jpg",
+      "origin": "user-provided inspiration",
+      "ids": [],
+      "bytes": 95078,
+      "dimensions": [
+        1024,
+        1024
+      ],
+      "mode": "RGB",
+      "sha256": "4c378d5c5ca2c769366044dadfceb8b8069fc88a6c8b3655e24b1268a6ddcad1"
+    },
+    {
+      "file": "plush-concepts.png",
+      "source": "/home/a0665x/.codex/generated_images/01a22088-229f-72c2-82c7-806475ee05a0/exec-001044ef-7601-453b-b77f-b3e728dfe115.png",
+      "origin": "built-in image_gen.imagegen",
+      "ids": [
+        "P01",
+        "P02",
+        "P03",
+        "P04"
+      ],
+      "bytes": 2115011,
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "mode": "RGB",
+      "sha256": "99102000ec1659eaaf4ff8fcc2771a90a93bdfa7633f61fb0934fa6aaed89da9"
+    },
+    {
+      "file": "frosted-concepts.png",
+      "source": "/home/a0665x/.codex/generated_images/01a22088-229f-72c2-82c7-806475ee05a0/exec-640d0a50-9d0f-4d00-9dbf-c49362b129c8.png",
+      "origin": "built-in image_gen.imagegen",
+      "ids": [
+        "J01",
+        "J02",
+        "J03",
+        "J04"
+      ],
+      "bytes": 1748006,
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "mode": "RGB",
+      "sha256": "3fd49700804b61c204bde88da12b6c935e4e72af15ed50066056e91376687342"
+    },
+    {
+      "file": "clear-concepts.png",
+      "source": "/home/a0665x/.codex/generated_images/01a22088-229f-72c2-82c7-806475ee05a0/exec-6e660a81-124e-4481-94bd-5dcd07590a1c.png",
+      "origin": "built-in image_gen.imagegen",
+      "ids": [
+        "G01",
+        "G02",
+        "G03",
+        "G04"
+      ],
+      "bytes": 1754833,
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "mode": "RGB",
+      "sha256": "58085366802446af3adcb44d3cfb88a494764f1a349f50b957f22a0a4bfa152b"
+    }
+  ]
+}

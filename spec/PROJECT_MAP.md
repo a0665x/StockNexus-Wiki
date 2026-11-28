@@ -1,6 +1,6 @@
 # StockNexus-Wiki — 專案入口
 
-Arena 已選定 **D01 星象館＋D 系列角色**，D10 改為短身可愛機器學者。模型、骨架、動作與驗收：[D 系列實作](../design/arena-d-series/README.md)。歷史六種風格選樣保留於 `/arena/assets`。
+Arena 保留 **D01 星象館**；使用者已否定金屬 D10 角色，最新方向為胖圓／橢圓／弧邊三角等漸層布偶，並探索半透明與透明材質：[布偶角色提案](../design/arena-plush-v2/README.md)。這些是待選概念，現行模型與歷史驗收見 [D 系列實作](../design/arena-d-series/README.md)，不代表角色外觀已獲接受。歷史六種風格選樣保留於 `/arena/assets`。
 
 Arena 語系／股票連動、真實圖譜庫、模型登入、銀河場景與實際 NVDA 討論：[Debate Arena](DEBATE_ARENA.md#7-galaxy-forum-and-connected-research--november-28-follow-up)。目前工作分支為 `llm_debate_arena`；本次使用者指定分支優先於下方歷史 main 指引。
 

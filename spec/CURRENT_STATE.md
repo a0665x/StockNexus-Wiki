@@ -1,4 +1,12 @@
-# D-series implementation handoff — November 28, 2026 (Asia/Taipei)
+# Plush character concept handoff — November 28, 2026 (Asia/Taipei)
+
+- **Latest correction:** the user rejected the metal D10 characters and supplied a plush inspiration photo. Explore fat round, oval, curved-triangle and other soft forms, gradients, translucent and transparent bodies. D01 remains the selected environment; the character direction below is superseded, despite its passing functional tests.
+- **Delivered:** twelve concepts across three consistent four-character sheets: P plush, J milky frosted gel, G clear tinted jelly. Original reference, unmodified outputs, complete prompts and SHA-256 provenance are in [the concept catalog](../design/arena-plush-v2/README.md). The same numbered silhouette/palette can be compared across materials. No individual replacement is selected yet.
+- **Checks:** inspected all three sheets for distinct complete silhouettes, labels, soft form and readable eyes; verified image decoding and byte-identical copies. Document/link checks: `python3 spec/scripts/verify_docs.py`; whitespace: `git diff --check`. No new application code or behavioral tests in this concept-only change; earlier BDD evidence remains historical.
+- **Git / runtime:** on `llm_debate_arena`, following `364c34b`. Only design artifacts and scoped project knowledge change. No deployment, model replacement, data mutation or paid stock discussion was performed. The previous runtime still uses the D10 GLB; these PNGs are not finished 3D assets.
+- **Next:** use the selected silhouette, palette and material to prepare multiviews and an editable animated replacement. Check real scene readability, soft gait/drag behavior, translucent overlap and rendering cost before integration; concept images do not establish hardware performance or user approval.
+
+# D-series implementation handoff — November 28, 2026 (Asia/Taipei; character direction superseded above)
 
 - **Confirmed selection:** the user selected D01 and the D-series cast, allowing D10 to become a cuter, short-bodied original robot. This supersedes the pending-selection state below. The reference direction is approved; the final implementation still awaits the user's visual review. Branch remains `llm_debate_arena`, starting from `116edd7`.
 - **Delivered:** actual locally authored GLBs, compressed editable Blender files, a new D10 multiview reference, asset hashes, and the rebuild script. D01 has an astronomical cloister, brass/tree desks, chairs, archives and a physical handwritten board. D10 has 15 independent bones and five clips; runtime vertex colors consolidate eight source materials into four mesh draws. [Sources, adaptations and follow-up checks](../design/arena-d-series/README.md).

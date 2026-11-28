@@ -1,8 +1,12 @@
 # AI 開發協作與互動驗證偏好
 
-## Approved D01 environment and short D10 scholars — November 28, 2026 (active)
+## P-ARENA-PLUSH-01 — Soft plush character direction — November 28, 2026 (active)
 
-Scope: Arena visuals. The user selected the D01 environment directly on the supplied D-series sheet and asked to use that series' characters, allowing a cuter, short-bodied D10 revision with original styling. This authorizes modeling and integration without another selection gate. Keep the dark research workbench, actual graphs, editable handwriting and stock/language continuity. Preserve concept references, editable Blender sources, runtime GLB and independent rigged motion as distinct artifacts. Functional tests do not establish the user's aesthetic approval. [Selected scope, implementation and remaining checks](../design/arena-d-series/README.md).
+Scope: this project's Arena characters. The user explicitly rejected the implemented metal D10 robots as insufficiently cute and supplied a plush reference. Develop plump round, oval, curved-triangle and other soft silhouettes, pastel gradients, and opaque / translucent / transparent material options. The cloth is inspiration, not a requirement to copy the reference exactly. The concept interpretation uses one uninterrupted body, tiny limbs and readable button eyes; compare sheets before producing the chosen replacement model. D01 remains the selected environment. Verify distinct silhouettes and materially different transparency visually; passing motion/BDD checks is not aesthetic approval. [Concepts, provenance and next-stage checks](../design/arena-plush-v2/README.md). Supersedes the D10 character direction below, not the research behavior or D01 selection.
+
+## D01 environment and short D10 scholars — November 28, 2026 (D01 active; D10 superseded)
+
+Scope: Arena visuals. The user selected the D01 environment directly on the supplied D-series sheet and originally authorized a cuter, short-bodied D10 revision with original styling. That robot interpretation is now rejected and replaced by P-ARENA-PLUSH-01 above. Keep the dark research workbench, actual graphs, editable handwriting and stock/language continuity. Preserve concept references, editable Blender sources, runtime GLB and independent rigged motion as distinct artifacts. Functional tests do not establish the user's aesthetic approval. [Historical implementation and remaining checks](../design/arena-d-series/README.md).
 
 ## Earlier asset selection request — November 28, 2026 (selection now received)
 
