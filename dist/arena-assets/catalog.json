@@ -1,0 +1,386 @@
+{
+  "version": 1,
+  "status": "concept-selection",
+  "created": "2026-11-28",
+  "styles": [
+    {
+      "id": "A",
+      "name": "石墨天文台",
+      "english": "Graphite Observatory",
+      "image": "A.png",
+      "description": "Graphite Observatory: refined sculpted dark slate and charcoal anodized metal, sea-glass teal accents, muted ivory paper, pin-point warm brass stars. Calm architectural model, rounded bevels and continuous surfaces, contemporary astronomical research workshop. Character: a rounded blue-teal ink-spirit research assistant with two small arms and two clearly separated feet, understated friendly face, tiny ivory collar; substantial 3D toy sculpture, no flat decal.",
+      "columns": 4,
+      "rows": 3,
+      "sheet": {
+        "width": 1448,
+        "height": 1086,
+        "x": [
+          0,
+          364,
+          723,
+          1083,
+          1448
+        ],
+        "y": [
+          0,
+          362,
+          723,
+          1086
+        ]
+      }
+    },
+    {
+      "id": "B",
+      "name": "森系星光書院",
+      "english": "Woodland Starlight Archive",
+      "image": "B.png",
+      "description": "Woodland Starlight Archive: hand-carved warm walnut and oak, moss green upholstery, warm plaster, a few pale gold starlights and botanical branch structures. Crafted miniature storybook architecture with believable joins and soft stylized detail, reminiscent of a welcoming woodland library in a miniature village. Galactic identity appears in delicate constellation-like lamp shapes, not neon. Character: a small scholarly lop-eared rabbit with round glasses and sage waistcoat, smooth modeled fur shapes instead of individual hair, visible hands and feet.",
+      "columns": 4,
+      "rows": 3,
+      "sheet": {
+        "width": 1448,
+        "height": 1086,
+        "x": [
+          0,
+          363,
+          726,
+          1084,
+          1448
+        ],
+        "y": [
+          0,
+          360,
+          721,
+          1086
+        ]
+      }
+    },
+    {
+      "id": "C",
+      "name": "月白陶瓷研究所",
+      "english": "Lunar Ceramic Atelier",
+      "image": "C.png",
+      "description": "Lunar Ceramic Atelier: chalk ivory ceramic, soft celadon and pale moon-blue insets, smooth sculptural architecture and curved negative spaces, small desaturated copper details, elegant quiet moon laboratory with soft shadowed volumes. Furniture resembles beautifully glazed product sculpture, not plastic bubbles. Character: a small cream ceramic owl researcher with small articulated wings/arms and two separate feet, simplified friendly face, celadon scarf; tactile sculpted form, no furry texture.",
+      "columns": 4,
+      "rows": 3,
+      "sheet": {
+        "width": 1448,
+        "height": 1086,
+        "x": [
+          0,
+          364,
+          721,
+          1083,
+          1448
+        ],
+        "y": [
+          0,
+          342,
+          691,
+          1086
+        ]
+      }
+    },
+    {
+      "id": "D",
+      "name": "黃銅古典星象館",
+      "english": "Brass Planetarium",
+      "image": "D.png",
+      "description": "Brass Planetarium: dark midnight-blue lacquer, aged brushed brass, deep walnut, cream vellum, precise armillary-inspired arcs and tasteful mechanical joints. Scholarly retro-futurist observatory with slightly industrial but graceful furniture, readable clean silhouettes and muted materials. No overdecorated steampunk gears. Character: a compact brass-and-ink automaton researcher, rounded head, subtle binocular eyes, articulated arms and legs, small cloth vest; warm and thoughtful instead of aggressive robot.",
+      "columns": 4,
+      "rows": 3,
+      "sheet": {
+        "width": 1448,
+        "height": 1086,
+        "x": [
+          0,
+          364,
+          724,
+          1085,
+          1448
+        ],
+        "y": [
+          0,
+          355,
+          703,
+          1086
+        ]
+      }
+    },
+    {
+      "id": "E",
+      "name": "霧玻璃軌道圖書館",
+      "english": "Orbital Glass Library",
+      "image": "E.png",
+      "description": "Orbital Modular Library: near-future industrial product design, engineered matte white enamel shells and charcoal frames, restrained cyan inset strips, small smoked-glass panels, VERY different silhouettes from fantasy furniture. Minimal asymmetrical architecture, horizontal cantilevered surfaces, tubular skeletal branching, rounded rectangular modules, ergonomic task chairs. No decorative arches, no heraldry, no star medallions, no banners, no gold trim, no wood grain, no pointed leaf ornaments, no classical carving. Workstation and archive forms are plausible compact space-station equipment. Character: a small friendly rounded pearlescent robot archivist, smoked-glass face panel and two simple eyes, short clearly separated articulated limbs, compact body rather than a humanoid knight. Restrained star light effects only; all objects are physical opaque constructions.",
+      "columns": 4,
+      "rows": 3,
+      "sheet": {
+        "width": 1448,
+        "height": 1086,
+        "x": [
+          0,
+          362,
+          722,
+          1086,
+          1448
+        ],
+        "y": [
+          0,
+          361,
+          723,
+          1086
+        ]
+      }
+    },
+    {
+      "id": "F",
+      "name": "紙雕星圖工房",
+      "english": "Papercraft Celestial Workshop",
+      "image": "F.png",
+      "description": "Papercraft Celestial Workshop: layered folded paper, warm ivory, dusty teal, terracotta and slate, crisp chamfered planes, intentional cut-paper edge construction with soft miniature shadows. Playful sophisticated tactile diorama that can translate to low-poly meshes, not a flat 2D illustration. Branches and constellations appear as folded structural forms. Character: a friendly folded-paper fox archivist with a compact body, readable ears, short articulated arms and two separate feet, tiny teal scarf; sturdy sculptural silhouette suitable for a rig.",
+      "columns": 4,
+      "rows": 3,
+      "sheet": {
+        "width": 1448,
+        "height": 1086,
+        "x": [
+          0,
+          362,
+          722,
+          1084,
+          1448
+        ],
+        "y": [
+          0,
+          362,
+          723,
+          1086
+        ]
+      }
+    }
+  ],
+  "groups": [
+    {
+      "id": "01",
+      "name": "場域與星空",
+      "english": "Forum & backdrop",
+      "description": "先決定整體空間、材質和視線，再選家具。",
+      "enDescription": "Choose the space, materials and sight lines before furniture.",
+      "instances": 1,
+      "parts": [
+        "步行平台",
+        "低牆與拱架",
+        "星空背景",
+        "通行路徑"
+      ],
+      "kind": "environment",
+      "proposed_triangles": "8k–18k",
+      "constraints": "中央保留通道；裝飾星空與真實資料圖層分離。",
+      "row": 0,
+      "column": 0
+    },
+    {
+      "id": "02",
+      "name": "知識樹桌",
+      "english": "Knowledge-tree desk",
+      "description": "樹幹與桌面是一體造型；星光集中在枝端。",
+      "enDescription": "Integrated trunk and usable desktop; starlight stays at branch tips.",
+      "instances": 8,
+      "parts": [
+        "樹幹與支架",
+        "書寫桌面",
+        "樹冠與葉片",
+        "枝端星燈"
+      ],
+      "kind": "static",
+      "proposed_triangles": "2k–4k",
+      "constraints": "手部操作面、座位與行走碰撞須分開設定。",
+      "row": 0,
+      "column": 1
+    },
+    {
+      "id": "03",
+      "name": "研究座椅",
+      "english": "Research chair",
+      "description": "獨立選椅子，之後會統一桌椅的尺度與材質。",
+      "enDescription": "Choose the chair independently; unify scale and materials with its desk later.",
+      "instances": 8,
+      "parts": [
+        "座面與椅背",
+        "扶手與椅腳"
+      ],
+      "kind": "static",
+      "proposed_triangles": "0.8k–2k",
+      "constraints": "座面高度配合角色骨架；不用王座比例。",
+      "row": 0,
+      "column": 2
+    },
+    {
+      "id": "04",
+      "name": "新聞書庫",
+      "english": "News archive",
+      "description": "書本上方的空間留給實際新聞 graph。",
+      "enDescription": "The space above the books is reserved for the actual news graph.",
+      "instances": 1,
+      "parts": [
+        "書庫底座",
+        "新聞書本組",
+        "新聞圖譜掛點"
+      ],
+      "kind": "static+runtime",
+      "proposed_triangles": "2k–5k",
+      "constraints": "外觀只負責容器；節點、關聯與數字由真實資料生成。",
+      "row": 0,
+      "column": 3
+    },
+    {
+      "id": "05",
+      "name": "Wiki 觀點書庫",
+      "english": "Wiki archive",
+      "description": "分枝書架與新聞書庫分開，保留真實觀點關係。",
+      "enDescription": "A branching archive distinct from News, preserving actual opinion relationships.",
+      "instances": 1,
+      "parts": [
+        "分枝書架",
+        "觀點書本組",
+        "Wiki 圖譜掛點"
+      ],
+      "kind": "static+runtime",
+      "proposed_triangles": "3k–6k",
+      "constraints": "版本、節點與來源連結沿用現有 API。",
+      "row": 1,
+      "column": 0
+    },
+    {
+      "id": "06",
+      "name": "手寫主題白板",
+      "english": "Handwritten topic board",
+      "description": "挑選框架與比例；文字仍由你輸入並可編輯。",
+      "enDescription": "Choose the frame and proportions; your text remains editable.",
+      "instances": 1,
+      "parts": [
+        "白板框架",
+        "可書寫平面",
+        "筆槽與筆"
+      ],
+      "kind": "static+DOM",
+      "proposed_triangles": "0.8k–2k",
+      "constraints": "可編輯文字不用烘焙進貼圖；保留鍵盤與語言切換。",
+      "row": 1,
+      "column": 1
+    },
+    {
+      "id": "07",
+      "name": "同儕討論角",
+      "english": "Peer-discussion nook",
+      "description": "兩位角色能面向彼此交談，也保留進出空間。",
+      "enDescription": "Two agents face one another with clear room to approach and leave.",
+      "instances": 2,
+      "parts": [
+        "討論桌",
+        "討論矮凳"
+      ],
+      "kind": "static",
+      "proposed_triangles": "1.5k–3k",
+      "constraints": "互動停靠點位於桌外；移動時維持同一個角色實體。",
+      "row": 1,
+      "column": 2
+    },
+    {
+      "id": "08",
+      "name": "評核工作席",
+      "english": "Reviewer workstation",
+      "description": "與研究席同尺度，呈現查閱與評核的工作感。",
+      "enDescription": "Human-scale reading and review, in the same visual world as the research seats.",
+      "instances": 3,
+      "parts": [
+        "評核桌",
+        "評核椅"
+      ],
+      "kind": "static",
+      "proposed_triangles": "2k–4k",
+      "constraints": "實際數量依一至三位評核員；空席保持可辨識。",
+      "row": 1,
+      "column": 3
+    },
+    {
+      "id": "09",
+      "name": "星光燈具",
+      "english": "Starlight fixture",
+      "description": "光源造型可以混選，亮度會配合整體場景收斂。",
+      "enDescription": "Choose the fixture; its light intensity will be balanced across the scene.",
+      "instances": 6,
+      "parts": [
+        "燈具結構",
+        "發光星體"
+      ],
+      "kind": "static+FX",
+      "proposed_triangles": "0.5k–1.5k",
+      "constraints": "採發光材質與少量共用燈光；避免每件家具配置陰影燈。",
+      "row": 2,
+      "column": 0
+    },
+    {
+      "id": "10",
+      "name": "角色本體",
+      "english": "Agent body",
+      "description": "先選輪廓與物種，再展開五種職務的服裝與骨架。",
+      "enDescription": "Choose the silhouette and species before five role variants and rigging.",
+      "instances": 11,
+      "parts": [
+        "角色本體",
+        "立論員造型",
+        "規劃員造型",
+        "質疑員造型",
+        "總答辯員造型",
+        "評核員造型",
+        "共用骨架"
+      ],
+      "kind": "skinned",
+      "proposed_triangles": "4k–8k",
+      "constraints": "每個角色獨立骨架、共用幾何與貼圖；五職務是後續衍生件。",
+      "row": 2,
+      "column": 1
+    },
+    {
+      "id": "11",
+      "name": "職務道具",
+      "english": "Role-prop kit",
+      "description": "書、筆記、放大鏡與標籤可依職務分配。",
+      "enDescription": "Assign books, notes, a magnifier and citation tabs to roles.",
+      "instances": 1,
+      "parts": [
+        "來源書",
+        "開頁筆記",
+        "放大鏡",
+        "手寫筆",
+        "引用標籤"
+      ],
+      "kind": "attachable",
+      "proposed_triangles": "0.2k–0.8k",
+      "constraints": "道具需要手部掛點；書中文字與真實引文分開。",
+      "row": 2,
+      "column": 2
+    },
+    {
+      "id": "12",
+      "name": "拖曳與移動特效",
+      "english": "Interaction effects",
+      "description": "選擇光圈、短拖尾與星點的語氣。",
+      "enDescription": "Choose the character of selection rings, short trails and starlight.",
+      "instances": 1,
+      "parts": [
+        "選取與落點光圈",
+        "短拖曳帶",
+        "星點粒子",
+        "步伐接地提示"
+      ],
+      "kind": "procedural",
+      "proposed_triangles": "not mesh",
+      "constraints": "特效不代表資料關聯；減少動態偏好下使用靜態回饋。",
+      "row": 2,
+      "column": 3
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "generator": "built-in image_gen",
+  "stage": "concept references, not GLB models",
+  "images": [
+    {
+      "style": "A",
+      "source_filename": "exec-3126712b-7952-4ece-ace2-c178c55396c0.png",
+      "file": "../../dist/arena-assets/A.png",
+      "sha256": "cbecfbf38482def39a05ff1f6958deb47d039ebc0f1849b3f83ff09967cba9fa",
+      "width": 1448,
+      "height": 1086,
+      "bytes": 2174435
+    },
+    {
+      "style": "B",
+      "source_filename": "exec-8eca5f0f-d475-4409-a1f8-34d47f0ebbd8.png",
+      "file": "../../dist/arena-assets/B.png",
+      "sha256": "bb3160b829c182458405cfd8dfcb295ccd82528cd05acca4a4ce9d952945e2b9",
+      "width": 1448,
+      "height": 1086,
+      "bytes": 2208193
+    },
+    {
+      "style": "C",
+      "source_filename": "exec-401fa663-897a-4356-ad64-d000a378623c.png",
+      "file": "../../dist/arena-assets/C.png",
+      "sha256": "217057db1c512527b1634e687df719e0078eda61cec8b771ab70b6bc778a7c0d",
+      "width": 1448,
+      "height": 1086,
+      "bytes": 2157307
+    },
+    {
+      "style": "D",
+      "source_filename": "exec-e48897c5-675d-4fcb-b970-42c9fc953310.png",
+      "file": "../../dist/arena-assets/D.png",
+      "sha256": "dd59e9ecf2cc91579581adb192f9c8f7789650fd48894cb63c68c3147af7b3a7",
+      "width": 1448,
+      "height": 1086,
+      "bytes": 2283073
+    },
+    {
+      "style": "E",
+      "source_filename": "exec-58a5104f-80c3-4999-a861-9dc8a411a45f.png",
+      "file": "../../dist/arena-assets/E.png",
+      "sha256": "dec20f7e7e3e00870dc30dc7c1df05a2cc3ecec3aee3b5377df90e23613b601f",
+      "width": 1448,
+      "height": 1086,
+      "bytes": 1989829
+    },
+    {
+      "style": "F",
+      "source_filename": "exec-6f754122-1bf7-48df-a134-eb77a8f18fa9.png",
+      "file": "../../dist/arena-assets/F.png",
+      "sha256": "269c7736f228ddde29005b71c5a82e50b3165c3acad49825ff652dab395b667b",
+      "width": 1448,
+      "height": 1086,
+      "bytes": 2301750
+    }
+  ]
+}

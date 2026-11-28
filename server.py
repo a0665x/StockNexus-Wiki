@@ -201,6 +201,14 @@ class Handler(BaseHTTPRequestHandler):
                       '/arena-i18n.js':('dist/arena-i18n.js','text/javascript; charset=utf-8'),
                       '/arena-handwriting.woff2':('dist/arena-handwriting.woff2','font/woff2'),
                       '/arena.js':('dist/arena.js','text/javascript; charset=utf-8')})
+        files['/arena/assets'] = ('dist/arena-assets/index.html', 'text/html; charset=utf-8')
+        files['/arena/assets/'] = files['/arena/assets']
+        for asset, mime in (('gallery.js','text/javascript; charset=utf-8'),
+                            ('gallery.css','text/css; charset=utf-8'),
+                            ('catalog.json','application/json; charset=utf-8'),
+                            ('inventory.csv','text/csv; charset=utf-8'),
+                            *((letter+'.png','image/png') for letter in 'ABCDEF')):
+            files['/arena/assets/'+asset] = ('dist/arena-assets/'+asset, mime)
         for character in ('scout','planner','challenger','lead','judge'):
             asset='arena-characters/'+character+'.png'
             files['/'+asset]=('dist/'+asset,'image/png')

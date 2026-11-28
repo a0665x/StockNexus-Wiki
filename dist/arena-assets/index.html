@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>銀河議庭資產選樣 · StockNexus</title>
+  <link rel="stylesheet" href="/arena/assets/gallery.css">
+  <script defer src="/arena/assets/gallery.js"></script>
+</head>
+<body>
+  <header>
+    <a href="/arena" data-copy="back">回到議庭</a>
+    <label for="language" data-copy="language">語言</label>
+    <select id="language"><option value="zh-Hant">繁體中文</option><option value="en">English</option></select>
+  </header>
+  <main>
+    <h1 data-copy="title">銀河議庭資產選樣</h1>
+    <p class="intro" data-copy="intro">12 組主資產、6 種風格。逐項混選，再依你的清單製作 3D 模型。</p>
+    <p class="context" data-copy="concept">這些是概念圖。白板文字與新聞、Wiki 的真實 graph 會在實際場景中另外呈現。</p>
+    <p id="loadStatus" role="status">正在載入資產目錄…</p>
+    <div id="workspace" hidden>
+      <div class="catalog-layout">
+        <aside>
+          <h2 data-copy="directory">資產目錄</h2>
+          <a class="skip" href="#assetTitle" data-copy="skip">跳到風格選擇</a>
+          <label class="mobile-picker" for="assetPicker" data-copy="element">目前資產</label>
+          <select class="mobile-picker" id="assetPicker"></select>
+          <ol id="assetList" role="list"></ol>
+          <p id="progress" role="status"></p>
+          <a href="#selection" data-copy="viewSelection">查看我的清單</a>
+        </aside>
+        <section class="comparison">
+          <form id="choicesForm">
+            <fieldset>
+              <legend id="assetTitle" tabindex="-1"></legend>
+              <p id="assetDescription"></p>
+              <p class="quiet" data-copy="chooseHint">點圖選取這件資產；每個選項都可以開啟完整資產表。</p>
+              <div id="styleChoices"></div>
+            </fieldset>
+          </form>
+          <div class="actions">
+            <button id="clearOne" type="button" data-copy="clearOne">此項先不選</button>
+            <button id="undo" type="button" disabled data-copy="undo">復原上次變更</button>
+            <button id="next" type="button" data-copy="next">下一件資產</button>
+          </div>
+        </section>
+      </div>
+      <section id="selection">
+        <h2 data-copy="selection">我的資產清單</h2>
+        <p data-copy="savedHint">選擇會暫存在此瀏覽器。完成後複製清單回覆我，也可以只指定幾件。</p>
+        <div class="apply-row">
+          <label for="wholeStyle" data-copy="wholeStyle">以整套風格為起點</label>
+          <select id="wholeStyle"></select>
+          <button id="applyWhole" type="button" data-copy="apply">套用整套</button>
+        </div>
+        <label for="notes" data-copy="notes">補充想法</label>
+        <textarea id="notes" maxlength="4000" rows="3" placeholder="例如：樹桌選 B02，但希望星光更少；角色選 C10。"></textarea>
+        <label for="selectionText" data-copy="textList">可複製的清單</label>
+        <textarea id="selectionText" rows="8" readonly spellcheck="false"></textarea>
+        <div class="actions">
+          <button id="copy" type="button" data-copy="copy">複製清單</button>
+          <button id="download" type="button" data-copy="download">下載選擇 JSON</button>
+          <a href="/arena/assets/inventory.csv" download data-copy="inventory">下載完整資產表 CSV</a>
+        </div>
+        <p id="actionStatus" role="status"></p>
+      </section>
+    </div>
+  </main>
+  <footer><p data-copy="footer">參考 CLI_Pixelverse 的概念選樣、獨立模型與骨架流程。此頁只記錄選擇；既有議庭與討論資料保持原狀。</p></footer>
+</body>
+</html>

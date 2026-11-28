@@ -1,3 +1,9 @@
+# Arena asset-selection acceptance — November 28, 2026
+
+The user's latest request is to choose individual assets before further 3D production. `tests/arena_assets.cjs` passed four Chromium acceptance groups against isolated real HTTP serving: 12 groups / six generated sheets / 41 inventory parts with no default choices; independent selection and native keyboard operation; whole-style apply, undo, clearing and reload persistence; shared language with unchanged notes; partial JSON export and manual clipboard fallback; mobile layout with zero uncaught errors, API reads or writes. Command: `NODE_PATH=/tmp/arena-browser-tools/node_modules node tests/arena_assets.cjs`.
+
+The first desktop/mobile inspection found C/D characters clipped by uneven generated-sheet row heights. The gallery now uses measured cell bounds, preserving the original PNGs and whole silhouettes. The confirmation browser run passed all four groups. `PYTHONPATH=.:tests python3 -m unittest test_server -q` passed 37 affected server tests. This verifies selection and static serving, not future GLB topology, animation or hardware FPS. [Assets, prompts and reference evidence](../design/arena-assets-v1/README.md).
+
 # Galaxy forum follow-up acceptance
 
 November 28, 2026 (Asia/Taipei), branch `llm_debate_arena`, after `311ef9f`. This supersedes the first Arena handoff below. Source changes, fixture checks and actual model evidence are separate.

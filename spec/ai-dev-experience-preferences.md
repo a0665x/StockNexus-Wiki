@@ -1,5 +1,9 @@
 # AI 開發協作與互動驗證偏好
 
+## Asset selection before further 3D production — November 28, 2026 (active)
+
+Scope: this project's Arena. The user rejected the current 3D style and explicitly requested complete per-element assets in several styles, with their own selection before advanced 3D production. Consult the local CLI_Pixelverse approach: distinguish concept sheets, editable models, runtime GLB and rigged motion; allow mixing assets by stable IDs. Do not infer acceptance of the current galaxy furniture from earlier functional tests. Verify the asset-selection/export journey and preserve the actual research graph and whiteboard behavior. [Asset catalog, reference evidence and next-stage contract](../design/arena-assets-v1/README.md).
+
 ## Connected Arena journey and galaxy direction — November 28 follow-up (active)
 
 Scope: this project's Arena; confirmed by the user's direct correction. Keep workbench language and selected stock aligned across Arena, News and Wiki, preload actual background data, make source books open useful real content, explain runtime authentication visibly, and show a stock-specific research question. The requested visual direction is a galaxy forum with knowledge-tree furniture and a handwritten editable whiteboard, superseding the literal cutaway courtroom. Verify the full workbench path and real model execution when explicitly authorized; do not treat standalone iframe fixtures as proof of integrated usability. [Behavior, actual failures and remaining limits](DEBATE_ARENA.md#7-galaxy-forum-and-connected-research--november-28-follow-up).

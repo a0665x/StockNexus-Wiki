@@ -115,6 +115,8 @@ Modern Web Guidance was installed from the official GoogleChrome repository into
 
 ## 7. Galaxy forum and connected research — November 28 follow-up
 
+Visual acceptance update: the user subsequently rejected this scene's appearance and requested per-element asset selection before advanced 3D production. The behavior contract below remains; the current furniture is not an approved visual direction. See [six-style asset catalog and CLI_Pixelverse evidence](../design/arena-assets-v1/README.md).
+
 The user's correction requires one research journey across Arena, News and LLM Wiki. A standalone court screenshot or a fixture-only hearing cannot establish that integration. The new scene is a graphite observatory with eleven modeled knowledge-tree desks/chairs, restrained star lights, existing character art and actual evidence constellations. Three.js uses WebGL; these are complementary layers, not competing rendering options. Tree branches are decorative furniture. Only the two archive graphs represent data relationships.
 
 ### Stock, language and evidence

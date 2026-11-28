@@ -1,0 +1,42 @@
+﻿group,element,part_id,part,variants,max_scene_instances,build_kind,proposed_group_triangles,constraint,status
+01,場域與星空,01-01,步行平台,A01 / B01 / C01 / D01 / E01 / F01,1,environment,8k–18k,中央保留通道；裝飾星空與真實資料圖層分離。,concept only; detail after selection
+01,場域與星空,01-02,低牆與拱架,A01 / B01 / C01 / D01 / E01 / F01,1,environment,8k–18k,中央保留通道；裝飾星空與真實資料圖層分離。,concept only; detail after selection
+01,場域與星空,01-03,星空背景,A01 / B01 / C01 / D01 / E01 / F01,1,environment,8k–18k,中央保留通道；裝飾星空與真實資料圖層分離。,concept only; detail after selection
+01,場域與星空,01-04,通行路徑,A01 / B01 / C01 / D01 / E01 / F01,1,environment,8k–18k,中央保留通道；裝飾星空與真實資料圖層分離。,concept only; detail after selection
+02,知識樹桌,02-01,樹幹與支架,A02 / B02 / C02 / D02 / E02 / F02,8,static,2k–4k,手部操作面、座位與行走碰撞須分開設定。,concept only; detail after selection
+02,知識樹桌,02-02,書寫桌面,A02 / B02 / C02 / D02 / E02 / F02,8,static,2k–4k,手部操作面、座位與行走碰撞須分開設定。,concept only; detail after selection
+02,知識樹桌,02-03,樹冠與葉片,A02 / B02 / C02 / D02 / E02 / F02,8,static,2k–4k,手部操作面、座位與行走碰撞須分開設定。,concept only; detail after selection
+02,知識樹桌,02-04,枝端星燈,A02 / B02 / C02 / D02 / E02 / F02,8,static,2k–4k,手部操作面、座位與行走碰撞須分開設定。,concept only; detail after selection
+03,研究座椅,03-01,座面與椅背,A03 / B03 / C03 / D03 / E03 / F03,8,static,0.8k–2k,座面高度配合角色骨架；不用王座比例。,concept only; detail after selection
+03,研究座椅,03-02,扶手與椅腳,A03 / B03 / C03 / D03 / E03 / F03,8,static,0.8k–2k,座面高度配合角色骨架；不用王座比例。,concept only; detail after selection
+04,新聞書庫,04-01,書庫底座,A04 / B04 / C04 / D04 / E04 / F04,1,static+runtime,2k–5k,外觀只負責容器；節點、關聯與數字由真實資料生成。,concept only; detail after selection
+04,新聞書庫,04-02,新聞書本組,A04 / B04 / C04 / D04 / E04 / F04,1,static+runtime,2k–5k,外觀只負責容器；節點、關聯與數字由真實資料生成。,concept only; detail after selection
+04,新聞書庫,04-03,新聞圖譜掛點,A04 / B04 / C04 / D04 / E04 / F04,1,static+runtime,2k–5k,外觀只負責容器；節點、關聯與數字由真實資料生成。,concept only; detail after selection
+05,Wiki 觀點書庫,05-01,分枝書架,A05 / B05 / C05 / D05 / E05 / F05,1,static+runtime,3k–6k,版本、節點與來源連結沿用現有 API。,concept only; detail after selection
+05,Wiki 觀點書庫,05-02,觀點書本組,A05 / B05 / C05 / D05 / E05 / F05,1,static+runtime,3k–6k,版本、節點與來源連結沿用現有 API。,concept only; detail after selection
+05,Wiki 觀點書庫,05-03,Wiki 圖譜掛點,A05 / B05 / C05 / D05 / E05 / F05,1,static+runtime,3k–6k,版本、節點與來源連結沿用現有 API。,concept only; detail after selection
+06,手寫主題白板,06-01,白板框架,A06 / B06 / C06 / D06 / E06 / F06,1,static+DOM,0.8k–2k,可編輯文字不用烘焙進貼圖；保留鍵盤與語言切換。,concept only; detail after selection
+06,手寫主題白板,06-02,可書寫平面,A06 / B06 / C06 / D06 / E06 / F06,1,static+DOM,0.8k–2k,可編輯文字不用烘焙進貼圖；保留鍵盤與語言切換。,concept only; detail after selection
+06,手寫主題白板,06-03,筆槽與筆,A06 / B06 / C06 / D06 / E06 / F06,1,static+DOM,0.8k–2k,可編輯文字不用烘焙進貼圖；保留鍵盤與語言切換。,concept only; detail after selection
+07,同儕討論角,07-01,討論桌,A07 / B07 / C07 / D07 / E07 / F07,2,static,1.5k–3k,互動停靠點位於桌外；移動時維持同一個角色實體。,concept only; detail after selection
+07,同儕討論角,07-02,討論矮凳,A07 / B07 / C07 / D07 / E07 / F07,2,static,1.5k–3k,互動停靠點位於桌外；移動時維持同一個角色實體。,concept only; detail after selection
+08,評核工作席,08-01,評核桌,A08 / B08 / C08 / D08 / E08 / F08,3,static,2k–4k,實際數量依一至三位評核員；空席保持可辨識。,concept only; detail after selection
+08,評核工作席,08-02,評核椅,A08 / B08 / C08 / D08 / E08 / F08,3,static,2k–4k,實際數量依一至三位評核員；空席保持可辨識。,concept only; detail after selection
+09,星光燈具,09-01,燈具結構,A09 / B09 / C09 / D09 / E09 / F09,6,static+FX,0.5k–1.5k,採發光材質與少量共用燈光；避免每件家具配置陰影燈。,concept only; detail after selection
+09,星光燈具,09-02,發光星體,A09 / B09 / C09 / D09 / E09 / F09,6,static+FX,0.5k–1.5k,採發光材質與少量共用燈光；避免每件家具配置陰影燈。,concept only; detail after selection
+10,角色本體,10-01,角色本體,A10 / B10 / C10 / D10 / E10 / F10,11,skinned,4k–8k,每個角色獨立骨架、共用幾何與貼圖；五職務是後續衍生件。,concept only; detail after selection
+10,角色本體,10-02,立論員造型,A10 / B10 / C10 / D10 / E10 / F10,11,skinned,4k–8k,每個角色獨立骨架、共用幾何與貼圖；五職務是後續衍生件。,concept only; detail after selection
+10,角色本體,10-03,規劃員造型,A10 / B10 / C10 / D10 / E10 / F10,11,skinned,4k–8k,每個角色獨立骨架、共用幾何與貼圖；五職務是後續衍生件。,concept only; detail after selection
+10,角色本體,10-04,質疑員造型,A10 / B10 / C10 / D10 / E10 / F10,11,skinned,4k–8k,每個角色獨立骨架、共用幾何與貼圖；五職務是後續衍生件。,concept only; detail after selection
+10,角色本體,10-05,總答辯員造型,A10 / B10 / C10 / D10 / E10 / F10,11,skinned,4k–8k,每個角色獨立骨架、共用幾何與貼圖；五職務是後續衍生件。,concept only; detail after selection
+10,角色本體,10-06,評核員造型,A10 / B10 / C10 / D10 / E10 / F10,11,skinned,4k–8k,每個角色獨立骨架、共用幾何與貼圖；五職務是後續衍生件。,concept only; detail after selection
+10,角色本體,10-07,共用骨架,A10 / B10 / C10 / D10 / E10 / F10,11,skinned,4k–8k,每個角色獨立骨架、共用幾何與貼圖；五職務是後續衍生件。,concept only; detail after selection
+11,職務道具,11-01,來源書,A11 / B11 / C11 / D11 / E11 / F11,1,attachable,0.2k–0.8k,道具需要手部掛點；書中文字與真實引文分開。,concept only; detail after selection
+11,職務道具,11-02,開頁筆記,A11 / B11 / C11 / D11 / E11 / F11,1,attachable,0.2k–0.8k,道具需要手部掛點；書中文字與真實引文分開。,concept only; detail after selection
+11,職務道具,11-03,放大鏡,A11 / B11 / C11 / D11 / E11 / F11,1,attachable,0.2k–0.8k,道具需要手部掛點；書中文字與真實引文分開。,concept only; detail after selection
+11,職務道具,11-04,手寫筆,A11 / B11 / C11 / D11 / E11 / F11,1,attachable,0.2k–0.8k,道具需要手部掛點；書中文字與真實引文分開。,concept only; detail after selection
+11,職務道具,11-05,引用標籤,A11 / B11 / C11 / D11 / E11 / F11,1,attachable,0.2k–0.8k,道具需要手部掛點；書中文字與真實引文分開。,concept only; detail after selection
+12,拖曳與移動特效,12-01,選取與落點光圈,A12 / B12 / C12 / D12 / E12 / F12,1,procedural,not mesh,特效不代表資料關聯；減少動態偏好下使用靜態回饋。,concept only; detail after selection
+12,拖曳與移動特效,12-02,短拖曳帶,A12 / B12 / C12 / D12 / E12 / F12,1,procedural,not mesh,特效不代表資料關聯；減少動態偏好下使用靜態回饋。,concept only; detail after selection
+12,拖曳與移動特效,12-03,星點粒子,A12 / B12 / C12 / D12 / E12 / F12,1,procedural,not mesh,特效不代表資料關聯；減少動態偏好下使用靜態回饋。,concept only; detail after selection
+12,拖曳與移動特效,12-04,步伐接地提示,A12 / B12 / C12 / D12 / E12 / F12,1,procedural,not mesh,特效不代表資料關聯；減少動態偏好下使用靜態回饋。,concept only; detail after selection
