@@ -12,7 +12,7 @@
 <aside class="library" id="library"><header><h2>代理人席庫</h2><label>研究標的<select id="instrument"><option value="">無指定標的</option></select></label><p>拖曳角色到席位，或依序點選角色與空席。拖回這裡可離席。</p><button id="openConnections" type="button">模型連線</button><p id="connectionSummary"></p></header>
 <div id="palette" class="palette"></div><section id="savedSection" hidden><h3>我的代理人</h3><div id="saved" class="palette"></div></section></aside>
 <div class="middle"><section class="court-wrap" aria-label="法庭配置">
-<header class="court-head"><h1>銀河議庭</h1><span id="count"></span></header><div class="scene-toolbar"><p id="sceneStatus" class="scene-status">法庭配置</p><button id="pauseScene" type="button" hidden>暫停角色動作</button></div>
+<header class="court-head"><h1>銀河議庭</h1><span id="count"></span></header><div class="scene-toolbar"><p id="sceneStatus" class="scene-status">法庭配置</p><a href="/arena/characters" target="_blank" rel="noopener">角色動畫 ↗</a><button id="pauseScene" type="button" hidden>暫停角色動作</button></div>
 <div class="stage-strip" id="phaseTrack" aria-label="辯論階段"></div>
 <div class="court">
 <div class="jury"><h3>評審席</h3><div id="jury"></div></div>
@@ -41,6 +41,7 @@
 <dialog id="soul" aria-labelledby="soulTitle"><form id="binding">
 <header><div><p id="sideName" class="kicker"></p><h2 id="soulTitle">配置代理人</h2></div><button id="dismiss" type="button" aria-label="關閉">×</button></header>
 <div class="identity"><span id="portrait"></span><p id="duty"></p></div>
+<label>角色外觀<select id="appearance"></select></label>
 <label>代理人名稱<input id="agentName" required maxlength="60"></label>
 <div class="fields"><label>執行環境<select id="runtime"></select></label><label>模型<input id="model" required maxlength="128" list="models"><datalist id="models"></datalist></label></div>
 <div class="connection"><p id="connection"></p><p id="authHint"></p><a id="authLink" target="_blank" rel="noopener noreferrer">登入說明 ↗</a><button id="refresh" type="button">重新檢查連線</button></div>

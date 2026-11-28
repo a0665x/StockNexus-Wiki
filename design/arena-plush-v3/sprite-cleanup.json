@@ -1,0 +1,36 @@
+{
+  "mode": "built-in image_gen",
+  "prompt": "Use case: background-extraction. Edit target: the supplied complete 4-column by 8-row sprite atlas. Remove ALL the pale white / gray / pink / cyan backdrop and haze, leaving ONLY the 32 plush characters and their clothing/books. Output genuine transparent RGBA: all empty gaps and canvas margins exactly alpha=0, character interiors opaque alpha=255, only a very thin 1-2 pixel antialiased fur edge may be partially transparent. NO checkerboard, no white rectangle, no shadow, no colored aura. Preserve every character pixel, pose, face, clothing, tiny feet, exact 4x8 arrangement, row order and size. Do not redraw or redesign any character, do not change spacing or number of frames. This is production cutout cleanup, not a new animation. Keep the canvas aspect ratio 1:2. Ensure all 32 full silhouettes remain inside their cells.",
+  "entries": [
+    {
+      "id": "round",
+      "source": "/home/a0665x/.codex/generated_images/01a22088-229f-72c2-82c7-806475ee05a0/exec-f7e72c0a-ec7c-4302-8854-f5ba5761f5ac.png",
+      "clean": "/home/a0665x/.codex/generated_images/01a22088-229f-72c2-82c7-806475ee05a0/exec-99214920-a5c6-4365-8bdc-3e337efbedb4.png"
+    },
+    {
+      "id": "egg",
+      "source": "/home/a0665x/.codex/generated_images/01a22088-229f-72c2-82c7-806475ee05a0/exec-4a6127a0-3ec5-445c-a7b4-bdcb15d08eef.png",
+      "clean": "/home/a0665x/.codex/generated_images/01a22088-229f-72c2-82c7-806475ee05a0/exec-b52d5617-a8e6-49b9-8985-a8314bae3b6f.png"
+    },
+    {
+      "id": "triangle",
+      "source": "/home/a0665x/.codex/generated_images/01a22088-229f-72c2-82c7-806475ee05a0/exec-443ccbaa-32bb-4cec-89a2-b9479a32cef2.png",
+      "clean": "/home/a0665x/.codex/generated_images/01a22088-229f-72c2-82c7-806475ee05a0/exec-ca5b7505-04dd-4e6d-ae10-3b34785d5510.png"
+    },
+    {
+      "id": "pillow",
+      "source": "/home/a0665x/.codex/generated_images/01a22088-229f-72c2-82c7-806475ee05a0/exec-2c471089-67d9-4147-b138-556e14d137e7.png",
+      "clean": "/home/a0665x/.codex/generated_images/01a22088-229f-72c2-82c7-806475ee05a0/exec-28a85f28-ee16-4dae-a62c-1375fbab2866.png"
+    },
+    {
+      "id": "cloud",
+      "source": "/home/a0665x/.codex/generated_images/01a22088-229f-72c2-82c7-806475ee05a0/exec-6e94512d-bfd6-45b5-b63c-7fce30c92763.png",
+      "clean": "/home/a0665x/.codex/generated_images/01a22088-229f-72c2-82c7-806475ee05a0/exec-3ffd1e29-366b-4fee-8d72-99dc23b56b42.png"
+    },
+    {
+      "id": "pear",
+      "source": "/home/a0665x/.codex/generated_images/01a22088-229f-72c2-82c7-806475ee05a0/exec-ea3d9b78-77b6-4f2f-a8c6-b8cca7da3cff.png",
+      "clean": "/home/a0665x/.codex/generated_images/01a22088-229f-72c2-82c7-806475ee05a0/exec-68e9ead6-eb52-427e-8385-889838435615.png"
+    }
+  ]
+}

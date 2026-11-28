@@ -26,8 +26,14 @@ test('Given the same sealed graph, layout is deterministic, three dimensional an
 test('Given a corner inside this frame, remaining distance continues along the next aisle without speeding up',()=>{
  const path=[{x:.05,z:0},{x:.05,z:1}];
  const after=motion.follow({x:0,z:0},path,.05);
- assert.ok(Math.abs(after.x-.05)<1e-9);assert.ok(Math.abs(after.z-.08)<1e-9);assert.equal(path.length,1);
+ assert.ok(Math.abs(after.x-.05)<1e-9);assert.ok(Math.abs(after.z-.03)<1e-9);assert.equal(path.length,1);
  assert.deepEqual(motion.follow(after,[],5),after);
+});
+test('A conversation stops beside the recipient, with a navigable route and no overlapping seat',()=>{
+ for(const [id,home] of Object.entries(motion.homes)){
+  const goal=motion.meetingPoint(id);assert.ok(goal);assert.ok(motion.walkable(goal));assert.ok(Math.hypot(goal.x-home.x,goal.z-home.z)>=1.5);
+  for(const start of Object.values(motion.homes))assert.ok(motion.route(start,goal).length);
+ }
 });
 test('Every seat completes archive visits and returns through safe bounded simulation steps',()=>{
  for(const home of Object.values(motion.homes))for(const archive of Object.values(motion.destinations)){

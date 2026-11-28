@@ -93,12 +93,12 @@
     const button=el('button'), label=el('span');
     button.className='avatar-card';button.type='button';button.dataset.avatar=profile.avatar;
     button.setAttribute('aria-pressed',String(selected?.avatar===profile.avatar && selected?.name===profile.name));
-    label.append(profile.name?rawEl('strong',caption):el('strong',caption),el('small',detail));button.append(portrait(profile.avatar),label);
+    label.append(profile.name?rawEl('strong',caption):el('strong',caption),el('small',detail));button.append(portrait(profile.avatar,profile.appearance),label);
     button.onclick=()=>{selected=profile;drawPalette();$('notice').textContent='已選 '+caption+'，請點選空席。';};
     drag(button,profile);return button;
   }
   function drawPalette() {
-    $('palette').replaceChildren(...Object.entries(roles).map(([avatar,[name]],i)=>card({avatar},name,['立論與蒐證','驗證與反駁','盤點與深化','統整與答辯','逐項裁決'][i])));
+    $('palette').replaceChildren(...Object.entries(roles).map(([avatar,[name]],i)=>card({avatar,appearance:window.ArenaModels.appearance(avatar)},name,['立論與蒐證','驗證與反駁','盤點與深化','統整與答辯','逐項裁決'][i])));
     $('savedSection').hidden=!profiles.length;
     $('saved').replaceChildren(...profiles.map(p=>card(p,p.name,p.runtime+' · '+p.model)));
   }
@@ -108,10 +108,11 @@
       const p=(observed?.seats||draft.seats)[seat], button=el('button'),label=el('span'),role=roleOf(seat);
       button.type='button';button.className='seat';button.dataset.seat=seat;
       button.dataset.avatar=p?.avatar||role;button.dataset.occupied=String(!!p);
+      button.dataset.appearance=window.ArenaModels.appearance(p?.avatar||role,p?.appearance,seat);
       button.setAttribute('aria-label',seatName(seat)+' · '+(p?.name||'空席'));
       label.append(p?rawEl('strong',p.name):el('strong',role==='judge'?seatName(seat):roles[role][0]),
         el('small',p?roles[role][0]+' · '+p.model:'空席'));
-      const icon=p?portrait(p.avatar):el('span','＋');icon.classList.add(p?'occupant':'vacant');const action=el('small');action.className='action-state';label.append(action);button.append(icon,label);
+      const icon=p?portrait(p.avatar,button.dataset.appearance):el('span','＋');icon.classList.add(p?'occupant':'vacant');const action=el('small');action.className='action-state';label.append(action);button.append(icon,label);
       button.onclick=()=>openSeat(seat,p||selected||{avatar:role});
       button.disabled=!!observed;
       if(p&&!observed)drag(button,{...p,from:seat});
@@ -138,7 +139,10 @@
   function openSeat(seat,p) {
     editing={seat,from:p.from,avatar:p.avatar};
     $('sideName').textContent=sides[seat.split('-')[0]];
-    $('soulTitle').textContent='配置'+roles[roleOf(seat)][0];$('portrait').replaceChildren(portrait(p.avatar));
+    $('soulTitle').textContent='配置'+roles[roleOf(seat)][0];
+    $('appearance').replaceChildren(...Object.entries(window.ArenaModels.forms).map(([id,label])=>option(id,label)));
+    $('appearance').value=window.ArenaModels.appearance(p.avatar,p.appearance,seat);
+    $('portrait').replaceChildren(portrait(p.avatar,$('appearance').value));
     $('duty').textContent=roles[roleOf(seat)][1];$('agentName').value=p.name||seatName(seat);
     $('runtime').replaceChildren(...adapters.map(a=>option(a.id,a.name)));
     $('runtime').value=p.runtime||'codex';adapterMenu();$('model').value=p.model||adapters.find(a=>a.id===$('runtime').value)?.models[0]||'';
@@ -273,13 +277,14 @@
   $('binding').onsubmit=e=>{
     e.preventDefault();
     const {seat,avatar,from}=editing;
-    const p={avatar,runtime:$('runtime').value,model:$('model').value.trim(),name:$('agentName').value.trim(),persona:$('persona').value.trim(),weight:roleOf(seat)==='judge'?Number($('weight').value):1};
+    const p={avatar,appearance:$('appearance').value,runtime:$('runtime').value,model:$('model').value.trim(),name:$('agentName').value.trim(),persona:$('persona').value.trim(),weight:roleOf(seat)==='judge'?Number($('weight').value):1};
     if(!p.name||!(/^[a-zA-Z0-9][a-zA-Z0-9_./:-]{0,127}$/).test(p.model)){ $('connection').textContent='請填寫代理人名稱及有效的模型 ID。';return;}
     if(from&&from!==seat)delete draft.seats[from];draft.seats[seat]=p;
     profiles=[p,...profiles.filter(other=>other.name!==p.name)].slice(0,32);write(prefix+'profiles',profiles);
     selected=null;markChanged();drawPalette();drawSeats();$('soul').close();const seated=document.querySelector('[data-seat="'+seat+'"]');seated.classList.add('just-seated');setTimeout(()=>seated.classList.remove('just-seated'),650);$('notice').textContent=p.name+' 已入席。';
   };
   $('dismiss').onclick=()=>$('soul').close();
+  $('appearance').onchange=()=>$('portrait').replaceChildren(portrait(editing.avatar,$('appearance').value));
   $('remove').onclick=()=>{removeSeat(editing.seat);$('soul').close();};
   $('runtime').onchange=()=>{adapterMenu();$('model').value=adapters.find(a=>a.id===$('runtime').value)?.models[0]||'';};
   $('refresh').onclick=checkAdapters;
@@ -296,7 +301,7 @@
   $('fillSeats').onclick=()=>{
     const runtime=$('setupRuntime').value,model=$('setupModel').value.trim();
     if(observed||!model||!able({runtime,model})){$('setupStatus').textContent='部分席位的執行環境或模型無法使用';return;}
-    for(const seat of slots.filter(s=>!s.startsWith('judge-')||s==='judge-1'))if(!draft.seats[seat])draft.seats[seat]={avatar:roleOf(seat),name:seatName(seat),runtime,model,weight:1};
+    for(const seat of slots.filter(s=>!s.startsWith('judge-')||s==='judge-1'))if(!draft.seats[seat])draft.seats[seat]={avatar:roleOf(seat),appearance:window.ArenaModels.appearance(roleOf(seat),null,seat),name:seatName(seat),runtime,model,weight:1};
     markChanged();drawSeats();$('connections').close();
   };
   $('syncRetry').onclick=()=>{if(parent!==window)parent.postMessage({arenaStock:stock,arenaRun:selectedRun||undefined,arenaRetry:true},location.origin);};

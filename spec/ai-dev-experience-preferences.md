@@ -1,6 +1,10 @@
 # AI 開發協作與互動驗證偏好
 
-## P-ARENA-PLUSH-01 — Soft plush character direction — November 28, 2026 (active)
+## P-ARENA-PLUSH-02 — Reference-locked clothed sprites — November 29, 2026 (active)
+
+Scope: Arena characters. Explicit user corrections accept P01/P02/P03 and all three upright P04 alternatives (pillow/cloud/pear), require expressive eyes **without buttons** and clothing, and select the six-character clothed image as the direct reference. The user rejected the procedural model's large feet and asked to generate movement slices from that image. Preserve tiny tucked feet, fur, gradients, eyes and each outfit; do not substitute a simplified mesh conversion. Use transparent directional animation frames in the D01 3D environment, clearly distinguishing sprites from volumetric models. Verify the actual displayed atlas, proportions, frame alignment, movement/drag behavior, language and persistence; test success alone is not aesthetic approval. [Chosen reference, actual previews and acceptance](../design/arena-plush-v3/README.md). Supersedes the button-eye interpretation and unselected material exploration below; D01 and real research behavior remain active.
+
+## P-ARENA-PLUSH-01 — Soft plush character direction — November 28, 2026 (superseded by P-ARENA-PLUSH-02)
 
 Scope: this project's Arena characters. The user explicitly rejected the implemented metal D10 robots as insufficiently cute and supplied a plush reference. Develop plump round, oval, curved-triangle and other soft silhouettes, pastel gradients, and opaque / translucent / transparent material options. The cloth is inspiration, not a requirement to copy the reference exactly. The concept interpretation uses one uninterrupted body, tiny limbs and readable button eyes; compare sheets before producing the chosen replacement model. D01 remains the selected environment. Verify distinct silhouettes and materially different transparency visually; passing motion/BDD checks is not aesthetic approval. [Concepts, provenance and next-stage checks](../design/arena-plush-v2/README.md). Supersedes the D10 character direction below, not the research behavior or D01 selection.
 

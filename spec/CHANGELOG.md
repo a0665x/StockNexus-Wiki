@@ -1,5 +1,11 @@
 # 變更與驗證 log
 
+## 2026-11-29 — Reference-generated clothed plush animation
+
+- Used the user's chosen six-character image directly to generate 192 transparent animation frames, preserving small feet, nonbutton eyes, gradients and outfits. Replaced the rejected mesh conversion with directional sprites in the existing D01 3D room. [Assets, prompts and actual preview](../design/arena-plush-v3/README.md).
+- Added saved per-seat appearance, bilingual motion preview/downloads, camera-relative four-direction walking, wider navigation clearance, speed easing, archive queues and drag/settle poses. Kept native controls, real graph books, stock/language synchronization and provider choice.
+- Verified 43 Python tests, 14 protocol tests, 4 DOM / 6 navigation scenarios and 18 Chromium acceptance groups. [Current verification](TESTING.md#plush-sprite-acceptance--november-29-2026). Deployment and read-only real-data verification are tracked separately in [CURRENT_STATE](CURRENT_STATE.md).
+
 ## 2026-11-28 — Plush character correction and material concepts
 
 - Recorded the user's rejection of metallic D10 characters while retaining the selected D01 environment. New direction: soft, varied body silhouettes with pastel gradients and opaque / translucent / transparent material options.

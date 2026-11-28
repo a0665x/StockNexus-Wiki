@@ -1,0 +1,7032 @@
+{
+  "version": 2,
+  "representation": "directional-sprite",
+  "reference": "design/arena-plush-v3/cast-concept.png",
+  "columns": 4,
+  "rows": 8,
+  "cell": 256,
+  "pivot": [
+    128,
+    232
+  ],
+  "rowNames": [
+    "Idle",
+    "WalkFront",
+    "WalkRight",
+    "WalkBack",
+    "WalkLeft",
+    "Read",
+    "Talk",
+    "Drag"
+  ],
+  "directions": [
+    "front",
+    "right",
+    "back",
+    "left"
+  ],
+  "forms": [
+    {
+      "id": "round",
+      "atlas": "plush-round-atlas.png",
+      "thumbnail": "plush-round.png",
+      "source": "design/arena-plush-v3/sprites/plush-round-source.png",
+      "sourceSize": [
+        887,
+        1774
+      ],
+      "sourceSha256": "5caed0cee4a59d430838f22e5a0242fb12a1111d01e040673382ef7d5a7b0eb0",
+      "atlasSha256": "81598be559e7b1c2b17da87a7f550ce9cfefcdb9118ffc511b89ce07fc8550ec",
+      "scale": 1.1231527093596059,
+      "frames": [
+        {
+          "action": "Idle",
+          "frame": 0,
+          "sourceCell": [
+            0,
+            0,
+            222,
+            222
+          ],
+          "crop": [
+            13,
+            36,
+            200,
+            171
+          ],
+          "center": 112.5,
+          "baseline": 203,
+          "height": 165,
+          "width": 194,
+          "rect": [
+            0,
+            0,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            16.25,
+            44.43,
+            224.63,
+            192.06
+          ]
+        },
+        {
+          "action": "Idle",
+          "frame": 1,
+          "sourceCell": [
+            222,
+            0,
+            222,
+            222
+          ],
+          "crop": [
+            234,
+            33,
+            202,
+            174
+          ],
+          "center": 334.5,
+          "baseline": 203,
+          "height": 168,
+          "width": 196,
+          "rect": [
+            256,
+            0,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            15.12,
+            41.06,
+            226.88,
+            195.43
+          ]
+        },
+        {
+          "action": "Idle",
+          "frame": 2,
+          "sourceCell": [
+            444,
+            0,
+            221,
+            222
+          ],
+          "crop": [
+            456,
+            35,
+            201,
+            172
+          ],
+          "center": 556,
+          "baseline": 203,
+          "height": 166,
+          "width": 195,
+          "rect": [
+            512,
+            0,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            15.68,
+            43.31,
+            225.75,
+            193.18
+          ]
+        },
+        {
+          "action": "Idle",
+          "frame": 3,
+          "sourceCell": [
+            665,
+            0,
+            222,
+            222
+          ],
+          "crop": [
+            680,
+            38,
+            198,
+            169
+          ],
+          "center": 778.5,
+          "baseline": 203,
+          "height": 163,
+          "width": 192,
+          "rect": [
+            768,
+            0,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            17.37,
+            46.68,
+            222.38,
+            189.81
+          ]
+        },
+        {
+          "action": "WalkFront",
+          "frame": 0,
+          "sourceCell": [
+            0,
+            222,
+            222,
+            222
+          ],
+          "crop": [
+            19,
+            250,
+            195,
+            175
+          ],
+          "center": 116,
+          "baseline": 421,
+          "height": 169,
+          "width": 189,
+          "rect": [
+            0,
+            256,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            19.05,
+            39.94,
+            219.01,
+            196.55
+          ]
+        },
+        {
+          "action": "WalkFront",
+          "frame": 1,
+          "sourceCell": [
+            222,
+            222,
+            222,
+            222
+          ],
+          "crop": [
+            235,
+            244,
+            200,
+            179
+          ],
+          "center": 334.5,
+          "baseline": 419,
+          "height": 173,
+          "width": 194,
+          "rect": [
+            256,
+            256,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            16.25,
+            35.45,
+            224.63,
+            201.04
+          ]
+        },
+        {
+          "action": "WalkFront",
+          "frame": 2,
+          "sourceCell": [
+            444,
+            222,
+            221,
+            222
+          ],
+          "crop": [
+            458,
+            245,
+            199,
+            181
+          ],
+          "center": 557,
+          "baseline": 422,
+          "height": 175,
+          "width": 193,
+          "rect": [
+            512,
+            256,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            16.81,
+            33.2,
+            223.51,
+            203.29
+          ]
+        },
+        {
+          "action": "WalkFront",
+          "frame": 3,
+          "sourceCell": [
+            665,
+            222,
+            222,
+            222
+          ],
+          "crop": [
+            681,
+            250,
+            197,
+            175
+          ],
+          "center": 779,
+          "baseline": 421,
+          "height": 169,
+          "width": 191,
+          "rect": [
+            768,
+            256,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            17.93,
+            39.94,
+            221.26,
+            196.55
+          ]
+        },
+        {
+          "action": "WalkRight",
+          "frame": 0,
+          "sourceCell": [
+            0,
+            444,
+            222,
+            221
+          ],
+          "crop": [
+            22,
+            465,
+            182,
+            188
+          ],
+          "center": 112.5,
+          "baseline": 649,
+          "height": 182,
+          "width": 176,
+          "rect": [
+            0,
+            512,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            26.35,
+            25.34,
+            204.41,
+            211.15
+          ]
+        },
+        {
+          "action": "WalkRight",
+          "frame": 1,
+          "sourceCell": [
+            222,
+            444,
+            222,
+            221
+          ],
+          "crop": [
+            245,
+            462,
+            180,
+            188
+          ],
+          "center": 334.5,
+          "baseline": 646,
+          "height": 182,
+          "width": 174,
+          "rect": [
+            256,
+            512,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            27.48,
+            25.34,
+            202.17,
+            211.15
+          ]
+        },
+        {
+          "action": "WalkRight",
+          "frame": 2,
+          "sourceCell": [
+            444,
+            444,
+            221,
+            221
+          ],
+          "crop": [
+            467,
+            463,
+            181,
+            187
+          ],
+          "center": 557,
+          "baseline": 646,
+          "height": 181,
+          "width": 175,
+          "rect": [
+            512,
+            512,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            26.92,
+            26.46,
+            203.29,
+            210.03
+          ]
+        },
+        {
+          "action": "WalkRight",
+          "frame": 3,
+          "sourceCell": [
+            665,
+            444,
+            222,
+            221
+          ],
+          "crop": [
+            690,
+            465,
+            180,
+            188
+          ],
+          "center": 779.5,
+          "baseline": 649,
+          "height": 182,
+          "width": 174,
+          "rect": [
+            768,
+            512,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            27.48,
+            25.34,
+            202.17,
+            211.15
+          ]
+        },
+        {
+          "action": "WalkBack",
+          "frame": 0,
+          "sourceCell": [
+            0,
+            665,
+            222,
+            222
+          ],
+          "crop": [
+            11,
+            692,
+            203,
+            180
+          ],
+          "center": 112,
+          "baseline": 868,
+          "height": 174,
+          "width": 197,
+          "rect": [
+            0,
+            768,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            14.56,
+            34.33,
+            228,
+            202.17
+          ]
+        },
+        {
+          "action": "WalkBack",
+          "frame": 1,
+          "sourceCell": [
+            222,
+            665,
+            222,
+            222
+          ],
+          "crop": [
+            233,
+            692,
+            203,
+            178
+          ],
+          "center": 334,
+          "baseline": 866,
+          "height": 172,
+          "width": 197,
+          "rect": [
+            256,
+            768,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            14.56,
+            36.57,
+            228,
+            199.92
+          ]
+        },
+        {
+          "action": "WalkBack",
+          "frame": 2,
+          "sourceCell": [
+            444,
+            665,
+            221,
+            222
+          ],
+          "crop": [
+            455,
+            692,
+            203,
+            179
+          ],
+          "center": 556,
+          "baseline": 867,
+          "height": 173,
+          "width": 197,
+          "rect": [
+            512,
+            768,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            14.56,
+            35.45,
+            228,
+            201.04
+          ]
+        },
+        {
+          "action": "WalkBack",
+          "frame": 3,
+          "sourceCell": [
+            665,
+            665,
+            222,
+            222
+          ],
+          "crop": [
+            677,
+            693,
+            202,
+            178
+          ],
+          "center": 777.5,
+          "baseline": 867,
+          "height": 172,
+          "width": 196,
+          "rect": [
+            768,
+            768,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            15.12,
+            36.57,
+            226.88,
+            199.92
+          ]
+        },
+        {
+          "action": "WalkLeft",
+          "frame": 0,
+          "sourceCell": [
+            0,
+            887,
+            222,
+            222
+          ],
+          "crop": [
+            23,
+            913,
+            175,
+            185
+          ],
+          "center": 110,
+          "baseline": 1094,
+          "height": 179,
+          "width": 169,
+          "rect": [
+            0,
+            1024,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            30.29,
+            28.71,
+            196.55,
+            207.78
+          ]
+        },
+        {
+          "action": "WalkLeft",
+          "frame": 1,
+          "sourceCell": [
+            222,
+            887,
+            222,
+            222
+          ],
+          "crop": [
+            247,
+            913,
+            173,
+            184
+          ],
+          "center": 333,
+          "baseline": 1093,
+          "height": 178,
+          "width": 167,
+          "rect": [
+            256,
+            1024,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            31.41,
+            29.83,
+            194.31,
+            206.66
+          ]
+        },
+        {
+          "action": "WalkLeft",
+          "frame": 2,
+          "sourceCell": [
+            444,
+            887,
+            221,
+            222
+          ],
+          "crop": [
+            469,
+            908,
+            175,
+            186
+          ],
+          "center": 556,
+          "baseline": 1090,
+          "height": 180,
+          "width": 169,
+          "rect": [
+            512,
+            1024,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            30.29,
+            27.59,
+            196.55,
+            208.91
+          ]
+        },
+        {
+          "action": "WalkLeft",
+          "frame": 3,
+          "sourceCell": [
+            665,
+            887,
+            222,
+            222
+          ],
+          "crop": [
+            691,
+            913,
+            174,
+            185
+          ],
+          "center": 777.5,
+          "baseline": 1094,
+          "height": 179,
+          "width": 168,
+          "rect": [
+            768,
+            1024,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            30.85,
+            28.71,
+            195.43,
+            207.78
+          ]
+        },
+        {
+          "action": "Read",
+          "frame": 0,
+          "sourceCell": [
+            0,
+            1109,
+            222,
+            222
+          ],
+          "crop": [
+            18,
+            1139,
+            187,
+            179
+          ],
+          "center": 111,
+          "baseline": 1314,
+          "height": 173,
+          "width": 181,
+          "rect": [
+            0,
+            1280,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            23.55,
+            35.45,
+            210.03,
+            201.04
+          ]
+        },
+        {
+          "action": "Read",
+          "frame": 1,
+          "sourceCell": [
+            222,
+            1109,
+            222,
+            222
+          ],
+          "crop": [
+            241,
+            1139,
+            186,
+            179
+          ],
+          "center": 333.5,
+          "baseline": 1314,
+          "height": 173,
+          "width": 180,
+          "rect": [
+            256,
+            1280,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            24.11,
+            35.45,
+            208.91,
+            201.04
+          ]
+        },
+        {
+          "action": "Read",
+          "frame": 2,
+          "sourceCell": [
+            444,
+            1109,
+            221,
+            222
+          ],
+          "crop": [
+            464,
+            1139,
+            185,
+            179
+          ],
+          "center": 556,
+          "baseline": 1314,
+          "height": 173,
+          "width": 179,
+          "rect": [
+            512,
+            1280,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            24.67,
+            35.45,
+            207.78,
+            201.04
+          ]
+        },
+        {
+          "action": "Read",
+          "frame": 3,
+          "sourceCell": [
+            665,
+            1109,
+            222,
+            222
+          ],
+          "crop": [
+            685,
+            1140,
+            187,
+            178
+          ],
+          "center": 778,
+          "baseline": 1314,
+          "height": 172,
+          "width": 181,
+          "rect": [
+            768,
+            1280,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            23.55,
+            36.57,
+            210.03,
+            199.92
+          ]
+        },
+        {
+          "action": "Talk",
+          "frame": 0,
+          "sourceCell": [
+            0,
+            1331,
+            222,
+            221
+          ],
+          "crop": [
+            15,
+            1355,
+            198,
+            177
+          ],
+          "center": 113.5,
+          "baseline": 1528,
+          "height": 171,
+          "width": 192,
+          "rect": [
+            0,
+            1536,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            17.37,
+            37.69,
+            222.38,
+            198.8
+          ]
+        },
+        {
+          "action": "Talk",
+          "frame": 1,
+          "sourceCell": [
+            222,
+            1331,
+            222,
+            221
+          ],
+          "crop": [
+            239,
+            1351,
+            195,
+            179
+          ],
+          "center": 336,
+          "baseline": 1526,
+          "height": 173,
+          "width": 189,
+          "rect": [
+            256,
+            1536,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            19.05,
+            35.45,
+            219.01,
+            201.04
+          ]
+        },
+        {
+          "action": "Talk",
+          "frame": 2,
+          "sourceCell": [
+            444,
+            1331,
+            221,
+            221
+          ],
+          "crop": [
+            459,
+            1352,
+            199,
+            178
+          ],
+          "center": 558,
+          "baseline": 1526,
+          "height": 172,
+          "width": 193,
+          "rect": [
+            512,
+            1536,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            16.81,
+            36.57,
+            223.51,
+            199.92
+          ]
+        },
+        {
+          "action": "Talk",
+          "frame": 3,
+          "sourceCell": [
+            665,
+            1331,
+            222,
+            221
+          ],
+          "crop": [
+            681,
+            1355,
+            197,
+            177
+          ],
+          "center": 779,
+          "baseline": 1528,
+          "height": 171,
+          "width": 191,
+          "rect": [
+            768,
+            1536,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            17.93,
+            37.69,
+            221.26,
+            198.8
+          ]
+        },
+        {
+          "action": "Drag",
+          "frame": 0,
+          "sourceCell": [
+            0,
+            1552,
+            222,
+            222
+          ],
+          "crop": [
+            18,
+            1584,
+            194,
+            172
+          ],
+          "center": 114.5,
+          "baseline": 1752,
+          "height": 166,
+          "width": 188,
+          "rect": [
+            0,
+            1792,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            19.62,
+            43.31,
+            217.89,
+            193.18
+          ]
+        },
+        {
+          "action": "Drag",
+          "frame": 1,
+          "sourceCell": [
+            222,
+            1552,
+            222,
+            222
+          ],
+          "crop": [
+            238,
+            1571,
+            197,
+            178
+          ],
+          "center": 336,
+          "baseline": 1745,
+          "height": 172,
+          "width": 191,
+          "rect": [
+            256,
+            1792,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            17.93,
+            36.57,
+            221.26,
+            199.92
+          ]
+        },
+        {
+          "action": "Drag",
+          "frame": 2,
+          "sourceCell": [
+            444,
+            1552,
+            221,
+            222
+          ],
+          "crop": [
+            459,
+            1563,
+            199,
+            174
+          ],
+          "center": 558,
+          "baseline": 1733,
+          "height": 168,
+          "width": 193,
+          "rect": [
+            512,
+            1792,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            16.81,
+            41.06,
+            223.51,
+            195.43
+          ]
+        },
+        {
+          "action": "Drag",
+          "frame": 3,
+          "sourceCell": [
+            665,
+            1552,
+            222,
+            222
+          ],
+          "crop": [
+            681,
+            1575,
+            196,
+            178
+          ],
+          "center": 778.5,
+          "baseline": 1749,
+          "height": 172,
+          "width": 190,
+          "rect": [
+            768,
+            1792,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            18.49,
+            36.57,
+            220.14,
+            199.92
+          ]
+        }
+      ]
+    },
+    {
+      "id": "egg",
+      "atlas": "plush-egg-atlas.png",
+      "thumbnail": "plush-egg.png",
+      "source": "design/arena-plush-v3/sprites/plush-egg-source.png",
+      "sourceSize": [
+        887,
+        1774
+      ],
+      "sourceSha256": "5bd1be493fa4af49a73cf6fdd32bead39157dd68ec2c0da4b6315cda46837395",
+      "atlasSha256": "7095383b4c8d5cd4d697d669b397515101e7b2742ab8b8392507c0ef6b4d7651",
+      "scale": 1.116751269035533,
+      "frames": [
+        {
+          "action": "Idle",
+          "frame": 0,
+          "sourceCell": [
+            0,
+            0,
+            222,
+            222
+          ],
+          "crop": [
+            20,
+            24,
+            182,
+            190
+          ],
+          "center": 110.5,
+          "baseline": 210,
+          "height": 184,
+          "width": 176,
+          "rect": [
+            0,
+            0,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            26.93,
+            24.28,
+            203.25,
+            212.18
+          ]
+        },
+        {
+          "action": "Idle",
+          "frame": 1,
+          "sourceCell": [
+            222,
+            0,
+            222,
+            222
+          ],
+          "crop": [
+            242,
+            21,
+            184,
+            193
+          ],
+          "center": 333.5,
+          "baseline": 210,
+          "height": 187,
+          "width": 178,
+          "rect": [
+            256,
+            0,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            25.82,
+            20.93,
+            205.48,
+            215.53
+          ]
+        },
+        {
+          "action": "Idle",
+          "frame": 2,
+          "sourceCell": [
+            444,
+            0,
+            221,
+            222
+          ],
+          "crop": [
+            465,
+            22,
+            183,
+            192
+          ],
+          "center": 556,
+          "baseline": 210,
+          "height": 186,
+          "width": 177,
+          "rect": [
+            512,
+            0,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            26.38,
+            22.05,
+            204.37,
+            214.42
+          ]
+        },
+        {
+          "action": "Idle",
+          "frame": 3,
+          "sourceCell": [
+            665,
+            0,
+            222,
+            222
+          ],
+          "crop": [
+            687,
+            25,
+            182,
+            189
+          ],
+          "center": 777.5,
+          "baseline": 210,
+          "height": 183,
+          "width": 176,
+          "rect": [
+            768,
+            0,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            26.93,
+            25.4,
+            203.25,
+            211.07
+          ]
+        },
+        {
+          "action": "WalkFront",
+          "frame": 0,
+          "sourceCell": [
+            0,
+            222,
+            222,
+            222
+          ],
+          "crop": [
+            19,
+            241,
+            184,
+            192
+          ],
+          "center": 110.5,
+          "baseline": 429,
+          "height": 186,
+          "width": 178,
+          "rect": [
+            0,
+            256,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            25.82,
+            22.05,
+            205.48,
+            214.42
+          ]
+        },
+        {
+          "action": "WalkFront",
+          "frame": 1,
+          "sourceCell": [
+            222,
+            222,
+            222,
+            222
+          ],
+          "crop": [
+            242,
+            235,
+            184,
+            197
+          ],
+          "center": 333.5,
+          "baseline": 428,
+          "height": 191,
+          "width": 178,
+          "rect": [
+            256,
+            256,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            25.82,
+            16.47,
+            205.48,
+            220
+          ]
+        },
+        {
+          "action": "WalkFront",
+          "frame": 2,
+          "sourceCell": [
+            444,
+            222,
+            221,
+            222
+          ],
+          "crop": [
+            465,
+            241,
+            183,
+            194
+          ],
+          "center": 556,
+          "baseline": 431,
+          "height": 188,
+          "width": 177,
+          "rect": [
+            512,
+            256,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            26.38,
+            19.82,
+            204.37,
+            216.65
+          ]
+        },
+        {
+          "action": "WalkFront",
+          "frame": 3,
+          "sourceCell": [
+            665,
+            222,
+            222,
+            222
+          ],
+          "crop": [
+            687,
+            234,
+            184,
+            196
+          ],
+          "center": 778.5,
+          "baseline": 426,
+          "height": 190,
+          "width": 178,
+          "rect": [
+            768,
+            256,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            25.82,
+            17.58,
+            205.48,
+            218.88
+          ]
+        },
+        {
+          "action": "WalkRight",
+          "frame": 0,
+          "sourceCell": [
+            0,
+            444,
+            222,
+            221
+          ],
+          "crop": [
+            23,
+            462,
+            170,
+            194
+          ],
+          "center": 107.5,
+          "baseline": 652,
+          "height": 188,
+          "width": 164,
+          "rect": [
+            0,
+            512,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            33.63,
+            19.82,
+            189.85,
+            216.65
+          ]
+        },
+        {
+          "action": "WalkRight",
+          "frame": 1,
+          "sourceCell": [
+            222,
+            444,
+            222,
+            221
+          ],
+          "crop": [
+            247,
+            456,
+            166,
+            195
+          ],
+          "center": 329.5,
+          "baseline": 647,
+          "height": 189,
+          "width": 160,
+          "rect": [
+            256,
+            512,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            35.87,
+            18.7,
+            185.38,
+            217.77
+          ]
+        },
+        {
+          "action": "WalkRight",
+          "frame": 2,
+          "sourceCell": [
+            444,
+            444,
+            221,
+            221
+          ],
+          "crop": [
+            469,
+            462,
+            168,
+            194
+          ],
+          "center": 552.5,
+          "baseline": 652,
+          "height": 188,
+          "width": 162,
+          "rect": [
+            512,
+            512,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            34.75,
+            19.82,
+            187.61,
+            216.65
+          ]
+        },
+        {
+          "action": "WalkRight",
+          "frame": 3,
+          "sourceCell": [
+            665,
+            444,
+            222,
+            221
+          ],
+          "crop": [
+            691,
+            460,
+            169,
+            192
+          ],
+          "center": 775,
+          "baseline": 648,
+          "height": 186,
+          "width": 163,
+          "rect": [
+            768,
+            512,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            34.19,
+            22.05,
+            188.73,
+            214.42
+          ]
+        },
+        {
+          "action": "WalkBack",
+          "frame": 0,
+          "sourceCell": [
+            0,
+            665,
+            222,
+            222
+          ],
+          "crop": [
+            15,
+            684,
+            193,
+            191
+          ],
+          "center": 111,
+          "baseline": 871,
+          "height": 185,
+          "width": 187,
+          "rect": [
+            0,
+            768,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            20.79,
+            23.17,
+            215.53,
+            213.3
+          ]
+        },
+        {
+          "action": "WalkBack",
+          "frame": 1,
+          "sourceCell": [
+            222,
+            665,
+            222,
+            222
+          ],
+          "crop": [
+            237,
+            681,
+            191,
+            194
+          ],
+          "center": 332,
+          "baseline": 871,
+          "height": 188,
+          "width": 185,
+          "rect": [
+            256,
+            768,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            21.91,
+            19.82,
+            213.3,
+            216.65
+          ]
+        },
+        {
+          "action": "WalkBack",
+          "frame": 2,
+          "sourceCell": [
+            444,
+            665,
+            221,
+            222
+          ],
+          "crop": [
+            460,
+            684,
+            190,
+            191
+          ],
+          "center": 554.5,
+          "baseline": 871,
+          "height": 185,
+          "width": 184,
+          "rect": [
+            512,
+            768,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            22.47,
+            23.17,
+            212.18,
+            213.3
+          ]
+        },
+        {
+          "action": "WalkBack",
+          "frame": 3,
+          "sourceCell": [
+            665,
+            665,
+            222,
+            222
+          ],
+          "crop": [
+            682,
+            683,
+            191,
+            191
+          ],
+          "center": 777,
+          "baseline": 870,
+          "height": 185,
+          "width": 185,
+          "rect": [
+            768,
+            768,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            21.91,
+            23.17,
+            213.3,
+            213.3
+          ]
+        },
+        {
+          "action": "WalkLeft",
+          "frame": 0,
+          "sourceCell": [
+            0,
+            887,
+            222,
+            222
+          ],
+          "crop": [
+            28,
+            905,
+            170,
+            191
+          ],
+          "center": 112.5,
+          "baseline": 1092,
+          "height": 185,
+          "width": 164,
+          "rect": [
+            0,
+            1024,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            33.63,
+            23.17,
+            189.85,
+            213.3
+          ]
+        },
+        {
+          "action": "WalkLeft",
+          "frame": 1,
+          "sourceCell": [
+            222,
+            887,
+            222,
+            222
+          ],
+          "crop": [
+            251,
+            901,
+            169,
+            192
+          ],
+          "center": 335,
+          "baseline": 1089,
+          "height": 186,
+          "width": 163,
+          "rect": [
+            256,
+            1024,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            34.19,
+            22.05,
+            188.73,
+            214.42
+          ]
+        },
+        {
+          "action": "WalkLeft",
+          "frame": 2,
+          "sourceCell": [
+            444,
+            887,
+            221,
+            222
+          ],
+          "crop": [
+            473,
+            906,
+            170,
+            192
+          ],
+          "center": 557.5,
+          "baseline": 1094,
+          "height": 186,
+          "width": 164,
+          "rect": [
+            512,
+            1024,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            33.63,
+            22.05,
+            189.85,
+            214.42
+          ]
+        },
+        {
+          "action": "WalkLeft",
+          "frame": 3,
+          "sourceCell": [
+            665,
+            887,
+            222,
+            222
+          ],
+          "crop": [
+            695,
+            903,
+            170,
+            193
+          ],
+          "center": 779.5,
+          "baseline": 1092,
+          "height": 187,
+          "width": 164,
+          "rect": [
+            768,
+            1024,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            33.63,
+            20.93,
+            189.85,
+            215.53
+          ]
+        },
+        {
+          "action": "Read",
+          "frame": 0,
+          "sourceCell": [
+            0,
+            1109,
+            222,
+            222
+          ],
+          "crop": [
+            21,
+            1128,
+            180,
+            193
+          ],
+          "center": 110.5,
+          "baseline": 1317,
+          "height": 187,
+          "width": 174,
+          "rect": [
+            0,
+            1280,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            28.05,
+            20.93,
+            201.02,
+            215.53
+          ]
+        },
+        {
+          "action": "Read",
+          "frame": 1,
+          "sourceCell": [
+            222,
+            1109,
+            222,
+            222
+          ],
+          "crop": [
+            244,
+            1128,
+            178,
+            193
+          ],
+          "center": 332.5,
+          "baseline": 1317,
+          "height": 187,
+          "width": 172,
+          "rect": [
+            256,
+            1280,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            29.17,
+            20.93,
+            198.78,
+            215.53
+          ]
+        },
+        {
+          "action": "Read",
+          "frame": 2,
+          "sourceCell": [
+            444,
+            1109,
+            221,
+            222
+          ],
+          "crop": [
+            466,
+            1128,
+            179,
+            193
+          ],
+          "center": 555,
+          "baseline": 1317,
+          "height": 187,
+          "width": 173,
+          "rect": [
+            512,
+            1280,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            28.61,
+            20.93,
+            199.9,
+            215.53
+          ]
+        },
+        {
+          "action": "Read",
+          "frame": 3,
+          "sourceCell": [
+            665,
+            1109,
+            222,
+            222
+          ],
+          "crop": [
+            689,
+            1128,
+            179,
+            193
+          ],
+          "center": 778,
+          "baseline": 1317,
+          "height": 187,
+          "width": 173,
+          "rect": [
+            768,
+            1280,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            28.61,
+            20.93,
+            199.9,
+            215.53
+          ]
+        },
+        {
+          "action": "Talk",
+          "frame": 0,
+          "sourceCell": [
+            0,
+            1331,
+            222,
+            221
+          ],
+          "crop": [
+            21,
+            1349,
+            186,
+            191
+          ],
+          "center": 113.5,
+          "baseline": 1536,
+          "height": 185,
+          "width": 180,
+          "rect": [
+            0,
+            1536,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            24.7,
+            23.17,
+            207.72,
+            213.3
+          ]
+        },
+        {
+          "action": "Talk",
+          "frame": 1,
+          "sourceCell": [
+            222,
+            1331,
+            222,
+            221
+          ],
+          "crop": [
+            243,
+            1346,
+            185,
+            191
+          ],
+          "center": 335,
+          "baseline": 1533,
+          "height": 185,
+          "width": 179,
+          "rect": [
+            256,
+            1536,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            25.26,
+            23.17,
+            206.6,
+            213.3
+          ]
+        },
+        {
+          "action": "Talk",
+          "frame": 2,
+          "sourceCell": [
+            444,
+            1331,
+            221,
+            221
+          ],
+          "crop": [
+            465,
+            1347,
+            184,
+            191
+          ],
+          "center": 556.5,
+          "baseline": 1534,
+          "height": 185,
+          "width": 178,
+          "rect": [
+            512,
+            1536,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            25.82,
+            23.17,
+            205.48,
+            213.3
+          ]
+        },
+        {
+          "action": "Talk",
+          "frame": 3,
+          "sourceCell": [
+            665,
+            1331,
+            222,
+            221
+          ],
+          "crop": [
+            688,
+            1349,
+            185,
+            191
+          ],
+          "center": 780,
+          "baseline": 1536,
+          "height": 185,
+          "width": 179,
+          "rect": [
+            768,
+            1536,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            25.26,
+            23.17,
+            206.6,
+            213.3
+          ]
+        },
+        {
+          "action": "Drag",
+          "frame": 0,
+          "sourceCell": [
+            0,
+            1552,
+            222,
+            222
+          ],
+          "crop": [
+            22,
+            1570,
+            180,
+            190
+          ],
+          "center": 111.5,
+          "baseline": 1756,
+          "height": 184,
+          "width": 174,
+          "rect": [
+            0,
+            1792,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            28.05,
+            24.28,
+            201.02,
+            212.18
+          ]
+        },
+        {
+          "action": "Drag",
+          "frame": 1,
+          "sourceCell": [
+            222,
+            1552,
+            222,
+            222
+          ],
+          "crop": [
+            244,
+            1559,
+            179,
+            191
+          ],
+          "center": 333,
+          "baseline": 1746,
+          "height": 185,
+          "width": 173,
+          "rect": [
+            256,
+            1792,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            28.61,
+            23.17,
+            199.9,
+            213.3
+          ]
+        },
+        {
+          "action": "Drag",
+          "frame": 2,
+          "sourceCell": [
+            444,
+            1552,
+            221,
+            222
+          ],
+          "crop": [
+            466,
+            1558,
+            180,
+            188
+          ],
+          "center": 555.5,
+          "baseline": 1742,
+          "height": 182,
+          "width": 174,
+          "rect": [
+            512,
+            1792,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            28.05,
+            26.52,
+            201.02,
+            209.95
+          ]
+        },
+        {
+          "action": "Drag",
+          "frame": 3,
+          "sourceCell": [
+            665,
+            1552,
+            222,
+            222
+          ],
+          "crop": [
+            688,
+            1570,
+            179,
+            190
+          ],
+          "center": 777,
+          "baseline": 1756,
+          "height": 184,
+          "width": 173,
+          "rect": [
+            768,
+            1792,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            28.61,
+            24.28,
+            199.9,
+            212.18
+          ]
+        }
+      ]
+    },
+    {
+      "id": "triangle",
+      "atlas": "plush-triangle-atlas.png",
+      "thumbnail": "plush-triangle.png",
+      "source": "design/arena-plush-v3/sprites/plush-triangle-source.png",
+      "sourceSize": [
+        887,
+        1774
+      ],
+      "sourceSha256": "e7fe68afa4cf5f846552938b878d9667afb14689258feb186fb4c1c8073b588c",
+      "atlasSha256": "f7069e0d23e74e65c344bf9092e54bc762724b85cdd4e7818ee4bb674e902a62",
+      "scale": 1.1135135135135135,
+      "frames": [
+        {
+          "action": "Idle",
+          "frame": 0,
+          "sourceCell": [
+            0,
+            0,
+            222,
+            222
+          ],
+          "crop": [
+            15,
+            20,
+            194,
+            191
+          ],
+          "center": 111.5,
+          "baseline": 207,
+          "height": 185,
+          "width": 188,
+          "rect": [
+            0,
+            0,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            20.55,
+            23.77,
+            216.02,
+            212.68
+          ]
+        },
+        {
+          "action": "Idle",
+          "frame": 1,
+          "sourceCell": [
+            222,
+            0,
+            222,
+            222
+          ],
+          "crop": [
+            239,
+            20,
+            190,
+            191
+          ],
+          "center": 333.5,
+          "baseline": 207,
+          "height": 185,
+          "width": 184,
+          "rect": [
+            256,
+            0,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            22.77,
+            23.77,
+            211.57,
+            212.68
+          ]
+        },
+        {
+          "action": "Idle",
+          "frame": 2,
+          "sourceCell": [
+            444,
+            0,
+            221,
+            222
+          ],
+          "crop": [
+            459,
+            20,
+            192,
+            191
+          ],
+          "center": 554.5,
+          "baseline": 207,
+          "height": 185,
+          "width": 186,
+          "rect": [
+            512,
+            0,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            21.66,
+            23.77,
+            213.79,
+            212.68
+          ]
+        },
+        {
+          "action": "Idle",
+          "frame": 3,
+          "sourceCell": [
+            665,
+            0,
+            222,
+            222
+          ],
+          "crop": [
+            682,
+            20,
+            193,
+            191
+          ],
+          "center": 778,
+          "baseline": 207,
+          "height": 185,
+          "width": 187,
+          "rect": [
+            768,
+            0,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            21.1,
+            23.77,
+            214.91,
+            212.68
+          ]
+        },
+        {
+          "action": "WalkFront",
+          "frame": 0,
+          "sourceCell": [
+            0,
+            222,
+            222,
+            222
+          ],
+          "crop": [
+            16,
+            242,
+            193,
+            190
+          ],
+          "center": 112,
+          "baseline": 428,
+          "height": 184,
+          "width": 187,
+          "rect": [
+            0,
+            256,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            21.1,
+            24.89,
+            214.91,
+            211.57
+          ]
+        },
+        {
+          "action": "WalkFront",
+          "frame": 1,
+          "sourceCell": [
+            222,
+            222,
+            222,
+            222
+          ],
+          "crop": [
+            243,
+            240,
+            190,
+            191
+          ],
+          "center": 337.5,
+          "baseline": 427,
+          "height": 185,
+          "width": 184,
+          "rect": [
+            256,
+            256,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            22.77,
+            23.77,
+            211.57,
+            212.68
+          ]
+        },
+        {
+          "action": "WalkFront",
+          "frame": 2,
+          "sourceCell": [
+            444,
+            222,
+            221,
+            222
+          ],
+          "crop": [
+            460,
+            244,
+            189,
+            189
+          ],
+          "center": 554,
+          "baseline": 429,
+          "height": 183,
+          "width": 183,
+          "rect": [
+            512,
+            256,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            23.33,
+            26,
+            210.45,
+            210.45
+          ]
+        },
+        {
+          "action": "WalkFront",
+          "frame": 3,
+          "sourceCell": [
+            665,
+            222,
+            222,
+            222
+          ],
+          "crop": [
+            685,
+            240,
+            190,
+            193
+          ],
+          "center": 779.5,
+          "baseline": 429,
+          "height": 187,
+          "width": 184,
+          "rect": [
+            768,
+            256,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            22.77,
+            21.55,
+            211.57,
+            214.91
+          ]
+        },
+        {
+          "action": "WalkRight",
+          "frame": 0,
+          "sourceCell": [
+            0,
+            444,
+            222,
+            221
+          ],
+          "crop": [
+            24,
+            461,
+            171,
+            193
+          ],
+          "center": 109,
+          "baseline": 650,
+          "height": 187,
+          "width": 165,
+          "rect": [
+            0,
+            512,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            33.35,
+            21.55,
+            190.41,
+            214.91
+          ]
+        },
+        {
+          "action": "WalkRight",
+          "frame": 1,
+          "sourceCell": [
+            222,
+            444,
+            222,
+            221
+          ],
+          "crop": [
+            249,
+            461,
+            168,
+            192
+          ],
+          "center": 332.5,
+          "baseline": 649,
+          "height": 186,
+          "width": 162,
+          "rect": [
+            256,
+            512,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            35.02,
+            22.66,
+            187.07,
+            213.79
+          ]
+        },
+        {
+          "action": "WalkRight",
+          "frame": 2,
+          "sourceCell": [
+            444,
+            444,
+            221,
+            221
+          ],
+          "crop": [
+            470,
+            461,
+            169,
+            192
+          ],
+          "center": 554,
+          "baseline": 649,
+          "height": 186,
+          "width": 163,
+          "rect": [
+            512,
+            512,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            34.46,
+            22.66,
+            188.18,
+            213.79
+          ]
+        },
+        {
+          "action": "WalkRight",
+          "frame": 3,
+          "sourceCell": [
+            665,
+            444,
+            222,
+            221
+          ],
+          "crop": [
+            693,
+            461,
+            168,
+            192
+          ],
+          "center": 776.5,
+          "baseline": 649,
+          "height": 186,
+          "width": 162,
+          "rect": [
+            768,
+            512,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            35.02,
+            22.66,
+            187.07,
+            213.79
+          ]
+        },
+        {
+          "action": "WalkBack",
+          "frame": 0,
+          "sourceCell": [
+            0,
+            665,
+            222,
+            222
+          ],
+          "crop": [
+            15,
+            684,
+            194,
+            191
+          ],
+          "center": 111.5,
+          "baseline": 871,
+          "height": 185,
+          "width": 188,
+          "rect": [
+            0,
+            768,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            20.55,
+            23.77,
+            216.02,
+            212.68
+          ]
+        },
+        {
+          "action": "WalkBack",
+          "frame": 1,
+          "sourceCell": [
+            222,
+            665,
+            222,
+            222
+          ],
+          "crop": [
+            240,
+            682,
+            187,
+            192
+          ],
+          "center": 333,
+          "baseline": 870,
+          "height": 186,
+          "width": 181,
+          "rect": [
+            256,
+            768,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            24.44,
+            22.66,
+            208.23,
+            213.79
+          ]
+        },
+        {
+          "action": "WalkBack",
+          "frame": 2,
+          "sourceCell": [
+            444,
+            665,
+            221,
+            222
+          ],
+          "crop": [
+            461,
+            684,
+            191,
+            191
+          ],
+          "center": 556,
+          "baseline": 871,
+          "height": 185,
+          "width": 185,
+          "rect": [
+            512,
+            768,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            22.22,
+            23.77,
+            212.68,
+            212.68
+          ]
+        },
+        {
+          "action": "WalkBack",
+          "frame": 3,
+          "sourceCell": [
+            665,
+            665,
+            222,
+            222
+          ],
+          "crop": [
+            685,
+            684,
+            187,
+            191
+          ],
+          "center": 778,
+          "baseline": 871,
+          "height": 185,
+          "width": 181,
+          "rect": [
+            768,
+            768,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            24.44,
+            23.77,
+            208.23,
+            212.68
+          ]
+        },
+        {
+          "action": "WalkLeft",
+          "frame": 0,
+          "sourceCell": [
+            0,
+            887,
+            222,
+            222
+          ],
+          "crop": [
+            27,
+            906,
+            170,
+            191
+          ],
+          "center": 111.5,
+          "baseline": 1093,
+          "height": 185,
+          "width": 164,
+          "rect": [
+            0,
+            1024,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            33.91,
+            23.77,
+            189.3,
+            212.68
+          ]
+        },
+        {
+          "action": "WalkLeft",
+          "frame": 1,
+          "sourceCell": [
+            222,
+            887,
+            222,
+            222
+          ],
+          "crop": [
+            251,
+            906,
+            170,
+            191
+          ],
+          "center": 335.5,
+          "baseline": 1093,
+          "height": 185,
+          "width": 164,
+          "rect": [
+            256,
+            1024,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            33.91,
+            23.77,
+            189.3,
+            212.68
+          ]
+        },
+        {
+          "action": "WalkLeft",
+          "frame": 2,
+          "sourceCell": [
+            444,
+            887,
+            221,
+            222
+          ],
+          "crop": [
+            472,
+            906,
+            172,
+            191
+          ],
+          "center": 557.5,
+          "baseline": 1093,
+          "height": 185,
+          "width": 166,
+          "rect": [
+            512,
+            1024,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            32.79,
+            23.77,
+            191.52,
+            212.68
+          ]
+        },
+        {
+          "action": "WalkLeft",
+          "frame": 3,
+          "sourceCell": [
+            665,
+            887,
+            222,
+            222
+          ],
+          "crop": [
+            695,
+            906,
+            171,
+            191
+          ],
+          "center": 780,
+          "baseline": 1093,
+          "height": 185,
+          "width": 165,
+          "rect": [
+            768,
+            1024,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            33.35,
+            23.77,
+            190.41,
+            212.68
+          ]
+        },
+        {
+          "action": "Read",
+          "frame": 0,
+          "sourceCell": [
+            0,
+            1109,
+            222,
+            222
+          ],
+          "crop": [
+            14,
+            1128,
+            195,
+            193
+          ],
+          "center": 111,
+          "baseline": 1317,
+          "height": 187,
+          "width": 189,
+          "rect": [
+            0,
+            1280,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            19.99,
+            21.55,
+            217.14,
+            214.91
+          ]
+        },
+        {
+          "action": "Read",
+          "frame": 1,
+          "sourceCell": [
+            222,
+            1109,
+            222,
+            222
+          ],
+          "crop": [
+            238,
+            1129,
+            192,
+            192
+          ],
+          "center": 333.5,
+          "baseline": 1317,
+          "height": 186,
+          "width": 186,
+          "rect": [
+            256,
+            1280,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            21.66,
+            22.66,
+            213.79,
+            213.79
+          ]
+        },
+        {
+          "action": "Read",
+          "frame": 2,
+          "sourceCell": [
+            444,
+            1109,
+            221,
+            222
+          ],
+          "crop": [
+            459,
+            1129,
+            193,
+            191
+          ],
+          "center": 555,
+          "baseline": 1316,
+          "height": 185,
+          "width": 187,
+          "rect": [
+            512,
+            1280,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            21.1,
+            23.77,
+            214.91,
+            212.68
+          ]
+        },
+        {
+          "action": "Read",
+          "frame": 3,
+          "sourceCell": [
+            665,
+            1109,
+            222,
+            222
+          ],
+          "crop": [
+            681,
+            1128,
+            193,
+            192
+          ],
+          "center": 777,
+          "baseline": 1316,
+          "height": 186,
+          "width": 187,
+          "rect": [
+            768,
+            1280,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            21.1,
+            22.66,
+            214.91,
+            213.79
+          ]
+        },
+        {
+          "action": "Talk",
+          "frame": 0,
+          "sourceCell": [
+            0,
+            1331,
+            222,
+            221
+          ],
+          "crop": [
+            15,
+            1351,
+            193,
+            189
+          ],
+          "center": 111,
+          "baseline": 1536,
+          "height": 183,
+          "width": 187,
+          "rect": [
+            0,
+            1536,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            21.1,
+            26,
+            214.91,
+            210.45
+          ]
+        },
+        {
+          "action": "Talk",
+          "frame": 1,
+          "sourceCell": [
+            222,
+            1331,
+            222,
+            221
+          ],
+          "crop": [
+            243,
+            1350,
+            186,
+            190
+          ],
+          "center": 335.5,
+          "baseline": 1536,
+          "height": 184,
+          "width": 180,
+          "rect": [
+            256,
+            1536,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            25,
+            24.89,
+            207.11,
+            211.57
+          ]
+        },
+        {
+          "action": "Talk",
+          "frame": 2,
+          "sourceCell": [
+            444,
+            1331,
+            221,
+            221
+          ],
+          "crop": [
+            462,
+            1349,
+            190,
+            190
+          ],
+          "center": 556.5,
+          "baseline": 1535,
+          "height": 184,
+          "width": 184,
+          "rect": [
+            512,
+            1536,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            22.77,
+            24.89,
+            211.57,
+            211.57
+          ]
+        },
+        {
+          "action": "Talk",
+          "frame": 3,
+          "sourceCell": [
+            665,
+            1331,
+            222,
+            221
+          ],
+          "crop": [
+            686,
+            1351,
+            189,
+            189
+          ],
+          "center": 780,
+          "baseline": 1536,
+          "height": 183,
+          "width": 183,
+          "rect": [
+            768,
+            1536,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            23.33,
+            26,
+            210.45,
+            210.45
+          ]
+        },
+        {
+          "action": "Drag",
+          "frame": 0,
+          "sourceCell": [
+            0,
+            1552,
+            222,
+            222
+          ],
+          "crop": [
+            18,
+            1570,
+            188,
+            184
+          ],
+          "center": 111.5,
+          "baseline": 1750,
+          "height": 178,
+          "width": 182,
+          "rect": [
+            0,
+            1792,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            23.89,
+            31.57,
+            209.34,
+            204.89
+          ]
+        },
+        {
+          "action": "Drag",
+          "frame": 1,
+          "sourceCell": [
+            222,
+            1552,
+            222,
+            222
+          ],
+          "crop": [
+            246,
+            1566,
+            178,
+            178
+          ],
+          "center": 334.5,
+          "baseline": 1740,
+          "height": 172,
+          "width": 172,
+          "rect": [
+            256,
+            1792,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            29.45,
+            38.25,
+            198.21,
+            198.21
+          ]
+        },
+        {
+          "action": "Drag",
+          "frame": 2,
+          "sourceCell": [
+            444,
+            1552,
+            221,
+            222
+          ],
+          "crop": [
+            465,
+            1562,
+            184,
+            175
+          ],
+          "center": 556.5,
+          "baseline": 1733,
+          "height": 169,
+          "width": 178,
+          "rect": [
+            512,
+            1792,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            26.11,
+            41.59,
+            204.89,
+            194.86
+          ]
+        },
+        {
+          "action": "Drag",
+          "frame": 3,
+          "sourceCell": [
+            665,
+            1552,
+            222,
+            222
+          ],
+          "crop": [
+            687,
+            1568,
+            184,
+            184
+          ],
+          "center": 778.5,
+          "baseline": 1748,
+          "height": 178,
+          "width": 178,
+          "rect": [
+            768,
+            1792,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            26.11,
+            31.57,
+            204.89,
+            204.89
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pillow",
+      "atlas": "plush-pillow-atlas.png",
+      "thumbnail": "plush-pillow.png",
+      "source": "design/arena-plush-v3/sprites/plush-pillow-source.png",
+      "sourceSize": [
+        724,
+        2172
+      ],
+      "sourceSha256": "2986953be360cb4abb59e3ecd9ee80d1af8b220d529d392b5191c56ecbab7073",
+      "atlasSha256": "40f06e783d707c17db110ef05f967d28bcd3f7bc0b9338849f0c9c013b3e02d9",
+      "scale": 1.2359550561797752,
+      "frames": [
+        {
+          "action": "Idle",
+          "frame": 0,
+          "sourceCell": [
+            0,
+            0,
+            181,
+            272
+          ],
+          "crop": [
+            6,
+            70,
+            172,
+            164
+          ],
+          "center": 91.5,
+          "baseline": 230,
+          "height": 158,
+          "width": 166,
+          "rect": [
+            0,
+            0,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            22.33,
+            34.25,
+            212.58,
+            202.7
+          ]
+        },
+        {
+          "action": "Idle",
+          "frame": 1,
+          "sourceCell": [
+            181,
+            0,
+            181,
+            272
+          ],
+          "crop": [
+            186,
+            70,
+            171,
+            164
+          ],
+          "center": 271,
+          "baseline": 230,
+          "height": 158,
+          "width": 165,
+          "rect": [
+            256,
+            0,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            22.94,
+            34.25,
+            211.35,
+            202.7
+          ]
+        },
+        {
+          "action": "Idle",
+          "frame": 2,
+          "sourceCell": [
+            362,
+            0,
+            181,
+            272
+          ],
+          "crop": [
+            368,
+            70,
+            172,
+            164
+          ],
+          "center": 453.5,
+          "baseline": 230,
+          "height": 158,
+          "width": 166,
+          "rect": [
+            512,
+            0,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            22.33,
+            34.25,
+            212.58,
+            202.7
+          ]
+        },
+        {
+          "action": "Idle",
+          "frame": 3,
+          "sourceCell": [
+            543,
+            0,
+            181,
+            272
+          ],
+          "crop": [
+            549,
+            70,
+            172,
+            164
+          ],
+          "center": 634.5,
+          "baseline": 230,
+          "height": 158,
+          "width": 166,
+          "rect": [
+            768,
+            0,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            22.33,
+            34.25,
+            212.58,
+            202.7
+          ]
+        },
+        {
+          "action": "WalkFront",
+          "frame": 0,
+          "sourceCell": [
+            0,
+            272,
+            181,
+            271
+          ],
+          "crop": [
+            6,
+            339,
+            172,
+            166
+          ],
+          "center": 91.5,
+          "baseline": 501,
+          "height": 160,
+          "width": 166,
+          "rect": [
+            0,
+            256,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            22.33,
+            31.78,
+            212.58,
+            205.17
+          ]
+        },
+        {
+          "action": "WalkFront",
+          "frame": 1,
+          "sourceCell": [
+            181,
+            272,
+            181,
+            271
+          ],
+          "crop": [
+            191,
+            332,
+            167,
+            167
+          ],
+          "center": 274,
+          "baseline": 495,
+          "height": 161,
+          "width": 161,
+          "rect": [
+            256,
+            256,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            25.42,
+            30.54,
+            206.4,
+            206.4
+          ]
+        },
+        {
+          "action": "WalkFront",
+          "frame": 2,
+          "sourceCell": [
+            362,
+            272,
+            181,
+            271
+          ],
+          "crop": [
+            370,
+            339,
+            166,
+            166
+          ],
+          "center": 452.5,
+          "baseline": 501,
+          "height": 160,
+          "width": 160,
+          "rect": [
+            512,
+            256,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            26.03,
+            31.78,
+            205.17,
+            205.17
+          ]
+        },
+        {
+          "action": "WalkFront",
+          "frame": 3,
+          "sourceCell": [
+            543,
+            272,
+            181,
+            271
+          ],
+          "crop": [
+            554,
+            332,
+            164,
+            168
+          ],
+          "center": 635.5,
+          "baseline": 496,
+          "height": 162,
+          "width": 158,
+          "rect": [
+            768,
+            256,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            27.27,
+            29.3,
+            202.7,
+            207.64
+          ]
+        },
+        {
+          "action": "WalkRight",
+          "frame": 0,
+          "sourceCell": [
+            0,
+            543,
+            181,
+            272
+          ],
+          "crop": [
+            12,
+            606,
+            156,
+            174
+          ],
+          "center": 89.5,
+          "baseline": 776,
+          "height": 168,
+          "width": 150,
+          "rect": [
+            0,
+            512,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            32.21,
+            21.89,
+            192.81,
+            215.06
+          ]
+        },
+        {
+          "action": "WalkRight",
+          "frame": 1,
+          "sourceCell": [
+            181,
+            543,
+            181,
+            272
+          ],
+          "crop": [
+            195,
+            605,
+            155,
+            178
+          ],
+          "center": 272,
+          "baseline": 779,
+          "height": 172,
+          "width": 149,
+          "rect": [
+            256,
+            512,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            32.83,
+            16.94,
+            191.57,
+            220
+          ]
+        },
+        {
+          "action": "WalkRight",
+          "frame": 2,
+          "sourceCell": [
+            362,
+            543,
+            181,
+            272
+          ],
+          "crop": [
+            376,
+            606,
+            156,
+            176
+          ],
+          "center": 453.5,
+          "baseline": 778,
+          "height": 170,
+          "width": 150,
+          "rect": [
+            512,
+            512,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            32.21,
+            19.42,
+            192.81,
+            217.53
+          ]
+        },
+        {
+          "action": "WalkRight",
+          "frame": 3,
+          "sourceCell": [
+            543,
+            543,
+            181,
+            272
+          ],
+          "crop": [
+            558,
+            606,
+            154,
+            177
+          ],
+          "center": 634.5,
+          "baseline": 779,
+          "height": 171,
+          "width": 148,
+          "rect": [
+            768,
+            512,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            33.45,
+            18.18,
+            190.34,
+            218.76
+          ]
+        },
+        {
+          "action": "WalkBack",
+          "frame": 0,
+          "sourceCell": [
+            0,
+            815,
+            181,
+            271
+          ],
+          "crop": [
+            3,
+            880,
+            176,
+            165
+          ],
+          "center": 90.5,
+          "baseline": 1041,
+          "height": 159,
+          "width": 170,
+          "rect": [
+            0,
+            768,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            19.85,
+            33.01,
+            217.53,
+            203.93
+          ]
+        },
+        {
+          "action": "WalkBack",
+          "frame": 1,
+          "sourceCell": [
+            181,
+            815,
+            181,
+            271
+          ],
+          "crop": [
+            186,
+            874,
+            175,
+            167
+          ],
+          "center": 273,
+          "baseline": 1037,
+          "height": 161,
+          "width": 169,
+          "rect": [
+            256,
+            768,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            20.47,
+            30.54,
+            216.29,
+            206.4
+          ]
+        },
+        {
+          "action": "WalkBack",
+          "frame": 2,
+          "sourceCell": [
+            362,
+            815,
+            181,
+            271
+          ],
+          "crop": [
+            367,
+            880,
+            173,
+            166
+          ],
+          "center": 453,
+          "baseline": 1042,
+          "height": 160,
+          "width": 167,
+          "rect": [
+            512,
+            768,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            21.71,
+            31.78,
+            213.82,
+            205.17
+          ]
+        },
+        {
+          "action": "WalkBack",
+          "frame": 3,
+          "sourceCell": [
+            543,
+            815,
+            181,
+            271
+          ],
+          "crop": [
+            549,
+            880,
+            174,
+            163
+          ],
+          "center": 635.5,
+          "baseline": 1039,
+          "height": 157,
+          "width": 168,
+          "rect": [
+            768,
+            768,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            21.09,
+            35.48,
+            215.06,
+            201.46
+          ]
+        },
+        {
+          "action": "WalkLeft",
+          "frame": 0,
+          "sourceCell": [
+            0,
+            1086,
+            181,
+            272
+          ],
+          "crop": [
+            15,
+            1151,
+            154,
+            174
+          ],
+          "center": 91.5,
+          "baseline": 1321,
+          "height": 168,
+          "width": 148,
+          "rect": [
+            0,
+            1024,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            33.45,
+            21.89,
+            190.34,
+            215.06
+          ]
+        },
+        {
+          "action": "WalkLeft",
+          "frame": 1,
+          "sourceCell": [
+            181,
+            1086,
+            181,
+            272
+          ],
+          "crop": [
+            196,
+            1148,
+            155,
+            176
+          ],
+          "center": 273,
+          "baseline": 1320,
+          "height": 170,
+          "width": 149,
+          "rect": [
+            256,
+            1024,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            32.83,
+            19.42,
+            191.57,
+            217.53
+          ]
+        },
+        {
+          "action": "WalkLeft",
+          "frame": 2,
+          "sourceCell": [
+            362,
+            1086,
+            181,
+            272
+          ],
+          "crop": [
+            376,
+            1150,
+            156,
+            175
+          ],
+          "center": 453.5,
+          "baseline": 1321,
+          "height": 169,
+          "width": 150,
+          "rect": [
+            512,
+            1024,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            32.21,
+            20.65,
+            192.81,
+            216.29
+          ]
+        },
+        {
+          "action": "WalkLeft",
+          "frame": 3,
+          "sourceCell": [
+            543,
+            1086,
+            181,
+            272
+          ],
+          "crop": [
+            558,
+            1150,
+            155,
+            175
+          ],
+          "center": 635,
+          "baseline": 1321,
+          "height": 169,
+          "width": 149,
+          "rect": [
+            768,
+            1024,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            32.83,
+            20.65,
+            191.57,
+            216.29
+          ]
+        },
+        {
+          "action": "Read",
+          "frame": 0,
+          "sourceCell": [
+            0,
+            1358,
+            181,
+            271
+          ],
+          "crop": [
+            14,
+            1381,
+            155,
+            174
+          ],
+          "center": 91,
+          "baseline": 1551,
+          "height": 168,
+          "width": 149,
+          "rect": [
+            0,
+            1280,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            32.83,
+            21.89,
+            191.57,
+            215.06
+          ]
+        },
+        {
+          "action": "Read",
+          "frame": 1,
+          "sourceCell": [
+            181,
+            1358,
+            181,
+            271
+          ],
+          "crop": [
+            195,
+            1380,
+            156,
+            174
+          ],
+          "center": 272.5,
+          "baseline": 1550,
+          "height": 168,
+          "width": 150,
+          "rect": [
+            256,
+            1280,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            32.21,
+            21.89,
+            192.81,
+            215.06
+          ]
+        },
+        {
+          "action": "Read",
+          "frame": 2,
+          "sourceCell": [
+            362,
+            1358,
+            181,
+            271
+          ],
+          "crop": [
+            376,
+            1381,
+            156,
+            174
+          ],
+          "center": 453.5,
+          "baseline": 1551,
+          "height": 168,
+          "width": 150,
+          "rect": [
+            512,
+            1280,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            32.21,
+            21.89,
+            192.81,
+            215.06
+          ]
+        },
+        {
+          "action": "Read",
+          "frame": 3,
+          "sourceCell": [
+            543,
+            1358,
+            181,
+            271
+          ],
+          "crop": [
+            558,
+            1381,
+            155,
+            174
+          ],
+          "center": 635,
+          "baseline": 1551,
+          "height": 168,
+          "width": 149,
+          "rect": [
+            768,
+            1280,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            32.83,
+            21.89,
+            191.57,
+            215.06
+          ]
+        },
+        {
+          "action": "Talk",
+          "frame": 0,
+          "sourceCell": [
+            0,
+            1629,
+            181,
+            272
+          ],
+          "crop": [
+            9,
+            1632,
+            165,
+            166
+          ],
+          "center": 91,
+          "baseline": 1794,
+          "height": 160,
+          "width": 159,
+          "rect": [
+            0,
+            1536,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            26.65,
+            31.78,
+            203.93,
+            205.17
+          ]
+        },
+        {
+          "action": "Talk",
+          "frame": 1,
+          "sourceCell": [
+            181,
+            1629,
+            181,
+            272
+          ],
+          "crop": [
+            190,
+            1632,
+            164,
+            166
+          ],
+          "center": 271.5,
+          "baseline": 1794,
+          "height": 160,
+          "width": 158,
+          "rect": [
+            256,
+            1536,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            27.27,
+            31.78,
+            202.7,
+            205.17
+          ]
+        },
+        {
+          "action": "Talk",
+          "frame": 2,
+          "sourceCell": [
+            362,
+            1629,
+            181,
+            272
+          ],
+          "crop": [
+            371,
+            1632,
+            165,
+            166
+          ],
+          "center": 453,
+          "baseline": 1794,
+          "height": 160,
+          "width": 159,
+          "rect": [
+            512,
+            1536,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            26.65,
+            31.78,
+            203.93,
+            205.17
+          ]
+        },
+        {
+          "action": "Talk",
+          "frame": 3,
+          "sourceCell": [
+            543,
+            1629,
+            181,
+            272
+          ],
+          "crop": [
+            553,
+            1632,
+            164,
+            166
+          ],
+          "center": 634.5,
+          "baseline": 1794,
+          "height": 160,
+          "width": 158,
+          "rect": [
+            768,
+            1536,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            27.27,
+            31.78,
+            202.7,
+            205.17
+          ]
+        },
+        {
+          "action": "Drag",
+          "frame": 0,
+          "sourceCell": [
+            0,
+            1901,
+            181,
+            271
+          ],
+          "crop": [
+            7,
+            1901,
+            171,
+            161
+          ],
+          "center": 92,
+          "baseline": 2058,
+          "height": 158,
+          "width": 165,
+          "rect": [
+            0,
+            1792,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            22.94,
+            37.96,
+            211.35,
+            198.99
+          ]
+        },
+        {
+          "action": "Drag",
+          "frame": 1,
+          "sourceCell": [
+            181,
+            1901,
+            181,
+            271
+          ],
+          "crop": [
+            190,
+            1901,
+            167,
+            161
+          ],
+          "center": 273,
+          "baseline": 2058,
+          "height": 158,
+          "width": 161,
+          "rect": [
+            256,
+            1792,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            25.42,
+            37.96,
+            206.4,
+            198.99
+          ]
+        },
+        {
+          "action": "Drag",
+          "frame": 2,
+          "sourceCell": [
+            362,
+            1901,
+            181,
+            271
+          ],
+          "crop": [
+            369,
+            1901,
+            171,
+            161
+          ],
+          "center": 454,
+          "baseline": 2058,
+          "height": 158,
+          "width": 165,
+          "rect": [
+            512,
+            1792,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            22.94,
+            37.96,
+            211.35,
+            198.99
+          ]
+        },
+        {
+          "action": "Drag",
+          "frame": 3,
+          "sourceCell": [
+            543,
+            1901,
+            181,
+            271
+          ],
+          "crop": [
+            551,
+            1901,
+            169,
+            161
+          ],
+          "center": 635,
+          "baseline": 2058,
+          "height": 158,
+          "width": 163,
+          "rect": [
+            768,
+            1792,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            24.18,
+            37.96,
+            208.88,
+            198.99
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cloud",
+      "atlas": "plush-cloud-atlas.png",
+      "thumbnail": "plush-cloud.png",
+      "source": "design/arena-plush-v3/sprites/plush-cloud-source.png",
+      "sourceSize": [
+        887,
+        1774
+      ],
+      "sourceSha256": "56af1931c40a9b50802d2103e9ca104cc1ddc6d725a3568e6b7a7187df8a09d6",
+      "atlasSha256": "c47037765d68195b0e756d57353c8fb426145677a7ee8465772a5b92ee3d19b3",
+      "scale": 1.1515151515151516,
+      "frames": [
+        {
+          "action": "Idle",
+          "frame": 0,
+          "sourceCell": [
+            0,
+            0,
+            222,
+            222
+          ],
+          "crop": [
+            14,
+            26,
+            195,
+            180
+          ],
+          "center": 111,
+          "baseline": 202,
+          "height": 174,
+          "width": 189,
+          "rect": [
+            0,
+            0,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            16.3,
+            29.33,
+            224.55,
+            207.27
+          ]
+        },
+        {
+          "action": "Idle",
+          "frame": 1,
+          "sourceCell": [
+            222,
+            0,
+            222,
+            222
+          ],
+          "crop": [
+            235,
+            25,
+            197,
+            181
+          ],
+          "center": 333,
+          "baseline": 202,
+          "height": 175,
+          "width": 191,
+          "rect": [
+            256,
+            0,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            15.15,
+            28.18,
+            226.85,
+            208.42
+          ]
+        },
+        {
+          "action": "Idle",
+          "frame": 2,
+          "sourceCell": [
+            444,
+            0,
+            221,
+            222
+          ],
+          "crop": [
+            458,
+            26,
+            194,
+            180
+          ],
+          "center": 554.5,
+          "baseline": 202,
+          "height": 174,
+          "width": 188,
+          "rect": [
+            512,
+            0,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            16.88,
+            29.33,
+            223.39,
+            207.27
+          ]
+        },
+        {
+          "action": "Idle",
+          "frame": 3,
+          "sourceCell": [
+            665,
+            0,
+            222,
+            222
+          ],
+          "crop": [
+            680,
+            26,
+            194,
+            180
+          ],
+          "center": 776.5,
+          "baseline": 202,
+          "height": 174,
+          "width": 188,
+          "rect": [
+            768,
+            0,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            16.88,
+            29.33,
+            223.39,
+            207.27
+          ]
+        },
+        {
+          "action": "WalkFront",
+          "frame": 0,
+          "sourceCell": [
+            0,
+            222,
+            222,
+            222
+          ],
+          "crop": [
+            17,
+            246,
+            189,
+            182
+          ],
+          "center": 111,
+          "baseline": 424,
+          "height": 176,
+          "width": 183,
+          "rect": [
+            0,
+            256,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            19.76,
+            27.03,
+            217.64,
+            209.58
+          ]
+        },
+        {
+          "action": "WalkFront",
+          "frame": 1,
+          "sourceCell": [
+            222,
+            222,
+            222,
+            222
+          ],
+          "crop": [
+            237,
+            241,
+            195,
+            186
+          ],
+          "center": 334,
+          "baseline": 423,
+          "height": 180,
+          "width": 189,
+          "rect": [
+            256,
+            256,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            16.3,
+            22.42,
+            224.55,
+            214.18
+          ]
+        },
+        {
+          "action": "WalkFront",
+          "frame": 2,
+          "sourceCell": [
+            444,
+            222,
+            221,
+            222
+          ],
+          "crop": [
+            465,
+            248,
+            184,
+            180
+          ],
+          "center": 556.5,
+          "baseline": 424,
+          "height": 174,
+          "width": 178,
+          "rect": [
+            512,
+            256,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            22.64,
+            29.33,
+            211.88,
+            207.27
+          ]
+        },
+        {
+          "action": "WalkFront",
+          "frame": 3,
+          "sourceCell": [
+            665,
+            222,
+            222,
+            222
+          ],
+          "crop": [
+            685,
+            245,
+            188,
+            183
+          ],
+          "center": 778.5,
+          "baseline": 424,
+          "height": 177,
+          "width": 182,
+          "rect": [
+            768,
+            256,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            20.33,
+            25.88,
+            216.48,
+            210.73
+          ]
+        },
+        {
+          "action": "WalkRight",
+          "frame": 0,
+          "sourceCell": [
+            0,
+            444,
+            222,
+            221
+          ],
+          "crop": [
+            26,
+            464,
+            162,
+            186
+          ],
+          "center": 106.5,
+          "baseline": 646,
+          "height": 180,
+          "width": 156,
+          "rect": [
+            0,
+            512,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            35.3,
+            22.42,
+            186.55,
+            214.18
+          ]
+        },
+        {
+          "action": "WalkRight",
+          "frame": 1,
+          "sourceCell": [
+            222,
+            444,
+            222,
+            221
+          ],
+          "crop": [
+            250,
+            462,
+            159,
+            187
+          ],
+          "center": 329,
+          "baseline": 645,
+          "height": 181,
+          "width": 153,
+          "rect": [
+            256,
+            512,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            37.03,
+            21.27,
+            183.09,
+            215.33
+          ]
+        },
+        {
+          "action": "WalkRight",
+          "frame": 2,
+          "sourceCell": [
+            444,
+            444,
+            221,
+            221
+          ],
+          "crop": [
+            472,
+            463,
+            159,
+            187
+          ],
+          "center": 551,
+          "baseline": 646,
+          "height": 181,
+          "width": 153,
+          "rect": [
+            512,
+            512,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            37.03,
+            21.27,
+            183.09,
+            215.33
+          ]
+        },
+        {
+          "action": "WalkRight",
+          "frame": 3,
+          "sourceCell": [
+            665,
+            444,
+            222,
+            221
+          ],
+          "crop": [
+            695,
+            464,
+            160,
+            185
+          ],
+          "center": 774.5,
+          "baseline": 645,
+          "height": 179,
+          "width": 154,
+          "rect": [
+            768,
+            512,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            36.45,
+            23.58,
+            184.24,
+            213.03
+          ]
+        },
+        {
+          "action": "WalkBack",
+          "frame": 0,
+          "sourceCell": [
+            0,
+            665,
+            222,
+            222
+          ],
+          "crop": [
+            13,
+            689,
+            198,
+            183
+          ],
+          "center": 111.5,
+          "baseline": 868,
+          "height": 177,
+          "width": 192,
+          "rect": [
+            0,
+            768,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            14.58,
+            25.88,
+            228,
+            210.73
+          ]
+        },
+        {
+          "action": "WalkBack",
+          "frame": 1,
+          "sourceCell": [
+            222,
+            665,
+            222,
+            222
+          ],
+          "crop": [
+            235,
+            689,
+            197,
+            183
+          ],
+          "center": 333,
+          "baseline": 868,
+          "height": 177,
+          "width": 191,
+          "rect": [
+            256,
+            768,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            15.15,
+            25.88,
+            226.85,
+            210.73
+          ]
+        },
+        {
+          "action": "WalkBack",
+          "frame": 2,
+          "sourceCell": [
+            444,
+            665,
+            221,
+            222
+          ],
+          "crop": [
+            457,
+            690,
+            198,
+            181
+          ],
+          "center": 555.5,
+          "baseline": 867,
+          "height": 175,
+          "width": 192,
+          "rect": [
+            512,
+            768,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            14.58,
+            28.18,
+            228,
+            208.42
+          ]
+        },
+        {
+          "action": "WalkBack",
+          "frame": 3,
+          "sourceCell": [
+            665,
+            665,
+            222,
+            222
+          ],
+          "crop": [
+            679,
+            690,
+            198,
+            182
+          ],
+          "center": 777.5,
+          "baseline": 868,
+          "height": 176,
+          "width": 192,
+          "rect": [
+            768,
+            768,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            14.58,
+            27.03,
+            228,
+            209.58
+          ]
+        },
+        {
+          "action": "WalkLeft",
+          "frame": 0,
+          "sourceCell": [
+            0,
+            887,
+            222,
+            222
+          ],
+          "crop": [
+            33,
+            908,
+            160,
+            186
+          ],
+          "center": 112.5,
+          "baseline": 1090,
+          "height": 180,
+          "width": 154,
+          "rect": [
+            0,
+            1024,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            36.45,
+            22.42,
+            184.24,
+            214.18
+          ]
+        },
+        {
+          "action": "WalkLeft",
+          "frame": 1,
+          "sourceCell": [
+            222,
+            887,
+            222,
+            222
+          ],
+          "crop": [
+            255,
+            907,
+            160,
+            186
+          ],
+          "center": 334.5,
+          "baseline": 1089,
+          "height": 180,
+          "width": 154,
+          "rect": [
+            256,
+            1024,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            36.45,
+            22.42,
+            184.24,
+            214.18
+          ]
+        },
+        {
+          "action": "WalkLeft",
+          "frame": 2,
+          "sourceCell": [
+            444,
+            887,
+            221,
+            222
+          ],
+          "crop": [
+            477,
+            908,
+            159,
+            186
+          ],
+          "center": 556,
+          "baseline": 1090,
+          "height": 180,
+          "width": 153,
+          "rect": [
+            512,
+            1024,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            37.03,
+            22.42,
+            183.09,
+            214.18
+          ]
+        },
+        {
+          "action": "WalkLeft",
+          "frame": 3,
+          "sourceCell": [
+            665,
+            887,
+            222,
+            222
+          ],
+          "crop": [
+            699,
+            908,
+            160,
+            186
+          ],
+          "center": 778.5,
+          "baseline": 1090,
+          "height": 180,
+          "width": 154,
+          "rect": [
+            768,
+            1024,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            36.45,
+            22.42,
+            184.24,
+            214.18
+          ]
+        },
+        {
+          "action": "Read",
+          "frame": 0,
+          "sourceCell": [
+            0,
+            1109,
+            222,
+            222
+          ],
+          "crop": [
+            20,
+            1133,
+            184,
+            182
+          ],
+          "center": 111.5,
+          "baseline": 1311,
+          "height": 176,
+          "width": 178,
+          "rect": [
+            0,
+            1280,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            22.64,
+            27.03,
+            211.88,
+            209.58
+          ]
+        },
+        {
+          "action": "Read",
+          "frame": 1,
+          "sourceCell": [
+            222,
+            1109,
+            222,
+            222
+          ],
+          "crop": [
+            243,
+            1132,
+            182,
+            183
+          ],
+          "center": 333.5,
+          "baseline": 1311,
+          "height": 177,
+          "width": 176,
+          "rect": [
+            256,
+            1280,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            23.79,
+            25.88,
+            209.58,
+            210.73
+          ]
+        },
+        {
+          "action": "Read",
+          "frame": 2,
+          "sourceCell": [
+            444,
+            1109,
+            221,
+            222
+          ],
+          "crop": [
+            465,
+            1133,
+            182,
+            182
+          ],
+          "center": 555.5,
+          "baseline": 1311,
+          "height": 176,
+          "width": 176,
+          "rect": [
+            512,
+            1280,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            23.79,
+            27.03,
+            209.58,
+            209.58
+          ]
+        },
+        {
+          "action": "Read",
+          "frame": 3,
+          "sourceCell": [
+            665,
+            1109,
+            222,
+            222
+          ],
+          "crop": [
+            686,
+            1133,
+            183,
+            182
+          ],
+          "center": 777,
+          "baseline": 1311,
+          "height": 176,
+          "width": 177,
+          "rect": [
+            768,
+            1280,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            23.21,
+            27.03,
+            210.73,
+            209.58
+          ]
+        },
+        {
+          "action": "Talk",
+          "frame": 0,
+          "sourceCell": [
+            0,
+            1331,
+            222,
+            221
+          ],
+          "crop": [
+            15,
+            1356,
+            193,
+            180
+          ],
+          "center": 111,
+          "baseline": 1532,
+          "height": 174,
+          "width": 187,
+          "rect": [
+            0,
+            1536,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            17.45,
+            29.33,
+            222.24,
+            207.27
+          ]
+        },
+        {
+          "action": "Talk",
+          "frame": 1,
+          "sourceCell": [
+            222,
+            1331,
+            222,
+            221
+          ],
+          "crop": [
+            236,
+            1351,
+            195,
+            181
+          ],
+          "center": 333,
+          "baseline": 1528,
+          "height": 175,
+          "width": 189,
+          "rect": [
+            256,
+            1536,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            16.3,
+            28.18,
+            224.55,
+            208.42
+          ]
+        },
+        {
+          "action": "Talk",
+          "frame": 2,
+          "sourceCell": [
+            444,
+            1331,
+            221,
+            221
+          ],
+          "crop": [
+            459,
+            1356,
+            194,
+            181
+          ],
+          "center": 555.5,
+          "baseline": 1533,
+          "height": 175,
+          "width": 188,
+          "rect": [
+            512,
+            1536,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            16.88,
+            28.18,
+            223.39,
+            208.42
+          ]
+        },
+        {
+          "action": "Talk",
+          "frame": 3,
+          "sourceCell": [
+            665,
+            1331,
+            222,
+            221
+          ],
+          "crop": [
+            685,
+            1356,
+            194,
+            180
+          ],
+          "center": 781.5,
+          "baseline": 1532,
+          "height": 174,
+          "width": 188,
+          "rect": [
+            768,
+            1536,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            16.88,
+            29.33,
+            223.39,
+            207.27
+          ]
+        },
+        {
+          "action": "Drag",
+          "frame": 0,
+          "sourceCell": [
+            0,
+            1552,
+            222,
+            222
+          ],
+          "crop": [
+            19,
+            1577,
+            186,
+            181
+          ],
+          "center": 111.5,
+          "baseline": 1754,
+          "height": 175,
+          "width": 180,
+          "rect": [
+            0,
+            1792,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            21.48,
+            28.18,
+            214.18,
+            208.42
+          ]
+        },
+        {
+          "action": "Drag",
+          "frame": 1,
+          "sourceCell": [
+            222,
+            1552,
+            222,
+            222
+          ],
+          "crop": [
+            242,
+            1569,
+            184,
+            176
+          ],
+          "center": 333.5,
+          "baseline": 1741,
+          "height": 170,
+          "width": 178,
+          "rect": [
+            256,
+            1792,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            22.64,
+            33.94,
+            211.88,
+            202.67
+          ]
+        },
+        {
+          "action": "Drag",
+          "frame": 2,
+          "sourceCell": [
+            444,
+            1552,
+            221,
+            222
+          ],
+          "crop": [
+            462,
+            1562,
+            187,
+            173
+          ],
+          "center": 555,
+          "baseline": 1731,
+          "height": 167,
+          "width": 181,
+          "rect": [
+            512,
+            1792,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            20.91,
+            37.39,
+            215.33,
+            199.21
+          ]
+        },
+        {
+          "action": "Drag",
+          "frame": 3,
+          "sourceCell": [
+            665,
+            1552,
+            222,
+            222
+          ],
+          "crop": [
+            686,
+            1576,
+            184,
+            182
+          ],
+          "center": 777.5,
+          "baseline": 1754,
+          "height": 176,
+          "width": 178,
+          "rect": [
+            768,
+            1792,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            22.64,
+            27.03,
+            211.88,
+            209.58
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pear",
+      "atlas": "plush-pear-atlas.png",
+      "thumbnail": "plush-pear.png",
+      "source": "design/arena-plush-v3/sprites/plush-pear-source.png",
+      "sourceSize": [
+        887,
+        1774
+      ],
+      "sourceSha256": "98ea5bca8673ed2cd8e8015b3fd9fc52689d5c443f6fe23e4238e8887d990fab",
+      "atlasSha256": "6691705e74da9bd78e85f97a22efc7040d2e07788efdac04edd95206b8769143",
+      "scale": 1.0957446808510638,
+      "frames": [
+        {
+          "action": "Idle",
+          "frame": 0,
+          "sourceCell": [
+            0,
+            0,
+            222,
+            222
+          ],
+          "crop": [
+            21,
+            16,
+            179,
+            194
+          ],
+          "center": 110,
+          "baseline": 206,
+          "height": 188,
+          "width": 173,
+          "rect": [
+            0,
+            0,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            30.48,
+            23.81,
+            196.14,
+            212.57
+          ]
+        },
+        {
+          "action": "Idle",
+          "frame": 1,
+          "sourceCell": [
+            222,
+            0,
+            222,
+            222
+          ],
+          "crop": [
+            244,
+            14,
+            179,
+            196
+          ],
+          "center": 333,
+          "baseline": 206,
+          "height": 190,
+          "width": 173,
+          "rect": [
+            256,
+            0,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            30.48,
+            21.62,
+            196.14,
+            214.77
+          ]
+        },
+        {
+          "action": "Idle",
+          "frame": 2,
+          "sourceCell": [
+            444,
+            0,
+            221,
+            222
+          ],
+          "crop": [
+            468,
+            16,
+            177,
+            194
+          ],
+          "center": 556,
+          "baseline": 206,
+          "height": 188,
+          "width": 171,
+          "rect": [
+            512,
+            0,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            31.57,
+            23.81,
+            193.95,
+            212.57
+          ]
+        },
+        {
+          "action": "Idle",
+          "frame": 3,
+          "sourceCell": [
+            665,
+            0,
+            222,
+            222
+          ],
+          "crop": [
+            689,
+            16,
+            179,
+            194
+          ],
+          "center": 778,
+          "baseline": 206,
+          "height": 188,
+          "width": 173,
+          "rect": [
+            768,
+            0,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            30.48,
+            23.81,
+            196.14,
+            212.57
+          ]
+        },
+        {
+          "action": "WalkFront",
+          "frame": 0,
+          "sourceCell": [
+            0,
+            222,
+            222,
+            222
+          ],
+          "crop": [
+            22,
+            237,
+            179,
+            194
+          ],
+          "center": 111,
+          "baseline": 427,
+          "height": 188,
+          "width": 173,
+          "rect": [
+            0,
+            256,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            30.48,
+            23.81,
+            196.14,
+            212.57
+          ]
+        },
+        {
+          "action": "WalkFront",
+          "frame": 1,
+          "sourceCell": [
+            222,
+            222,
+            222,
+            222
+          ],
+          "crop": [
+            247,
+            234,
+            176,
+            196
+          ],
+          "center": 334.5,
+          "baseline": 426,
+          "height": 190,
+          "width": 170,
+          "rect": [
+            256,
+            256,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            32.12,
+            21.62,
+            192.85,
+            214.77
+          ]
+        },
+        {
+          "action": "WalkFront",
+          "frame": 2,
+          "sourceCell": [
+            444,
+            222,
+            221,
+            222
+          ],
+          "crop": [
+            468,
+            240,
+            176,
+            191
+          ],
+          "center": 555.5,
+          "baseline": 427,
+          "height": 185,
+          "width": 170,
+          "rect": [
+            512,
+            256,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            32.12,
+            27.1,
+            192.85,
+            209.29
+          ]
+        },
+        {
+          "action": "WalkFront",
+          "frame": 3,
+          "sourceCell": [
+            665,
+            222,
+            222,
+            222
+          ],
+          "crop": [
+            693,
+            235,
+            175,
+            195
+          ],
+          "center": 780,
+          "baseline": 426,
+          "height": 189,
+          "width": 169,
+          "rect": [
+            768,
+            256,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            32.67,
+            22.71,
+            191.76,
+            213.67
+          ]
+        },
+        {
+          "action": "WalkRight",
+          "frame": 0,
+          "sourceCell": [
+            0,
+            444,
+            222,
+            221
+          ],
+          "crop": [
+            31,
+            460,
+            158,
+            196
+          ],
+          "center": 109.5,
+          "baseline": 652,
+          "height": 190,
+          "width": 152,
+          "rect": [
+            0,
+            512,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            41.98,
+            21.62,
+            173.13,
+            214.77
+          ]
+        },
+        {
+          "action": "WalkRight",
+          "frame": 1,
+          "sourceCell": [
+            222,
+            444,
+            222,
+            221
+          ],
+          "crop": [
+            253,
+            459,
+            158,
+            194
+          ],
+          "center": 331.5,
+          "baseline": 649,
+          "height": 188,
+          "width": 152,
+          "rect": [
+            256,
+            512,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            41.98,
+            23.81,
+            173.13,
+            212.57
+          ]
+        },
+        {
+          "action": "WalkRight",
+          "frame": 2,
+          "sourceCell": [
+            444,
+            444,
+            221,
+            221
+          ],
+          "crop": [
+            475,
+            460,
+            157,
+            196
+          ],
+          "center": 553,
+          "baseline": 652,
+          "height": 190,
+          "width": 151,
+          "rect": [
+            512,
+            512,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            42.53,
+            21.62,
+            172.03,
+            214.77
+          ]
+        },
+        {
+          "action": "WalkRight",
+          "frame": 3,
+          "sourceCell": [
+            665,
+            444,
+            222,
+            221
+          ],
+          "crop": [
+            698,
+            460,
+            158,
+            196
+          ],
+          "center": 776.5,
+          "baseline": 652,
+          "height": 190,
+          "width": 152,
+          "rect": [
+            768,
+            512,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            41.98,
+            21.62,
+            173.13,
+            214.77
+          ]
+        },
+        {
+          "action": "WalkBack",
+          "frame": 0,
+          "sourceCell": [
+            0,
+            665,
+            222,
+            222
+          ],
+          "crop": [
+            21,
+            680,
+            180,
+            195
+          ],
+          "center": 110.5,
+          "baseline": 871,
+          "height": 189,
+          "width": 174,
+          "rect": [
+            0,
+            768,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            29.93,
+            22.71,
+            197.23,
+            213.67
+          ]
+        },
+        {
+          "action": "WalkBack",
+          "frame": 1,
+          "sourceCell": [
+            222,
+            665,
+            222,
+            222
+          ],
+          "crop": [
+            244,
+            677,
+            180,
+            196
+          ],
+          "center": 333.5,
+          "baseline": 869,
+          "height": 190,
+          "width": 174,
+          "rect": [
+            256,
+            768,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            29.93,
+            21.62,
+            197.23,
+            214.77
+          ]
+        },
+        {
+          "action": "WalkBack",
+          "frame": 2,
+          "sourceCell": [
+            444,
+            665,
+            221,
+            222
+          ],
+          "crop": [
+            467,
+            679,
+            178,
+            196
+          ],
+          "center": 555.5,
+          "baseline": 871,
+          "height": 190,
+          "width": 172,
+          "rect": [
+            512,
+            768,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            31.03,
+            21.62,
+            195.04,
+            214.77
+          ]
+        },
+        {
+          "action": "WalkBack",
+          "frame": 3,
+          "sourceCell": [
+            665,
+            665,
+            222,
+            222
+          ],
+          "crop": [
+            688,
+            680,
+            181,
+            195
+          ],
+          "center": 778,
+          "baseline": 871,
+          "height": 189,
+          "width": 175,
+          "rect": [
+            768,
+            768,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            29.38,
+            22.71,
+            198.33,
+            213.67
+          ]
+        },
+        {
+          "action": "WalkLeft",
+          "frame": 0,
+          "sourceCell": [
+            0,
+            887,
+            222,
+            222
+          ],
+          "crop": [
+            32,
+            904,
+            159,
+            195
+          ],
+          "center": 111,
+          "baseline": 1095,
+          "height": 189,
+          "width": 153,
+          "rect": [
+            0,
+            1024,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            41.44,
+            22.71,
+            174.22,
+            213.67
+          ]
+        },
+        {
+          "action": "WalkLeft",
+          "frame": 1,
+          "sourceCell": [
+            222,
+            887,
+            222,
+            222
+          ],
+          "crop": [
+            256,
+            904,
+            159,
+            193
+          ],
+          "center": 335,
+          "baseline": 1093,
+          "height": 187,
+          "width": 153,
+          "rect": [
+            256,
+            1024,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            41.44,
+            24.9,
+            174.22,
+            211.48
+          ]
+        },
+        {
+          "action": "WalkLeft",
+          "frame": 2,
+          "sourceCell": [
+            444,
+            887,
+            221,
+            222
+          ],
+          "crop": [
+            479,
+            905,
+            158,
+            193
+          ],
+          "center": 557.5,
+          "baseline": 1094,
+          "height": 187,
+          "width": 152,
+          "rect": [
+            512,
+            1024,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            41.98,
+            24.9,
+            173.13,
+            211.48
+          ]
+        },
+        {
+          "action": "WalkLeft",
+          "frame": 3,
+          "sourceCell": [
+            665,
+            887,
+            222,
+            222
+          ],
+          "crop": [
+            700,
+            905,
+            158,
+            194
+          ],
+          "center": 778.5,
+          "baseline": 1095,
+          "height": 188,
+          "width": 152,
+          "rect": [
+            768,
+            1024,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            41.98,
+            23.81,
+            173.13,
+            212.57
+          ]
+        },
+        {
+          "action": "Read",
+          "frame": 0,
+          "sourceCell": [
+            0,
+            1109,
+            222,
+            222
+          ],
+          "crop": [
+            26,
+            1126,
+            170,
+            193
+          ],
+          "center": 110.5,
+          "baseline": 1315,
+          "height": 187,
+          "width": 164,
+          "rect": [
+            0,
+            1280,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            35.41,
+            24.9,
+            186.28,
+            211.48
+          ]
+        },
+        {
+          "action": "Read",
+          "frame": 1,
+          "sourceCell": [
+            222,
+            1109,
+            222,
+            222
+          ],
+          "crop": [
+            250,
+            1127,
+            167,
+            192
+          ],
+          "center": 333,
+          "baseline": 1315,
+          "height": 186,
+          "width": 161,
+          "rect": [
+            256,
+            1280,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            37.05,
+            26,
+            182.99,
+            210.38
+          ]
+        },
+        {
+          "action": "Read",
+          "frame": 2,
+          "sourceCell": [
+            444,
+            1109,
+            221,
+            222
+          ],
+          "crop": [
+            472,
+            1128,
+            169,
+            191
+          ],
+          "center": 556,
+          "baseline": 1315,
+          "height": 185,
+          "width": 163,
+          "rect": [
+            512,
+            1280,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            35.96,
+            27.1,
+            185.18,
+            209.29
+          ]
+        },
+        {
+          "action": "Read",
+          "frame": 3,
+          "sourceCell": [
+            665,
+            1109,
+            222,
+            222
+          ],
+          "crop": [
+            694,
+            1126,
+            169,
+            193
+          ],
+          "center": 778,
+          "baseline": 1315,
+          "height": 187,
+          "width": 163,
+          "rect": [
+            768,
+            1280,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            35.96,
+            24.9,
+            185.18,
+            211.48
+          ]
+        },
+        {
+          "action": "Talk",
+          "frame": 0,
+          "sourceCell": [
+            0,
+            1331,
+            222,
+            221
+          ],
+          "crop": [
+            23,
+            1345,
+            177,
+            194
+          ],
+          "center": 111,
+          "baseline": 1535,
+          "height": 188,
+          "width": 171,
+          "rect": [
+            0,
+            1536,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            31.57,
+            23.81,
+            193.95,
+            212.57
+          ]
+        },
+        {
+          "action": "Talk",
+          "frame": 1,
+          "sourceCell": [
+            222,
+            1331,
+            222,
+            221
+          ],
+          "crop": [
+            244,
+            1344,
+            179,
+            195
+          ],
+          "center": 333,
+          "baseline": 1535,
+          "height": 189,
+          "width": 173,
+          "rect": [
+            256,
+            1536,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            30.48,
+            22.71,
+            196.14,
+            213.67
+          ]
+        },
+        {
+          "action": "Talk",
+          "frame": 2,
+          "sourceCell": [
+            444,
+            1331,
+            221,
+            221
+          ],
+          "crop": [
+            470,
+            1344,
+            174,
+            193
+          ],
+          "center": 556.5,
+          "baseline": 1533,
+          "height": 187,
+          "width": 168,
+          "rect": [
+            512,
+            1536,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            33.22,
+            24.9,
+            190.66,
+            211.48
+          ]
+        },
+        {
+          "action": "Talk",
+          "frame": 3,
+          "sourceCell": [
+            665,
+            1331,
+            222,
+            221
+          ],
+          "crop": [
+            693,
+            1345,
+            176,
+            194
+          ],
+          "center": 780.5,
+          "baseline": 1535,
+          "height": 188,
+          "width": 170,
+          "rect": [
+            768,
+            1536,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            32.12,
+            23.81,
+            192.85,
+            212.57
+          ]
+        },
+        {
+          "action": "Drag",
+          "frame": 0,
+          "sourceCell": [
+            0,
+            1552,
+            222,
+            222
+          ],
+          "crop": [
+            25,
+            1570,
+            174,
+            191
+          ],
+          "center": 111.5,
+          "baseline": 1757,
+          "height": 185,
+          "width": 168,
+          "rect": [
+            0,
+            1792,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            33.22,
+            27.1,
+            190.66,
+            209.29
+          ]
+        },
+        {
+          "action": "Drag",
+          "frame": 1,
+          "sourceCell": [
+            222,
+            1552,
+            222,
+            222
+          ],
+          "crop": [
+            251,
+            1563,
+            170,
+            191
+          ],
+          "center": 335.5,
+          "baseline": 1750,
+          "height": 185,
+          "width": 164,
+          "rect": [
+            256,
+            1792,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            35.41,
+            27.1,
+            186.28,
+            209.29
+          ]
+        },
+        {
+          "action": "Drag",
+          "frame": 2,
+          "sourceCell": [
+            444,
+            1552,
+            221,
+            222
+          ],
+          "crop": [
+            472,
+            1558,
+            172,
+            186
+          ],
+          "center": 557.5,
+          "baseline": 1740,
+          "height": 180,
+          "width": 166,
+          "rect": [
+            512,
+            1792,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            34.31,
+            32.57,
+            188.47,
+            203.81
+          ]
+        },
+        {
+          "action": "Drag",
+          "frame": 3,
+          "sourceCell": [
+            665,
+            1552,
+            222,
+            222
+          ],
+          "crop": [
+            692,
+            1566,
+            174,
+            191
+          ],
+          "center": 778.5,
+          "baseline": 1753,
+          "height": 185,
+          "width": 168,
+          "rect": [
+            768,
+            1792,
+            256,
+            256
+          ],
+          "pivot": [
+            128,
+            232
+          ],
+          "packedBounds": [
+            33.22,
+            27.1,
+            190.66,
+            209.29
+          ]
+        }
+      ]
+    }
+  ]
+}

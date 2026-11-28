@@ -6,9 +6,9 @@ window.ArenaLive = (() => {
   const $=id=>document.getElementById(id);
   const el=(tag,text)=>{const node=document.createElement(tag);if(text!=null)node.textContent=text;return node;};
   const svg=(tag,attrs)=>{const n=document.createElementNS(NS,tag);for(const [key,v] of Object.entries(attrs))n.setAttribute(key,v);return n;};
-  function figure(role){
+  function figure(role,appearance,seat){
     const person=el('span');person.className='figure '+role;person.setAttribute('aria-hidden','true');
-    const body=el('img');body.src='/arena-models/scholar.png';body.alt='';
+    const body=el('img');body.src='/arena-models/plush-'+window.ArenaModels.appearance(role,appearance,seat)+'.png';body.alt='';
     person.append(body);return person;
   }
   // Nodes and links are drawn only when the sealed hearing records them.

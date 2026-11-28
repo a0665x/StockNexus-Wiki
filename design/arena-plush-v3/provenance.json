@@ -1,0 +1,123 @@
+{
+  "date": "2026-11-29",
+  "mode": "built-in image_gen",
+  "representation": "directional-sprite",
+  "reference": "cast-concept.png",
+  "assets": [
+    {
+      "path": "design/arena-plush-v3/cast-concept.png",
+      "bytes": 2378071,
+      "sha256": "fd07aaa3333b5ca10e029fbd3ec3f2eedcdd4114ff11ce7b7de79e2fa234269c"
+    },
+    {
+      "path": "design/arena-plush-v3/p04-alternatives.png",
+      "bytes": 2088428,
+      "sha256": "969cfda784909173fc6830dd152b10d48cc7d88a05ed1aa33c6e89d10ec5e973"
+    },
+    {
+      "path": "design/arena-plush-v3/sprite-prompts.json",
+      "bytes": 20056,
+      "sha256": "9eb5f091fe1db77889d24a33731af9f286491c49361db10237852b1df32c393c"
+    },
+    {
+      "path": "design/arena-plush-v3/sprite-cleanup.json",
+      "bytes": 2764,
+      "sha256": "ab9bceb5abf87cd6b85c35cb43b2303495fad3c22bf542372a94f83efcd41d96"
+    },
+    {
+      "path": "design/arena-plush-v3/sprites/plush-cloud-source.png",
+      "bytes": 1813861,
+      "sha256": "56af1931c40a9b50802d2103e9ca104cc1ddc6d725a3568e6b7a7187df8a09d6"
+    },
+    {
+      "path": "design/arena-plush-v3/sprites/plush-egg-source.png",
+      "bytes": 1776410,
+      "sha256": "5bd1be493fa4af49a73cf6fdd32bead39157dd68ec2c0da4b6315cda46837395"
+    },
+    {
+      "path": "design/arena-plush-v3/sprites/plush-pear-source.png",
+      "bytes": 1696616,
+      "sha256": "98ea5bca8673ed2cd8e8015b3fd9fc52689d5c443f6fe23e4238e8887d990fab"
+    },
+    {
+      "path": "design/arena-plush-v3/sprites/plush-pillow-source.png",
+      "bytes": 1576737,
+      "sha256": "2986953be360cb4abb59e3ecd9ee80d1af8b220d529d392b5191c56ecbab7073"
+    },
+    {
+      "path": "design/arena-plush-v3/sprites/plush-round-source.png",
+      "bytes": 1885036,
+      "sha256": "5caed0cee4a59d430838f22e5a0242fb12a1111d01e040673382ef7d5a7b0eb0"
+    },
+    {
+      "path": "design/arena-plush-v3/sprites/plush-triangle-source.png",
+      "bytes": 1809172,
+      "sha256": "e7fe68afa4cf5f846552938b878d9667afb14689258feb186fb4c1c8073b588c"
+    },
+    {
+      "path": "dist/arena-models/plush-cloud-atlas.png",
+      "bytes": 2508087,
+      "sha256": "c47037765d68195b0e756d57353c8fb426145677a7ee8465772a5b92ee3d19b3"
+    },
+    {
+      "path": "dist/arena-models/plush-cloud.png",
+      "bytes": 84639,
+      "sha256": "3fea9a28dc6d5852b8517047cdf2853fdb136fa5919b69fd1a26a454a89b3baf"
+    },
+    {
+      "path": "dist/arena-models/plush-egg-atlas.png",
+      "bytes": 2312676,
+      "sha256": "7095383b4c8d5cd4d697d669b397515101e7b2742ab8b8392507c0ef6b4d7651"
+    },
+    {
+      "path": "dist/arena-models/plush-egg.png",
+      "bytes": 75527,
+      "sha256": "06916a0b285759a74f5fb5ff6cf528cfa6fae4ddb49a281599d06e934688cb61"
+    },
+    {
+      "path": "dist/arena-models/plush-pear-atlas.png",
+      "bytes": 2212783,
+      "sha256": "6691705e74da9bd78e85f97a22efc7040d2e07788efdac04edd95206b8769143"
+    },
+    {
+      "path": "dist/arena-models/plush-pear.png",
+      "bytes": 74064,
+      "sha256": "bd2bdc8aca4707efc444be36e8c89e2df54ef7530c39e079eca981a84331ce74"
+    },
+    {
+      "path": "dist/arena-models/plush-pillow-atlas.png",
+      "bytes": 2434842,
+      "sha256": "40f06e783d707c17db110ef05f967d28bcd3f7bc0b9338849f0c9c013b3e02d9"
+    },
+    {
+      "path": "dist/arena-models/plush-pillow.png",
+      "bytes": 81241,
+      "sha256": "bac640b023f666dc749808bd56d9ac1dec5662f3191a3903d399282d13a5d069"
+    },
+    {
+      "path": "dist/arena-models/plush-round-atlas.png",
+      "bytes": 2466626,
+      "sha256": "81598be559e7b1c2b17da87a7f550ce9cfefcdb9118ffc511b89ce07fc8550ec"
+    },
+    {
+      "path": "dist/arena-models/plush-round.png",
+      "bytes": 79620,
+      "sha256": "27f7ef02deec48bc83e5764797a3639dbfa2ecdb7ea7dd6ff95a1d98ec81fd96"
+    },
+    {
+      "path": "dist/arena-models/plush-triangle-atlas.png",
+      "bytes": 2397342,
+      "sha256": "f7069e0d23e74e65c344bf9092e54bc762724b85cdd4e7818ee4bb674e902a62"
+    },
+    {
+      "path": "dist/arena-models/plush-triangle.png",
+      "bytes": 81315,
+      "sha256": "51e171fb40853d9a8c147c67eca9d95ced2d4e3bb85c333fa11622132bf3ed63"
+    },
+    {
+      "path": "dist/arena-models/plush-slices.json",
+      "bytes": 130927,
+      "sha256": "15f8a9f1e9f189beab4f0a23c0c2634108bf394c3018a00a1a0cd66b6fb512e2"
+    }
+  ]
+}

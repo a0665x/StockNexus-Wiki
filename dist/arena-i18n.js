@@ -2,7 +2,9 @@
 (() => {
  const i18n=window.AtlasI18n;if(!i18n)return;
  i18n.extend({
- 'D01 星象館 · D10 短身學者':'D01 Planetarium · D10 Little scholars',
+ 'D01 星象館 · 布偶研究員':'D01 Planetarium · Plush researchers',
+ '角色動畫 ↗':'Character animations ↗',
+ '角色外觀':'Character appearance','P01 胖圓':'P01 Round','P02 橢圓':'P02 Oval','P03 弧邊三角':'P03 Rounded triangle','P04A 圓角方枕':'P04A Pillow','P04B 雲朵':'P04B Cloud','P04C 胖梨':'P04C Pear',
  '正在載入星象館…':'Loading the planetarium…','暫停角色動作':'Pause character motion','繼續角色動作':'Resume character motion',
  '平面配置 · 模型載入失敗，重新整理可重試':'Flat seating · Model loading failed; reload to retry',
  '開啟討論':'Open discussion','隊內簡報':'Team brief','停止本庭':'Stop discussion','回合完成':'turns completed','份原文':'sources','截點':'As of','有評審使用相同模型，票數可能反映共同偏誤。':'Some reviewers share a model; their votes may share biases.','已提交':'Submitted','項獨立評核':'independent reviews','輸入':'input','輸出':'output','優勝裁決 · 各評審票與依據':'Decision · Reviewer votes and reasons','加權票數':'Weighted votes','權重':'weight','平均論證分':'Mean argument score','支持':'For','反對':'Against','平手':'Tie','逐項裁決':'Claim reviews','可信度':'Credibility','邏輯':'Logic','反駁':'Rebuttal','完整性':'Completeness','各 0–4':'each 0–4','雙方本庭提出的命題，依目前材料均不足以成立。':'The stored evidence is insufficient for either side’s claims.',

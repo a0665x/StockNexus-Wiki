@@ -29,6 +29,7 @@ test('empty court, audition, drag to seat, cancel move, remove, keyboard setup a
     if(type==='drop')drops.set(this,fn);
     return listen.call(this,type,fn,...args);
   };
+  w.eval(fs.readFileSync('dist/arena-models.js','utf8'));
   w.eval(fs.readFileSync('dist/arena-live.js','utf8'));
   w.eval(fs.readFileSync('dist/arena.js','utf8'));await tick();
   const seat=id=>d.querySelector('[data-seat="'+id+'"]');
@@ -55,6 +56,7 @@ test('news and Wiki books show the sealed graph, a read highlights its nodes, ob
   const dom=new JSDOM(fs.readFileSync('dist/arena.html','utf8'),{url:'http://localhost/arena/court',runScripts:'outside-only'});
   t.after(()=>dom.window.close());const w=dom.window,$=id=>w.document.getElementById(id);
   w.HTMLDialogElement.prototype.show=w.HTMLDialogElement.prototype.showModal=function(){this.open=true};w.HTMLDialogElement.prototype.close=function(){this.open=false};
+  w.eval(fs.readFileSync('dist/arena-models.js','utf8'));
   w.eval(fs.readFileSync('dist/arena-live.js','utf8'));
   const packet={sources:[{id:'E1',revision:'original-A',title:'Orders',text:'Orders rose.'},{id:'E2',revision:'original-B',title:'Sales',text:'Sales fell.'}],
     context:[{layer:'News Graph',id:'EDGE-2',statement:'shared entity',sources:['E1','E2']},

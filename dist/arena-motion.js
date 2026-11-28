@@ -3,7 +3,7 @@
  'use strict';
  const roles=['scout','challenger','planner','lead'];
  const homes=Object.fromEntries(['pro','con'].flatMap(side=>roles.map((role,i)=>[side+'-'+role,{x:side==='pro'?-4:4,z:-1+i*3}])));
- for(let i=1;i<=3;i++)homes['judge-'+i]={x:(i-2)*4,z:-4};
+ for(let i=1;i<=3;i++)homes['judge-'+i]={x:(i-2)*4,z:-3.5};
  const destinations={news:{x:-2,z:2.5},wiki:{x:2,z:2.5}};
  const obstacles=[...['pro','con'].flatMap(side=>roles.map((_,i)=>({x:side==='pro'?-6:6,z:i*3,width:2.5,depth:1}))),
   ...['pro','con'].flatMap(side=>roles.map((_,i)=>({x:side==='pro'?-6:6,z:-1.85+i*3,width:.9,depth:.8}))),
@@ -11,7 +11,8 @@
   {x:0,z:-7.5,width:4,depth:.4},
   {x:0,z:-5,width:10.5,depth:1.1},{x:-2,z:1,width:2,depth:1},{x:2,z:1,width:2,depth:1},
   {x:0,z:6.4,width:2.5,depth:2.5},{x:-1.7,z:6.4,width:.85,depth:.85},{x:1.7,z:6.4,width:.85,depth:.85}];
- const walkable=p=>p.x>=-9&&p.x<=9&&p.z>=-7.5&&p.z<=10&&!obstacles.some(o=>Math.abs(p.x-o.x)<o.width/2+.2&&Math.abs(p.z-o.z)<o.depth/2+.2);
+ const walkable=p=>p.x>=-9&&p.x<=9&&p.z>=-7.5&&p.z<=10&&!obstacles.some(o=>Math.abs(p.x-o.x)<o.width/2+.65&&Math.abs(p.z-o.z)<o.depth/2+.65);
+ function meetingPoint(seat){const h=homes[seat];if(!h)return null;return [[h.x<0?1.5:-1.5,0],[0,1.5],[0,-1.5]].map(([x,z])=>({x:h.x+x,z:h.z+z})).find(walkable)||null;}
  const key=p=>p.x+','+p.z;
  function route(start,end){
   const snap=p=>({x:Math.round(p.x*2)/2,z:Math.round(p.z*2)/2});
@@ -34,12 +35,12 @@
   return [];
  }
  function advance(p,target,seconds){
-  const d=Math.hypot(target.x-p.x,target.z-p.z),step=Math.min(d,2.6*Math.max(0,Math.min(.05,seconds)));
+  const d=Math.hypot(target.x-p.x,target.z-p.z),step=Math.min(d,1.6*Math.max(0,Math.min(.05,seconds)));
   return d?{x:p.x+(target.x-p.x)*step/d,z:p.z+(target.z-p.z)*step/d}:{...target};
  }
  // Carry the remainder of a frame around a waypoint; corners must not slow or teleport an actor.
- function follow(p,path,seconds){
-  let remaining=2.6*Math.max(0,Math.min(.05,seconds)),point={...p};
+ function follow(p,path,seconds,speed=1.6){
+  let remaining=Math.max(0,Math.min(1.6,speed))*Math.max(0,Math.min(.05,seconds)),point={...p};
   while(path.length&&remaining>0){const target=path[0],d=Math.hypot(target.x-point.x,target.z-point.z),step=Math.min(d,remaining);
    if(d)point={x:point.x+(target.x-point.x)*step/d,z:point.z+(target.z-point.z)*step/d};
    remaining-=step;if(d<=step+.000001){point={...target};path.shift();}else break;
@@ -56,6 +57,6 @@
   }
   return point;
  }
- const api={homes,destinations,obstacles,walkable,route,advance,follow,layout};
+ const api={homes,destinations,obstacles,walkable,route,advance,follow,meetingPoint,layout};
  if(typeof module==='object')module.exports=api;else root.ArenaMotion=api;
 })(globalThis);

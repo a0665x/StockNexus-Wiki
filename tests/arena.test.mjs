@@ -18,6 +18,15 @@ function hearing(n=2) {
     packet:{instrument:'NASDAQ:NVDA',sources:[{id:'E1',text:'Orders grew in the quarter.'}],context:[]}};
 }
 const citation={id:'E1',quote:'Orders grew'};
+test('A chosen plush appearance survives a saved hearing and does not change model duties',async()=>{
+ const req=hearing(1);req.seats['pro-scout'].appearance='pear';
+ const arena=createArena({adapters:{catalog,turn:async(p,prompt)=>response(p,prompt)}});
+ const run=await arena.start(req);await finish(run);
+ assert.equal(arena.get(run.id).seats['pro-scout'].appearance,'pear');
+ assert.equal(run.seats['pro-scout'].avatar,'scout');assert.equal(run.seats['pro-scout'].model,'test-model');
+ const invalid=hearing(1);invalid.seats['pro-scout'].appearance='../../unknown';
+ await assert.rejects(arena.start(invalid),/未知角色外觀/);arena.close();
+});
 test('Given local embedding and chat models, only a completion-capable model is offered for a seat',async t=>{
  const {createArenaAdapters}=await import('../chat/arena-adapters.mjs');
  const previous=globalThis.fetch;t.after(()=>{globalThis.fetch=previous;});

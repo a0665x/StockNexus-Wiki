@@ -202,10 +202,18 @@ class Handler(BaseHTTPRequestHandler):
                       '/arena-handwriting.woff2':('dist/arena-handwriting.woff2','font/woff2'),
                       '/arena.js':('dist/arena.js','text/javascript; charset=utf-8')})
         files['/arena/assets'] = ('dist/arena-assets/index.html', 'text/html; charset=utf-8')
+        files['/arena/characters'] = ('dist/arena-characters.html', 'text/html; charset=utf-8')
+        files['/arena-characters.js'] = ('dist/arena-characters.js', 'text/javascript; charset=utf-8')
+        files['/arena-characters.css'] = ('dist/arena-characters.css', 'text/css; charset=utf-8')
         files['/arena-models.js'] = ('dist/arena-models.js', 'text/javascript; charset=utf-8')
         for asset, mime in (('planetarium.glb','model/gltf-binary'),
                             ('scholar.glb','model/gltf-binary'), ('scholar.png','image/png')):
             files['/arena-models/'+asset] = ('dist/arena-models/'+asset, mime)
+        for form in ('round','egg','triangle','pillow','cloud','pear'):
+            for suffix,mime in (('.png','image/png'),('-atlas.png','image/png')):
+                asset='plush-'+form+suffix
+                files['/arena-models/'+asset]=('dist/arena-models/'+asset,mime)
+        files['/arena-models/plush-slices.json']=('dist/arena-models/plush-slices.json','application/json; charset=utf-8')
         files['/arena/assets/'] = files['/arena/assets']
         for asset, mime in (('gallery.js','text/javascript; charset=utf-8'),
                             ('gallery.css','text/css; charset=utf-8'),

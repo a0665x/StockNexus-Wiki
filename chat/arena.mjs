@@ -25,6 +25,10 @@ function setup(b){
   const weight=judgeSeats.includes(key)?p.weight??1:1;
   if(!Number.isInteger(weight)||weight<1||weight>5)throw bad('評審權重須為 1–5');
   seats[key]={runtime:p.runtime,model:p.model,avatar:p.avatar,name:string(p.name,60),persona:string(p.persona||'',800,true),weight};
+  if(p.appearance!==undefined){
+   if(!['round','egg','triangle','pillow','cloud','pear'].includes(p.appearance))throw bad('未知角色外觀');
+   seats[key].appearance=p.appearance;
+  }
  }
  if(!judgeSeats.some(k=>seats[k]))throw bad('至少需要一位評審');
  return {id:b.id,instrument:string(b.instrument||'',40,true),topic,seats};

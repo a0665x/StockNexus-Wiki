@@ -1,4 +1,4 @@
-/* Approved D01 planetarium, skinned D10 scholars and actual evidence graphs. Render on demand. */
+/* D01 planetarium, six soft plush forms and actual evidence graphs. Render on demand. */
 window.ArenaScene=(()=>{
  'use strict';
  const T=window.ArenaThree,M=window.ArenaMotion;
@@ -60,12 +60,12 @@ window.ArenaScene=(()=>{
   }
   const inkObserver=new MutationObserver(paintTopic);inkObserver.observe(document.getElementById('topicInk'),{childList:true,characterData:true,subtree:true});
   const graphGroups={};for(const [book,p] of Object.entries(M.destinations)){const group=new T.Group();group.position.set(p.x,2.4,1);scene.add(group);graphGroups[book]=group;}
-  const actors=new Map();let request=0,last=0,alive=true,visible=true,frames=0,packet=null,width=host.clientWidth,height=host.clientHeight,assets=null,paused=false;
+  const actors=new Map(),reservations=new Map();let request=0,last=0,alive=true,visible=true,frames=0,packet=null,width=host.clientWidth,height=host.clientHeight,assets=null,paused=false,skipped=false;
   let attentionUntil=0;
   host.dataset.renderer='loading';status.textContent='正在載入星象館…';pause.hidden=false;
   const observer=new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;host.dataset.paused=String(!visible||paused);if(visible)wake();else stop();});observer.observe(host);
   function stop(){cancelAnimationFrame(request);request=0;last=0;}
-  function wake(){if(alive&&!request&&!document.hidden&&visible&&assets)request=requestAnimationFrame(frame);}
+  function wake(){if(alive&&!request&&!document.hidden&&visible&&!skipped&&assets)request=requestAnimationFrame(frame);}
   function project(point,y=1){const v=new T.Vector3(point.x,y,point.z).project(camera);return {x:(v.x+1)*width/2,y:(1-v.y)*height/2};}
   function place(node,p,y){
    if(!node)return;const id=node.dataset.seat,compact=width<600,label=id?node.lastElementChild:null;
@@ -82,29 +82,38 @@ window.ArenaScene=(()=>{
    node.style.left='0';node.style.top='0';node.style.transform='translate3d('+q.x+'px,'+q.y+'px,0) translate(-50%,0)';
   }
   function next(actor){
-   const evt=actor.queue.shift();if(!evt){actor.task=null;return;}
-   const to=evt.book?M.destinations[evt.book]:M.homes[evt.recipient];if(!to){next(actor);return;}
-   actor.task=evt;actor.path=M.route(actor.position,to).slice(1);actor.returning=false;actor.wait=0;
+   const evt=actor.queue[0];if(!evt){actor.task=null;return;}
+   const key=evt.book||evt.recipient;if(reservations.has(key)&&reservations.get(key)!==actor.id)return;
+   actor.queue.shift();const to=evt.book?M.destinations[evt.book]:M.meetingPoint(evt.recipient);
+   const path=to?M.route(actor.position,to):[];if(!path.length){next(actor);return;}
+   reservations.set(key,actor.id);actor.reservation=key;
+   actor.task=evt;actor.path=path.slice(1);actor.returning=false;actor.wait=0;actor.speed=0;
   }
+  function release(actor){if(reservations.get(actor.reservation)===actor.id)reservations.delete(actor.reservation);actor.reservation=null;}
   function frame(time){
-   request=0;if(!alive||document.hidden||!visible||!host.clientWidth||!host.clientHeight){last=0;return;}
+   request=0;if(!alive||document.hidden||!visible||skipped||!host.clientWidth||!host.clientHeight){last=0;return;}
    const dt=last?Math.min(.05,(time-last)/1000):0;last=time;let moving=false;
    const calm=reduced()||paused;
    for(const [id,a] of actors){
     const node=host.querySelector('[data-seat="'+id+'"]');if(!node)continue;
-    if(reduced()){a.position={...M.homes[id]};a.path=[];a.queue=[];a.task=null;}
+    if(reduced()){release(a);a.position={...M.homes[id]};a.path=[];a.queue=[];a.task=null;}
+    if(!a.task&&a.queue.length&&!calm)next(a);
+    if(a.queue.length&&!calm)moving=true;
     let clip='Idle';
     if(a.task&&!calm){
      moving=true;
      if(a.path.length){
-      const old=a.position;a.position=M.follow(a.position,a.path,dt);
+      const old=a.position,distance=Math.hypot(a.path[0].x-old.x,a.path[0].z-old.z);
+      const desired=Math.min(1.6,Math.sqrt(6*distance));a.speed=Math.min(desired,a.speed+dt*5);
+      a.position=M.follow(a.position,a.path,dt,a.speed);
       a.model?.face(a.position.x-old.x,a.position.z-old.z,dt);
       node.dataset.moving='true';clip='Walk';
      }else if(!a.returning){
       node.dataset.moving='false';a.wait+=dt;clip=a.task.book?'Read':'Talk';
       if(a.task.book)a.model?.face(0,-1,dt);
+      else {const h=M.homes[a.task.recipient];if(h)a.model?.face(h.x-a.position.x,h.z-a.position.z,dt);}
       if(a.wait>=1.6){a.returning=true;a.path=M.route(a.position,M.homes[id]).slice(1);}
-     }else {node.dataset.moving='false';a.task=null;next(a);a.settle=.25;}
+     }else {node.dataset.moving='false';a.task=null;release(a);next(a);a.settle=.4;}
     }else{
      node.dataset.moving='false';
      if(!calm&&['speak','search','discuss'].includes(node.dataset.state)){clip=node.dataset.state==='search'?'Read':'Talk';moving=true;}
@@ -114,11 +123,12 @@ window.ArenaScene=(()=>{
      const highlighted=node.classList.contains('drop-on')||node.classList.contains('drag-origin')||document.activeElement===node;
      a.model.halo.visible=highlighted;
      a.model.halo.material.opacity=highlighted?.85:0;
-     if(highlighted&&!calm){clip='Drag';a.model.root.position.y=.12;}
-     else a.model.root.position.y=0;
-     if(a.settle>0&&!calm){a.settle-=dt;moving=true;a.model.face(0,1,dt);}
+     const lifted=node.classList.contains('drag-origin')&&!calm;
+     if(lifted){clip='Drag';a.model.root.position.y=.12;a.lifted=true;}
+     else {a.model.root.position.y=0;if(a.lifted){a.lifted=false;a.settle=.4;}}
+     if(a.settle>0&&!calm){a.settle-=dt;moving=true;if(!a.task&&clip==='Idle')clip='Settle';a.model.face(0,1,dt);}
      a.model.root.position.x=a.position.x;a.model.root.position.z=a.position.z;
-     if(!paused)a.model.pose(reduced()?'Idle':clip,reduced()?0:dt,reduced());
+     if(!paused)a.model.pose(reduced()?'Idle':clip,reduced()?0:dt,reduced(),a.speed/1.6);
     }
     // The native hit area follows the mesh; its caption sits outside the room.
     place(node,a.position,2.3);
@@ -129,16 +139,16 @@ window.ArenaScene=(()=>{
   }
   function seats(){
    for(const node of host.querySelectorAll('[data-seat]')){
-    const id=node.dataset.seat,occupied=node.dataset.occupied==='true',role=node.dataset.avatar;
-    if(!actors.has(id))actors.set(id,{position:{...M.homes[id]},queue:[],path:[],task:null,model:null,settle:0});
+    const id=node.dataset.seat,occupied=node.dataset.occupied==='true',role=node.dataset.avatar,form=window.ArenaModels.appearance(role,node.dataset.appearance,id);
+    if(!actors.has(id))actors.set(id,{id,position:{...M.homes[id]},queue:[],path:[],task:null,model:null,settle:0,speed:0});
     const a=actors.get(id);
-    if(a.model&&(!occupied||a.model.role!==role)){a.model.dispose();a.model=null;a.task=null;a.path=[];a.queue=[];}
-    if(occupied&&assets&&!a.model){a.model=window.ArenaModels.actor(assets[1],role);scene.add(a.model.root);}
+    if(a.model&&(!occupied||a.model.role!==role||a.model.form!==form)){release(a);a.model.dispose();a.model=null;a.task=null;a.path=[];a.queue=[];}
+    if(occupied&&assets&&!a.model){a.model=window.ArenaModels.actor(assets.characters[form],role,form,camera);scene.add(a.model.root);}
     node.dataset.model=String(!!a.model);
    }
    wake();
   }
-  function reset(){for(const [id,a] of actors){Object.assign(a,{position:{...M.homes[id]},queue:[],path:[],task:null,settle:0});a.model?.pose('Idle',0,true);if(a.model)a.model.root.rotation.y=0;}wake();}
+  function reset(){reservations.clear();for(const [id,a] of actors){Object.assign(a,{position:{...M.homes[id]},queue:[],path:[],task:null,settle:0,speed:0,reservation:null});a.model?.pose('Idle',0,true);if(a.model)a.model.root.rotation.y=0;}wake();}
   function fallback(message){
    stop();alive=false;host.classList.remove('is-3d','d-series');host.dataset.renderer='fallback';status.textContent=message;pause.hidden=true;r.domElement.hidden=true;
    for(const n of host.querySelectorAll('[data-seat],.book-stack')){n.style.left='';n.style.top='';n.style.transform='';delete n.dataset.moving;delete n.dataset.model;}
@@ -153,14 +163,15 @@ window.ArenaScene=(()=>{
   const activityObserver=new MutationObserver(changes=>{let changed=false;for(const item of changes)if(item.oldValue!==item.target.dataset.state&&(item.oldValue!==null||item.target.dataset.state!=='idle')){const a=actors.get(item.target.dataset.seat);if(a?.model)a.settle=.25;changed=true;}if(changed)wake();});
   activityObserver.observe(host,{subtree:true,attributes:true,attributeFilter:['data-state'],attributeOldValue:true});
   function visibility(){host.dataset.paused=String(document.hidden||!visible||paused);document.hidden?stop():wake();}document.addEventListener('visibilitychange',visibility);
+  function contentVisibility(e){skipped=e.skipped;if(skipped)stop();else wake();}host.addEventListener('contentvisibilityautostatechange',contentVisibility);
   const mq=window.matchMedia('(prefers-reduced-motion: reduce)');mq.addEventListener('change',wake);
   function attention(){attentionUntil=performance.now()+800;wake();}
   for(const event of ['dragstart','dragover','dragleave','drop','dragend','focusin','focusout'])host.addEventListener(event,attention);
   pause.onclick=()=>{paused=!paused;pause.textContent=paused?'繼續角色動作':'暫停角色動作';host.dataset.paused=String(paused);wake();};
   r.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();fallback('平面配置 · 3D 已暫停，重新整理可重試');});
   window.ArenaModels.load().then(value=>{
-   if(!alive)return;assets=value;scene.add(value[0].scene);host.classList.add('is-3d','d-series');host.dataset.renderer='webgl';
-   status.textContent='D01 星象館 · D10 短身學者';size();seats();wake();
+   if(!alive)return;assets=value;scene.add(value.environment.scene);host.classList.add('is-3d','d-series');host.dataset.renderer='webgl';
+   status.textContent='D01 星象館 · 布偶研究員';size();seats();wake();
   }).catch(()=>{if(alive)fallback('平面配置 · 模型載入失敗，重新整理可重試');});
   seats();resize(r,host,camera);paintTopic();document.fonts.ready.then(()=>{if(alive)paintTopic();});
   return {seats,reset,visit(evt){const a=actors.get(evt.seat);if(!a||reduced()||!host.querySelector('[data-seat="'+evt.seat+'"][data-occupied="true"]'))return;
@@ -169,8 +180,8 @@ window.ArenaScene=(()=>{
     if(a.queue.length>=6)a.queue.splice(1,1);
     a.queue.push(evt);if(!a.task)next(a);wake();},
    packet(value,makeGraph){const signature=JSON.stringify(value);if(packet===signature)return;packet=signature;for(const book of ['news','wiki']){const data=makeGraph(value||{sources:[],context:[]},book);evidence(graphGroups[book],data,.16);document.getElementById(book+'BookCount').textContent=data.nodes.length+' 節點 · '+data.links.length+' 關聯';}wake();},
-   state(){return {renderer:host.dataset.renderer,scene:'brass-planetarium',trees:Object.keys(M.homes).length,paused,scheduled:!!request,models:assets?['D01','D10-short']:[],frames,drawCalls:r.info.render.calls,triangles:r.info.render.triangles,buffer:[r.domElement.width,r.domElement.height],actors:[...actors].map(([id,a])=>({id,position:{...a.position},moving:!!a.task,queued:a.queue.length,model:a.model?.state()||null}))};},
-   dispose(){alive=false;stop();ro.disconnect();observer.disconnect();activityObserver.disconnect();inkObserver.disconnect();inkTexture.dispose();document.removeEventListener('visibilitychange',visibility);mq.removeEventListener('change',wake);for(const event of ['dragstart','dragover','dragleave','drop','dragend','focusin','focusout'])host.removeEventListener(event,attention);for(const a of actors.values())a.model?.dispose();dispose(scene);environment.dispose();r.dispose();r.domElement.remove();}
+   state(){return {renderer:host.dataset.renderer,scene:'brass-planetarium',trees:Object.keys(M.homes).length,paused,scheduled:!!request,models:assets?['D01',...Object.keys(assets.characters)]:[],frames,drawCalls:r.info.render.calls,triangles:r.info.render.triangles,buffer:[r.domElement.width,r.domElement.height],actors:[...actors].map(([id,a])=>({id,position:{...a.position},moving:!!a.task,queued:a.queue.length,reservation:a.reservation||null,model:a.model?.state()||null}))};},
+   dispose(){alive=false;stop();ro.disconnect();observer.disconnect();activityObserver.disconnect();inkObserver.disconnect();inkTexture.dispose();document.removeEventListener('visibilitychange',visibility);host.removeEventListener('contentvisibilityautostatechange',contentVisibility);mq.removeEventListener('change',wake);for(const event of ['dragstart','dragover','dragleave','drop','dragend','focusin','focusout'])host.removeEventListener(event,attention);for(const a of actors.values())a.model?.dispose();dispose(scene);environment.dispose();r.dispose();r.domElement.remove();}
   };
  }
  function galaxy(host,data,{selected,keys,onSelect}){

@@ -1,4 +1,23 @@
-# D-series model acceptance — November 28, 2026
+# Plush sprite acceptance — November 29, 2026
+
+Current character boundary: the user's selected clothed cast, tiny feet and expressive nonbutton eyes, delivered as directional sprites in the real D01 3D scene. [Reference, generated source, actual preview and limitations](../design/arena-plush-v3/README.md). The rejected procedural conversion and historical D10 checks below are not acceptance of the current appearance.
+
+| User-visible scenario | Check and observed result |
+| --- | --- |
+| All six forms have their own intact transparent frames, fixed anchors and working downloads | `PYTHONPATH=.:tests python3 -m unittest test_arena_models test_arena_plush test_server -q`: **43 passed** (3 historical model, 3 current sprite delivery, 37 server). Current manifest contains 192 frames; real HTTP bytes match. |
+| An appearance choice persists without changing duty/provider/model; invalid appearance is rejected | `node --test tests/arena.test.mjs`: **14 passed**, using isolated mock services. |
+| Draft/confirm/cancel, graph evidence and longer obstacle routes remain valid | `NODE_PATH=/tmp/arena-browser-tools/node_modules node --test tests/arena_ui.cjs tests/arena_motion.test.cjs`: **2 runner files passed**, containing 4 DOM and 6 navigation scenarios. |
+| A single actor changes actual atlas frames, visits a book, pauses, returns and queues behind another reader | `NODE_PATH=/tmp/arena-browser-tools/node_modules node tests/arena_browser.cjs`: **8 Chromium BDD groups passed**. Includes persisted form choice, actual PNG loading, no visitor clones, graph sources, hidden/idle drawing stop, reduced motion, mobile target geometry and WebGL/atlas failure fallback. |
+| Full workbench stock/language/background datasets and provider setup remain connected | `NODE_PATH=/tmp/arena-browser-tools/node_modules node tests/arena_workbench.cjs`: **7 groups passed** against isolated real SQLite, with no inference requests. |
+| The displayed selected cast has four distinct views and action frames, transparent corners, pause and accessible mobile preview | `NODE_PATH=/tmp/arena-browser-tools/node_modules node tests/arena_sprites.cjs`: **3 groups passed**. Pixel comparisons check real Canvas output; six atlas downloads, language round trip, reduced-motion static default, zero API calls. |
+
+Manual image inspection checked six distinct outfits, nonbutton eyes, small feet, upright silhouettes and the actual desktop/mobile previews. This documents our inspection, not the user's final approval. Built-in imagegen first produced background haze; a dedicated alpha cleanup pass corrected it. Packaging handles the pillow sheet's different aspect ratio and aligns foot pivots without changing anatomy.
+
+Eleven-actor scene: **89,282 triangles / 37 draw calls**, 1,025 × 620 buffer. Nine-actor workbench: **89,274 / 33**. The regression budget is now 130,000 triangles; there is no new character skeleton. Counts from SwiftShader do not establish hardware FPS/power. The earlier large-foot mesh test timed out during its heavy software-rendered journey; the replacement sprite journey and archive queue both completed under the existing timeout. No universal red→green aesthetic test is claimed.
+
+Production command `ARENA_RUN_ID=ed8ebfda-70f5-462a-b697-4ad9c1b2ec14 NODE_PATH=/tmp/arena-browser-tools/node_modules node tests/arena_production.cjs` **passed** after deployment. It verified actual source content, shared datasets, language, model help, the completed 13-turn hearing and deep-link reload, with zero browser errors or new inference requests. Nine sprite actors measured 91,002 triangles / 33 calls. Latest image and byte-match evidence are in [CURRENT_STATE](CURRENT_STATE.md). No new paid discussion was started.
+
+# D-series model acceptance — November 28, 2026 (historical)
 
 The user selected D01 and allowed a short, cute D10 revision. This verification covers the resulting actual GLBs and independent skeletal characters, not just the concept sheets. [Assets, rebuild recipe and remaining checks](../design/arena-d-series/README.md).
 
