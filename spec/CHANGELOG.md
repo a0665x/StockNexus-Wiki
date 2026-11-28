@@ -1,5 +1,9 @@
 # 變更與驗證 log
 
+## 2026-11-28 — 3D Debate Arena and verified data merge
+
+Added a restrained low-poly court, persistent agents walking around furniture, eight-pose gait, drag feedback and real 3D evidence graphs. Draft stock selection can preview local evidence without model calls; historical hearings retain sealed packets. Rendering stops at rest/offscreen and falls back to native controls plus SVG when WebGL is unavailable. The requested data import was executed twice with zero new rows/conflicts on the second run. [Acceptance and follow-up](DEBATE_ARENA.md#6-3d-research-court--november-28-2026) · [Fresh test evidence](TESTING.md#arena-3d-acceptance) · [Deployment handoff](CURRENT_STATE.md).
+
 ## 2026-11-20 — Restore the illustrated research figures
 
 Both figures use the original bilingual research artwork from `5c7e45e`. The Yahoo source label has been corrected, and the footer adds L1 tree workers and the independent JSONL import. Keep the illustrated modules, role-specific robots, pastel panels, typography and arrows when updating the architecture. [Masters, export commands and visual checks](../docs/media/README.md#update-the-figures)

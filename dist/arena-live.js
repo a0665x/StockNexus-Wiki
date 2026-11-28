@@ -53,9 +53,11 @@ window.ArenaLive = (() => {
     return point;
   }
   function mount({api,seatName}){
-    let run=null,currentBook='news',pinned=null,chosen=null,seen=0,lastRun='';
+    let run=null,currentBook='news',pinned=null,chosen=null,seen=0,lastRun='',previewPacket=null,previewEpoch=0;
     const phaseName=key=>phases[key]||({scout:'立論',challenger:'駁論',planner:'深化',lead:'總答辯'})[key]||key;
     const chat=new Map(),asking=new Set(),timers=new Map();
+    const room=window.ArenaScene?.mount();let graphView=null,graphKey='';
+    window.addEventListener('pagehide',()=>{room?.dispose();graphView?.dispose();});
     const events=()=>run?.events||[];
     const readEvents=book=>events().filter(e=>e.book===book);
     const eventText=e=>{
@@ -79,15 +81,22 @@ window.ArenaLive = (() => {
       drawGalaxy();
     }
     function drawGalaxy(){
-      const packet=run?.packet||{sources:[],context:[]};
+      const packet=run?.packet||previewPacket||{sources:[],context:[]};
       const {nodes,links}=graph(packet,currentBook);
       const recent=pinned||readEvents(currentBook).at(-1),keys=new Set(recent?.ids||[]);
       const matches=n=>[...n.keys].some(k=>keys.has(k));
       $('galaxyTitle').textContent=currentBook==='wiki'?'LLM Wiki 星圖':'新聞節點星圖';
-      $('galaxyScope').textContent=(currentBook==='wiki'?'L1 v'+(packet.wiki_version??'—'):'圖譜快照 '+(packet.graph_snapshot?.slice(0,8)||'—'))+' · 本庭 '+nodes.length+' 節點 / '+links.length+' 關聯'+(recent?' · '+eventText(recent):'');
-      const plot=$('constellation');plot.replaceChildren();
+      $('galaxyScope').textContent=(currentBook==='wiki'?'L1 v'+(packet.wiki_version??'—'):'圖譜快照 '+(packet.graph_snapshot?.slice(0,8)||'—'))+(run?' · 本庭封存 ':' · 開庭前預覽（開庭時重新封存） ')+nodes.length+' 節點 / '+links.length+' 關聯'+(recent?' · '+eventText(recent):'');
+      const plot=$('constellation');const signature=JSON.stringify([currentBook,nodes.map(n=>n.id),links]);
+      if(signature!==graphKey){graphView?.dispose();graphView=null;graphKey=signature;plot.replaceChildren();}
+      $('graphNodes')?.replaceChildren();
       if(!nodes.length){plot.textContent='本庭尚無此類索引節點。';$('nodeDetail').replaceChildren();return;}
       if(!nodes.some(n=>n.id===chosen))chosen=(nodes.find(matches)||nodes[0]).id;
+      const focus=id=>{chosen=id;drawGalaxy();[...($('graphNodes')?.children||[])].find(n=>n.dataset.node===id)?.focus({preventScroll:true});};
+      if(!graphView)graphView=window.ArenaScene?.galaxy(plot,{nodes,links},{selected:chosen,keys,onSelect:focus});
+      else graphView.select(chosen,keys);
+      for(const n of nodes){const button=el('button',[...n.keys].join('、')+' · '+n.label);button.type='button';button.dataset.node=n.id;button.classList.toggle('hit',matches(n));button.setAttribute('aria-pressed',String(n.id===chosen));button.onclick=()=>focus(n.id);$('graphNodes')?.append(button);}
+      if(!graphView){plot.replaceChildren();
       const canvas=svg('svg',{viewBox:'0 0 460 240','aria-label':$('galaxyTitle').textContent});
       const positions=layout(nodes,links);
       for(const [a,b] of links){const p=positions.get(a),q=positions.get(b);canvas.append(svg('line',{x1:p.x,y1:p.y,x2:q.x,y2:q.y}));}
@@ -98,7 +107,8 @@ window.ArenaLive = (() => {
         const focus=()=>{chosen=n.id;drawGalaxy();};
         g.onclick=focus;g.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();focus();}};canvas.append(g);
       }
-      plot.append(canvas);const n=nodes.find(n=>n.id===chosen);
+      plot.append(canvas);}
+      const n=nodes.find(n=>n.id===chosen);
       const related=packet.sources.filter(s=>(s.revision||s.id)===n.id);
       const excerpts=related.filter(s=>keys.has(s.id));
       const displayed=excerpts.length?excerpts:related;
@@ -122,19 +132,7 @@ window.ArenaLive = (() => {
       const to=evt.book?$(evt.book+'Book'):document.querySelector('[data-seat="'+evt.recipient+'"]');
       if(!from||!to)return;
       flash(from,evt.kind);flash(to,evt.kind);
-      if(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches || !from.animate)return;
-      const court=document.querySelector('.court'),origin=court.getBoundingClientRect();
-      const a=from.getBoundingClientRect(),b=to.getBoundingClientRect();
-      const mini=figure(run.seats[evt.seat].avatar);mini.classList.add('visitor');
-      const x=a.left+a.width/2-origin.left-16,y=a.top+a.height/2-origin.top-16;
-      mini.style.left=x+'px';mini.style.top=y+'px';
-      const dx=b.left+b.width/2-a.left-a.width/2,dy=b.top+b.height/2-a.top-a.height/2;
-      court.append(mini);
-      const walk=mini.animate([{opacity:0,transform:'translate(0,0)'},{opacity:1,offset:.14},
-        {opacity:1,transform:'translate('+dx+'px,'+(dy-7)+'px) rotate(-8deg)',offset:.55},
-        {opacity:1,transform:'translate('+dx+'px,'+dy+'px)',offset:.72},
-        {opacity:0,transform:'translate(0,0)'}],{duration:1300,easing:'ease-in-out'});
-      walk.onfinish=walk.oncancel=()=>mini.remove();
+      room?.visit(evt);
     }
     let chatKey=null;
     function drawChat(){
@@ -160,10 +158,13 @@ window.ArenaLive = (() => {
     $('sourceTab').onclick=()=>switchTab('source');$('observerTab').onclick=()=>switchTab('observer');
     $('newsBook').onclick=()=>openBook('news');$('wikiBook').onclick=()=>openBook('wiki');
     $('closeGalaxy').onclick=()=>$('galaxy').close();
+    $('galaxy').addEventListener('close',()=>{graphView?.dispose();graphView=null;graphKey='';});
+    $('constellation').addEventListener('graph-unavailable',()=>{graphView?.dispose();graphView=null;window.ArenaScene.galaxy=()=>null;drawGalaxy();});
     $('galaxy').addEventListener('keydown',e=>{if(e.key==='Escape')$('galaxy').close();});
     function render(r){
       const changed=(r?.id||'')!==lastRun;
-      if(changed){pinned=null;chosen=null;seen=0;lastRun=r?.id||'';}
+      if(changed){pinned=null;chosen=null;seen=0;lastRun=r?.id||'';room?.reset();}
+      room?.packet(r?.packet||previewPacket,graph);
       run=r;
       const list=events(),log=$('eventLog'),now=r?.phase;
       $('phaseTrack').replaceChildren(...Object.entries(phases).map(([k,label])=>{
@@ -193,7 +194,7 @@ window.ArenaLive = (() => {
           else li.append(el('span',eventText(evt)));return li;
         }));
         $('sourceIndex').replaceChildren();
-        if(!r)$('sourceIndex').textContent='開庭後顯示封存來源與查閱紀錄。';
+        if(!r)$('sourceIndex').textContent=previewPacket?'書堆顯示所選標的的現有證據取樣；開庭時重新封存。':'選取研究標的可預覽現有圖譜；開庭後顯示封存來源。';
         else {
           for(const book of ['news','wiki']){
             const nodes=graph(r.packet,book).nodes,b=el('button',(book==='news'?'新聞節點':'LLM Wiki')+' · '+nodes.length+' 節點');
@@ -214,7 +215,15 @@ window.ArenaLive = (() => {
       if(e.origin!==location.origin||e.source!==parent||!['library','sources'].includes(e.data?.arenaPane))return;
       pane(e.data.arenaPane);
     });
-    return {render,phaseName};
+    window.ArenaDiagnostics=()=>room?.state()||{renderer:'fallback'};
+    async function preview(stock){
+      const epoch=++previewEpoch;previewPacket=null;
+      if(!run){room?.packet(null,graph);if($('galaxy').open)drawGalaxy();}
+      if(!stock){if(!run)$('sourceIndex').textContent='選取研究標的可預覽現有圖譜；開庭後顯示封存來源。';return;}
+      try{const packet=await api('/api/arena/packet?'+new URLSearchParams({instrument:stock}));if(epoch!==previewEpoch)return;if(!Array.isArray(packet.sources)||!Array.isArray(packet.context))throw Error('資料格式不完整');previewPacket=packet;if(!run){room?.packet(packet,graph);$('sourceIndex').textContent='開庭前預覽 · 現有新聞與 Wiki 證據取樣，開庭時重新封存。';if($('galaxy').open)drawGalaxy();}}
+      catch(error){if(epoch===previewEpoch&&!run)$('sourceIndex').textContent='圖譜預覽暫時無法讀取：'+error.message;}
+    }
+    return {render,preview,phaseName,seats:()=>room?.seats()};
   }
   return {figure,graph,mount};
 })();

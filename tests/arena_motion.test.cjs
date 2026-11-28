@@ -1,0 +1,25 @@
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const motion=require('../dist/arena-motion.js');
+test('Given occupied desks, when an agent visits an archive, then every step stays in a walkable aisle',()=>{
+ for(const home of Object.values(motion.homes))for(const goal of Object.values(motion.destinations)){
+  const route=motion.route(home,goal);
+  assert.ok(route.length>1);assert.deepEqual(route[0],home);assert.deepEqual(route.at(-1),goal);
+  for(let i=1;i<route.length;i++){
+   const a=route[i-1],b=route[i];
+   for(let t=0;t<=1;t+=.05)assert.ok(motion.walkable({x:a.x+(b.x-a.x)*t,z:a.z+(b.z-a.z)*t}));
+  }
+ }
+});
+test('Given a long frame or resumed tab, when an agent advances, then speed is bounded and the destination is not overshot',()=>{
+ const start={x:0,z:0},goal={x:10,z:0};
+ assert.ok(motion.advance(start,goal,20).x<=.15);
+ assert.deepEqual(motion.advance({x:9.99,z:0},goal,.05),goal);
+});
+test('Given the same sealed graph, layout is deterministic, three dimensional and keeps only provided links',()=>{
+ const nodes=[{id:'A'},{id:'B'},{id:'C'}],links=[['A','B']];
+ const a=motion.layout(nodes,links),b=motion.layout(nodes,links);
+ assert.deepEqual(a,b);assert.equal(a.size,3);
+ assert.equal(new Set([...a.values()].map(p=>p.z)).size,3);
+ assert.deepEqual(links,[['A','B']]);
+});

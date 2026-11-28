@@ -86,3 +86,17 @@ test('switching into the court preserves header and the original mode controls, 
     assert.equal($('arenaPanel').hidden,true);assert.equal(modes.parentElement,$('graphTools'));assert.equal($('modeNetwork').getAttribute('aria-pressed'),'true');
   }finally{dom.window.close();}
 });
+
+test('Given two stock previews in flight, the later selection owns the visible graph even if the old response finishes last',async t=>{
+ const dom=new JSDOM(fs.readFileSync('dist/arena.html','utf8'),{url:'http://localhost/arena/court',runScripts:'outside-only'});
+ t.after(()=>dom.window.close());const w=dom.window,$=id=>w.document.getElementById(id);
+ w.HTMLDialogElement.prototype.show=function(){this.open=true};
+ w.eval(fs.readFileSync('dist/arena-live.js','utf8'));
+ const pending={};const live=w.ArenaLive.mount({seatName:x=>x,api:path=>new Promise(resolve=>{pending[new URL(path,'http://localhost').searchParams.get('instrument')]=resolve;})});
+ const first=live.preview('NASDAQ:NVDA'),second=live.preview('NASDAQ:TSLA');
+ pending['NASDAQ:TSLA']({sources:[{id:'E1',title:'Tesla',text:'Latest selection'}],context:[]});await second;
+ pending['NASDAQ:NVDA']({sources:[{id:'E1',title:'Nvidia',text:'Late previous stock'}],context:[]});await first;
+ $('newsBook').click();assert.match($('nodeDetail').textContent,/Tesla/);assert.doesNotMatch($('nodeDetail').textContent,/Nvidia/);
+ assert.match($('galaxyScope').textContent,/開庭前預覽/);
+ await live.preview('');assert.equal($('graphNodes').childElementCount,0);
+});

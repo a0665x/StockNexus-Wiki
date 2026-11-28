@@ -1,5 +1,9 @@
 # AI 開發協作與互動驗證偏好
 
+## Arena visual continuity and behavior checks — November 28, 2026 (active)
+
+Scope: this project's Debate Arena. The user's explicit November 28 request preserves the News Graph / LLM Wiki workbench style while adding restrained 3D court modeling, drag feedback, actual evidence graphs and plausible character movement. Use lightweight geometry and event-driven animation; verify data merge idempotence and user-visible interactions through executable BDD, including browser gestures and reduced motion. Record remaining functional and experiential limits, and start the application when requested. [Contract, scenarios and follow-up checks](DEBATE_ARENA.md#6-3d-research-court--november-28-2026).
+
 ## Wiki chart controls and reading space, November 20
 
 The user wants a movable, resizable timeline that minimizes to a square graph tool, reversible classification selection and horizontal pan after zoom. Use named icons for familiar controls, center toolbar labels and give comparison text room to breathe. Verify the physical gestures in a real browser. [Accepted behavior and test evidence](references/wiki-timeline-workbench.md)

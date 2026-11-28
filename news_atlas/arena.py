@@ -255,6 +255,7 @@ def handle(handler):
     root = getattr(handler.store, "data_root", handler.store.path.parent)
     if (handler.command, action) not in {
         ("GET", "catalog"),
+        ("GET", "packet"),
         ("GET", "runs"),
         ("GET", "run"),
         ("POST", "start"),
@@ -265,6 +266,10 @@ def handle(handler):
         return
     conn = None
     try:
+        if action == "packet":
+            stock = urllib.parse.parse_qs(route.query).get("instrument", [""])[0]
+            handler.json_response(200, evidence_packet(root, stock))
+            return
         body = None
         if handler.command == "POST":
             size = int(handler.headers.get("Content-Length", 0))

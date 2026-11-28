@@ -73,3 +73,39 @@
 - `chat/arena.mjs` 按席位建構上下文、分派回合、驗證 Schema、比對引文及彙總權重。逐庭檔案存於橋接資料目錄的 `private/arena/<uuid>.json`，以暫存檔原子更名保存。第一版一次接一庭，所有已授權使用此本機工作台的人共用庭次歷史。
 - `GET /api/arena/catalog` 讀執行環境；`GET /api/arena/runs` 列出庭次；`GET /api/arena/run?id=<uuid>` 讀含配置、證據包、回合與票的完整紀錄；`POST /api/arena/start` 接受 `id, instrument, topic, seats`；`POST /api/arena/cancel` 接受庭次 ID。`POST /api/arena/observe` 接受庭次 ID、問題與近期對話，回傳答案及快照時間。同一 ID 與同一配置可安全重送。變更同一 ID 的配置回應 409。
 - 自動驗證分為證據閘道、辯論與投票、adapter 契約、介面操作四組。Python 執行 `python -m unittest discover -s tests -p test_arena.py`；Node 執行 `node --test tests/arena.test.mjs`；介面測試使用 jsdom，在 Debian 安裝 node-jsdom 的環境執行 `NODE_PATH=/usr/share/nodejs node --test tests/arena_ui.cjs`。測試資料與正式資料隔離。
+
+## 6. 3D research court — November 28, 2026
+
+The court keeps the existing graphite workbench, teal evidence, mist-blue Wiki and restrained team colors. `dist/arena-scene.js` owns an orthographic, low-poly cutaway court and disposable 3D graph inspector. `dist/arena-motion.js` owns deterministic graph placement and obstacle-aware aisle navigation. Three.js r182 renders WebGL; native HTML seat buttons, forms and source lists stay keyboard accessible above the canvas. The local vendor and rebuild recipe are in [arena-three.README.md](../dist/vendor/arena-three.README.md).
+
+An agent is the **same seat element throughout the journey**. Actual `read`, `verify` and `brief` events enqueue a walk, a 1.2-second visit and a walk home. Grid A* avoids furniture; bounded frame deltas prevent jumps after a suspended tab. Repeated destinations coalesce and a burst queues at most six visual visits per seat; the complete evidence event log is retained. Walking uses eight procedural pose frames on the existing licensed character image, with a reading pose at the archive. No duplicated flying visitor or generated bitmap sheet is needed. This is a visual itinerary, not the model's literal location or a wall-clock reconstruction of its work.
+
+Drag feedback includes source lift/dimming, highlighted destinations and a settling pose after confirmed placement. Cancelling configuration preserves the original assignment. Touch and keyboard users can select a character, then select a seat. The court's DOM ordering remains jury → support → opposition regardless of projected position.
+
+Books contain actual sampled node/link data from the selected evidence packet. Node position is a deterministic 3D layout, not a causal or semantic distance. No decorative edges are created. Selecting a node exposes the original archived text; read events highlight their exact E/K identifiers. The inspector supports mouse rotation/zoom, arrow-key rotation, +/- zoom and a native button list. Closing it disposes GPU resources; lack/loss of WebGL leaves a readable SVG graph and native court controls.
+
+`GET /api/arena/packet?instrument=NASDAQ:NVDA` previews the current evidence packet directly from local SQLite, without contacting the model bridge or starting inference. It uses the existing evidence sampling limits described above. Draft preview is explicitly labeled; a hearing still rebuilds and seals its own packet at admission. Late responses from a previous stock cannot replace the newer selection. This is not a full-database graph export.
+
+Rendering is demand-driven: idle rooms stop requesting frames; hidden/offscreen rooms pause, and movement resumes with a capped delta. DPR is at most 1.5 and the drawing buffer is capped at 1.2 million pixels. Static geometry has no realtime shadows or postprocessing. Reduced-motion keeps all text/read highlights and cancels travel and pose animations.
+
+### Acceptance and observed results
+
+| Given / When / Then | Executable boundary | Result, November 28 |
+| --- | --- | --- |
+| Given the same external data folder, merge twice; the second import adds no rows or conflicts and all DBs remain valid. | Existing `tests/test_merge_data.py` plus two actual `merge_data.sh` executions | First: 108,290 inserted, 37,002 duplicates, 15,578 conflicts archived. Second: 0 inserted, 141,336 duplicates, 0 new conflicts. Eight `PRAGMA quick_check` results were `ok`. |
+| Given occupied desks, send every seat to either archive; all route segments remain walkable, and a long frame cannot teleport the actor. | `tests/arena_motion.test.cjs` | 3 tests passed, including deterministic non-flat graph placement. This new module had no prior behavioral red baseline. |
+| Given local articles and no bridge, request a draft preview; return real source evidence and create no Wiki/model job. | `tests/test_arena.py` | The new preview test failed with HTTP 404 before implementation, then all 4 gateway tests passed. |
+| Given overlapping stock requests, resolve the old one last; retain the newer graph. | `tests/arena_ui.cjs` | 4 tests passed, also preserving draft setup, cancellation, historical source reading and shell navigation. |
+| Given a real browser and isolated model fixtures, drag/bind/cancel, inspect both 3D graphs, append a read, hide/show the scene, and resize to mobile. | `tests/arena_browser.cjs` | See the latest executed result in [TESTING.md](TESTING.md#arena-3d-acceptance). |
+
+Python: `PYTHONPATH=.:tests python3 -m unittest test_merge_data test_arena -q`. Node: `node tests/arena.test.mjs`, `node tests/arena_motion.test.cjs`, and `NODE_PATH=/tmp/arena-browser-tools/node_modules node tests/arena_ui.cjs`. Install test-only tools outside the application with `npm install --prefix /tmp/arena-browser-tools playwright jsdom`; run `NODE_PATH=/tmp/arena-browser-tools/node_modules node tests/arena_browser.cjs`. The browser test starts and stops its own Python HTTP server with temporary data, uses system Chromium (or `CHROME_BIN`), and intercepts model APIs. No paid inference is part of these tests.
+
+Modern Web Guidance was installed from the official GoogleChrome repository into the local Codex skill directory. Its `natural-interactions` guide informed visible focus, compositor-only movement and reduced-motion behavior. The experimental canvas-HTML guide was gated upstream; this implementation uses standard WebGL plus HTML overlays instead. On-demand rendering and bounded drawing buffers follow the [Three.js rendering guide](https://threejs.org/manual/pages/rendering-on-demand.html) and [responsive rendering guide](https://threejs.org/manual/pages/responsive.html).
+
+### Follow-up checks
+
+- Evidence remains the existing bounded packet (recent news, a few saved edges and L1/L2 records). Larger topic/date selection and full-graph exploration belong to phase 2; do not present the preview as the whole database.
+- Independent agents avoid furniture but do not reserve shared aisles. Busy simultaneous teams may pass one another; add collision-aware waiting only if it obscures work in real sessions.
+- Actual multi-provider login, quota, model quality and a paid hearing remain unverified by fixture tests. Verify those with an intentionally configured short hearing.
+- Mobile uses tap-to-seat as the reliable alternative to desktop drag. Safari and Firefox and physical touch hardware still need device testing. Software Chromium rendering validates behavior, not Jetson hardware FPS or power usage.
+- The scene uses procedural gait on existing character art; directional sprite sheets can improve turning later if the current readable, lightweight motion proves insufficient.

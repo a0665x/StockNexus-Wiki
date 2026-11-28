@@ -153,6 +153,20 @@ class ArenaGatewayTests(unittest.TestCase):
         self.assertEqual(interpretation["sources"], older["sources"])
         self.assertNotIn("Hypothesis", [s["text"] for s in packet["sources"]])
 
+    def test_draft_graph_preview_is_read_only_and_needs_no_model_bridge(self):
+        headers = Message()
+        headers['Host'] = '127.0.0.1:8765'
+        replies = []
+        handler = SimpleNamespace(command='GET', path='/api/arena/packet?instrument=NASDAQ%3ATSLA',
+                                  headers=headers, client_address=('127.0.0.1', 1), store=self.repo,
+                                  json_response=lambda code, data: replies.append((code, data)))
+        with patch('news_atlas.arena.UnixConnection') as bridge:
+            handle(handler)
+            bridge.assert_not_called()
+        self.assertEqual(replies[-1][0], 200)
+        self.assertEqual(len(replies[-1][1]['sources']), 2)
+        self.assertFalse((self.root / 'llm_wiki' / 'TSLA' / 'wiki.sqlite3').exists())
+
     def test_web_gateway_rejects_foreign_origin_and_overwrites_browser_evidence(self):
         body = json.dumps(
             {"instrument": self.stock, "packet": {"sources": [{"text": "fabricated"}]}}

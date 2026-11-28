@@ -194,6 +194,9 @@ class Handler(BaseHTTPRequestHandler):
                       '/arena-characters/LICENSE.txt':('dist/arena-characters/LICENSE.txt','text/plain; charset=utf-8'),
                       '/arena-shell.js':('dist/arena-shell.js','text/javascript; charset=utf-8'),
                       '/arena-live.js':('dist/arena-live.js','text/javascript; charset=utf-8'),
+                      '/arena-motion.js':('dist/arena-motion.js','text/javascript; charset=utf-8'),
+                      '/arena-scene.js':('dist/arena-scene.js','text/javascript; charset=utf-8'),
+                      '/vendor/arena-three.min.js':('dist/vendor/arena-three.min.js','text/javascript; charset=utf-8'),
                       '/arena.css':('dist/arena.css','text/css; charset=utf-8'),
                       '/arena.js':('dist/arena.js','text/javascript; charset=utf-8')})
         for character in ('scout','planner','challenger','lead','judge'):

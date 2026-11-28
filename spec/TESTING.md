@@ -1,3 +1,21 @@
+# Arena 3D acceptance
+
+November 28, 2026; branch `llm_debate_arena`, based on `96d8446`. These are fresh checks for the court/data work, separate from the historical results below.
+
+- Python: final affected regression (`test_merge_data test_arena test_server test_docker_launcher`) passed **79 tests**. The added preview test first reproduced 404, then all 4 Arena gateway tests passed; merge + Arena alone covers 27 tests.
+- Node debate engine/adapters: 10 passed with isolated adapters and a real local HTTP bridge.
+- DOM/UI: 4 passed; navigation, seating/cancellation, sealed source graph and late stock-response protection.
+- Navigation/layout domain: 3 passed; every seat/archive path avoids obstacles, frame delta is bounded, and graph placement is deterministic in three dimensions.
+- Chromium acceptance: `NODE_PATH=/tmp/arena-browser-tools/node_modules node tests/arena_browser.cjs`. Starts a temporary Python service; fixtures never enter production data or invoke models. Covers real drag, confirmation/cancel, source preview, 3D graph nodes/edges, selection/focus, keyboard rotation, GPU disposal, single-actor travel/dwell/return, hidden pause, no idle frames, mobile bounds/overlap, reduced motion and WebGL loss. PASS: all seven browser acceptance groups, zero uncaught browser errors and zero model/persistence POSTs. The fixture room rendered 1,404 triangles in 74 draw calls at 1,025 × 620 pixels; the frame counter stayed unchanged at rest and while hidden. These are measured complexity/idle results, not hardware FPS.
+- Actual external data merge: 8 DBs merged twice; second run inserted **0**, counted **141,336 duplicates**, and archived **0 new conflicts**. All 8 SQLite quick checks passed. The first run inserted 108,290 records and archived 15,578 conflicts under the existing local-wins contract; complete source/before backups are in the local data directory.
+- Initial browser inspection found a missing book-count DOM ID and mobile archive/seat overlap; both were fixed and protected by browser assertions. The mechanical design scan also identified undersized text; Arena's functional text was raised to at least 11px. Costume stripes and evidence colors remain intentional inherited character/graph styling.
+
+Test dependencies are isolated in `/tmp/arena-browser-tools` (`npm install --prefix /tmp/arena-browser-tools playwright jsdom`). Chromium defaults to `/usr/bin/chromium`; use `CHROME_BIN` elsewhere. Snapshot evidence is temporary, with output location printed by the runner. Software WebGL is not a hardware performance benchmark. No paid/provider-authenticated hearing has been claimed as verified.
+
+Production smoke after `./run.sh up --non-interactive`: healthy container and ready bridge; all seven Arena assets match checkout bytes. Real NVDA preview uses L1 v980 and yields 17 news revision nodes / 0 saved snapshot edges, with readable source text, zero browser errors and zero model calls. Codex/Ollama catalog availability was observed; provider-authenticated inference was not run.
+
+[Implementation and remaining checks](DEBATE_ARENA.md#6-3d-research-court--november-28-2026).
+
 # 測試與驗收
 
 ## Workbench release verification

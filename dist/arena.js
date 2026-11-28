@@ -41,7 +41,7 @@
     draft=read(prefix+stock,{seats:{},topic:''});
     $('topic').value=draft.topic;
     selected=null;
-    drawPalette(); drawSeats();
+    drawPalette(); drawSeats();live.preview(stock);
   }
   function remember() {write(prefix+stock,draft);}
   function markChanged() {delete draft.requestId; remember();}
@@ -61,13 +61,14 @@
   }
   function drag(node,payload) {
     node.draggable=true;
-    node.addEventListener('dragstart',event=>{event.dataTransfer.setData('application/x-arena-profile',JSON.stringify(payload));event.dataTransfer.effectAllowed=payload.from?'move':'copy';});
+    node.addEventListener('dragstart',event=>{event.dataTransfer.setData('application/x-arena-profile',JSON.stringify(payload));event.dataTransfer.effectAllowed=payload.from?'move':'copy';document.body.classList.add('dragging-agent');node.classList.add('drag-origin');});
   }
+  document.addEventListener('dragend',()=>{document.body.classList.remove('dragging-agent');document.querySelectorAll('.drag-origin,.drop-on').forEach(n=>n.classList.remove('drag-origin','drop-on'));});
   function drop(node,accept) {
     node.addEventListener('dragover',e=>{if(e.dataTransfer.types.includes('application/x-arena-profile')){e.preventDefault();node.classList.add('drop-on');}});
     node.addEventListener('dragleave',()=>node.classList.remove('drop-on'));
     node.addEventListener('drop',e=>{
-      e.preventDefault();node.classList.remove('drop-on');
+      e.preventDefault();node.classList.remove('drop-on');document.body.classList.remove('dragging-agent');document.querySelectorAll('.drag-origin').forEach(n=>n.classList.remove('drag-origin'));
       let payload;
       try {payload=JSON.parse(e.dataTransfer.getData('application/x-arena-profile'));}catch {return;}
       if(payload && Object.hasOwn(roles,payload.avatar))accept(payload);
@@ -105,7 +106,7 @@
       });
       $(role==='judge'?'jury':seat.split('-')[0]).append(button);
     }
-    readiness();
+    live.seats();readiness();
   }
   function removeSeat(seat) {
     delete draft.seats[seat];markChanged();drawSeats();$('notice').textContent=seatName(seat)+' 已空出。';
@@ -224,7 +225,7 @@
     if(!p.name||!(/^[a-zA-Z0-9][a-zA-Z0-9_./:-]{0,127}$/).test(p.model)){ $('connection').textContent='請填寫代理人名稱及有效的模型 ID。';return;}
     if(from&&from!==seat)delete draft.seats[from];draft.seats[seat]=p;
     profiles=[p,...profiles.filter(other=>other.name!==p.name)].slice(0,32);write(prefix+'profiles',profiles);
-    selected=null;markChanged();drawPalette();drawSeats();$('soul').close();$('notice').textContent=p.name+' 已入席。';
+    selected=null;markChanged();drawPalette();drawSeats();$('soul').close();const seated=document.querySelector('[data-seat="'+seat+'"]');seated.classList.add('just-seated');setTimeout(()=>seated.classList.remove('just-seated'),650);$('notice').textContent=p.name+' 已入席。';
   };
   $('dismiss').onclick=()=>$('soul').close();
   $('remove').onclick=()=>{removeSeat(editing.seat);$('soul').close();};

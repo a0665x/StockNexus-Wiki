@@ -1,5 +1,7 @@
 # StockNexus-Wiki — 專案入口
 
+Arena 3D 場景、真實封存星圖、路徑移動與資料合併驗收：[Debate Arena](DEBATE_ARENA.md#6-3d-research-court--november-28-2026)。目前工作分支為 `llm_debate_arena`；本次使用者指定分支優先於下方歷史 main 指引。
+
 L1 新聞如何補引文、修訂或延伸舊觀點、建立新主題，以及日期範圍、舊新聞連線與 NVDA × VIX 的分組驗收，見 [L1 觀點鏈](references/l1-opinion-lineage.md)。
 
 Start a new `project-spec-graph-onboarding` session on `main`. The November 20 workbench release comes from `llm_wiki_unslop`. Run `git status -sb` and `git log -3 --oneline`, read the latest handoff, then choose one feature and its test. [Current handoff](CURRENT_STATE.md#workbench-release-handoff) · [Feature-to-test index](TESTING.md#workbench-release-verification) · [CodeGraph access](codegraph/INDEX.md)
