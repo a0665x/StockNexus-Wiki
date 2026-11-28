@@ -1,3 +1,20 @@
+# D-series model acceptance — November 28, 2026
+
+The user selected D01 and allowed a short, cute D10 revision. This verification covers the resulting actual GLBs and independent skeletal characters, not just the concept sheets. [Assets, rebuild recipe and remaining checks](../design/arena-d-series/README.md).
+
+- `python3 -m unittest discover -s tests -p 'test_arena_models.py' -v`: **3 passed**. Binary glTF integrity, actual environment geometry, self-contained buffers, all vertex weights, 15 joints, four runtime skinned meshes, five named clips and changing walk frames; real HTTP delivery matches file bytes.
+- Existing `test_server.py`: **37 passed** after the static-route changes.
+- `NODE_PATH=/tmp/arena-browser-tools/node_modules node --test tests/arena_ui.cjs tests/arena_motion.test.cjs`: both files passed (**4 DOM scenarios / 5 navigation scenarios**). Every seat visits both archives and returns; every simulated step avoids furniture and respects the speed cap, including long frames and corners.
+- `tests/arena_browser.cjs`: **7 Chromium BDD groups passed**. Native drag/confirm/cancel, independent 15-bone instances, actual changing leg poses, visit/dwell/return, pause with no pending drawing, hidden stop, idle stop, real evidence selection, mobile non-overlap and 44px targets, reduced motion, lost WebGL and an aborted GLB request. No uncaught errors or model/persistence submissions.
+- `tests/arena_workbench.cjs`: **7 Chromium BDD groups passed** against isolated real SQLite. Entry stock and topic; populated books; English/Chinese round trip; stock changes update both background datasets; empty-Wiki and fast switches; runtime setup without inference; physical scene, mobile width and idle render budget.
+- Complexity measured in the eleven-actor fixture: **230,236 triangles / 70 draw calls**, 1,025 × 620 backing pixels. The nine-actor workbench measured **204,600 triangles / 60 calls**. Counts are graphics complexity, not FPS measurements.
+
+The browser suite uses SwiftShader. It exercises the shortest representative archive visit; the pure navigation suite covers every longer route in both directions. Long real frames retain the 50ms simulation cap. Browser waits use actual completed render/layout state instead of assuming a 150–300ms wall-clock sleep is sufficient on a software GPU.
+
+Initial acceptance exposed label occlusion, overlapping mobile books and a hidden-scene resize/render race. Labels now sit outside desktop models, mobile controls have their own layout, and zero-size frames stop immediately. The source `.blend` files retain editable detail; runtime material consolidation cut each scholar from eight to four mesh draws without sharing skeleton pose state.
+
+`tests/arena_production.cjs` passed after deployment against the existing completed NVDA discussion: nine loaded independent D10 rigs, 206,328 triangles / 60 draw calls, actual source content, stock datasets, languages, runtime help and deep-link reload; zero browser errors and zero new inference calls. Deployment and the final read-only check are recorded in [CURRENT_STATE.md](CURRENT_STATE.md). Hardware FPS/power, real touch devices and shared-aisle crowd avoidance remain follow-up work.
+
 # Arena asset-selection acceptance — November 28, 2026
 
 The user's latest request is to choose individual assets before further 3D production. `tests/arena_assets.cjs` passed four Chromium acceptance groups against isolated real HTTP serving: 12 groups / six generated sheets / 41 inventory parts with no default choices; independent selection and native keyboard operation; whole-style apply, undo, clearing and reload persistence; shared language with unchanged notes; partial JSON export and manual clipboard fallback; mobile layout with zero uncaught errors, API reads or writes. Command: `NODE_PATH=/tmp/arena-browser-tools/node_modules node tests/arena_assets.cjs`.

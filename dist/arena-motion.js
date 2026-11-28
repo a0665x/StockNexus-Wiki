@@ -2,11 +2,15 @@
 (function(root){
  'use strict';
  const roles=['scout','challenger','planner','lead'];
- const homes=Object.fromEntries(['pro','con'].flatMap(side=>roles.map((role,i)=>[side+'-'+role,{x:side==='pro'?-6:6,z:-1+i*3}])));
- for(let i=1;i<=3;i++)homes['judge-'+i]={x:(i-2)*4,z:-6};
+ const homes=Object.fromEntries(['pro','con'].flatMap(side=>roles.map((role,i)=>[side+'-'+role,{x:side==='pro'?-4:4,z:-1+i*3}])));
+ for(let i=1;i<=3;i++)homes['judge-'+i]={x:(i-2)*4,z:-4};
  const destinations={news:{x:-2,z:2.5},wiki:{x:2,z:2.5}};
  const obstacles=[...['pro','con'].flatMap(side=>roles.map((_,i)=>({x:side==='pro'?-6:6,z:i*3,width:2.5,depth:1}))),
-  {x:0,z:-4.5,width:9.5,depth:1},{x:-2,z:1,width:2,depth:1},{x:2,z:1,width:2,depth:1}];
+  ...['pro','con'].flatMap(side=>roles.map((_,i)=>({x:side==='pro'?-6:6,z:-1.85+i*3,width:.9,depth:.8}))),
+  ...[-4,0,4].map(x=>({x,z:-6.85,width:.9,depth:.8})),
+  {x:0,z:-7.5,width:4,depth:.4},
+  {x:0,z:-5,width:10.5,depth:1.1},{x:-2,z:1,width:2,depth:1},{x:2,z:1,width:2,depth:1},
+  {x:0,z:6.4,width:2.5,depth:2.5},{x:-1.7,z:6.4,width:.85,depth:.85},{x:1.7,z:6.4,width:.85,depth:.85}];
  const walkable=p=>p.x>=-9&&p.x<=9&&p.z>=-7.5&&p.z<=10&&!obstacles.some(o=>Math.abs(p.x-o.x)<o.width/2+.2&&Math.abs(p.z-o.z)<o.depth/2+.2);
  const key=p=>p.x+','+p.z;
  function route(start,end){
@@ -33,6 +37,14 @@
   const d=Math.hypot(target.x-p.x,target.z-p.z),step=Math.min(d,2.6*Math.max(0,Math.min(.05,seconds)));
   return d?{x:p.x+(target.x-p.x)*step/d,z:p.z+(target.z-p.z)*step/d}:{...target};
  }
+ // Carry the remainder of a frame around a waypoint; corners must not slow or teleport an actor.
+ function follow(p,path,seconds){
+  let remaining=2.6*Math.max(0,Math.min(.05,seconds)),point={...p};
+  while(path.length&&remaining>0){const target=path[0],d=Math.hypot(target.x-point.x,target.z-point.z),step=Math.min(d,remaining);
+   if(d)point={x:point.x+(target.x-point.x)*step/d,z:point.z+(target.z-point.z)*step/d};
+   remaining-=step;if(d<=step+.000001){point={...target};path.shift();}else break;
+  }return point;
+ }
  function layout(nodes,links){
   const point=new Map(nodes.map((n,i)=>[n.id,{x:Math.cos(i*2.399)*Math.sqrt(i+1),y:Math.sin(i*2.399)*Math.sqrt(i+1)*.7,z:Math.sin(i*1.73)*1.8}]));
   for(let step=0;step<100;step++){
@@ -44,6 +56,6 @@
   }
   return point;
  }
- const api={homes,destinations,obstacles,walkable,route,advance,layout};
+ const api={homes,destinations,obstacles,walkable,route,advance,follow,layout};
  if(typeof module==='object')module.exports=api;else root.ArenaMotion=api;
 })(globalThis);

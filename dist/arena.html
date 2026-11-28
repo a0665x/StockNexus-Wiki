@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Debate Arena · StockNexus Wiki</title>
-<link rel="stylesheet" href="/chat-panel.css"><link rel="stylesheet" href="/workbench.css"><link rel="stylesheet" href="/arena.css"><script defer src="/i18n.js"></script><script defer src="/arena-i18n.js"></script><script defer src="/vendor/arena-three.min.js"></script><script defer src="/arena-motion.js"></script><script defer src="/arena-scene.js"></script><script defer src="/arena-live.js"></script><script defer src="/arena.js"></script>
+<link rel="stylesheet" href="/chat-panel.css"><link rel="stylesheet" href="/workbench.css"><link rel="stylesheet" href="/arena.css"><script defer src="/i18n.js"></script><script defer src="/arena-i18n.js"></script><script defer src="/vendor/arena-three.min.js"></script><script defer src="/arena-motion.js"></script><script defer src="/arena-models.js"></script><script defer src="/arena-scene.js"></script><script defer src="/arena-live.js"></script><script defer src="/arena.js"></script>
 </head>
 <body>
 <main>
@@ -12,7 +12,7 @@
 <aside class="library" id="library"><header><h2>代理人席庫</h2><label>研究標的<select id="instrument"><option value="">無指定標的</option></select></label><p>拖曳角色到席位，或依序點選角色與空席。拖回這裡可離席。</p><button id="openConnections" type="button">模型連線</button><p id="connectionSummary"></p></header>
 <div id="palette" class="palette"></div><section id="savedSection" hidden><h3>我的代理人</h3><div id="saved" class="palette"></div></section></aside>
 <div class="middle"><section class="court-wrap" aria-label="法庭配置">
-<header class="court-head"><h1>銀河議庭</h1><span id="count"></span></header><p id="sceneStatus" class="scene-status">法庭配置</p>
+<header class="court-head"><h1>銀河議庭</h1><span id="count"></span></header><div class="scene-toolbar"><p id="sceneStatus" class="scene-status">法庭配置</p><button id="pauseScene" type="button" hidden>暫停角色動作</button></div>
 <div class="stage-strip" id="phaseTrack" aria-label="辯論階段"></div>
 <div class="court">
 <div class="jury"><h3>評審席</h3><div id="jury"></div></div>

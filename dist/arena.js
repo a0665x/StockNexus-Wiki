@@ -71,7 +71,12 @@
   }
   function drag(node,payload) {
     node.draggable=true;
-    node.addEventListener('dragstart',event=>{event.dataTransfer.setData('application/x-arena-profile',JSON.stringify(payload));event.dataTransfer.effectAllowed=payload.from?'move':'copy';document.body.classList.add('dragging-agent');node.classList.add('drag-origin');});
+    node.addEventListener('dragstart',event=>{
+      event.dataTransfer.setData('application/x-arena-profile',JSON.stringify(payload));event.dataTransfer.effectAllowed=payload.from?'move':'copy';
+      document.body.classList.add('dragging-agent');node.classList.add('drag-origin');
+      const ghost=node.querySelector('.figure')?.cloneNode(true);
+      if(ghost){ghost.className='figure drag-scholar';Object.assign(ghost.style,{position:'fixed',left:event.clientX-28+'px',top:event.clientY-36+'px',width:'56px',height:'72px',zIndex:'9999',pointerEvents:'none'});document.body.append(ghost);event.dataTransfer.setDragImage(ghost,28,36);requestAnimationFrame(()=>ghost.remove());}
+    });
   }
   document.addEventListener('dragend',()=>{document.body.classList.remove('dragging-agent');document.querySelectorAll('.drag-origin,.drop-on').forEach(n=>n.classList.remove('drag-origin','drop-on'));});
   function drop(node,accept) {
@@ -102,6 +107,7 @@
     for(const seat of slots) {
       const p=(observed?.seats||draft.seats)[seat], button=el('button'),label=el('span'),role=roleOf(seat);
       button.type='button';button.className='seat';button.dataset.seat=seat;
+      button.dataset.avatar=p?.avatar||role;button.dataset.occupied=String(!!p);
       button.setAttribute('aria-label',seatName(seat)+' · '+(p?.name||'空席'));
       label.append(p?rawEl('strong',p.name):el('strong',role==='judge'?seatName(seat):roles[role][0]),
         el('small',p?roles[role][0]+' · '+p.model:'空席'));

@@ -1,6 +1,6 @@
 # StockNexus-Wiki — 專案入口
 
-Arena 最新視覺方向尚未定案：使用者要求先逐件選樣，再做 3D。六種風格、72 主件選項與 CLI_Pixelverse 參考：[資產選樣](../design/arena-assets-v1/README.md)，頁面 `/arena/assets`。
+Arena 已選定 **D01 星象館＋D 系列角色**，D10 改為短身可愛機器學者。模型、骨架、動作與驗收：[D 系列實作](../design/arena-d-series/README.md)。歷史六種風格選樣保留於 `/arena/assets`。
 
 Arena 語系／股票連動、真實圖譜庫、模型登入、銀河場景與實際 NVDA 討論：[Debate Arena](DEBATE_ARENA.md#7-galaxy-forum-and-connected-research--november-28-follow-up)。目前工作分支為 `llm_debate_arena`；本次使用者指定分支優先於下方歷史 main 指引。
 

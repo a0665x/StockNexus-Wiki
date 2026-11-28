@@ -1,6 +1,10 @@
 # AI 開發協作與互動驗證偏好
 
-## Asset selection before further 3D production — November 28, 2026 (active)
+## Approved D01 environment and short D10 scholars — November 28, 2026 (active)
+
+Scope: Arena visuals. The user selected the D01 environment directly on the supplied D-series sheet and asked to use that series' characters, allowing a cuter, short-bodied D10 revision with original styling. This authorizes modeling and integration without another selection gate. Keep the dark research workbench, actual graphs, editable handwriting and stock/language continuity. Preserve concept references, editable Blender sources, runtime GLB and independent rigged motion as distinct artifacts. Functional tests do not establish the user's aesthetic approval. [Selected scope, implementation and remaining checks](../design/arena-d-series/README.md).
+
+## Earlier asset selection request — November 28, 2026 (selection now received)
 
 Scope: this project's Arena. The user rejected the current 3D style and explicitly requested complete per-element assets in several styles, with their own selection before advanced 3D production. Consult the local CLI_Pixelverse approach: distinguish concept sheets, editable models, runtime GLB and rigged motion; allow mixing assets by stable IDs. Do not infer acceptance of the current galaxy furniture from earlier functional tests. Verify the asset-selection/export journey and preserve the actual research graph and whiteboard behavior. [Asset catalog, reference evidence and next-stage contract](../design/arena-assets-v1/README.md).
 

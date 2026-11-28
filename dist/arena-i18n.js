@@ -2,6 +2,9 @@
 (() => {
  const i18n=window.AtlasI18n;if(!i18n)return;
  i18n.extend({
+ 'D01 星象館 · D10 短身學者':'D01 Planetarium · D10 Little scholars',
+ '正在載入星象館…':'Loading the planetarium…','暫停角色動作':'Pause character motion','繼續角色動作':'Resume character motion',
+ '平面配置 · 模型載入失敗，重新整理可重試':'Flat seating · Model loading failed; reload to retry',
  '開啟討論':'Open discussion','隊內簡報':'Team brief','停止本庭':'Stop discussion','回合完成':'turns completed','份原文':'sources','截點':'As of','有評審使用相同模型，票數可能反映共同偏誤。':'Some reviewers share a model; their votes may share biases.','已提交':'Submitted','項獨立評核':'independent reviews','輸入':'input','輸出':'output','優勝裁決 · 各評審票與依據':'Decision · Reviewer votes and reasons','加權票數':'Weighted votes','權重':'weight','平均論證分':'Mean argument score','支持':'For','反對':'Against','平手':'Tie','逐項裁決':'Claim reviews','可信度':'Credibility','邏輯':'Logic','反駁':'Rebuttal','完整性':'Completeness','各 0–4':'each 0–4','雙方本庭提出的命題，依目前材料均不足以成立。':'The stored evidence is insufficient for either side’s claims.',
  '銀河議庭':'Galaxy forum','銀河法庭':'Galaxy court','辯論法庭':'Galaxy court',
  '代理人席庫':'Agents','研究標的':'Research stock','無指定標的':'Choose a stock',

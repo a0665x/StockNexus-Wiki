@@ -202,6 +202,10 @@ class Handler(BaseHTTPRequestHandler):
                       '/arena-handwriting.woff2':('dist/arena-handwriting.woff2','font/woff2'),
                       '/arena.js':('dist/arena.js','text/javascript; charset=utf-8')})
         files['/arena/assets'] = ('dist/arena-assets/index.html', 'text/html; charset=utf-8')
+        files['/arena-models.js'] = ('dist/arena-models.js', 'text/javascript; charset=utf-8')
+        for asset, mime in (('planetarium.glb','model/gltf-binary'),
+                            ('scholar.glb','model/gltf-binary'), ('scholar.png','image/png')):
+            files['/arena-models/'+asset] = ('dist/arena-models/'+asset, mime)
         files['/arena/assets/'] = files['/arena/assets']
         for asset, mime in (('gallery.js','text/javascript; charset=utf-8'),
                             ('gallery.css','text/css; charset=utf-8'),

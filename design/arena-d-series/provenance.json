@@ -1,0 +1,58 @@
+{
+  "date": "2026-11-28",
+  "timezone": "Asia/Taipei",
+  "model_authoring": "Local Blender 3.0.1; procedural meshes and authored skeletal clips",
+  "reference_generation": "Native image_gen editing the user-selected D-series sheet",
+  "original_image_output": "/home/a0665x/.codex/generated_images/01a22088-229f-72c2-82c7-806475ee05a0/exec-dc03510b-0c19-4204-a76e-c62c2e1b0d78.png",
+  "artifacts": [
+    {
+      "path": "scripts/build_arena_models.py",
+      "bytes": 23840,
+      "sha256": "68b36fce85613e1e4835ab3ade6acc0165f9c4bea492d6b9a4f1cc9bf26249c9"
+    },
+    {
+      "path": "design/arena-d-series/d10-short-reference.png",
+      "bytes": 1922156,
+      "sha256": "71c1b517716431bc7fc7667f31ce4f3c92fa3ec088aa1a0b4a500d7de2b5529c"
+    },
+    {
+      "path": "design/arena-d-series/planetarium.blend",
+      "bytes": 523059,
+      "sha256": "f20871c94b4b113f4a145f09da7037af4575fdade0343ce15a3a7982b715b0cb"
+    },
+    {
+      "path": "design/arena-d-series/scholar.blend",
+      "bytes": 354664,
+      "sha256": "1599ebeaec49152ec6d5736aa4ae65856ca7ebefe08676eb91b61c8d4e2d0d4d"
+    },
+    {
+      "path": "dist/arena-models/planetarium.glb",
+      "bytes": 2665796,
+      "sha256": "85cfc269dd57035ed04c4afc1f30198362012bde1d24c296cda8cbf4037f1e1e",
+      "triangles": 88916,
+      "primitives": 10,
+      "bones": 0,
+      "clips": []
+    },
+    {
+      "path": "dist/arena-models/scholar.glb",
+      "bytes": 572096,
+      "sha256": "2720bd4551abba5cdcefe29e3af8189f4565ef12bce77fd22f29ed4c4f344b33",
+      "triangles": 12816,
+      "primitives": 4,
+      "bones": 15,
+      "clips": [
+        "Drag",
+        "Idle",
+        "Read",
+        "Talk",
+        "Walk"
+      ]
+    },
+    {
+      "path": "dist/arena-models/scholar.png",
+      "bytes": 152807,
+      "sha256": "ea3336325092cfb17594e0dc62e3430a37ec8fd8ee6a8ac3ec7574bd0c67003a"
+    }
+  ]
+}

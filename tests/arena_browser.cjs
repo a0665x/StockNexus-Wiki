@@ -10,12 +10,12 @@ const seats=Object.fromEntries(['pro','con'].flatMap(side=>roles.map(role=>[side
 for(let i=1;i<=3;i++)seats['judge-'+i]={avatar:'judge',name:'評審 '+i,runtime:'codex',model:'fixture',weight:1};
 const packet={as_of:'2026-11-28',wiki_version:7,graph_snapshot:'fixture-snapshot',sources:[{id:'E1',revision:'article-a',title:'Orders',text:'Orders rose.'},{id:'E2',revision:'article-b',title:'Sales',text:'Sales fell.'},{id:'E3',revision:'article-c',title:'Inventory',text:'Inventory stable.'}],context:[{layer:'News Graph',id:'edge-ab',statement:'shared entity',sources:['E1','E2']},{layer:'L1',id:'opinion-a',statement:'Demand may improve.',sources:['E1']}],wiki_edges:[]};
 let run={id:'fixture-hearing',instrument:'NASDAQ:NVDA',topic:'需求是否改善？',status:'completed',phase:'prepare',packet,seats,turns:[],events:[],verdicts:[]},posts=0;
-let child,browser;
+let child,browser,debugPage;
 (async()=>{
  child=spawn(process.env.PYTHON||'python3',['server.py'],{env:{...process.env,PORT:'0',PYTHONUNBUFFERED:'1',NEWS_ATLAS_DB:path.join(tmp,'data','news-atlas.sqlite3'),NEWS_ATLAS_CACHE_ONLY:'1'},stdio:['ignore','pipe','pipe']});
  const base=await new Promise((resolve,reject)=>{let text='';child.stdout.on('data',s=>{text+=s;const m=text.match(/News Atlas: (http:\/\/127\.0\.0\.1:\d+)/);if(m)resolve(m[1]);});child.on('exit',c=>reject(Error('test server exited '+c)));setTimeout(()=>reject(Error('test server startup timeout')),15000).unref();});
  browser=await chromium.launch({executablePath:process.env.CHROME_BIN||'/usr/bin/chromium',headless:true,args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
- const page=await browser.newPage({viewport:{width:1600,height:1100}}),errors=[];page.on('pageerror',e=>errors.push(e.stack));
+ const page=debugPage=await browser.newPage({viewport:{width:1600,height:1100}}),errors=[];page.on('pageerror',e=>errors.push(e.stack));
  await page.route('**/api/**',async route=>{const u=new URL(route.request().url());let data={};if(route.request().method()==='POST')posts++;
   if(u.pathname==='/api/arena/catalog')data={adapters:[{id:'codex',models:['fixture'],available:true,name:'Codex',connection:'fixture'}]};
   if(u.pathname==='/api/context/catalog')data={instruments:[{instrument:'NASDAQ:NVDA'}]};
@@ -33,7 +33,9 @@ let child,browser;
  await to.dragTo(page.locator('[data-seat="con-scout"]'));await page.locator('#dismiss').click();assert.match(await to.innerText(),/測試角色/);
  console.log('PASS drag → bind, drag → cancel retains source, drop feedback cleans up');
  await page.locator('#history').selectOption(run.id);await page.waitForFunction(()=>document.querySelectorAll('.seat .figure').length===11);
- await page.waitForTimeout(200);let state=await page.evaluate(()=>ArenaDiagnostics());assert.equal(state.actors.length,11);assert.ok(state.triangles<16000);assert.ok(state.buffer[0]*state.buffer[1]<=1200000);
+ await page.waitForFunction(()=>ArenaDiagnostics().actors.filter(a=>a.model).length===11);
+ await page.waitForFunction(()=>!ArenaDiagnostics().scheduled,null,{timeout:10000});let state=await page.evaluate(()=>ArenaDiagnostics());assert.equal(state.actors.length,11);assert.equal(state.scene,'brass-planetarium');assert.ok(state.triangles<300000);assert.ok(state.drawCalls<=125);assert.ok(state.buffer[0]*state.buffer[1]<=1200000);
+ assert.equal(new Set(state.actors.map(a=>a.model.id)).size,11);assert.ok(state.actors.every(a=>a.model.bones===15&&a.model.skinCount===4));
  await page.waitForTimeout(300);assert.equal((await page.evaluate(()=>ArenaDiagnostics())).frames,state.frames,'idle scene must stop rendering');
  await page.locator('#newsBook').click();assert.equal(await page.locator('#graphNodes button').count(),3);assert.match(await page.locator('#galaxyScope').innerText(),/3 節點 \/ 1 關聯/);
  assert.equal(await page.locator('#constellation canvas').count(),1);await page.locator('#graphNodes [data-node="article-b"]').click();assert.match(await page.locator('#nodeDetail').innerText(),/Sales fell/);assert.equal(await page.evaluate(()=>document.activeElement.dataset.node),'article-b');
@@ -41,20 +43,22 @@ let child,browser;
  await page.locator('#wikiBook').click();assert.match(await page.locator('#galaxyScope').innerText(),/2 節點 \/ 1 關聯/);await page.locator('#closeGalaxy').click();
  console.log('PASS sealed graph nodes/edges, 3D source selection, keyboard rotation, disposal and idle render budget');
  // Append an actual read event through the polling path; the actor itself follows the aisle.
- run={...run,status:'running',events:[{seq:1,at:new Date().toISOString(),kind:'read',book:'news',ids:['E1'],seat:'pro-scout',phase:'prepare'}]};
+ run={...run,status:'running',events:[{seq:1,at:new Date().toISOString(),kind:'read',book:'news',ids:['E1'],seat:'pro-challenger',phase:'prepare'}]};
  await page.locator('#draftMode').click();await page.locator('#history').selectOption(run.id);await page.waitForFunction(()=>ArenaDiagnostics().actors.some(a=>a.moving));
- let a=await page.evaluate(()=>ArenaDiagnostics().actors.find(a=>a.id==='pro-scout'));await page.waitForTimeout(450);let b=await page.evaluate(()=>ArenaDiagnostics().actors.find(a=>a.id==='pro-scout'));
+ let a=await page.evaluate(()=>ArenaDiagnostics().actors.find(a=>a.id==='pro-challenger'));await page.waitForTimeout(450);let b=await page.evaluate(()=>ArenaDiagnostics().actors.find(a=>a.id==='pro-challenger'));
  assert.ok(Math.hypot(b.position.x-a.position.x,b.position.z-a.position.z)>0);assert.ok(Math.hypot(b.position.x-a.position.x,b.position.z-a.position.z)<2);
- assert.equal(await page.locator('[data-seat="pro-scout"]').count(),1);assert.equal(await page.locator('.visitor').count(),0);
+ assert.equal(a.model.id,b.model.id);assert.equal(b.model.clip,'Walk');assert.notDeepEqual(a.model.stride,b.model.stride,'the actual skeleton must animate');
+ assert.equal(await page.locator('[data-seat="pro-challenger"]').count(),1);assert.equal(await page.locator('.visitor').count(),0);
+ await page.locator('#pauseScene').click();await page.waitForFunction(()=>ArenaDiagnostics().paused&&!ArenaDiagnostics().scheduled,null,{timeout:10000});const held=await page.evaluate(()=>ArenaDiagnostics());await page.waitForTimeout(300);assert.equal((await page.evaluate(()=>ArenaDiagnostics())).frames,held.frames);assert.deepEqual((await page.evaluate(()=>ArenaDiagnostics())).actors.find(a=>a.id==='pro-challenger').position,held.actors.find(a=>a.id==='pro-challenger').position);await page.locator('#pauseScene').click();
  await page.locator('.court').evaluate(el=>el.style.display='none');await page.waitForTimeout(200);const paused=await page.evaluate(()=>ArenaDiagnostics().frames);await page.waitForTimeout(250);assert.equal(await page.evaluate(()=>ArenaDiagnostics().frames),paused);await page.locator('.court').evaluate(el=>el.style.display='');
- await page.waitForFunction(()=>!ArenaDiagnostics().actors.some(a=>a.moving),null,{timeout:25000});assert.deepEqual((await page.evaluate(()=>ArenaDiagnostics().actors.find(a=>a.id==='pro-scout'))).position,{x:-6,z:-1});
+ await page.locator('.court').scrollIntoViewIfNeeded();await page.waitForFunction(()=>!ArenaDiagnostics().actors.some(a=>a.moving),null,{timeout:90000});assert.deepEqual((await page.evaluate(()=>ArenaDiagnostics().actors.find(a=>a.id==='pro-challenger'))).position,{x:-4,z:2});
  console.log('PASS one actor per seat, bounded travel, dwell and return; polling never restarts movement');
  // Record chosen event highlights and mobile controls without triggering inference.
  await page.locator('#eventLog button').click();assert.equal(await page.locator('#graphNodes .hit').count(),1);await page.locator('#closeGalaxy').click();
  const shots=process.env.ARENA_SCREENSHOTS||tmp;fs.mkdirSync(shots,{recursive:true});await page.screenshot({path:path.join(shots,'arena-desktop.png')});
- await page.setViewportSize({width:390,height:844});await page.waitForTimeout(250);
+ await page.setViewportSize({width:390,height:844});await page.waitForFunction(()=>document.querySelector('.court').dataset.compact==='true'&&ArenaDiagnostics().buffer[0]<=600&&!ArenaDiagnostics().scheduled,null,{timeout:15000});
  const boxes=await page.locator('.seat,.book-stack').evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect();return {id:n.dataset.seat||n.id,x:r.x,y:r.y,w:r.width,h:r.height};}));
- for(const b of boxes){assert.ok(b.x>=0&&b.x+b.w<=390,b.id+' outside viewport');}
+ for(const b of boxes){assert.ok(b.x>=0&&b.x+b.w<=390,b.id+' outside viewport');assert.ok(b.h>=44,b.id+' touch target too short');}
  for(let i=0;i<boxes.length;i++)for(let j=i+1;j<boxes.length;j++){const a=boxes[i],b=boxes[j];assert.ok(Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x)<=2||Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y)<=2,`overlap ${a.id} / ${b.id}`);}
  await page.screenshot({path:path.join(shots,'arena-mobile.png')});await page.locator('#showLibrary').click();assert.ok(await page.locator('#palette').isVisible());await page.locator('#showLibrary').click();
  console.log('PASS mobile controls remain in bounds and do not overlap');
@@ -62,6 +66,7 @@ let child,browser;
  console.log('PASS reduced motion preserves read events without movement');
  // Losing WebGL leaves all native controls and source reading available.
  await page.evaluate(()=>document.querySelector('.court canvas').dispatchEvent(new Event('webglcontextlost',{cancelable:true})));assert.equal(await page.locator('.court.is-3d').count(),0);assert.equal(await page.locator('.seat').count(),11);
+ await page.route('**/arena-models/scholar.glb',route=>route.abort());await page.reload();await page.waitForFunction(()=>ArenaDiagnostics().renderer==='fallback');assert.match(await page.locator('#sceneStatus').innerText(),/模型載入失敗/);await page.locator('#newsBook').click();await page.locator('#graphNodes button').first().waitFor();await page.locator('#closeGalaxy').click();
  assert.deepEqual(errors,[]);assert.equal(posts,0,'no model or persistence submissions in read-only fixtures');console.log('PASS WebGL fallback, zero browser errors, zero model requests');
  console.log(JSON.stringify({screenshots:shots,render:state}));
-})().catch(e=>{console.error(e);process.exitCode=1;}).finally(async()=>{if(browser)await browser.close();if(child)child.kill('SIGTERM');setTimeout(()=>process.exit(process.exitCode||0),1000).unref();});
+})().catch(async e=>{console.error(e);if(debugPage){console.error(JSON.stringify(await debugPage.evaluate(()=>ArenaDiagnostics()).catch(()=>null)));await debugPage.screenshot({path:'/tmp/arena-d-series-failure.png'}).catch(()=>{});}process.exitCode=1;}).finally(async()=>{if(browser)await browser.close();if(child)child.kill('SIGTERM');setTimeout(()=>process.exit(process.exitCode||0),1000).unref();});

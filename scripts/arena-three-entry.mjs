@@ -5,5 +5,10 @@ export {
   MeshBasicMaterial, AmbientLight, DirectionalLight, HemisphereLight,
   Vector3, Vector2, BufferGeometry, Float32BufferAttribute,
   LineBasicMaterial, LineSegments, Color, Raycaster, InstancedMesh, Object3D,
+  AnimationMixer, PMREMGenerator, ACESFilmicToneMapping, RingGeometry, DoubleSide,
+  PlaneGeometry, CanvasTexture, SRGBColorSpace,
 } from 'three';
 export {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+export {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+export {clone as cloneSkeleton} from 'three/addons/utils/SkeletonUtils.js';
+export {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';

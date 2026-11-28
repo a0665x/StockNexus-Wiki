@@ -8,9 +8,8 @@ window.ArenaLive = (() => {
   const svg=(tag,attrs)=>{const n=document.createElementNS(NS,tag);for(const [key,v] of Object.entries(attrs))n.setAttribute(key,v);return n;};
   function figure(role){
     const person=el('span');person.className='figure '+role;person.setAttribute('aria-hidden','true');
-    const body=el('img');body.src='/arena-characters/'+role+'.png';body.alt='';
-    const accessory=el('i');accessory.className='costume';accessory.append(el('b'),el('i'));
-    person.append(body,accessory);return person;
+    const body=el('img');body.src='/arena-models/scholar.png';body.alt='';
+    person.append(body);return person;
   }
   // Nodes and links are drawn only when the sealed hearing records them.
   function graph(packet,book){

@@ -1,5 +1,13 @@
 # 變更與驗證 log
 
+
+## 2026-11-28 — Approved D01 environment and short D10 scholars
+
+- Replaced the provisional primitive room with locally authored D-series GLBs: astronomical cloister, brass/tree desks, padded chairs, archives, physical topic board and original short scholar robots. Editable Blender sources, generated multiview reference and provenance are retained under `design/arena-d-series/`.
+- Added independent skeletons, five clips, smooth heading changes, remaining-distance path stepping, explicit motion pause, contact shadows and render-on-demand behavior. A model-loading failure keeps the native seating/evidence flows available.
+- Moved labels away from characters and separated compact seating controls from the mobile scene; added physical board text, bilingual new controls and a matching rendered character thumbnail.
+- Verified 3 model tests, 37 server regressions, 4 DOM / 5 navigation scenarios and 14 Chromium BDD groups. [Detailed evidence](TESTING.md#d-series-model-acceptance--november-28-2026). This visual work did not restart paid inference or alter research data.
+
 ## 2026-11-28 — 3D Debate Arena and verified data merge
 
 Added a restrained low-poly court, persistent agents walking around furniture, eight-pose gait, drag feedback and real 3D evidence graphs. Draft stock selection can preview local evidence without model calls; historical hearings retain sealed packets. Rendering stops at rest/offscreen and falls back to native controls plus SVG when WebGL is unavailable. The requested data import was executed twice with zero new rows/conflicts on the second run. [Acceptance and follow-up](DEBATE_ARENA.md#6-3d-research-court--november-28-2026) · [Fresh test evidence](TESTING.md#arena-3d-acceptance) · [Deployment handoff](CURRENT_STATE.md).

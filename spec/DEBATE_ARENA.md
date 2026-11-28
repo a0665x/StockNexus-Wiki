@@ -149,3 +149,14 @@ The second authorized run (`ed8ebfda-70f5-462a-b697-4ad9c1b2ec14`) used Codex `g
 - The sample has one reviewer. Judge diversity, calibration, shared-source/model bias and semantic relevance of technically valid quotations still need research evaluation.
 
 See [current BDD and production evidence](TESTING.md#galaxy-forum-follow-up-acceptance).
+
+
+## 8. Approved D-series models — November 28 selection
+
+The user selected D01 and the D-series cast, explicitly allowing a cuter, shorter original D10. This supersedes the pending visual choice in the earlier asset-selection handoff. [Production sources, reference sheet, model adaptations and remaining checks](../design/arena-d-series/README.md).
+
+The room is now a self-contained GLB, with an open astronomical cloister and tree writing desks. Each occupied seat gets one independent 15-bone scholar; geometry is shared, four runtime material meshes preserve the palette, and named walk/read/talk/drag clips replace animated cutout sprites. Existing native seating controls remain authoritative. An editable native whiteboard also updates the physical D06 board's handwritten topic texture. Geometry never supplies invented graph nodes, relationships or research content.
+
+Desktop labels leave the models visible. Compact layouts put 44px native seating controls below the 3D preview. Explicit pause, reduced motion, idle/hidden stopping, model-load failure and lost WebGL preserve the original research and seating flows. Every seat/archive route is checked in both directions with per-frame speed and obstacle assertions; the browser exercises an actual short visit, independent skeleton motion, dwell, return and pause.
+
+This visual work does not restart the completed NVDA hearing, run another model, modify the merge policy or change provider authentication. Hardware FPS/power and shared-aisle avoidance remain separate follow-up checks; software WebGL acceptance is not a hardware benchmark.

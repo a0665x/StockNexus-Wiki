@@ -23,3 +23,19 @@ test('Given the same sealed graph, layout is deterministic, three dimensional an
  assert.equal(new Set([...a.values()].map(p=>p.z)).size,3);
  assert.deepEqual(links,[['A','B']]);
 });
+test('Given a corner inside this frame, remaining distance continues along the next aisle without speeding up',()=>{
+ const path=[{x:.05,z:0},{x:.05,z:1}];
+ const after=motion.follow({x:0,z:0},path,.05);
+ assert.ok(Math.abs(after.x-.05)<1e-9);assert.ok(Math.abs(after.z-.08)<1e-9);assert.equal(path.length,1);
+ assert.deepEqual(motion.follow(after,[],5),after);
+});
+test('Every seat completes archive visits and returns through safe bounded simulation steps',()=>{
+ for(const home of Object.values(motion.homes))for(const archive of Object.values(motion.destinations)){
+  let position={...home};
+  for(const destination of [archive,home]){
+   const path=motion.route(position,destination).slice(1);let frames=0;
+   while(path.length&&frames++<1000){const before=position;position=motion.follow(position,path,frames%7===0?.4:1/30);assert.ok(Math.hypot(position.x-before.x,position.z-before.z)<=.130001);assert.ok(motion.walkable(position));}
+   assert.deepEqual(position,destination);assert.ok(frames<1000);
+  }
+ }
+});

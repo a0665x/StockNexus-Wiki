@@ -1,0 +1,21 @@
+{
+  "selected_on": "2026-11-28",
+  "basis": "User selected D01 environment and D-series assets; authorized a cuter short-bodied D10 robot",
+  "assets": {
+    "10": "D10",
+    "11": "D11",
+    "12": "D12",
+    "01": "D01",
+    "02": "D02",
+    "03": "D03",
+    "04": "D04",
+    "05": "D05",
+    "06": "D06",
+    "07": "D07",
+    "08": "D08",
+    "09": "D09"
+  },
+  "character_revision": "D10-short: original squat brass scholar, 2.2-head proportions",
+  "reference": "../../dist/arena-assets/D.png",
+  "character_prompt": "Use case: identity-preserve / stylized-concept.\nInput image: the attached D-series concept sheet is the design reference. Redesign ONLY the D10 brass research robot as a much cuter, squat original character. Create a clean new character modeling turnaround sheet, not a modified 12-cell asset grid.\nRetain D10's antique brass head and ear discs, big binocular-like warm dark eyes, dark midnight-blue scholar waistcoat with subtle brass piping, cream short sleeves, small amber necktie, sturdy brass boots. Change the proportions strongly: total height only 2.2 heads, large rounded capsule head occupying 40% of the height, a wide rounded barrel body, short stubby legs and short softly articulated arms. Charming compact toy-like scholar, slightly clumsy, warm smile. Smooth continuous surfaces and readable broad forms; very restrained bolts, no complex exposed fingers. Two mitten-like hands, two clearly separate boots. Small single offset brass antenna. This is an ORIGINAL brass automaton, not yellow, no denim overalls, no existing franchise character.\nLayout: four equal full-body orthographic panels on a warm grey studio background: front, true side, back, and three-quarter front. Same exact character, identical proportions and outfit across all four views. Neutral relaxed A pose, hands separated from torso, feet planted, all appendages inside frame with space around them. Soft neutral studio lighting and gentle contact shadows, crisp surface detail suitable for subsequent Blender modeling. Tiny exact labels only: FRONT, SIDE, BACK, THREE QUARTER.\nImportant: no scene, no other props, no human proportions, no long shins or thin adult torso, no photorealistic skin, no watermark. Preserve the D material family while making an unmistakably short, friendly silhouette."
+}
