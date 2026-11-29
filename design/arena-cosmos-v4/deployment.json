@@ -1,0 +1,214 @@
+{
+  "recorded_at": "2026-11-29T13:22:20.089564+08:00",
+  "implementation_commit": "ed52ac54ce725893164dbb308b37e88b8a7883c2",
+  "branch": "llm_debate_arena",
+  "command": "./run.sh up --non-interactive",
+  "container": "news-atlas-atlas-1",
+  "image": "sha256:db85d6b3d8e718005196e7d265e188f1dd386551c030c6ba26d2d32a7f2ab1a7",
+  "previous_image": "sha256:a221e54fc28cff337670668d57a66f812cfcf5b3e3e42e742169fdb5610fdfe3",
+  "rollback_tag": "news-atlas:before-glass-ed52ac5",
+  "health": "healthy",
+  "host_bridge": "restarted by run.sh to load updated modules",
+  "url": "http://127.0.0.1:8765/arena?instrument=NASDAQ%3ATSLA&run=1c3a141b-6a97-41bf-8e15-e464388cd85c",
+  "checks": {
+    "static": {
+      "arena-models.js": {
+        "url": "/arena-models.js",
+        "sha256": "456e4293ea3931fae4443cfa1da9543f019b2c3a7d59b5abb3fb32cc4ae698cf"
+      },
+      "arena-scene.js": {
+        "url": "/arena-scene.js",
+        "sha256": "4eaaa23e77cf199e737f44ceb7f4e17acca66fc6b6afebefb87265d89ab63f9d"
+      },
+      "arena-spatial.js": {
+        "url": "/arena-spatial.js",
+        "sha256": "e7e1c81902ae37cb881b929ec45b4595371180dfb115e69802abda854f18ce8c"
+      },
+      "arena-motion.js": {
+        "url": "/arena-motion.js",
+        "sha256": "17a33f1ad8f7ed7cbd0eec4c47dce4236ddb04aff77f6955a2da725371bf1b98"
+      },
+      "arena-camera.js": {
+        "url": "/arena-camera.js",
+        "sha256": "5d43646cb4faf99871651dcf8d2455fad92738f833670f54c01ded39af560ede"
+      },
+      "arena.js": {
+        "url": "/arena.js",
+        "sha256": "eaf9eab039808bd7f1e1362fe3f7a4164348ddd06dc9839642b5c53df0bf591a"
+      },
+      "arena.html": {
+        "url": "/arena/court",
+        "sha256": "c53ee4108e7cf2e27efa612af9d9607410543a11ca9bf72e36602bb35ee38e94"
+      },
+      "arena.css": {
+        "url": "/arena.css",
+        "sha256": "94ea104ed017eb3bade51ff3e1b34a31479c1ac902d3acb5c2efd7b56907f1d9"
+      },
+      "arena-live.js": {
+        "url": "/arena-live.js",
+        "sha256": "0beb71339f9ac5184f423e939e7684b5916db4fd7f6cd71dc6e995c5f2edd3d2"
+      },
+      "arena-characters.js": {
+        "url": "/arena-characters.js",
+        "sha256": "3ed5755bb3dd756eabc5125611d9c1ab220b75caf6ec9c326e36249cece86093"
+      },
+      "vendor/arena-three.min.js": {
+        "url": "/vendor/arena-three.min.js",
+        "sha256": "0375d7aa978c69956e796cbaf6fe5ac09762cc8872963a78ac64b684f7b26530"
+      },
+      "arena-models/atelier-galaxy.png": {
+        "url": "/arena-models/atelier-galaxy.png",
+        "sha256": "1aecaebf1eb400a99620c1153f0cc8ad051f73029a66ca5879212f2c086c59dc"
+      },
+      "arena-i18n.js": {
+        "url": "/arena-i18n.js",
+        "sha256": "3bd0230d274f25363d3359328502685245c6efe028e735c1578474e941866b65"
+      },
+      "arena-shell.js": {
+        "url": "/arena-shell.js",
+        "sha256": "1e9980336b68292cc0b61fd6b3b89d9c767b2ddfcc8d85d9dacc282c68941f8c"
+      },
+      "arena-layout.js": {
+        "url": "/arena-layout.js",
+        "sha256": "d08c674f7010367ca86084c959f06439845032764d4cdfba7017c2123144846b"
+      },
+      "arena-characters.css": {
+        "url": "/arena-characters.css",
+        "sha256": "f36146160265da5d8464f7ee04786f533e816b36e6fdfc6d77a59267dd9d5a8a"
+      },
+      "arena-rounded.woff2": {
+        "url": "/arena-rounded.woff2",
+        "sha256": "f186535f11ae2fbd391f5dc91f38c9e12cf60ef68519fb7d0914c2157dcc40cc"
+      },
+      "arena-handwriting.woff2": {
+        "url": "/arena-handwriting.woff2",
+        "sha256": "34cde776742f338ada24bec373c1e227e195610f053c25c96a2db39a7e93df62"
+      },
+      "arena-models/cosmos-scene.glb": {
+        "url": "/arena-models/cosmos-scene.glb",
+        "sha256": "238f23df75a768b901dded04781e43658375e66bc25313006b47e20860b5e55b"
+      },
+      "arena-models/atelier-motion.json": {
+        "url": "/arena-models/atelier-motion.json",
+        "sha256": "5818f294baca9bae9d2a28cbcf2c10f8944c2a6f01360bbc8b485dd6777fb64e"
+      },
+      "arena-models/atelier-round.png": {
+        "url": "/arena-models/atelier-round.png",
+        "sha256": "d1199ed95fb2e579269bfc514301a22d7d98b90d11dbe3b720739ea2b0d46a39"
+      },
+      "arena-models/atelier-round-motions.png": {
+        "url": "/arena-models/atelier-round-motions.png",
+        "sha256": "940a597b1af16d0d19c1d59ec327dc300e1f60a8784f8566186e912ea440c2a0"
+      },
+      "arena-models/atelier-egg.png": {
+        "url": "/arena-models/atelier-egg.png",
+        "sha256": "803b0f78aa00c6fa866670138ac50775e0a7315b59ffb4800fa2b44c8eaa31db"
+      },
+      "arena-models/atelier-egg-motions.png": {
+        "url": "/arena-models/atelier-egg-motions.png",
+        "sha256": "21e309c1c1bbb067f2431bd9bc460cbc33ff868d7db834ed1f4ac921ca434262"
+      },
+      "arena-models/atelier-triangle.png": {
+        "url": "/arena-models/atelier-triangle.png",
+        "sha256": "15501c7a51f8fc553f7dfc7968d9d24db0cc3b5c57eb2d20609971c69565a977"
+      },
+      "arena-models/atelier-triangle-motions.png": {
+        "url": "/arena-models/atelier-triangle-motions.png",
+        "sha256": "e274f4949f5c1d18e39d1c5c3169efcda1dae7a56747a87f2ffd171d2c6ee3ff"
+      },
+      "arena-models/atelier-pillow.png": {
+        "url": "/arena-models/atelier-pillow.png",
+        "sha256": "45d3969cb5922b6f17870aa290c0e4d57f7091055c10f72d2b0dd495845b1c07"
+      },
+      "arena-models/atelier-pillow-motions.png": {
+        "url": "/arena-models/atelier-pillow-motions.png",
+        "sha256": "035a1c39e3a22f6be4c34b6cbac4bb696fe86341892bfa8b4bdbda1c725bd27a"
+      },
+      "arena-models/atelier-cloud.png": {
+        "url": "/arena-models/atelier-cloud.png",
+        "sha256": "42418590b62272860bcf2a63a292590a5b45f73923f0e90159df18a8095f946a"
+      },
+      "arena-models/atelier-cloud-motions.png": {
+        "url": "/arena-models/atelier-cloud-motions.png",
+        "sha256": "5fe775b1d86b946ae569d5947e0da6844f1e57757a1540735f9f33e96578c4c1"
+      },
+      "arena-models/atelier-pear.png": {
+        "url": "/arena-models/atelier-pear.png",
+        "sha256": "0b02abbbbd6dceacb3426c272980b309f0f7f23dd854f3d517335c037c62a611"
+      },
+      "arena-models/atelier-pear-motions.png": {
+        "url": "/arena-models/atelier-pear-motions.png",
+        "sha256": "9e8c4b6a09394e9b90d9fdb16af15dc9ba073a57b8096c1b7205fbd2f4c67ca9"
+      }
+    },
+    "runs": {
+      "1c3a141b-6a97-41bf-8e15-e464388cd85c": {
+        "sha256": "983f3dc6f871a2a3883f39b4e6618ea5e0d2b0aeec6e37cb5ff84541db3ec9da",
+        "turns": 15,
+        "unchanged": true
+      },
+      "ed8ebfda-70f5-462a-b697-4ad9c1b2ec14": {
+        "sha256": "01a3ce577ffd21ac61b206d90e81f8566a065d4d525f8ce0db80254b43640243",
+        "turns": 13,
+        "unchanged": true
+      }
+    }
+  },
+  "preflight": {
+    "wiki_files": 18,
+    "active": [],
+    "enabled_maintenance": [],
+    "arena_active": [],
+    "1c3a141b-6a97-41bf-8e15-e464388cd85c": {
+      "sha256": "983f3dc6f871a2a3883f39b4e6618ea5e0d2b0aeec6e37cb5ff84541db3ec9da",
+      "turns": 15
+    },
+    "ed8ebfda-70f5-462a-b697-4ad9c1b2ec14": {
+      "sha256": "01a3ce577ffd21ac61b206d90e81f8566a065d4d525f8ce0db80254b43640243",
+      "turns": 13
+    }
+  },
+  "library_http": {
+    "endpoint": "/api/arena/library?instrument=NASDAQ%3ATSLA",
+    "elapsed_ms": [
+      145.2,
+      83.2,
+      81.2,
+      84.2,
+      84.3
+    ],
+    "response_bytes": 229207,
+    "scope": "sequential whole HTTP requests after deployment; not DB-only timing or cache-hit attribution"
+  },
+  "acceptance": {
+    "production_drop": "passed; real pointer pickup/reserve/native pro, con and judge admission with model/prompt preserved; archive unchanged; no inference",
+    "production_read_only": "passed; TSLA source graphs, stock/background datasets, languages, provider help, all 11 actors, archive clone, exact run URL reload; zero browser errors or new inference",
+    "renderer": {
+      "scene": "deep-sky-atelier",
+      "floor": "continuous-glass",
+      "scene_lines": 0,
+      "actors": 11,
+      "triangles": 65003,
+      "draw_calls": 43,
+      "character_representation": "eight-direction slices"
+    },
+    "library": {
+      "instrument": "NASDAQ:TSLA",
+      "wiki_version": 324,
+      "news": {
+        "shown": 160,
+        "total": 5029,
+        "edges": 0
+      },
+      "wiki": {
+        "shown": 160,
+        "total": 3411,
+        "edges": 137
+      }
+    },
+    "harness_corrections": [
+      "Await the selected run URL before reload; selectOption initiates asynchronous fetching and is not a completed navigation.",
+      "Legacy profiles omit appearance; compare the unchanged effective appearance while preserving all model/prompt fields."
+    ]
+  }
+}

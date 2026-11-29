@@ -34,6 +34,11 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  await court.locator('.court').screenshot({path:'/tmp/arena-cosmos-live.png'});
  await page.screenshot({path:'/tmp/arena-v2-real-discussion.png'});
  await court.locator('#reuseRun').click();await court.waitForFunction(()=>document.querySelector('#reuseRun').hidden);assert.equal(await court.locator('.seat .occupant').count(),Object.keys(recorded.seats).length);await court.locator('#history').selectOption(run);
+ // Selecting a history option starts an asynchronous read. Reload the accepted run URL,
+ // rather than cancelling that read while the browser still points at the cloned draft.
+ await page.waitForURL(u=>u.searchParams.get('run')===run,{timeout:30000});
+ await court.waitForFunction(turns=>document.querySelector('#record').textContent.includes(turns+' 回合完成'),turns,{timeout:30000});
+ console.log('RELOAD_URL',page.url());
  await page.reload({waitUntil:'domcontentloaded'});await page.waitForFunction(turns=>document.querySelector('#arenaPanel iframe')?.contentWindow?.document.querySelector('#record')?.textContent.includes(turns+' 回合完成'),turns,{timeout:90000});
  assert.deepEqual(errors,[]);assert.deepEqual(modelWrites,[]);console.log('PASS production source content, background datasets, languages, model help, completed real discussion and deep-link reload; no new model calls');
 }finally{await browser?.close();}})().catch(e=>{console.error(e);process.exitCode=1;});

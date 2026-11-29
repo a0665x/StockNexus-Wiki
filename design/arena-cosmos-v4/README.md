@@ -1,8 +1,10 @@
 # 玻璃星河議庭 — 2026-11-29
 
-這一輪直接修正場景與互動；前一輪只提交重新規劃、沒有更新 8765，不能算修復。部署與驗測狀態以 [CURRENT_STATE](../../spec/CURRENT_STATE.md) 及 [TESTING](../../spec/TESTING.md) 為準。
+這一輪直接修正場景與互動。部署與驗測狀態以 [CURRENT_STATE](../../spec/CURRENT_STATE.md) 及 [TESTING](../../spec/TESTING.md) 為準。
 
-場景採用連續玻璃表面，下面是緩慢流動的程序星河。沒有地磚、地面刻線、遠景星座連線、主場景 graph 連線或虛線空位。真正的新聞／Wiki 關係只在點擊兩座大書堆後的 graph 視窗呈現。
+已使用 `./run.sh up --non-interactive` 部署，並驗證使用者提供的 TSLA 庭次、重載與左右／評審拖放。[實際場景](runtime-live.png) · [實際工作區](runtime-workbench.png) · [映像與逐檔核對](deployment.json)。這些是運行頁面的截圖，不是概念圖。
+
+場景採用連續玻璃表面，下面是緩慢流動的星河材質。沒有地磚、地面刻線、遠景星座連線、主場景 graph 連線或虛線空位。真正的新聞／Wiki 關係只在點擊兩座大書堆後的 graph 視窗呈現。
 
 木桌、壓扣椅墊、書頁、金屬書角、藤葉、燈籠與三階評審平台仍是有體積的 GLB。採共用材質批次、簡化幾何與單一主光，沒有後製 bloom、即時陰影或昂貴玻璃折射。家具 GLB 的可編輯來源是 [cosmos-scene.blend](cosmos-scene.blend)，重建腳本是 [build_arena_cosmos.py](../../scripts/build_arena_cosmos.py)。
 
