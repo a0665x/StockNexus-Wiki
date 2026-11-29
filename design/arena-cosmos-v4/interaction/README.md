@@ -18,6 +18,10 @@ Characters still use the selected eight-direction image slices. Elevation-aware 
 
 ## Verification
 
-Commands and current status live in [TESTING](../../../spec/TESTING.md). Minimal reproduction logs are retained here; fixture captures are labeled separately from production captures. Hardware FPS, production INP and a whole-app memory-leak audit are outside these measurements. A stable iframe/model identity during repeated switching establishes reuse in that scenario, not universal absence of leaks.
+Commands and current status live in [TESTING](../../../spec/TESTING.md). [Recorded measurements](deployment.json) retain the red/green comparison; fixture captures are labeled separately from production captures. Hardware FPS, production INP and a whole-app memory-leak audit are outside these measurements. A stable iframe/model identity during repeated switching establishes reuse in that scenario, not universal absence of leaks.
 
-The previous latency release and archive hashes remain documented in [the latency deployment](../latency/deployment.json). This revision's exact image, served bytes, preserved records and production acceptance are recorded separately after deployment.
+Implementation `f3fe87e` is deployed with `./run.sh up --non-interactive`; the service is healthy and all 36 served files match the checkout. The [deployment record](deployment.json) contains the image, previous-image rollback tag, preflight, exact served hashes and preserved TSLA/NVDA record hashes. Both production browser suites pass at the exact TSLA URL: real source graphs/background data, three mode switches retaining all eleven actor IDs, zero fallback rows, paused resolution scale 1, camera/board/language, archive clone/reload, and physical pro/con/judge pickup → reserve → readmission with settings preserved. There are no browser errors or inference calls. The archived TSLA/NVDA hashes were checked again afterward. Later evidence/docs commits do not change the image implementation source.
+
+Isolated workbench captures: [loading](fixture-loading.png), [ready](fixture-ready.png), [overhead](fixture-overhead.png). The 0.6× fixture device scale is for repeatable software rendering and is not a production sharpness measurement.
+
+Actual deployed captures: [scene](runtime-scene.png), [overhead](runtime-overhead.png), [full workbench](runtime-workbench.png). The overhead image shows the corrected slice presentation; it does not establish volumetric character modelling.

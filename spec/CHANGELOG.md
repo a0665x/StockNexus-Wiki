@@ -3,6 +3,7 @@
 - Keep native fallback seats hidden until the first complete WebGL frame; restore them on real loading failure. Repeated News/Arena mode changes reuse the existing scene.
 - Lifted actors cross furniture without walking collision gates; release selects a clear position that remains navigable after grid snapping. Existing home/task/queue and reserve transfer survive.
 - Restore baseline resolution on idle or pause instead of requiring fast active frames. Apply camera elevation to the selected directional actor slices so overhead views retain their silhouette; this does not add solid character models.
+- Deployed `f3fe87e` via `./run.sh up --non-interactive`: 45 Node, 42 Python, nine full browser groups, targeted regressions and both actual TSLA production suites pass. All 36 checked served files match; existing TSLA/NVDA records remain unchanged, with zero model calls.
 - Added real-pointer, delayed-load workbench, image-pixel and navigation/quality regressions; updated the shared contract and CodeGraph source/test pointers. Current release status and exact results: [CURRENT_STATE](CURRENT_STATE.md), [TESTING](TESTING.md).
 
 ## 2026-11-29 — Arena graph-assisted continuation

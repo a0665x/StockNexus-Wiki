@@ -1,0 +1,259 @@
+{
+  "recorded_at": "2026-11-29T14:06:20.226780+00:00",
+  "implementation_commit": "f3fe87e6b401c3587484725246f01ba485afd041",
+  "branch": "llm_debate_arena",
+  "command": "./run.sh up --non-interactive",
+  "container": "news-atlas-atlas-1",
+  "image": "sha256:3bd03f0d16f0158cbb78459d2aab5d3e1921ae563b36805384dcbdbfa319b4e5",
+  "previous_image": "sha256:dfbaf8f8b20cc0aa9d6a685ec8c2f7608395f6a87703cfb9c4df37b78bf1ebf0",
+  "rollback_tag": "news-atlas:before-interaction-f3fe87e",
+  "health": "healthy",
+  "data_mount": "/home/a0665x/Desktop/AI_AGX_WS/StockNexus-Wiki/data",
+  "url": "http://127.0.0.1:8765/arena?instrument=NASDAQ%3ATSLA&run=1c3a141b-6a97-41bf-8e15-e464388cd85c",
+  "checks": {
+    "static": {
+      "arena-models.js": {
+        "url": "/arena-models.js",
+        "sha256": "43b5b9b4f071f166540f0615be8df6df91675d0a4e447095b119ae126b035dde"
+      },
+      "arena-scene.js": {
+        "url": "/arena-scene.js",
+        "sha256": "73e0b211459891b2a47dbd5fc7e24bbeee392e855b7337396d8b190786fee9ce"
+      },
+      "arena-spatial.js": {
+        "url": "/arena-spatial.js",
+        "sha256": "e52f9084a25a8a009e22de916590b5cbb424226c75536ff548f48f7aeee0035f"
+      },
+      "arena-motion.js": {
+        "url": "/arena-motion.js",
+        "sha256": "75dce47a76af35e276bbfffab789de362f7586c9463eb42e9094078378e027fd"
+      },
+      "arena-camera.js": {
+        "url": "/arena-camera.js",
+        "sha256": "5d43646cb4faf99871651dcf8d2455fad92738f833670f54c01ded39af560ede"
+      },
+      "arena.js": {
+        "url": "/arena.js",
+        "sha256": "e4a47b100be7ee12fdb23ff21e9e4e98b61eb50471489bc65a38d559bf161551"
+      },
+      "arena.html": {
+        "url": "/arena/court",
+        "sha256": "7c78096bef60453f3e0a77ebeb3856fac69e319a9173b859edcb142c90f365af"
+      },
+      "arena.css": {
+        "url": "/arena.css",
+        "sha256": "fb48f97bbd846aed5776000d8c10e66faedce8551ee3c8dffaf669c5984ad73e"
+      },
+      "arena-live.js": {
+        "url": "/arena-live.js",
+        "sha256": "61538a09b57d8f43fb7ba4646e53823fbeeb8ba5bd7804676f824c7cbbff0d2b"
+      },
+      "arena-characters.js": {
+        "url": "/arena-characters.js",
+        "sha256": "3ed5755bb3dd756eabc5125611d9c1ab220b75caf6ec9c326e36249cece86093"
+      },
+      "vendor/arena-three.min.js": {
+        "url": "/vendor/arena-three.min.js",
+        "sha256": "0375d7aa978c69956e796cbaf6fe5ac09762cc8872963a78ac64b684f7b26530"
+      },
+      "arena-models/atelier-galaxy.png": {
+        "url": "/arena-models/atelier-galaxy.png",
+        "sha256": "1aecaebf1eb400a99620c1153f0cc8ad051f73029a66ca5879212f2c086c59dc"
+      },
+      "arena-i18n.js": {
+        "url": "/arena-i18n.js",
+        "sha256": "a7cc49fc86314ca3a375c55e9ef1c232083770b55ee45bc9c21c343e442ceab0"
+      },
+      "arena-shell.js": {
+        "url": "/arena-shell.js",
+        "sha256": "1e9980336b68292cc0b61fd6b3b89d9c767b2ddfcc8d85d9dacc282c68941f8c"
+      },
+      "arena-layout.js": {
+        "url": "/arena-layout.js",
+        "sha256": "d08c674f7010367ca86084c959f06439845032764d4cdfba7017c2123144846b"
+      },
+      "arena-characters.css": {
+        "url": "/arena-characters.css",
+        "sha256": "f36146160265da5d8464f7ee04786f533e816b36e6fdfc6d77a59267dd9d5a8a"
+      },
+      "arena-rounded.woff2": {
+        "url": "/arena-rounded.woff2",
+        "sha256": "f186535f11ae2fbd391f5dc91f38c9e12cf60ef68519fb7d0914c2157dcc40cc"
+      },
+      "arena-handwriting.woff2": {
+        "url": "/arena-handwriting.woff2",
+        "sha256": "34cde776742f338ada24bec373c1e227e195610f053c25c96a2db39a7e93df62"
+      },
+      "arena-models/cosmos-scene.glb": {
+        "url": "/arena-models/cosmos-scene.glb",
+        "sha256": "238f23df75a768b901dded04781e43658375e66bc25313006b47e20860b5e55b"
+      },
+      "arena-models/atelier-motion.json": {
+        "url": "/arena-models/atelier-motion.json",
+        "sha256": "5818f294baca9bae9d2a28cbcf2c10f8944c2a6f01360bbc8b485dd6777fb64e"
+      },
+      "arena-models/atelier-round.png": {
+        "url": "/arena-models/atelier-round.png",
+        "sha256": "d1199ed95fb2e579269bfc514301a22d7d98b90d11dbe3b720739ea2b0d46a39"
+      },
+      "arena-models/atelier-round-motions.png": {
+        "url": "/arena-models/atelier-round-motions.png",
+        "sha256": "940a597b1af16d0d19c1d59ec327dc300e1f60a8784f8566186e912ea440c2a0"
+      },
+      "arena-models/atelier-egg.png": {
+        "url": "/arena-models/atelier-egg.png",
+        "sha256": "803b0f78aa00c6fa866670138ac50775e0a7315b59ffb4800fa2b44c8eaa31db"
+      },
+      "arena-models/atelier-egg-motions.png": {
+        "url": "/arena-models/atelier-egg-motions.png",
+        "sha256": "21e309c1c1bbb067f2431bd9bc460cbc33ff868d7db834ed1f4ac921ca434262"
+      },
+      "arena-models/atelier-triangle.png": {
+        "url": "/arena-models/atelier-triangle.png",
+        "sha256": "15501c7a51f8fc553f7dfc7968d9d24db0cc3b5c57eb2d20609971c69565a977"
+      },
+      "arena-models/atelier-triangle-motions.png": {
+        "url": "/arena-models/atelier-triangle-motions.png",
+        "sha256": "e274f4949f5c1d18e39d1c5c3169efcda1dae7a56747a87f2ffd171d2c6ee3ff"
+      },
+      "arena-models/atelier-pillow.png": {
+        "url": "/arena-models/atelier-pillow.png",
+        "sha256": "45d3969cb5922b6f17870aa290c0e4d57f7091055c10f72d2b0dd495845b1c07"
+      },
+      "arena-models/atelier-pillow-motions.png": {
+        "url": "/arena-models/atelier-pillow-motions.png",
+        "sha256": "035a1c39e3a22f6be4c34b6cbac4bb696fe86341892bfa8b4bdbda1c725bd27a"
+      },
+      "arena-models/atelier-cloud.png": {
+        "url": "/arena-models/atelier-cloud.png",
+        "sha256": "42418590b62272860bcf2a63a292590a5b45f73923f0e90159df18a8095f946a"
+      },
+      "arena-models/atelier-cloud-motions.png": {
+        "url": "/arena-models/atelier-cloud-motions.png",
+        "sha256": "5fe775b1d86b946ae569d5947e0da6844f1e57757a1540735f9f33e96578c4c1"
+      },
+      "arena-models/atelier-pear.png": {
+        "url": "/arena-models/atelier-pear.png",
+        "sha256": "0b02abbbbd6dceacb3426c272980b309f0f7f23dd854f3d517335c037c62a611"
+      },
+      "arena-models/atelier-pear-motions.png": {
+        "url": "/arena-models/atelier-pear-motions.png",
+        "sha256": "9e8c4b6a09394e9b90d9fdb16af15dc9ba073a57b8096c1b7205fbd2f4c67ca9"
+      },
+      "arena-performance.js": {
+        "url": "/arena-performance.js",
+        "sha256": "0d05792a9fc902823c2714b3e823c31e3b3dd2725704e28a75a62c7297fd0789"
+      },
+      "arena-graph-layout.js": {
+        "url": "/arena-graph-layout.js",
+        "sha256": "71bb1f155a3dc60c855aa9f37b947e092a3fa176f0e17ee4602e3d2e35254b40"
+      },
+      "arena-layout-worker.js": {
+        "url": "/arena-layout-worker.js",
+        "sha256": "b228a24727457133f2cb8153b85e42910f8a423b5a9d374773d16c8fa23b1138"
+      },
+      "arena-updates.js": {
+        "url": "/arena-updates.js",
+        "sha256": "44a1df8421c1d5dfa0c9065358e680c1010fac0d5b65bebf802395bf47443ce2"
+      }
+    },
+    "runs": {
+      "1c3a141b-6a97-41bf-8e15-e464388cd85c": {
+        "sha256": "983f3dc6f871a2a3883f39b4e6618ea5e0d2b0aeec6e37cb5ff84541db3ec9da",
+        "turns": 15,
+        "unchanged": true
+      },
+      "ed8ebfda-70f5-462a-b697-4ad9c1b2ec14": {
+        "sha256": "01a3ce577ffd21ac61b206d90e81f8566a065d4d525f8ce0db80254b43640243",
+        "turns": 13,
+        "unchanged": true
+      }
+    }
+  },
+  "preflight": {
+    "recorded_at": "2026-11-29T14:05:37.981118+00:00",
+    "wiki_files": 18,
+    "active": [],
+    "enabled_maintenance": [],
+    "arena_active": [],
+    "1c3a141b-6a97-41bf-8e15-e464388cd85c": {
+      "sha256": "983f3dc6f871a2a3883f39b4e6618ea5e0d2b0aeec6e37cb5ff84541db3ec9da",
+      "turns": 15
+    },
+    "ed8ebfda-70f5-462a-b697-4ad9c1b2ec14": {
+      "sha256": "01a3ce577ffd21ac61b206d90e81f8566a065d4d525f8ce0db80254b43640243",
+      "turns": 13
+    }
+  },
+  "production_browser": {
+    "status": "pass",
+    "workbench": "pass",
+    "drop": "pass",
+    "inference_requests": 0,
+    "page_errors": 0,
+    "cases": [
+      "Real TSLA source graphs and background stock datasets; two worker layouts completed",
+      "Camera, blackboard, Chinese/English and pause behavior",
+      "Three News/Arena switches preserve all eleven actor identities and show zero fallback thumbnails",
+      "Paused canvas resolution scale is 1; overhead scene captured",
+      "Exact archived URL reload and clone into isolated browser draft",
+      "Physical pickup to reserve and readmission on pro/con/judge; model, prompt and effective appearance retained",
+      "TSLA and NVDA response hashes remain unchanged after acceptance"
+    ]
+  },
+  "validation": {
+    "node_tests": 45,
+    "python_tests": 42,
+    "full_browser_groups": 9,
+    "reentry": "pass",
+    "drag_constraints": "pass",
+    "top_view": "pass",
+    "orientation_and_depth": "pass",
+    "top_view_pixels": {
+      "before": {
+        "front": 4987,
+        "steep": 661,
+        "overhead": 0
+      },
+      "after": {
+        "front": 4999,
+        "steep": 4999,
+        "overhead": 4999
+      }
+    },
+    "limits": "Directional slices remain, no solid-body mesh or top-surface artwork. No hardware GPU FPS, production INP, DB-only timing or whole-app memory-leak audit.",
+    "loading_reentry": {
+      "switches": 3,
+      "visible_fallback_figures_before": 9,
+      "visible_fallback_figures_after": 0,
+      "same_window_and_model_ids": true,
+      "load_failure_native_figures": 9,
+      "paused_resolution_scale": 1
+    },
+    "landing": {
+      "red_position": {
+        "x": -5.78,
+        "z": 0
+      },
+      "red_route_empty": true,
+      "corrected_cases": [
+        "pro empty",
+        "pro occupied",
+        "con empty",
+        "con occupied"
+      ],
+      "result": "Each corrected case followed a nonempty route back home."
+    },
+    "production_suites": 2
+  },
+  "verified_at": "2026-11-29T14:10:40.584651+00:00",
+  "captures": [
+    "runtime-scene.png",
+    "runtime-overhead.png",
+    "runtime-workbench.png"
+  ],
+  "reviews": {
+    "standards": "no findings",
+    "spec": "grid-landing finding fixed and bounded recheck resolved"
+  }
+}
