@@ -25,6 +25,15 @@ let child,browser,debugPage;
  });
  await page.goto(base+'/arena/court',{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>window.ArenaDiagnostics?.().renderer==='webgl');
  await page.locator('.seat').first().waitFor();
+ if(process.env.ARENA_CAMERA_ONLY){await page.locator('#history').selectOption(run.id);await page.waitForFunction(()=>ArenaDiagnostics().actors.filter(a=>a.model).length===11&&!ArenaDiagnostics().scheduled);await require('./arena_camera.cjs')(page);return;}
+ if(process.env.ARENA_CAPTURE_ONLY){
+  await page.locator('#history').selectOption(run.id);await page.waitForFunction(()=>ArenaDiagnostics().actors.filter(a=>a.model).length===11&&!ArenaDiagnostics().scheduled);
+  await page.evaluate(()=>document.fonts.ready);const dir=process.env.ARENA_SCREENSHOTS||tmp;fs.mkdirSync(dir,{recursive:true});
+  await page.screenshot({path:path.join(dir,'desktop.png'),fullPage:true});await page.locator('.court').screenshot({path:path.join(dir,'scene.png')});
+  await page.locator('[data-camera=board]').click();await page.waitForFunction(()=>!ArenaDiagnostics().scheduled);await page.locator('.court').screenshot({path:path.join(dir,'board.png')});
+  await page.locator('[data-camera=home]').click();await page.setViewportSize({width:390,height:844});await page.waitForFunction(()=>document.querySelector('.court').dataset.compact==='true'&&!ArenaDiagnostics().scheduled);
+  await page.screenshot({path:path.join(dir,'mobile.png'),fullPage:true});await page.locator('.court').screenshot({path:path.join(dir,'mobile-scene.png')});console.log('CAPTURED',dir);return;
+ }
  // A real mouse drag preserves draft until the binding dialog is confirmed.
  await page.locator('#instrument').selectOption('NASDAQ:NVDA');await page.locator('#newsBook').click();await page.waitForFunction(()=>document.querySelector('#graphNodes').childElementCount===3);assert.match(await page.locator('#galaxyScope').innerText(),/開庭前預覽/);await page.locator('#closeGalaxy').click();console.log('PASS draft stock preview reads real packet without opening a hearing');
  const from=page.locator('#palette .avatar-card').first(),to=page.locator('[data-seat="pro-scout"]');
@@ -38,9 +47,10 @@ let child,browser,debugPage;
  console.log('PASS drag → bind, drag → cancel retains source, drop feedback cleans up');
  await page.locator('#history').selectOption(run.id);await page.waitForFunction(()=>document.querySelectorAll('.seat .figure').length===11);
  await page.waitForFunction(()=>ArenaDiagnostics().actors.filter(a=>a.model).length===11);
- await page.waitForFunction(()=>!ArenaDiagnostics().scheduled,null,{timeout:15000});let state=await page.evaluate(()=>ArenaDiagnostics());assert.equal(state.actors.length,11);assert.equal(state.scene,'brass-planetarium');assert.ok(state.triangles<130000);assert.ok(state.drawCalls<=125);assert.ok(state.buffer[0]*state.buffer[1]<=1200000);
+ await page.waitForFunction(()=>!ArenaDiagnostics().scheduled,null,{timeout:15000});let state=await page.evaluate(()=>ArenaDiagnostics());assert.equal(state.actors.length,11);assert.equal(state.scene,'woodland-forum');assert.ok(state.triangles<130000);assert.ok(state.drawCalls<=125);assert.ok(state.buffer[0]*state.buffer[1]<=1200000);
  assert.equal(new Set(state.actors.map(a=>a.model.id)).size,11);assert.ok(state.actors.every(a=>a.model.representation==='directional-sprite'&&a.model.atlas.endsWith('-atlas.png')));assert.equal(new Set(state.actors.map(a=>a.model.form)).size,6);
  await page.waitForTimeout(300);assert.equal((await page.evaluate(()=>ArenaDiagnostics())).frames,state.frames,'idle scene must stop rendering');
+ await require('./arena_camera.cjs')(page);
  await page.locator('#newsBook').click();assert.equal(await page.locator('#graphNodes button').count(),3);assert.match(await page.locator('#galaxyScope').innerText(),/3 節點 \/ 1 關聯/);
  assert.equal(await page.locator('#constellation canvas').count(),1);await page.locator('#graphNodes [data-node="article-b"]').click();assert.match(await page.locator('#nodeDetail').innerText(),/Sales fell/);assert.equal(await page.evaluate(()=>document.activeElement.dataset.node),'article-b');
  await page.locator('#constellation canvas').focus();await page.keyboard.press('ArrowRight');await page.locator('#closeGalaxy').click();await page.waitForFunction(()=>!document.querySelector('#constellation canvas'));

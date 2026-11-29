@@ -1,5 +1,11 @@
 # 變更與驗證 log
 
+## 2026-11-29 — B-series woodland forum and camera interaction
+
+- Replaced the D01 circular scene with a real wood/vine/sage-cushion environment on an extending plane, low side furniture, three central risers and three reviewer positions. Retained the selected six clothed plush forms. [Assets and controls](../design/arena-woodland/README.md).
+- Added direct orbit/zoom/pan, keyboard and click alternatives, topic focus/full view, camera-relative sprite orientation and hit areas, a large green board with self-hosted rounded Traditional Chinese, and two taller stacks of larger books opening actual evidence graphs by raycast.
+- Verified 42 Python tests, 7 navigation and 4 DOM scenarios, 9 standalone Chromium groups and 7 full-workbench groups. An independent visual fix review resolved the h2 heading-anchor regression. [Evidence and boundaries](TESTING.md#woodland-forum-acceptance--november-29-2026). Production deployment is recorded in CURRENT_STATE; no new paid discussion.
+
 ## 2026-11-29 — Reference-generated clothed plush animation
 
 - Used the user's chosen six-character image directly to generate 192 transparent animation frames, preserving small feet, nonbutton eyes, gradients and outfits. Replaced the rejected mesh conversion with directional sprites in the existing D01 3D room. [Assets, prompts and actual preview](../design/arena-plush-v3/README.md).

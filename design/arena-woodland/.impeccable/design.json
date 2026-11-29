@@ -1,0 +1,812 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-29T00:19:33.530950+00:00",
+  "title": "Design System: Arena woodland renderer",
+  "extensions": {
+    "scope": {
+      "kind": "component",
+      "id": "woodland-forum",
+      "designDocument": "../DESIGN.md",
+      "appliesTo": [
+        "Arena woodland renderer",
+        "native scene controls",
+        "camera toolbar",
+        "topic board integration"
+      ],
+      "doesNotAuthorize": [
+        "root design-system replacement",
+        "News or Wiki restyling",
+        "graph modal redesign",
+        "replacement of the selected six plush forms"
+      ],
+      "primitiveAuthority": "../DESIGN.md YAML frontmatter; source CSS and builder remain implementation authority",
+      "tonalRamps": "Omitted: no native tonal ramps exist in this renderer; no synthetic palette has been introduced.",
+      "previewScope": "Native component specimens only. No volumetric scene, working graph, camera runtime, or invented component library is simulated."
+    },
+    "colorMeta": {
+      "honey-oak": {
+        "role": "primary",
+        "displayName": "Honey oak"
+      },
+      "oak-endgrain": {
+        "role": "primary",
+        "displayName": "Oak endgrain"
+      },
+      "carved-oak-grain": {
+        "role": "primary",
+        "displayName": "Carved oak grain"
+      },
+      "sage-velvet": {
+        "role": "primary",
+        "displayName": "Sage velvet"
+      },
+      "linen-piping": {
+        "role": "neutral",
+        "displayName": "Linen piping"
+      },
+      "living-olive-leaves": {
+        "role": "secondary",
+        "displayName": "Living olive leaves"
+      },
+      "young-sage-leaves": {
+        "role": "secondary",
+        "displayName": "Young sage leaves"
+      },
+      "quiet-antique-gold": {
+        "role": "secondary",
+        "displayName": "Quiet antique gold"
+      },
+      "warm-star-lantern": {
+        "role": "secondary",
+        "displayName": "Warm star lantern"
+      },
+      "deep-green-chalkboard": {
+        "role": "neutral",
+        "displayName": "Deep green chalkboard"
+      },
+      "warm-page-edges": {
+        "role": "neutral",
+        "displayName": "Warm page edges"
+      },
+      "dusty-rose-bookcloth": {
+        "role": "secondary",
+        "displayName": "Dusty rose bookcloth"
+      },
+      "slate-bookcloth": {
+        "role": "secondary",
+        "displayName": "Slate bookcloth"
+      },
+      "limestone-0": {
+        "role": "neutral",
+        "displayName": "Limestone 0"
+      },
+      "limestone-1": {
+        "role": "neutral",
+        "displayName": "Limestone 1"
+      },
+      "limestone-2": {
+        "role": "neutral",
+        "displayName": "Limestone 2"
+      },
+      "limestone-3": {
+        "role": "neutral",
+        "displayName": "Limestone 3"
+      },
+      "limestone-4": {
+        "role": "neutral",
+        "displayName": "Limestone 4"
+      },
+      "scene-background": {
+        "role": "neutral",
+        "displayName": "Scene background and fog"
+      },
+      "chalk-ink": {
+        "role": "neutral",
+        "displayName": "Readable chalk"
+      },
+      "topic-action-surface": {
+        "role": "primary",
+        "displayName": "Topic camera action"
+      },
+      "topic-action-ink": {
+        "role": "primary",
+        "displayName": "Topic action text"
+      },
+      "compact-seat-surface": {
+        "role": "neutral",
+        "displayName": "Compact seat"
+      },
+      "caption-surface": {
+        "role": "neutral",
+        "displayName": "Desktop caption"
+      },
+      "book-control-surface": {
+        "role": "neutral",
+        "displayName": "Native archive control"
+      },
+      "board-paper": {
+        "role": "neutral",
+        "displayName": "Native board paper"
+      },
+      "board-editor-paper": {
+        "role": "neutral",
+        "displayName": "Topic editor paper"
+      },
+      "board-ui-ink": {
+        "role": "neutral",
+        "displayName": "Native board ink"
+      },
+      "topic-ui-ink": {
+        "role": "neutral",
+        "displayName": "Rendered native topic ink"
+      },
+      "board-placeholder": {
+        "role": "neutral",
+        "displayName": "Editor placeholder"
+      },
+      "workbench-panel": {
+        "role": "neutral",
+        "displayName": "Inherited workbench panel"
+      },
+      "workbench-raised": {
+        "role": "neutral",
+        "displayName": "Inherited workbench control"
+      },
+      "workbench-line": {
+        "role": "neutral",
+        "displayName": "Inherited workbench divider"
+      },
+      "workbench-text": {
+        "role": "neutral",
+        "displayName": "Inherited workbench text"
+      },
+      "workbench-muted": {
+        "role": "neutral",
+        "displayName": "Inherited workbench secondary text"
+      },
+      "support-ink": {
+        "role": "secondary",
+        "displayName": "Support side"
+      },
+      "opposition-ink": {
+        "role": "secondary",
+        "displayName": "Opposition side"
+      },
+      "reviewer-ink": {
+        "role": "secondary",
+        "displayName": "Reviewers"
+      }
+    },
+    "typographyMeta": {
+      "headline": {
+        "displayName": "既有 Arena 標題",
+        "purpose": "工作台標題；800px 以下為 16px。"
+      },
+      "body": {
+        "displayName": "Arena 介面正文",
+        "purpose": "沿用工作台字體與 1.5 行距，Arena 的 13px 覆寫。"
+      },
+      "control": {
+        "displayName": "相機操作",
+        "purpose": "具名稱的原生相機按鈕。"
+      },
+      "seat-label": {
+        "displayName": "座位名稱",
+        "purpose": "場景席位的 11px 文字，不取代原生名稱。"
+      },
+      "topic": {
+        "displayName": "原生命題",
+        "purpose": "自託管 jf open 粉圓 2.1；完整命題與編輯入口。"
+      },
+      "topic-editor": {
+        "displayName": "命題輸入",
+        "purpose": "原生 16px 編輯文字；最多 360 字。"
+      }
+    },
+    "shadows": [
+      {
+        "name": "camera-disclosure",
+        "value": "0 12px 28px #0005",
+        "purpose": "展開相機控制的位置層級。"
+      },
+      {
+        "name": "native-topic-inset",
+        "value": "inset 0 0 0 3px #d4ddd2",
+        "purpose": "原生命題板內框。"
+      },
+      {
+        "name": "woodland-seat",
+        "value": "none",
+        "purpose": "woodland 席位移除既有 3D caption 的 shadow。"
+      }
+    ],
+    "motion": [
+      {
+        "name": "inherited-control-transition",
+        "value": "background-color 140ms var(--ease), border-color 140ms var(--ease), color 140ms var(--ease)",
+        "purpose": "沿用工作台按鈕 hover／狀態。"
+      },
+      {
+        "name": "inherited-ease",
+        "value": "cubic-bezier(.22,1,.36,1)",
+        "purpose": "既有 --ease；不新增 woodland 專用 easing。"
+      },
+      {
+        "name": "camera-damping",
+        "value": "false",
+        "purpose": "直接跟隨手勢，停止操作就停止重畫。"
+      },
+      {
+        "name": "actor-walk-frames",
+        "value": "7fps",
+        "purpose": "四方向行走切片；實際播放受 render loop 與角色速度限制。"
+      },
+      {
+        "name": "actor-idle-frames",
+        "value": "2fps",
+        "purpose": "Idle 切片率；Idle 不獨自啟動持續重畫。"
+      },
+      {
+        "name": "actor-action-frames",
+        "value": "4fps",
+        "purpose": "Read／Talk／Drag 切片率。"
+      },
+      {
+        "name": "destination-hold",
+        "value": "1.6s",
+        "purpose": "借閱或會面後停留，再返回原座位。"
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "compact-scene",
+        "value": "600px",
+        "condition": "scene host width < 600; JavaScript container test, not viewport media query"
+      },
+      {
+        "name": "narrow-workbench",
+        "value": "800px",
+        "condition": "viewport max-width"
+      },
+      {
+        "name": "medium-workbench",
+        "value": "1170px",
+        "condition": "viewport max-width"
+      }
+    ],
+    "materials": [
+      {
+        "name": "Honey oak",
+        "color": "{colors.honey-oak}",
+        "roughness": 0.72,
+        "metallic": 0,
+        "emissionStrength": 0
+      },
+      {
+        "name": "Oak endgrain",
+        "color": "{colors.oak-endgrain}",
+        "roughness": 0.8,
+        "metallic": 0,
+        "emissionStrength": 0
+      },
+      {
+        "name": "Carved oak grain",
+        "color": "{colors.carved-oak-grain}",
+        "roughness": 0.78,
+        "metallic": 0,
+        "emissionStrength": 0
+      },
+      {
+        "name": "Sage velvet",
+        "color": "{colors.sage-velvet}",
+        "roughness": 0.95,
+        "metallic": 0,
+        "emissionStrength": 0
+      },
+      {
+        "name": "Linen piping",
+        "color": "{colors.linen-piping}",
+        "roughness": 0.95,
+        "metallic": 0,
+        "emissionStrength": 0
+      },
+      {
+        "name": "Living olive leaves",
+        "color": "{colors.living-olive-leaves}",
+        "roughness": 0.85,
+        "metallic": 0,
+        "emissionStrength": 0
+      },
+      {
+        "name": "Young sage leaves",
+        "color": "{colors.young-sage-leaves}",
+        "roughness": 0.85,
+        "metallic": 0,
+        "emissionStrength": 0
+      },
+      {
+        "name": "Quiet antique gold",
+        "color": "{colors.quiet-antique-gold}",
+        "roughness": 0.43,
+        "metallic": 0.48,
+        "emissionStrength": 0
+      },
+      {
+        "name": "Warm star lantern",
+        "color": "{colors.warm-star-lantern}",
+        "roughness": 0.65,
+        "metallic": 0,
+        "emissionStrength": 1.5
+      },
+      {
+        "name": "Deep green chalkboard",
+        "color": "{colors.deep-green-chalkboard}",
+        "roughness": 0.96,
+        "metallic": 0,
+        "emissionStrength": 0
+      },
+      {
+        "name": "Warm page edges",
+        "color": "{colors.warm-page-edges}",
+        "roughness": 0.95,
+        "metallic": 0,
+        "emissionStrength": 0
+      },
+      {
+        "name": "Dusty rose bookcloth",
+        "color": "{colors.dusty-rose-bookcloth}",
+        "roughness": 0.92,
+        "metallic": 0,
+        "emissionStrength": 0
+      },
+      {
+        "name": "Slate bookcloth",
+        "color": "{colors.slate-bookcloth}",
+        "roughness": 0.92,
+        "metallic": 0,
+        "emissionStrength": 0
+      },
+      {
+        "name": "Limestone 0",
+        "color": "{colors.limestone-0}",
+        "roughness": 0.96,
+        "metallic": 0,
+        "emissionStrength": 0
+      },
+      {
+        "name": "Limestone 1",
+        "color": "{colors.limestone-1}",
+        "roughness": 0.96,
+        "metallic": 0,
+        "emissionStrength": 0
+      },
+      {
+        "name": "Limestone 2",
+        "color": "{colors.limestone-2}",
+        "roughness": 0.96,
+        "metallic": 0,
+        "emissionStrength": 0
+      },
+      {
+        "name": "Limestone 3",
+        "color": "{colors.limestone-3}",
+        "roughness": 0.96,
+        "metallic": 0,
+        "emissionStrength": 0
+      },
+      {
+        "name": "Limestone 4",
+        "color": "{colors.limestone-4}",
+        "roughness": 0.96,
+        "metallic": 0,
+        "emissionStrength": 0
+      }
+    ],
+    "renderer": {
+      "source": "../../../dist/arena-scene.js",
+      "layoutSource": "../layout.json",
+      "materialSource": "../../../scripts/build_arena_woodland.py",
+      "materialColorSpace": "sRGB hex converted to linear RGB by arena_mesh_helpers.material",
+      "representation": {
+        "environment": "locally authored Blender geometry",
+        "actors": "camera-facing directional sprite planes at world positions",
+        "referenceImageIsRuntimeBackdrop": false
+      },
+      "geometryBaseline": {
+        "bytes": 2431204,
+        "materials": 18,
+        "meshes": 18,
+        "primitives": 18,
+        "triangles": 81440,
+        "claim": "Measured GLB baseline, not an FPS guarantee or a new maximum."
+      },
+      "camera": {
+        "fovDegrees": 42,
+        "near": 0.1,
+        "far": 180,
+        "position": [
+          1.5,
+          16,
+          25
+        ],
+        "target": [
+          1.5,
+          1.2,
+          -0.5
+        ],
+        "distance": [
+          7,
+          65
+        ],
+        "polarAngleRadians": [
+          0.15,
+          "Math.PI / 2 - 0.08"
+        ],
+        "targetXRange": [
+          -24,
+          24
+        ],
+        "targetZRange": [
+          -24,
+          24
+        ],
+        "rotateSpeed": 0.7,
+        "enableDamping": false,
+        "autoRotate": false,
+        "zoomStepIn": 0.85,
+        "zoomStepOut": 1.18,
+        "turnStepRadians": 0.18,
+        "tiltStepRadians": 0.13,
+        "panStep": 1,
+        "homeFitWidth": 28,
+        "boardFit": "max(7,(board.width/max(.3,aspect)+1.4)/(2*tan(fov/2)),(board.height+1.8)/(2*tan(fov/2)))"
+      },
+      "renderBudget": {
+        "powerPreference": "low-power",
+        "devicePixelRatioCap": 1.5,
+        "pixelCap": 1200000,
+        "ratioFormula": "min(devicePixelRatio || 1, 1.5, sqrt(1200000 / (width * height)))",
+        "realTimeShadowMaps": false,
+        "fullScreenBloom": false,
+        "toneMapping": "ACESFilmicToneMapping",
+        "exposure": 0.85,
+        "fogColor": "{colors.scene-background}",
+        "fogNear": 48,
+        "fogFar": 100,
+        "drawPolicy": "camera changes, actor activity and data changes; cancel frame when hidden, offscreen or content-visibility skipped"
+      },
+      "contactShadows": {
+        "furniture": {
+          "texture": [
+            64,
+            64
+          ],
+          "centerOpacity": 0.5,
+          "heightOffset": 0.018,
+          "batch": "one InstancedMesh"
+        },
+        "actors": {
+          "texture": [
+            64,
+            64
+          ],
+          "centerOpacity": 0.32,
+          "plane": [
+            1.6,
+            1.25
+          ],
+          "heightOffset": 0.055,
+          "sharedTexture": true
+        }
+      },
+      "topicRaster": {
+        "canvas": [
+          1536,
+          810
+        ],
+        "font": "Arena Rounded",
+        "fontSizeStart": 148,
+        "fontSizeStep": -2,
+        "fontSizeMinimum": 14,
+        "lineHeightMultiplier": 1.28,
+        "horizontalPadding": 64,
+        "minimumTop": 52,
+        "uiFontSizeToken": "{typography.topic}",
+        "nativeFullTextRequired": true,
+        "nativeInputMaxLength": 360
+      },
+      "responsiveControls": {
+        "compactCondition": "host width < 600",
+        "compactHostHeight": 660,
+        "compactCanvasHeight": 330,
+        "nativeControlMinHeight": 44,
+        "desktopSeatHitArea": [
+          44,
+          44
+        ],
+        "desktopBookWidth": 108,
+        "compactJudgeWidth": "(width - 40) / 3",
+        "compactSideWidth": "(width - 36) / 2",
+        "compactOuterMargin": 12,
+        "compactColumnGap": 8,
+        "compactRowPitch": 48,
+        "cameraControlMinSize": 36,
+        "cameraControlNarrowMinSize": 44
+      },
+      "actor": {
+        "forms": [
+          "round",
+          "egg",
+          "triangle",
+          "pillow",
+          "cloud",
+          "pear"
+        ],
+        "plane": [
+          2.8,
+          2.8
+        ],
+        "atlas": [
+          1024,
+          2048
+        ],
+        "cell": [
+          256,
+          256
+        ],
+        "footPivot": [
+          128,
+          232
+        ],
+        "alphaTest": 0.18,
+        "generateMipmaps": false,
+        "walkDirections": [
+          "front",
+          "right",
+          "back",
+          "left"
+        ],
+        "otherActionDirection": "front",
+        "directionHysteresis": "Math.PI / 4 + 0.12",
+        "maxSpeed": 1.6,
+        "dtCapSeconds": 0.05,
+        "pathGrid": 0.5,
+        "maxNeighborHeightDifference": 0.31,
+        "maxQueue": 6,
+        "reservationScope": "shared book or recipient destination; not complete crowd avoidance"
+      },
+      "bookPicking": {
+        "pointer": "primary left button",
+        "maxClickMovementCssPixels": 5,
+        "checksEnvironmentOcclusion": true,
+        "nativeTargetIds": [
+          "newsBook",
+          "wikiBook"
+        ],
+        "flow": "focus native button then click; native button opens existing graph modal",
+        "decorativeBooksPerStack": 9,
+        "countSource": "actual nodes and links only"
+      },
+      "fallback": {
+        "triggers": [
+          "missing 3D dependencies",
+          "WebGL creation failure",
+          "asset load failure",
+          "webglcontextlost"
+        ],
+        "result": "native flat configuration; canvas and camera toolbar hidden; reason exposed in sceneStatus"
+      }
+    },
+    "accessibility": {
+      "canvasRole": "group",
+      "canvasLabel": "林間研究場景",
+      "canvasDescriptionId": "cameraHelp",
+      "canvasTabIndex": 0,
+      "announcement": "aria-live=polite for camera button and keyboard actions",
+      "keyboard": {
+        "ArrowLeft": "turnLeft",
+        "ArrowRight": "turnRight",
+        "ArrowUp": "tiltUp",
+        "ArrowDown": "tiltDown",
+        "Shift+ArrowLeft": "left",
+        "Shift+ArrowRight": "right",
+        "Shift+ArrowUp": "up",
+        "Shift+ArrowDown": "down",
+        "+": "in",
+        "=": "in",
+        "-": "out",
+        "Home": "home",
+        "B": "board"
+      },
+      "reservedModifiers": [
+        "Ctrl",
+        "Meta",
+        "Alt"
+      ],
+      "alternatives": [
+        "native camera action buttons",
+        "native book controls",
+        "native complete topic text and editor",
+        "existing node list in graph modal"
+      ],
+      "headingContract": "Arena h1 followed by reviewer/support/opposition h2; support left and opposition right anchors retained",
+      "reducedMotion": "return actors home; clear paths, queue and tasks; Idle pose; retain explicit camera/data rendering",
+      "pause": "freeze actor motion; explicit camera and data changes can still draw",
+      "focus": "visible canvas and native focus rings; book hit focuses native button before invoking existing dialog",
+      "validationClaim": "Source-derived behavior and passing Chromium results. Completed production NVDA stock-research validation is not a screen-reader validation."
+    },
+    "evidence": {
+      "reviewedSource": [
+        "../README.md",
+        "../layout.json",
+        "../provenance.json",
+        "../../../dist/arena.css",
+        "../../../dist/workbench.css",
+        "../../../dist/arena.html",
+        "../../../dist/arena-camera.js",
+        "../../../dist/arena-scene.js",
+        "../../../dist/arena-models.js",
+        "../../../dist/arena-motion.js",
+        "../../../scripts/build_arena_woodland.py",
+        "../../../scripts/arena_mesh_helpers.py"
+      ],
+      "reviewedImages": [
+        "../scene.png",
+        "../mobile-scene.png",
+        "../../../dist/arena-assets/B.png"
+      ],
+      "receivedPassingResults": {
+        "python": 42,
+        "navigation": 7,
+        "dom": 4,
+        "chromiumSceneBdd": 9,
+        "fullWorkbenchBdd": 7
+      },
+      "receivedReview": "The same screenshot set resolved the previous required finding; ship applies only to that review scope.",
+      "authoritativeFollowup": "../../../spec/TESTING.md",
+      "detector": "/tmp/arena-woodland-design-detector.json; historical single-run evidence, not rerun by documenter",
+      "productionReadOnly": {
+        "result": "exit 0",
+        "instrument": "NVDA",
+        "existingRunId": "ed8ebfda-70f5-462a-b697-4ad9c1b2ec14",
+        "existingRunStatus": "completed",
+        "newModelCalls": 0,
+        "libraryVersion": 980,
+        "news": {
+          "shown": 160,
+          "total": 12286,
+          "edges": 0
+        },
+        "wiki": {
+          "shown": 160,
+          "total": 8031,
+          "edges": 143
+        },
+        "sceneSample": {
+          "actors": 9,
+          "triangles": 83582,
+          "drawCalls": 42
+        },
+        "claim": "Read-only research and rendering verification; the scene sample is not an FPS or screen-reader result."
+      },
+      "receivedLogs": [
+        "/tmp/arena-woodland-workbench.log",
+        "/tmp/arena-woodland-production.log"
+      ],
+      "notEstablished": [
+        "screen-reader user validation",
+        "user GPU or touch-device FPS and power acceptance"
+      ]
+    },
+    "notCanonized": [
+      "Historical fallback glow, stripes, heavy borders and unrelated modal shadows remain outside woodland rules.",
+      "Old 10px functional text is not a normative scale; active scene status, book counts and seat labels were corrected to 11px.",
+      "No root DESIGN.md / PRODUCT.md creation or unrelated drift repair.",
+      "No synthetic tonal ramps, invented material values, volumetric plush claim, complete crowd-avoidance claim or GPU performance guarantee."
+    ]
+  },
+  "components": [
+    {
+      "name": "相機一般按鈕",
+      "kind": "button",
+      "refersTo": "camera-button",
+      "description": "全景與具文字名稱的相機操作；最小 36px，窄視窗 44px。",
+      "html": "<button class=\"ds-camera\" type=\"button\">全景</button>",
+      "css": ".ds-camera{font-family:\"Segoe UI\",\"Noto Sans TC\",system-ui,sans-serif;line-height:1.4;font-weight:500;cursor:pointer;background:var(--raised,#242829);color:var(--text,#eceeed);border:1px solid var(--line,#323738);border-radius:8px;min-height:36px;padding:8px 12px;box-shadow:none;transition:background-color 140ms var(--ease,cubic-bezier(.22,1,.36,1)),border-color 140ms var(--ease,cubic-bezier(.22,1,.36,1)),color 140ms var(--ease,cubic-bezier(.22,1,.36,1));font-size:12px;min-width:36px}.ds-camera:hover:not(:disabled){background:#303637;border-color:#4c5653}.ds-camera:focus-visible{outline:2px solid var(--accent,#86d5bf);outline-offset:3px}.ds-camera:disabled{opacity:.45;cursor:default}@media(max-width:800px){.ds-camera{min-height:44px;min-width:44px}}"
+    },
+    {
+      "name": "看命題按鈕",
+      "kind": "button",
+      "refersTo": "camera-topic-button",
+      "description": "對準同一份真實命題的黑板；只更改相機。",
+      "html": "<button class=\"ds-camera-topic\" type=\"button\">看命題</button>",
+      "css": ".ds-camera-topic{font-family:\"Segoe UI\",\"Noto Sans TC\",system-ui,sans-serif;line-height:1.4;font-weight:500;cursor:pointer;background:var(--raised,#242829);color:var(--text,#eceeed);border:1px solid var(--line,#323738);border-radius:8px;min-height:36px;padding:8px 12px;box-shadow:none;transition:background-color 140ms var(--ease,cubic-bezier(.22,1,.36,1)),border-color 140ms var(--ease,cubic-bezier(.22,1,.36,1)),color 140ms var(--ease,cubic-bezier(.22,1,.36,1));font-size:12px;min-width:36px;color:#e7d4a9;border-color:#8e805b;background:#343c30}.ds-camera-topic:hover:not(:disabled){background:#303637;border-color:#4c5653}.ds-camera-topic:focus-visible{outline:2px solid var(--accent,#86d5bf);outline-offset:3px}.ds-camera-topic:disabled{opacity:.45;cursor:default}@media(max-width:800px){.ds-camera-topic{min-height:44px;min-width:44px}}"
+    },
+    {
+      "name": "視角控制展開面板",
+      "kind": "custom",
+      "refersTo": "camera-disclosure",
+      "description": "原生 details 提供旋轉、俯仰與平移的點按替代。預覽使用相同材料與兩欄排列。",
+      "html": "<details class=\"ds-camera-details\"><summary class=\"ds-camera-summary\">視角控制</summary><div class=\"ds-camera-actions\"><button class=\"ds-camera-action\" type=\"button\">向左旋轉</button><button class=\"ds-camera-action\" type=\"button\">向右旋轉</button><button class=\"ds-camera-action\" type=\"button\">提高視角</button><button class=\"ds-camera-action\" type=\"button\">降低視角</button><button class=\"ds-camera-action\" type=\"button\">向左移動</button><button class=\"ds-camera-action\" type=\"button\">向右移動</button><button class=\"ds-camera-action\" type=\"button\">向前移動</button><button class=\"ds-camera-action\" type=\"button\">向後移動</button></div><p class=\"ds-camera-help\">方向鍵旋轉，Shift＋方向鍵平移，＋／− 縮放，Home 回全景，B 看命題。</p></details>",
+      "css": ".ds-camera-details{position:relative;font-family:\"Segoe UI\",\"Noto Sans TC\",system-ui,sans-serif;color:var(--text,#eceeed)}.ds-camera-summary{cursor:pointer;display:flex;align-items:center;padding:5px 10px;border:1px solid var(--line,#323738);border-radius:4px;list-style:revert;min-height:36px;min-width:36px;font-size:12px}.ds-camera-summary:focus-visible{outline:2px solid var(--accent,#86d5bf);outline-offset:3px}.ds-camera-details[open]{width:min(340px,calc(100% - 28px));padding:8px;background:var(--panel,#1a1d1e);border:1px solid var(--line,#323738);box-shadow:0 12px 28px #0005}.ds-camera-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}.ds-camera-action{font-family:\"Segoe UI\",\"Noto Sans TC\",system-ui,sans-serif;line-height:1.4;font-weight:500;cursor:pointer;background:var(--raised,#242829);color:var(--text,#eceeed);border:1px solid var(--line,#323738);border-radius:8px;min-height:36px;padding:8px 12px;box-shadow:none;transition:background-color 140ms var(--ease,cubic-bezier(.22,1,.36,1)),border-color 140ms var(--ease,cubic-bezier(.22,1,.36,1)),color 140ms var(--ease,cubic-bezier(.22,1,.36,1));font-size:12px;min-width:36px}.ds-camera-action:hover:not(:disabled){background:#303637;border-color:#4c5653}.ds-camera-action:focus-visible{outline:2px solid var(--accent,#86d5bf);outline-offset:3px}.ds-camera-action:disabled{opacity:.45;cursor:default}.ds-camera-help{font-size:12px;line-height:1.7;color:var(--muted,#a2abaa);margin:10px 0 0}@media(max-width:800px){.ds-camera-summary,.ds-camera-action{min-height:44px;min-width:44px}}"
+    },
+    {
+      "name": "窄場景座位",
+      "kind": "button",
+      "refersTo": "compact-seat",
+      "description": "以支持方示例保留席位名稱與 44px 原生 hit area；實際寬度由場景容器計算。",
+      "html": "<button class=\"ds-seat\" type=\"button\"><strong class=\"ds-seat-name\">立論員</strong></button>",
+      "css": ".ds-seat{font-family:\"Segoe UI\",\"Noto Sans TC\",system-ui,sans-serif;line-height:1.4;font-weight:500;cursor:pointer;background:var(--raised,#242829);color:var(--text,#eceeed);border:1px solid var(--line,#323738);border-radius:8px;min-height:36px;padding:8px 12px;box-shadow:none;transition:background-color 140ms var(--ease,cubic-bezier(.22,1,.36,1)),border-color 140ms var(--ease,cubic-bezier(.22,1,.36,1)),color 140ms var(--ease,cubic-bezier(.22,1,.36,1));display:flex;align-items:center;justify-content:center;gap:3px;min-width:0;min-height:44px;height:44px;line-height:1.2;border-radius:3px;padding:4px 5px;border-color:#6d6759;border-bottom-color:var(--pro,#86d5bf);background:#1c2329e8;color:var(--pro,#86d5bf);box-shadow:none}.ds-seat-name{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ds-seat:hover:not(:disabled){background:#303a37;border-color:var(--accent,#86d5bf)}.ds-seat:focus-visible{outline:2px solid #d2b176;outline-offset:3px}.ds-seat:disabled{opacity:1;cursor:default;pointer-events:none}@media(max-width:800px){.ds-seat{padding:3px 2px}}@media(prefers-reduced-motion:reduce){.ds-seat{transition:none!important}}"
+    },
+    {
+      "name": "書堆原生入口",
+      "kind": "button",
+      "refersTo": "book-control",
+      "description": "不依賴 WebGL picking 的資料入口；預覽顯示既有空狀態，不虛構計數。",
+      "html": "<button class=\"ds-book\" type=\"button\"><span class=\"ds-book-label\">新聞節點</span><small class=\"ds-book-count\">尚無封存圖譜</small></button>",
+      "css": ".ds-book{font-family:\"Segoe UI\",\"Noto Sans TC\",system-ui,sans-serif;line-height:1.4;font-weight:500;cursor:pointer;background:var(--raised,#242829);color:var(--text,#eceeed);border:1px solid var(--line,#323738);border-radius:8px;min-height:36px;padding:8px 12px;box-shadow:none;transition:background-color 140ms var(--ease,cubic-bezier(.22,1,.36,1)),border-color 140ms var(--ease,cubic-bezier(.22,1,.36,1)),color 140ms var(--ease,cubic-bezier(.22,1,.36,1));display:grid;justify-items:center;gap:2px;min-height:44px;min-width:108px;padding:6px;background:#202830ed;border-color:#9b825c;border-radius:3px;font-size:11px}.ds-book-count{font-size:11px;line-height:1.5;white-space:nowrap;color:var(--muted,#a2abaa)}.ds-book:hover:not(:disabled){background:#303637;border-color:#4c5653}.ds-book:focus-visible{outline:2px solid var(--accent,#86d5bf);outline-offset:3px}.ds-book:disabled{opacity:.45;cursor:default}@media(max-width:800px){.ds-book{min-height:44px;font-size:12px;padding:4px 2px}}@media(prefers-reduced-motion:reduce){.ds-book{transition:none!important}}"
+    },
+    {
+      "name": "原生命題全文",
+      "kind": "custom",
+      "refersTo": "topic-ink",
+      "description": "圓潤中文字與可聚焦編輯入口；預覽需由 Arena 主頁載入已授權的 Arena Rounded 字體，fallback 保留。",
+      "html": "<div class=\"ds-topic-board\"><button class=\"ds-topic-ink\" type=\"button\">需求是否改善？</button></div>",
+      "css": ".ds-topic-board{background:#e3e7de;border:1px solid #b9c5b8;border-radius:3px;padding:12px 16px;box-shadow:inset 0 0 0 3px #d4ddd2;color:#243b37;min-width:0}.ds-topic-ink{display:block;width:100%;border:0;box-shadow:none;padding:5px 0 9px;background:transparent;color:#263e39;text-align:left;font:400 clamp(23px,2vw,30px)/1.6 \"Arena Rounded\",\"Arena Hand\",sans-serif;white-space:pre-wrap;overflow-wrap:anywhere;min-height:64px;cursor:pointer}.ds-topic-ink:disabled{opacity:1;cursor:default}.ds-topic-ink:hover:not(:disabled){background:#d1ddcf66}.ds-topic-ink:focus-visible{outline:2px solid #397e70;outline-offset:3px}@media(max-width:800px){.ds-topic-board{padding:12px}}"
+    },
+    {
+      "name": "命題編輯框",
+      "kind": "input",
+      "refersTo": "topic-editor",
+      "description": "保留原生 label、360 字上限與 16px 輸入字級；placeholder 為修正後值。",
+      "html": "<label class=\"ds-topic-label\" for=\"ds-topic-editor\">主題白板</label><textarea class=\"ds-topic-editor\" id=\"ds-topic-editor\" maxlength=\"360\" rows=\"3\" placeholder=\"寫下雙方可以辯論的研究命題…\"></textarea>",
+      "css": ".ds-topic-label{display:grid;color:#4d625b;font:11px/1.5 \"Segoe UI\",\"Noto Sans TC\",system-ui,sans-serif;letter-spacing:.07em;margin:0}.ds-topic-editor{font:16px/1.4 \"Segoe UI\",\"Noto Sans TC\",system-ui,sans-serif;min-width:0;width:100%;padding:10px;background:#f0f3ec;color:#243b37;border:1px solid #8ba89c;border-radius:8px;min-height:96px;resize:vertical;caret-color:var(--accent,#86d5bf)}.ds-topic-editor::placeholder{color:#526559}.ds-topic-editor:focus-visible{outline:2px solid var(--accent,#86d5bf);outline-offset:3px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "B 系列林間研究小院",
+    "overview": "這是既有 StockNexus News／Wiki 工作台內，Arena 的局部環境契約。木質、藤葉、綠椅墊與暖星光承接使用者選定的 [B 系列參考](../../dist/arena-assets/B.png)；低矮家具排列在延展平面上，中央三階承載三位評審，側邊黑板同步研究命題，兩疊大書通往既有資料圖譜。參考圖提供材料與造型方向；執行時環境是本地 Blender 製作的網格。\n\n本文件只適用 `woodland-forum` renderer、場景內 DOM 操作與相鄰相機／命題控制。工作台的導航、News、Wiki、聊天、圖譜彈窗與整站品牌仍由現有樣式和功能持有；此處的 `workbench-*` 與陣營色是沿用值的紀錄，不是新增全站 tokens。沒有建立根目錄 DESIGN.md 或 PRODUCT.md，也沒有把此次場景構圖升格成全站規則。",
+    "keyCharacteristics": [
+      "低矮橡木家具、鼠尾草綠軟墊、藤葉與小型暖星燈。",
+      "連續平地、中央三階、左右席位、側邊大黑板與兩疊九本大書。",
+      "六款已選服裝布偶，以共享動作切片定位在 3D 空間；保留小腳與非鈕扣眼睛。",
+      "手勢、鍵盤與原生點按操作並存；資料、命題與來源仍可透過 DOM 讀取。"
+    ],
+    "rules": [
+      {
+        "name": "The Local Material Rule",
+        "body": "木材、葉片、石材與燈光只構成 woodland 場景的材料；不據此重設工作台或其他頁面的配色。",
+        "section": "colors"
+      },
+      {
+        "name": "The Readable Topic Rule",
+        "body": "場景黑板只呈現同一份實際命題；完整原文與編輯入口保留在原生白板，不能以畫布文字取代。",
+        "section": "typography"
+      },
+      {
+        "name": "The Shared Layout Rule",
+        "body": "平台高度、家具障礙、角色路線、黑板與書堆 picking 必須使用同一份配置；視覺修改不能造成角色穿階、穿桌或點擊範圍漂移。",
+        "section": "layout"
+      },
+      {
+        "name": "The Resting Scene Rule",
+        "body": "相機停止、角色與資料沒有變化時停止排程重畫；不為裝飾保留自轉、阻尼或持續渲染。",
+        "section": "elevation & depth"
+      }
+    ],
+    "dos": [
+      "Do 只在 Arena woodland renderer 內沿用木質、藤葉、綠軟墊與暖星燈；其他工作台頁面維持既有規則。",
+      "Do 同步維護 layout.json、模型重建、路徑高度與 picking，並保留連續平地、中央三階及低矮家具比例。",
+      "Do 保留命題全文、書堆原生入口、相機鍵盤／點按替代、可見焦點、暫停與減少動態效果。",
+      "Do 保留六款已選服裝布偶、小腳與非鈕扣眼睛，並如實稱為 3D 定位的動態切片。",
+      "Do 從真實資料產生圖譜與計數；以來源、截圖及實際測試結果分別記錄視覺、功能和效能證據。"
+    ],
+    "donts": [
+      "Don't 把 B 系列概念圖貼成場景背景，或把本地 Blender 幾何描述成付費 image-to-3D 成果。",
+      "Don't 引入圓形基座、封閉外圈、護城河或浮空島，或改用 B10 兔子替換已選角色。",
+      "Don't 把九本書造型當成節點數、製造假關聯，或為此建立另一套圖譜彈窗。",
+      "Don't 用黑板 raster 文字、顏色或手勢取代原生全文與替代操作，也不要把 10px 功能文字記成新字級。",
+      "Don't 宣稱體積角色、完整人群避讓、使用者 GPU 效能，或把已完成的功能測試等同螢幕閱讀器／實機效能驗收。"
+    ]
+  }
+}

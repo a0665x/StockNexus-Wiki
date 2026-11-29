@@ -45,3 +45,16 @@ test('Every seat completes archive visits and returns through safe bounded simul
   }
  }
 });
+test('Reviewers descend the three low risers without walking off the high sides of the platform',()=>{
+ for(const [id,home] of Object.entries(motion.homes).filter(([id])=>id.startsWith('judge'))){
+  assert.ok(Math.abs(motion.heightAt(home)-.9)<1e-8);
+  for(const book of Object.values(motion.destinations)){
+   let point={...home},lastHeight=motion.heightAt(point);const path=motion.route(home,book).slice(1),levels=new Set([lastHeight.toFixed(1)]);
+   for(let frame=0;path.length&&frame<2000;frame++){
+    point=motion.follow(point,path,.05);const height=motion.heightAt(point);
+    assert.ok(Math.abs(height-lastHeight)<=.301,id+' attempted a cliff edge');lastHeight=height;levels.add(height.toFixed(1));
+   }
+   assert.deepEqual([...levels].sort(),['0.0','0.3','0.6','0.9']);assert.deepEqual(point,book);
+  }
+ }
+});

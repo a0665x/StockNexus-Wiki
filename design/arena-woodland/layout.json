@@ -1,0 +1,10 @@
+{
+  "scene": "woodland-forum",
+  "platform": {"width": 10.8, "back": -10, "front": -4.5, "riser": 0.3, "tread": 0.65, "steps": 3},
+  "reviewers": [{"x": -3, "z": -6.5}, {"x": 0, "z": -6.5}, {"x": 3, "z": -6.5}],
+  "board": {"x": 9, "z": -7, "y": 3.7, "width": 7.2, "height": 3.8},
+  "books": {"news": {"x": -2, "z": 1, "height": 2.65}, "wiki": {"x": 2, "z": 1, "height": 2.65}},
+  "bookSize": {"width": 2.25, "depth": 1.45},
+  "deskX": 6.8,
+  "camera": {"position": [1.5, 16, 25], "target": [1.5, 1.2, -0.5]}
+}

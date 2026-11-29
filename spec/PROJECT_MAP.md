@@ -1,6 +1,6 @@
 # StockNexus-Wiki — 專案入口
 
-Arena 保留 **D01 星象館**；最新已指定的六位服裝布偶使用小短腳、非鈕扣眼睛及透明動作切片，在 3D 場景依路徑移動：[當前角色、192 格切片與驗收](../design/arena-plush-v3/README.md)。使用者已否定 D10 與大腳的程序模型，不要回退到它們。動畫預覽入口 `/arena/characters`；歷史多風格選樣仍在 `/arena/assets`。
+Arena 環境改用 **B 系列林間研究小院**：延展平面、三階審查席、大黑板、可點擊的大書堆與相機控制，[場景與重建](../design/arena-woodland/README.md)。最新已指定的六位服裝布偶使用小短腳、非鈕扣眼睛及透明動作切片，在 3D 場景依路徑移動：[當前角色、192 格切片與驗收](../design/arena-plush-v3/README.md)。使用者已否定 D10 與大腳的程序模型，不要回退到它們。動畫預覽入口 `/arena/characters`；歷史多風格選樣仍在 `/arena/assets`。
 
 Arena 語系／股票連動、真實圖譜庫、模型登入、銀河場景與實際 NVDA 討論：[Debate Arena](DEBATE_ARENA.md#7-galaxy-forum-and-connected-research--november-28-follow-up)。目前工作分支為 `llm_debate_arena`；本次使用者指定分支優先於下方歷史 main 指引。
 

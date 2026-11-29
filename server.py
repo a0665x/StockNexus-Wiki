@@ -195,18 +195,22 @@ class Handler(BaseHTTPRequestHandler):
                       '/arena-shell.js':('dist/arena-shell.js','text/javascript; charset=utf-8'),
                       '/arena-live.js':('dist/arena-live.js','text/javascript; charset=utf-8'),
                       '/arena-motion.js':('dist/arena-motion.js','text/javascript; charset=utf-8'),
+                      '/arena-layout.js':('dist/arena-layout.js','text/javascript; charset=utf-8'),
+                      '/arena-camera.js':('dist/arena-camera.js','text/javascript; charset=utf-8'),
                       '/arena-scene.js':('dist/arena-scene.js','text/javascript; charset=utf-8'),
                       '/vendor/arena-three.min.js':('dist/vendor/arena-three.min.js','text/javascript; charset=utf-8'),
                       '/arena.css':('dist/arena.css','text/css; charset=utf-8'),
                       '/arena-i18n.js':('dist/arena-i18n.js','text/javascript; charset=utf-8'),
                       '/arena-handwriting.woff2':('dist/arena-handwriting.woff2','font/woff2'),
+                      '/arena-rounded.woff2':('dist/arena-rounded.woff2','font/woff2'),
+                      '/arena-rounded.LICENSE':('dist/arena-rounded.LICENSE','text/plain; charset=utf-8'),
                       '/arena.js':('dist/arena.js','text/javascript; charset=utf-8')})
         files['/arena/assets'] = ('dist/arena-assets/index.html', 'text/html; charset=utf-8')
         files['/arena/characters'] = ('dist/arena-characters.html', 'text/html; charset=utf-8')
         files['/arena-characters.js'] = ('dist/arena-characters.js', 'text/javascript; charset=utf-8')
         files['/arena-characters.css'] = ('dist/arena-characters.css', 'text/css; charset=utf-8')
         files['/arena-models.js'] = ('dist/arena-models.js', 'text/javascript; charset=utf-8')
-        for asset, mime in (('planetarium.glb','model/gltf-binary'),
+        for asset, mime in (('planetarium.glb','model/gltf-binary'),('woodland.glb','model/gltf-binary'),
                             ('scholar.glb','model/gltf-binary'), ('scholar.png','image/png')):
             files['/arena-models/'+asset] = ('dist/arena-models/'+asset, mime)
         for form in ('round','egg','triangle','pillow','cloud','pear'):

@@ -1,0 +1,56 @@
+{
+  "date": "2026-11-29",
+  "timezone": "Asia/Taipei",
+  "reference": {
+    "path": "dist/arena-assets/B.png",
+    "sha256": "bb3160b829c182458405cfd8dfcb295ccd82528cd05acca4a4ce9d952945e2b9",
+    "origin": "User-selected B-series attachment exec-8eca5f0f-d475-4409-a1f8-34d47f0ebbd8.png"
+  },
+  "representation": "Blender-authored geometry; existing selected plush directional sprites retained",
+  "builder": "Blender 3.0.1 / glTF exporter",
+  "font": {
+    "name": "jf open 粉圓",
+    "version": "2.1",
+    "url": "https://github.com/justfont/open-huninn-font/releases/download/v2.1/jf-openhuninn-2.1.ttf",
+    "license": "SIL Open Font License 1.1",
+    "conversion": "fontTools TTFont, WOFF2, no glyph subset",
+    "originalSha256": "9d5bf4932d31fe94c18cd8cfddc98bc1b14ce10f4e354c682179db290a99c825"
+  },
+  "files": [
+    {
+      "path": "dist/arena-models/woodland.glb",
+      "bytes": 2431204,
+      "sha256": "029caebd411b3b97c7d7203e30a508dd3b3996cc754d88861a32b1b67d3dc5f9"
+    },
+    {
+      "path": "design/arena-woodland/woodland.blend",
+      "bytes": 445981,
+      "sha256": "785c31c3646bc4126e7c2760e992a1d30c6e13790b7cb194061fb866363520dd"
+    },
+    {
+      "path": "design/arena-woodland/layout.json",
+      "bytes": 511,
+      "sha256": "0bdd97050b3ba3b4592ec6b3ab54638d5b50a0b39ba00dd6f435c56511039867"
+    },
+    {
+      "path": "scripts/build_arena_woodland.py",
+      "bytes": 10177,
+      "sha256": "acc626164acb3c783cb405bb5e998a75a116f99147a881cf960c529df995843f"
+    },
+    {
+      "path": "scripts/arena_mesh_helpers.py",
+      "bytes": 4426,
+      "sha256": "f80609bf636008bc3a848e90cda87c3005c0fbde834d7f5ee8653e8ebfb956e0"
+    },
+    {
+      "path": "dist/arena-rounded.woff2",
+      "bytes": 2180528,
+      "sha256": "f186535f11ae2fbd391f5dc91f38c9e12cf60ef68519fb7d0914c2157dcc40cc"
+    },
+    {
+      "path": "dist/arena-rounded.LICENSE",
+      "bytes": 4860,
+      "sha256": "5df6de36ba2fe26119ac161edbed97c62a9da3c1493f6930b9d9af7f5c93004b"
+    }
+  ]
+}

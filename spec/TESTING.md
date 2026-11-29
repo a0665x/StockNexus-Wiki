@@ -1,3 +1,22 @@
+# Woodland forum acceptance — November 29, 2026
+
+The B-series environment replaces D01, with the selected clothed plush cast retained. [Asset/layout contract, controls and limits](../design/arena-woodland/README.md).
+
+| User-visible scenario | Executed verification |
+| --- | --- |
+| Flat extending geometry, three actual risers, tall large books, self-contained assets and correct HTTP bytes | `PYTHONPATH=.:tests python3 -m unittest test_arena_woodland test_arena_plush test_server -q`: **42 passed** (2 woodland, 3 sprite, 37 server). Structural checks inspect actual GLB vertices; tilted decorative leaves are outside those measurements. |
+| All seats can reach archives and return, and reviewers descend each stair rather than walking off a high side | `node tests/arena_motion.test.cjs`: **7 passed**. |
+| Seating, drag confirmation/cancellation, evidence and stock preview races still work | `NODE_PATH=/tmp/arena-browser-tools/node_modules node tests/arena_ui.cjs`: **4 passed**. |
+| Mouse wheel, orbit, right-drag pan, keyboard, full-view reset, topic focus, 360-character wrapping, direct book picking, modal focus return and no click on drag | `tests/arena_camera.cjs`, executed within `tests/arena_browser.cjs`: **passed** against rendered Chromium/WebGL, real pointer input and populated fixture graphs. Camera tests wait for presentation before using screen positions. |
+| Motion frames, single actor identity, return, archive queue, pause/hidden/idle stopping, reduced motion, mobile targets, WebGL/asset failure | `NODE_PATH=/tmp/arena-browser-tools/node_modules node tests/arena_browser.cjs`: **9 groups passed**, including the camera group. Zero browser errors or model requests. |
+| Whole workbench language, selected stock, real SQLite News/Wiki backgrounds, clearing empty opinions, provider setup and topic texture synchronization | `NODE_PATH=/tmp/arena-browser-tools/node_modules node tests/arena_workbench.cjs`: **7 groups passed**, no inference writes. |
+
+The 11-actor fixture rendered **81,862 triangles / 46 calls** at a 1,025 × 620 backing buffer; the 9-actor workbench fixture measured **81,854 / 42**. The existing budget remains 130,000 triangles, 125 calls and 1.2 million backing pixels. These are rendering-cost checks, not GPU FPS/power measurements.
+
+Visual inspection covered desktop, mobile, full mobile controls and focused Chinese board. The fresh reviewer requested one material fix after heading semantics changed: left/right CSS anchors still targeted `h3`. Corrected them to `h2`; the same viewport recaptures scored **resolved / ship for that fix list only**. Added the heading-separation assertion to the shared camera acceptance. The manual design detector ran once; placeholder contrast, tiny scene metadata and heading levels were corrected. Historical fallback ornament and existing modal styling were evaluated in context, not blindly rewritten.
+
+`ARENA_RUN_ID=ed8ebfda-70f5-462a-b697-4ad9c1b2ec14 NODE_PATH=/tmp/arena-browser-tools/node_modules node tests/arena_production.cjs` **passed** after deployment, including the shared camera acceptance and heading-separation assertion against actual data. Verified source content, background datasets, languages, model setup help, the completed 13-turn hearing and deep-link reload, with zero browser errors / new inference requests. The live archived scene measured **83,582 triangles / 42 calls** with nine actors. [Actual production capture](../design/arena-woodland/runtime-live.png); exact deployment image, 24 served byte matches and observed source counts are recorded in [CURRENT_STATE](CURRENT_STATE.md). No additional paid NVDA hearing was started.
+
 # Plush sprite acceptance — November 29, 2026
 
 Current character boundary: the user's selected clothed cast, tiny feet and expressive nonbutton eyes, delivered as directional sprites in the real D01 3D scene. [Reference, generated source, actual preview and limitations](../design/arena-plush-v3/README.md). The rejected procedural conversion and historical D10 checks below are not acceptance of the current appearance.

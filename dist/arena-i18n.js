@@ -2,6 +2,13 @@
 (() => {
  const i18n=window.AtlasI18n;if(!i18n)return;
  i18n.extend({
+ '林間研究小院 · 布偶研究員':'Woodland forum · Plush researchers','正在載入林間研究小院…':'Loading the woodland forum…',
+ '林間研究場景':'Woodland research scene','看命題':'Read topic','全景':'Full view','視角控制':'Camera controls','放大場景':'Zoom in','縮小場景':'Zoom out',
+ '向左旋轉':'Orbit left','向右旋轉':'Orbit right','提高視角':'Look from above','降低視角':'Lower viewing angle','向左移動':'Pan left','向右移動':'Pan right','向前移動':'Pan forward','向後移動':'Pan back',
+ '已回到全景':'Full view restored','已對準命題板':'Topic board in view','已放大場景':'Zoomed in','已縮小場景':'Zoomed out','已向左旋轉':'Orbited left','已向右旋轉':'Orbited right','已提高視角':'Raised viewing angle','已降低視角':'Lowered viewing angle','已向左移動':'Panned left','已向右移動':'Panned right','已向前移動':'Panned forward','已向後移動':'Panned back',
+ '拖曳旋轉 · 滾輪縮放 · 點書堆看圖譜':'Drag to orbit · Scroll to zoom · Click a book stack for its graph',
+ '拖曳空地旋轉，滾輪縮放，右鍵拖曳平移。觸控雙指縮放／平移。鍵盤方向鍵旋轉，Shift＋方向鍵平移，＋／− 縮放，Home 回全景，B 看命題。':'Drag empty space to orbit; scroll to zoom; right-drag to pan. Touch: use two fingers to zoom or pan. Keyboard: arrows orbit; Shift + arrows pan; + / − zoom; Home restores the full view; B focuses the topic.',
+
  'D01 星象館 · 布偶研究員':'D01 Planetarium · Plush researchers',
  '角色動畫 ↗':'Character animations ↗',
  '角色外觀':'Character appearance','P01 胖圓':'P01 Round','P02 橢圓':'P02 Oval','P03 弧邊三角':'P03 Rounded triangle','P04A 圓角方枕':'P04A Pillow','P04B 雲朵':'P04B Cloud','P04C 胖梨':'P04C Pear',

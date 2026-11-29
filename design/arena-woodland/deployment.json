@@ -1,0 +1,126 @@
+{
+  "image": "sha256:972ea8bdacddd0ca1f3201a8e3ae70fee9a842a4143c48ffacc1cda523281dd1",
+  "verifiedFiles": 24,
+  "files": [
+    {
+      "route": "/arena/court",
+      "bytes": 8830,
+      "sha256": "a995610d589d3f8e4063bcb6294a7f59ccdf839a56fa6ad559020aead76a5461"
+    },
+    {
+      "route": "/arena.css",
+      "bytes": 28232,
+      "sha256": "a9fef4c5f7df83d4165470d78351b90fa4961c2b64eb4cd7dca3cd3d3aa215df"
+    },
+    {
+      "route": "/arena-i18n.js",
+      "bytes": 14011,
+      "sha256": "cd4c39be4341b1ae7aa46938f3ff708ac034bf01a712e7a669aa128151c0fc66"
+    },
+    {
+      "route": "/arena-camera.js",
+      "bytes": 4741,
+      "sha256": "a6ed494a2c4d2f041d00d24ab4eb47d0e8f70fa467c048e00b7ef1b47c5edb0b"
+    },
+    {
+      "route": "/arena-layout.js",
+      "bytes": 631,
+      "sha256": "57cbe28f3536cf8989f53d316e0f6d382dad8339341f94885250de3668c00144"
+    },
+    {
+      "route": "/arena-motion.js",
+      "bytes": 4466,
+      "sha256": "dd883648ef15cb9ab53727e798cb3aa55b24d56e8b90855221f7c21016f3071d"
+    },
+    {
+      "route": "/arena-models.js",
+      "bytes": 5203,
+      "sha256": "c4ebcbd6b81ea25aca077b3130a9ab8728dd0111ca2168ab0f448a6363b576a6"
+    },
+    {
+      "route": "/arena-scene.js",
+      "bytes": 23077,
+      "sha256": "81a82f89fe4dcc3b44591a4c2bb5a24f395d3a6b41a63e905437ebda6000a215"
+    },
+    {
+      "route": "/vendor/arena-three.min.js",
+      "bytes": 630651,
+      "sha256": "7309b195a32ea2e695d47ec85b58d9cd4c363abfad6798cf973f81c90bd36e2b"
+    },
+    {
+      "route": "/arena-models/woodland.glb",
+      "bytes": 2431204,
+      "sha256": "029caebd411b3b97c7d7203e30a508dd3b3996cc754d88861a32b1b67d3dc5f9"
+    },
+    {
+      "route": "/arena-rounded.woff2",
+      "bytes": 2180528,
+      "sha256": "f186535f11ae2fbd391f5dc91f38c9e12cf60ef68519fb7d0914c2157dcc40cc"
+    },
+    {
+      "route": "/arena-rounded.LICENSE",
+      "bytes": 4860,
+      "sha256": "5df6de36ba2fe26119ac161edbed97c62a9da3c1493f6930b9d9af7f5c93004b"
+    },
+    {
+      "route": "/arena-models/plush-round.png",
+      "bytes": 79620,
+      "sha256": "27f7ef02deec48bc83e5764797a3639dbfa2ecdb7ea7dd6ff95a1d98ec81fd96"
+    },
+    {
+      "route": "/arena-models/plush-round-atlas.png",
+      "bytes": 2466626,
+      "sha256": "81598be559e7b1c2b17da87a7f550ce9cfefcdb9118ffc511b89ce07fc8550ec"
+    },
+    {
+      "route": "/arena-models/plush-egg.png",
+      "bytes": 75527,
+      "sha256": "06916a0b285759a74f5fb5ff6cf528cfa6fae4ddb49a281599d06e934688cb61"
+    },
+    {
+      "route": "/arena-models/plush-egg-atlas.png",
+      "bytes": 2312676,
+      "sha256": "7095383b4c8d5cd4d697d669b397515101e7b2742ab8b8392507c0ef6b4d7651"
+    },
+    {
+      "route": "/arena-models/plush-triangle.png",
+      "bytes": 81315,
+      "sha256": "51e171fb40853d9a8c147c67eca9d95ced2d4e3bb85c333fa11622132bf3ed63"
+    },
+    {
+      "route": "/arena-models/plush-triangle-atlas.png",
+      "bytes": 2397342,
+      "sha256": "f7069e0d23e74e65c344bf9092e54bc762724b85cdd4e7818ee4bb674e902a62"
+    },
+    {
+      "route": "/arena-models/plush-pillow.png",
+      "bytes": 81241,
+      "sha256": "bac640b023f666dc749808bd56d9ac1dec5662f3191a3903d399282d13a5d069"
+    },
+    {
+      "route": "/arena-models/plush-pillow-atlas.png",
+      "bytes": 2434842,
+      "sha256": "40f06e783d707c17db110ef05f967d28bcd3f7bc0b9338849f0c9c013b3e02d9"
+    },
+    {
+      "route": "/arena-models/plush-cloud.png",
+      "bytes": 84639,
+      "sha256": "3fea9a28dc6d5852b8517047cdf2853fdb136fa5919b69fd1a26a454a89b3baf"
+    },
+    {
+      "route": "/arena-models/plush-cloud-atlas.png",
+      "bytes": 2508087,
+      "sha256": "c47037765d68195b0e756d57353c8fb426145677a7ee8465772a5b92ee3d19b3"
+    },
+    {
+      "route": "/arena-models/plush-pear.png",
+      "bytes": 74064,
+      "sha256": "bd2bdc8aca4707efc444be36e8c89e2df54ef7530c39e079eca981a84331ce74"
+    },
+    {
+      "route": "/arena-models/plush-pear-atlas.png",
+      "bytes": 2212783,
+      "sha256": "6691705e74da9bd78e85f97a22efc7040d2e07788efdac04edd95206b8769143"
+    }
+  ]
+}

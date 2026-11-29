@@ -1,5 +1,7 @@
 # P-series clothed plush animation — November 29, 2026
 
+**環境更新（2026-11-29）：** D01 已由使用者指定的 [B 系列林間研究小院](../arena-woodland/README.md) 取代；六款服裝布偶的角色選擇維持不變。下文的 D01 場景驗收屬歷史紀錄。
+
 The user selected [this six-character cast](cast-concept.png), then explicitly rejected the procedural conversion because its feet were too large and its design had drifted. The current deliverable uses **reference-generated transparent sprites moving through the existing D01 3D scene**. These are 3D-rendered image slices, not new volumetric character GLBs. D01 remains an actual mesh environment. [Live character preview](http://127.0.0.1:8765/arena/characters) · [Forum](http://127.0.0.1:8765/arena).
 
 ![Actual atlas playback preview](runtime-preview.png)

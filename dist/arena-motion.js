@@ -2,16 +2,18 @@
 (function(root){
  'use strict';
  const roles=['scout','challenger','planner','lead'];
+ const room=typeof module==='object'?require('./arena-layout.js'):root.ArenaLayout;
  const homes=Object.fromEntries(['pro','con'].flatMap(side=>roles.map((role,i)=>[side+'-'+role,{x:side==='pro'?-4:4,z:-1+i*3}])));
- for(let i=1;i<=3;i++)homes['judge-'+i]={x:(i-2)*4,z:-3.5};
- const destinations={news:{x:-2,z:2.5},wiki:{x:2,z:2.5}};
- const obstacles=[...['pro','con'].flatMap(side=>roles.map((_,i)=>({x:side==='pro'?-6:6,z:i*3,width:2.5,depth:1}))),
-  ...['pro','con'].flatMap(side=>roles.map((_,i)=>({x:side==='pro'?-6:6,z:-1.85+i*3,width:.9,depth:.8}))),
-  ...[-4,0,4].map(x=>({x,z:-6.85,width:.9,depth:.8})),
-  {x:0,z:-7.5,width:4,depth:.4},
-  {x:0,z:-5,width:10.5,depth:1.1},{x:-2,z:1,width:2,depth:1},{x:2,z:1,width:2,depth:1},
-  {x:0,z:6.4,width:2.5,depth:2.5},{x:-1.7,z:6.4,width:.85,depth:.85},{x:1.7,z:6.4,width:.85,depth:.85}];
- const walkable=p=>p.x>=-9&&p.x<=9&&p.z>=-7.5&&p.z<=10&&!obstacles.some(o=>Math.abs(p.x-o.x)<o.width/2+.65&&Math.abs(p.z-o.z)<o.depth/2+.65);
+ room.reviewers.forEach((p,i)=>homes['judge-'+(i+1)]={...p});
+ const destinations=Object.fromEntries(Object.entries(room.books).map(([k,p])=>[k,{x:p.x,z:p.z+1.75}]));
+ const obstacles=[...[-1,1].flatMap(side=>roles.flatMap((_,i)=>[
+  {x:side*room.deskX,z:i*3,width:2.5,depth:1.18},{x:side*room.deskX,z:i*3-1.3,width:1.5,depth:1.2}])),
+  ...room.reviewers.flatMap(p=>[{x:p.x,z:p.z-1.5,width:2.5,depth:1.18},{x:p.x,z:p.z-2.8,width:1.5,depth:1.2}]),
+  {x:room.board.x,z:room.board.z,width:room.board.width+.8,depth:1.3},
+  ...Object.values(room.books).map(p=>({x:p.x,z:p.z,width:room.bookSize.width+.2,depth:room.bookSize.depth+.2})),
+  ...[-1,1].flatMap(side=>[2.7,6.2].map(z=>({x:side*10.7,z,width:1.5,depth:1.2})))];
+ const walkable=p=>p.x>=-12&&p.x<=12&&p.z>=-10&&p.z<=12&&!obstacles.some(o=>Math.abs(p.x-o.x)<o.width/2+.55&&Math.abs(p.z-o.z)<o.depth/2+.55);
+ function heightAt(p){const s=room.platform;if(Math.abs(p.x)>s.width/2||p.z<s.back||p.z>s.front)return 0;return Math.min(s.steps,1+Math.floor((s.front-p.z)/s.tread))*s.riser;}
  function meetingPoint(seat){const h=homes[seat];if(!h)return null;return [[h.x<0?1.5:-1.5,0],[0,1.5],[0,-1.5]].map(([x,z])=>({x:h.x+x,z:h.z+z})).find(walkable)||null;}
  const key=p=>p.x+','+p.z;
  function route(start,end){
@@ -28,7 +30,7 @@
    }
    for(const [dx,dz] of [[.5,0],[0,.5],[-.5,0],[0,-.5]]){
     const n={x:p.x+dx,z:p.z+dz},k=key(n),g=cost.get(id)+.5;
-    if(!walkable(n)||g>=(cost.get(k)??Infinity))continue;
+    if(!walkable(n)||Math.abs(heightAt(n)-heightAt(p))>.31||g>=(cost.get(k)??Infinity))continue;
     cost.set(k,g);previous.set(k,id);points.set(k,n);open.push(n);
    }
   }
@@ -57,6 +59,6 @@
   }
   return point;
  }
- const api={homes,destinations,obstacles,walkable,route,advance,follow,meetingPoint,layout};
+ const api={homes,destinations,obstacles,walkable,route,advance,follow,meetingPoint,layout,heightAt};
  if(typeof module==='object')module.exports=api;else root.ArenaMotion=api;
 })(globalThis);

@@ -1,4 +1,4 @@
-/* D01 mesh environment + reference-generated directional plush sprites.
+/* Woodland mesh environment + reference-generated directional plush sprites.
    A single persistent actor moves in world space; only its atlas UV changes. */
 window.ArenaModels=(()=>{
  'use strict';
@@ -22,7 +22,7 @@ window.ArenaModels=(()=>{
   return texture;
  }
  function load(){
-  return pending ||= Promise.all([new T.GLTFLoader().loadAsync('/arena-models/planetarium.glb'),...Object.keys(forms).map(atlas)]).then(([environment,...cast])=>({environment,characters:Object.fromEntries(Object.keys(forms).map((f,i)=>[f,cast[i]]))})).catch(error=>{pending=null;throw error;});
+  return pending ||= Promise.all([new T.GLTFLoader().loadAsync('/arena-models/woodland.glb'),...Object.keys(forms).map(atlas)]).then(([environment,...cast])=>({environment,characters:Object.fromEntries(Object.keys(forms).map((f,i)=>[f,cast[i]]))})).catch(error=>{pending=null;throw error;});
  }
  function actor(asset,role,form,camera){
   const root=new T.Group(),geometry=new T.PlaneGeometry(2.8,2.8);
@@ -34,7 +34,7 @@ window.ArenaModels=(()=>{
   const halo=new T.Mesh(new T.RingGeometry(.7,.74,40),new T.MeshBasicMaterial({color:0xe2bf7b,transparent:true,opacity:0,side:T.DoubleSide,depthWrite:false}));
   halo.rotation.x=-Math.PI/2;halo.position.y=.07;halo.material.forceSinglePass=true;halo.visible=false;root.add(halo);
   let active='',target=0,heading=0,elapsed=0,frame=0,row=0,direction=0;
-  const cameraHeading=Math.atan2(camera.position.x,camera.position.z);
+  let cameraHeading=Math.atan2(camera.position.x,camera.position.z);
   const actions={Idle:0,Read:5,Talk:6,Drag:7,Settle:0};
   function updateFrame(){
    // Direction is relative to the camera, not to world axes. Hysteresis avoids
@@ -59,6 +59,7 @@ window.ArenaModels=(()=>{
   }
   pose('Idle');
   return {root,model,pose,halo,role,form,
+   orient(view){model.quaternion.copy(view.quaternion);cameraHeading=Math.atan2(view.position.x-root.position.x,view.position.z-root.position.z);updateFrame();},
    face(x,z,dt){if(Math.hypot(x,z)>.001)target=Math.atan2(x,z);const d=Math.atan2(Math.sin(target-heading),Math.cos(target-heading));heading+=d*(1-Math.exp(-dt*12));},
    state(){return {id:root.uuid,form,clip:active,representation:'directional-sprite',frame,row,direction:active==='Walk'?['front','right','back','left'][direction]:'front',atlas:asset.image?'/arena-models/plush-'+form+'-atlas.png':null};},
    dispose(){geometry.dispose();model.material.dispose();halo.geometry.dispose();halo.material.dispose();shadow.geometry.dispose();shadow.material.dispose();root.removeFromParent();}
