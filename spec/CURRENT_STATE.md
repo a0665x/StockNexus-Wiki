@@ -2,7 +2,7 @@
 
 - Fixed hidden News/Wiki camera fitting, same-stock resets and old saved viewport recovery; added connected-component drop landings and rebuilt wider-spaced furniture with closer framing.
 - Saved agents open directly for model/prompt editing with full provider selects. Native review progress and round summaries derive from persisted turns/verdicts. Activity moved to a nonmodal movable/resizable window. Planner controls use stable screen coordinates and an explicit seat-list toggle.
-- 49 Node and 36 Python cases plus three new real-browser groups passed; final camera migration, full scene regression, bounded review and deployed-byte verification are in progress. This paragraph does not yet describe the running 8765 image.
+- 50 Node and 37 Python cases pass, along with full scene, seven workbench groups, three control-window groups and camera cold-preload/legacy recovery. Bounded Standards/Spec review findings are resolved. Deployment and served-byte verification remain pending; this paragraph does not yet describe the running 8765 image.
 - [Contract and root causes](references/arena-viewport-controls.md) · [CodeGraph owners and test pointers](codegraph/QUERIES.md) · [Evidence directory](../design/arena-cosmos-v4/controls/README.md).
 
 # Arena interaction recovery — November 29, 2026 (deployed and verified)

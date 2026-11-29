@@ -1,0 +1,15 @@
+{
+  "recorded_at": "2026-11-29T15:31:30.143477+00:00",
+  "wiki_files": 18,
+  "active": [],
+  "enabled_maintenance": [],
+  "arena_active": [],
+  "1c3a141b-6a97-41bf-8e15-e464388cd85c": {
+    "sha256": "983f3dc6f871a2a3883f39b4e6618ea5e0d2b0aeec6e37cb5ff84541db3ec9da",
+    "turns": 15
+  },
+  "ed8ebfda-70f5-462a-b697-4ad9c1b2ec14": {
+    "sha256": "01a3ce577ffd21ac61b206d90e81f8566a065d4d525f8ce0db80254b43640243",
+    "turns": 13
+  }
+}

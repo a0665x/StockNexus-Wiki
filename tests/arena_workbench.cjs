@@ -53,7 +53,7 @@ let server,browser;
  console.log('PASS no-Wiki stock clears old opinions; fast switching leaves the last selected stock in both views');
  await court.locator('#openConnections').click();assert.match(await court.locator('[data-runtime=ollama]').innerText(),/不需登入/);assert.match(await court.locator('[data-runtime=claude]').innerText(),/claude auth login/);assert.match(await court.locator('[data-runtime=gemini]').innerText(),/OAuth.*不會沿用/);
  await court.locator('#setupRuntime').selectOption('ollama');assert.equal(await court.locator('#setupModel').inputValue(),'local-test');await court.locator('#fillSeats').click();assert.equal(await court.locator('.seat .occupant').count(),9);
- await court.locator('[data-seat=pro-scout]>span').last().click();await court.locator('#runtime').selectOption('codex');await court.locator('#binding button[type=submit]').click();
+ await court.locator('#toggleSeats').click();await court.locator('[data-seat=pro-scout]>span').last().click();await court.locator('#runtime').selectOption('codex');await court.locator('#binding button[type=submit]').click();
  console.log('PASS discoverable per-seat runtime choice, truthful sign-in instructions, and quick seating without inference');
  await court.evaluate(()=>document.fonts.ready);await page.screenshot({path:'/tmp/arena-v2-desktop.png'});
  await court.waitForFunction(()=>ArenaDiagnostics().models.length===7&&ArenaDiagnostics().actors.filter(a=>a.model).length===9);

@@ -22,3 +22,8 @@ test('Review progress uses finished ballots, shows the current round and preserv
  assert.equal($('hearingProgress').max,3);assert.equal($('hearingProgress').value,2);assert.match($('progressText').textContent,/2 \/ 3/);assert.match($('progressText').textContent,/失敗／中止 1/);assert.match($('roundSummary').textContent,/第一輪公開觀點/);assert.match($('roundSummary').textContent,/尚未裁決/);
  assert.equal(w.document.querySelector('#sourcePane #eventLog'),null);assert.ok(w.document.querySelector('#eventsWindow #eventLog'));assert.ok($('openEvents'));
 });
+test('Stopping while awaiting reviewers retains four completed rounds instead of reverting to an empty regroup stage',async t=>{
+ const run={id:'stopped',topic:'Evidence?',instrument:'NASDAQ:TSLA',status:'cancelled',phase:'awaiting_review',seats:{'pro-scout':{name:'A'},'con-scout':{name:'B'}},packet:{sources:[],context:[]},events:[],verdicts:[],turns:['opening','rebuttal','deepen','closing'].flatMap(phase=>['pro-scout','con-scout'].map(seat=>({phase,seat,status:'done',task:'speech'})))};
+ const {w,$}=await court(t,run);$('history').value=run.id;$('history').dispatchEvent(new w.Event('change'));await tick();
+ assert.equal($('hearingProgress').max,4);assert.equal($('hearingProgress').value,4);assert.match($('progressText').textContent,/4 \/ 4.*已停止/);assert.match($('progressLabel').textContent,/四輪/);
+});

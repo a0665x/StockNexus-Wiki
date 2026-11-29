@@ -8,6 +8,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  assert.ok(run,'Set ARENA_RUN_ID to an existing completed hearing; this test never starts inference.');
  const recorded=await (await page.request.get(base+'/api/arena/run?id='+encodeURIComponent(run))).json();
  assert.equal(recorded.status,'completed');const stock=recorded.instrument,turns=recorded.turns.length;
+ const catalog=await (await page.request.get(base+'/api/arena/catalog')).json();
  await page.route('**/api/**',route=>/\/api\/(arena\/(start|observe|review)|wiki\/(start|configure)|search)(?:[?]|$)/.test(route.request().url())?route.abort():route.continue());
  const library=await (await page.request.get(base+'/api/arena/library?instrument='+encodeURIComponent(stock))).json();
  assert.equal(library.instrument,stock);console.log('LIBRARY',JSON.stringify({version:library.wiki_version,news:{shown:library.library.news.nodes.length,total:library.library.news.total,edges:library.library.news.links.length},wiki:{shown:library.library.wiki.nodes.length,total:library.library.wiki.total,edges:library.library.wiki.links.length}}));
@@ -37,6 +38,9 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  assert.ok((await court.locator('#record').innerText()).includes(turns+' 回合完成'));await court.locator('#newsBook').click();assert.match(await court.locator('#galaxyScope').innerText(),/本庭封存/);await court.locator('#closeGalaxy').click();
  await court.locator('.court').scrollIntoViewIfNeeded();await court.waitForFunction(n=>ArenaDiagnostics().renderer==='webgl'&&ArenaDiagnostics().actors.filter(a=>a.model).length===n,Object.keys(recorded.seats).length,{timeout:60000});
  const modelState=await court.evaluate(()=>ArenaDiagnostics());assert.equal(modelState.scene,'deep-sky-atelier');assert.equal(modelState.floor,'continuous-glass');assert.equal(modelState.sceneLines,0);assert.ok(modelState.actors.filter(a=>a.model).every(a=>a.model.representation==='directional-slices'));assert.ok(modelState.triangles<80000);assert.equal(new Set(modelState.actors.filter(a=>a.model).map(a=>a.model.form)).size,6);console.log('MODELS',JSON.stringify({scene:modelState.scene,actors:modelState.actors.filter(a=>a.model).length,triangles:modelState.triangles,drawCalls:modelState.drawCalls}));
+ assert.equal(await court.locator('#roundSummary details').count(),4);assert.ok(await court.locator('#hearingStatus').isVisible());
+ if(recorded.phase==='judge'){const total=Object.keys(recorded.seats).filter(k=>k.startsWith('judge-')).length;assert.equal(await court.locator('#hearingProgress').evaluate(n=>n.max),total);}
+ await court.locator('#openEvents').click();assert.equal(await court.locator('#eventsWindow').isVisible(),true);assert.equal(await court.locator('#sourcePane #eventLog').count(),0);await court.locator('#closeEvents').click();
  const wasPaused=modelState.paused;if(!wasPaused)await court.locator('#pauseScene').click();
  await court.waitForFunction(()=>ArenaDiagnostics().paused&&!ArenaDiagnostics().scheduled&&ArenaDiagnostics().resolutionScale===1);
  const ids=modelState.actors.filter(a=>a.model).map(a=>a.model.id);
@@ -52,7 +56,16 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  await court.locator('.court').screenshot({path:'/tmp/arena-cosmos-live.png'});
  if(!wasPaused)await court.locator('#pauseScene').click();
  await page.screenshot({path:'/tmp/arena-v2-real-discussion.png'});
- await court.locator('#reuseRun').click();await court.waitForFunction(()=>document.querySelector('#reuseRun').hidden);assert.equal(await court.locator('.seat .occupant').count(),Object.keys(recorded.seats).length);await court.locator('#history').selectOption(run);
+ await court.locator('#reuseRun').click();await court.waitForFunction(()=>document.querySelector('#reuseRun').hidden);assert.equal(await court.locator('.seat .occupant').count(),Object.keys(recorded.seats).length);
+ await court.locator('#toggleSeats').click();await court.locator('[data-seat=pro-planner] strong').click();
+ const codex=catalog.adapters.find(a=>a.id==='codex'),ollama=catalog.adapters.find(a=>a.id==='ollama');
+ await court.locator('#runtime').selectOption('codex');assert.deepEqual(await court.locator('#model option').evaluateAll(ns=>ns.map(n=>n.value)),codex.models);assert.ok(codex.models.length>1);
+ await court.locator('#model').selectOption(codex.models.at(-1));await court.locator('#binding [type=submit]').click();
+ await court.locator('#saved .avatar-card').first().click();assert.equal(await court.locator('#model').inputValue(),codex.models.at(-1));
+ await court.locator('#runtime').selectOption('ollama');assert.deepEqual(await court.locator('#model option').evaluateAll(ns=>ns.map(n=>n.value)),ollama.models);assert.ok(ollama.models.length>1);
+ await court.locator('#model').selectOption(ollama.models.at(-1));await court.locator('#binding [type=submit]').click();
+ console.log('PASS real full model catalogs in editor',JSON.stringify({codex:codex.models.length,ollama:ollama.models.length}));
+ await court.locator('#history').selectOption(run);
  // Selecting a history option starts an asynchronous read. Reload the accepted run URL,
  // rather than cancelling that read while the browser still points at the cloned draft.
  await page.waitForURL(u=>u.searchParams.get('run')===run,{timeout:30000});

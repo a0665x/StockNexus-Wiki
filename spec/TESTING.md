@@ -1,3 +1,13 @@
+# Arena viewport and hearing-controls acceptance — November 29, 2026
+
+- With `NODE_PATH=/tmp/arena-browser-tools/node_modules`, `node --test tests/arena_motion.test.cjs tests/arena_performance.test.cjs tests/arena_ui.cjs tests/arena_controls.cjs tests/arena_camera.cjs tests/arena.test.mjs`: **50 pass**. Includes 125 occupied-room outer landings, full model selects, direct saved-agent editing, actual jury progress and stopped-awaiting 4/4 retention.
+- `PYTHONPATH=tests python3 -m unittest test_arena test_arena_stream test_arena_cosmos test_wiki_view_sync test_workspace test_wiki_workbench`: **37 pass**, including the shared viewport version/null-camera persistence and public asset/module routes. Python reports existing unclosed test-connection ResourceWarnings; assertions pass.
+- `node tests/arena_graph_restore.cjs`: **pass** on actual renderers. No hidden camera fits; settled News/Wiki bounds remain framed; same-stock camera, v2 saved camera through cold Arena entry, legacy camera recalibration and workspace HTTP persistence all checked.
+- `ARENA_ATELIER_ONLY=1 node tests/arena_browser.cjs`: **pass**, full physical drop/reserve/task/queue/consensus/graph/mobile/pause coverage on rebuilt assets; zero page errors or model requests.
+- `ARENA_REVISION_ONLY=1 node tests/arena_browser.cjs`: **three groups pass**, planners at eight camera angles, nonmodal movable/resizable/reclamped activity window, direct saved-agent editing and translated window controls.
+- `node tests/arena_workbench.cjs`: **seven groups pass**, real isolated SQLite stock/graph synchronization, bilingual controls, absent-Wiki handling, late responses, quick setup and per-seat model editing, mobile width and no inference writes.
+- [Bounded review](../design/arena-cosmos-v4/controls/review.md): Standards 1 / Spec 2 initial findings (one overlaps), all resolved. [Raw logs](../design/arena-cosmos-v4/controls/README.md). Production completion and actual image hashes are reported in CURRENT_STATE after deployment.
+
 # Arena interaction recovery acceptance — November 29, 2026
 
 - `NODE_PATH=/tmp/arena-browser-tools/node_modules node --test tests/arena.test.mjs tests/arena_ui.cjs tests/arena_motion.test.cjs tests/arena_performance.test.cjs`: **45 pass**. New cases reproduce idle quality recovery and desk-edge landings with routes back through both empty and occupied seats.

@@ -977,8 +977,9 @@
    $('wikiSaved').value=exists?ident:'';instrumentChoices(ident);
    if(!exists){status(t('此股票尚無已保存的 Wiki 觀點。','This stock has no saved Wiki opinions.'));return;}
    const meta=await cache.state(ident);if(ticket!==externalStockEpoch||current()!==ident)return;
-   const ok=await load(true,rememberedView(ident),meta,true);
+   const saved=rememberedView(ident),ok=await load(true,saved,meta,true);
    if(ticket!==externalStockEpoch||current()!==ident)return;
+   if(saved?.camera&&saved.viewportVersion===2){fitPending=false;graph?.cameraPosition(saved.camera);}
    if(panel.hidden||document.body.classList.contains('arena-open'))graph?.pauseAnimation();
    if(!ok)throw Error(graphLoadError||t('Wiki 圖譜讀取失敗','Wiki graph could not load'));
    saveRuntime();return {instrument:ident,version:data?.version};
