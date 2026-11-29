@@ -2,6 +2,7 @@
 (() => {
  const i18n=window.AtlasI18n;if(!i18n)return;
  i18n.extend({
+ '正在排列圖譜':'Arranging graph',
  '準備與攻防最多 30 次模型呼叫；評審另計，每位最多 2 次。封存材料會送至所選模型。':'Preparation and debate use up to 30 model calls; review adds up to 2 per reviewer. Sealed evidence is sent to the selected models.',
  '暫停動態':'Pause motion','繼續動態':'Resume motion','等待評審':'Awaiting review',
  '請等待本次請求完成。':'Please wait for the current request to finish.',

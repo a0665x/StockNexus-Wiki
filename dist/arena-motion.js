@@ -54,23 +54,26 @@
    remaining-=step;if(d<=step+.000001){point={...target};path.shift();}else break;
   }return point;
  }
- function layout(nodes,links){
-  const point=new Map(nodes.map((n,i)=>[n.id,{x:Math.cos(i*2.399)*Math.sqrt(i+1),y:Math.sin(i*2.399)*Math.sqrt(i+1)*.7,z:Math.sin(i*1.73)*1.8}]));
+ function initialLayout(nodes){return new Map(nodes.map((n,i)=>[n.id,{x:Math.cos(i*2.399)*Math.sqrt(i+1),y:Math.sin(i*2.399)*Math.sqrt(i+1)*.7,z:Math.sin(i*1.73)*1.8}]));}
+ function* layoutSteps(nodes,links){
+  const point=initialLayout(nodes);
   for(let step=0;step<100;step++){
    const force=new Map(nodes.map(n=>[n.id,{x:0,y:0,z:0}]));
    function push(a,b,k){const p=point.get(a),q=point.get(b);if(!p||!q)return;const d=Math.max(.1,Math.hypot(p.x-q.x,p.y-q.y,p.z-q.z));for(const axis of ['x','y','z']){const f=(p[axis]-q[axis])/d*k(d);force.get(a)[axis]+=f;force.get(b)[axis]-=f;}}
    for(let i=0;i<nodes.length;i++)for(let j=i+1;j<nodes.length;j++)push(nodes[i].id,nodes[j].id,d=>.08/(d*d));
    for(const [a,b] of links)push(a,b,d=>(1.6-d)*.018);
    for(const [id,p] of point)for(const axis of ['x','y','z'])p[axis]+=force.get(id)[axis]-p[axis]*.002;
+   yield point;
   }
   return point;
  }
+ function layout(nodes,links){let point=initialLayout(nodes);for(const next of layoutSteps(nodes,links))point=next;return point;}
  function agreements(run){return (run?.verdicts||[]).filter(v=>{
   if(!v.claim||!['supported','contradicted'].includes(v.finding)||v.reviews?.length<2)return false;
   const seats=new Set(v.reviews.map(r=>r.seat));if(seats.size!==v.reviews.length)return false;
   return v.reviews.every(r=>run.seats?.[r.seat]&&r.finding===v.finding&&r.citations?.length&&r.citations.every(c=>run.packet?.sources?.some(s=>s.id===c.id&&c.quote?.length>=3&&s.text.includes(c.quote))));
  }).map(v=>({key:v.claim+':'+v.finding,seats:v.reviews.map(r=>r.seat)}));}
 
- const api={homes,destinations,obstacles,walkable,route,advance,follow,meetingPoint,layout,heightAt,agreements,safePlacement};
+ const api={homes,destinations,obstacles,walkable,route,advance,follow,meetingPoint,layout,layoutSteps,initialLayout,heightAt,agreements,safePlacement};
  if(typeof module==='object')module.exports=api;else root.ArenaMotion=api;
 })(globalThis);

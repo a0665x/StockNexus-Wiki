@@ -1,3 +1,12 @@
+# Arena latency acceptance — November 29, 2026
+
+- `NODE_PATH=/tmp/arena-browser-tools/node_modules node --test tests/arena.test.mjs tests/arena_ui.cjs tests/arena_motion.test.cjs tests/arena_performance.test.cjs`: **43 pass**. Includes fixed-step/interpolated navigation, adaptive resolution, cache identity/cancellation, actual HTTP stream reconnect/final cancellation settlement and unchanged English DOM focus/open state.
+- `PYTHONPATH=.:tests python3 -m unittest test_arena_stream test_server test_arena_cosmos -q`: **43 pass**. The new real Unix-bridge/HTTP test verifies the first event is flushed before the bridge completes; existing route/asset checks remain green.
+- `NODE_PATH=/tmp/arena-browser-tools/node_modules node tests/arena_browser.cjs`: **nine groups pass**, actual Chromium/SwiftShader with isolated model/data fixtures. Includes both-side admission, physical reserve return, mid-task resumption, queued events, cited consensus, book graphs, Chinese board, mobile/pause and six-form preview.
+- `NODE_PATH=/tmp/arena-browser-tools/node_modules ARENA_LATENCY_ONLY=1 node tests/arena_browser.cjs`: **three groups pass**. A 160-node first layout services UI tasks, selection survives and warm reopen adds no new job; unavailable-worker fallback also yields; streamed turns retain unchanged DOM and abandoned streams cannot overwrite a new draft. The fallback initially failed with zero timer pulses; after the ordinary-task handoff, the final worker/fallback run serviced **95/92** pulses. The browser uses a controlled EventSource fixture; real HTTP streaming is covered separately above.
+- `NODE_PATH=/tmp/arena-browser-tools/node_modules node --test tests/arena_performance.test.cjs`: **six pass** after the final yielding-fallback change.
+- Production verification remains pending. [Behavior matrix, measurements and limits](../design/arena-cosmos-v4/latency/README.md). Old results below are historical baselines.
+
 # Glass galaxy implementation acceptance — November 29, 2026
 
 - `NODE_PATH=/tmp/arena-browser-tools/node_modules node --test tests/arena.test.mjs tests/arena_ui.cjs tests/arena_motion.test.cjs`: **33 pass**. Includes partial-seat duty coverage, explicit later review, idempotency, failed-save rollback/retry, cancellation during admission, cross-stock and same-stock late-response preservation, strict cited consensus and navigation.

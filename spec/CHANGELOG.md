@@ -1,3 +1,10 @@
+## 2026-11-29 — Arena interaction latency
+
+- Corrected frame-dependent slow travel with fixed-step simulation and interpolated presentation; added adaptive backing resolution and immediate press feedback.
+- Moved graph refinement to a worker, added bounded version-scoped position caching and a yielding fallback. Fixed a measured fallback scheduling starvation; closing a graph cancels unfinished work.
+- Stream persisted hearing snapshots/patches and retain unchanged bilingual source/turn DOM. Preserve focus, expanded details, stale-context protection and final cancellation settlements; viewer disconnects never cancel inference.
+- Passed 43 Node / 43 Python, nine full browser groups and three latency browser groups; resolved both bounded review reports. See [latency evidence](../design/arena-cosmos-v4/latency/README.md). Deployment verification is pending; no paid model run or import.
+
 ## 2026-11-29 — Deployed glass galaxy and complete actor admission
 
 - Removed tiles, main-scene connection/path lines and dashed empty-seat indicators. Added flowing galaxy under glass, faithful eight-view plush, 1,344 action exports and bounded furniture geometry.

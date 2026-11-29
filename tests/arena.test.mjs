@@ -18,6 +18,33 @@ function hearing(n=2) {
     packet:{instrument:'NASDAQ:NVDA',sources:[{id:'E1',text:'Orders grew in the quarter.'}],context:[]}};
 }
 const citation={id:'E1',quote:'Orders grew'};
+test('A remote cancellation streams the final settled turns and turn_end events before EOF',async t=>{
+ const {createServer}=await import('node:http'),{streamArena}=await import('../chat/arena-stream.mjs');
+ const {default:updates}=await import('../dist/arena-updates.js');
+ const arena=createArena({adapters:{catalog,turn:()=>new Promise(()=>{})}}),run=await arena.start(hearing(1));
+ const server=createServer((req,res)=>streamArena(req,res,arena,run.id));await new Promise(r=>server.listen(0,'127.0.0.1',r));t.after(()=>{arena.close();server.closeAllConnections();server.close();});
+ const res=await fetch('http://127.0.0.1:'+server.address().port);let restored=null,buffer='',cancelled=false;
+ for await(const chunk of res.body){buffer+=new TextDecoder().decode(chunk);let end;while((end=buffer.indexOf('\n\n'))>=0){const event=buffer.slice(0,end);buffer=buffer.slice(end+2);if(!event.startsWith('data: '))continue;
+  restored=updates.apply(restored,JSON.parse(event.slice(6)));if(!cancelled){cancelled=true;arena.cancel(run.id);}
+ }}
+ assert.ok(restored.turns.every(t=>t.status==='cancelled'));assert.equal(restored.events.filter(e=>e.kind==='turn_end').length,2);assert.equal(updates.pending(restored),false);assert.deepEqual(restored,arena.get(run.id));
+});
+test('SSE publishes durable incremental turns immediately; reconnect resyncs and disconnect never cancels work',async t=>{
+ const {createServer}=await import('node:http'),{streamArena}=await import('../chat/arena-stream.mjs');
+ const {default:updates}=await import('../dist/arena-updates.js');
+ let release;const gate=new Promise(r=>release=r),req=hearing(0);req.protocol=3;
+ const arena=createArena({adapters:{catalog,async turn(p,prompt){await gate;return response(p,prompt);}}});
+ const run=await arena.start(req),server=createServer((req,res)=>streamArena(req,res,arena,run.id));
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));t.after(()=>{arena.close();server.closeAllConnections();server.close();});
+ const url='http://127.0.0.1:'+server.address().port;
+ const first=await fetch(url),reader=first.body.getReader();assert.match(new TextDecoder().decode((await reader.read()).value),/"type":"snapshot"/);await reader.cancel();assert.equal(run.status,'running');
+ const controller=new AbortController(),res=await fetch(url,{signal:controller.signal});let restored=null,buffer='',patches=0,snapshots=0;
+ const read=(async()=>{for await(const chunk of res.body){buffer+=new TextDecoder().decode(chunk);let end;while((end=buffer.indexOf('\n\n'))>=0){const event=buffer.slice(0,end);buffer=buffer.slice(end+2);if(!event.startsWith('data: '))continue;const message=JSON.parse(event.slice(6));
+  if(message.type==='snapshot')snapshots++;else{patches++;assert.equal(message.set.packet,undefined);}
+  restored=updates.apply(restored,message);if(restored.status==='awaiting_review')return;
+ }}})();release();await Promise.race([read,delay(3000).then(()=>{throw Error('Live updates stalled');})]);controller.abort();
+ assert.equal(snapshots,1);assert.ok(patches>1);assert.deepEqual(restored,arena.get(run.id));assert.equal(run.status,'awaiting_review');
+});
 test('A chosen plush appearance survives a saved hearing and does not change model duties',async()=>{
  const req=hearing(1);req.seats['pro-scout'].appearance='pear';
  const arena=createArena({adapters:{catalog,turn:async(p,prompt)=>response(p,prompt)}});

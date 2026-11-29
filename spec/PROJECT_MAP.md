@@ -1,6 +1,6 @@
 # StockNexus-Wiki — 專案入口
 
-Arena 最新要求為 **C 系列毛絨角色＋透明玻璃下流動星河**：移除地磚、主場景連線與虛線空位；左右各四個固定位置，拖走角色後恢復原任務，缺席仍可討論，評審分階段加入。[重新規劃、資產樣本與 BDD](../design/arena-cosmos-v4/replan/BRIEF.md)。**C 試作外觀與效能未通過，尚未部署**；線上仍是 B 系列，實際狀態以 [CURRENT_STATE](CURRENT_STATE.md) 為準。保留真實 Graph 書堆、股票／語系連動與直接黑板編輯。
+Arena 最新要求為 **C 系列毛絨角色＋透明玻璃下流動星河**：移除地磚、主場景連線與虛線空位；左右各四個固定位置，拖走角色後恢復原任務，缺席仍可討論，評審分階段加入。[重新規劃、資產樣本與 BDD](../design/arena-cosmos-v4/replan/BRIEF.md)。**玻璃星河版本已部署驗收，正在完成延遲調校**；實際程式、驗測與部署狀態以 [CURRENT_STATE](CURRENT_STATE.md) 為準。保留真實 Graph 書堆、股票／語系連動與直接黑板編輯。
 
 Arena 語系／股票連動、真實圖譜庫、模型登入、銀河場景與實際 NVDA 討論：[Debate Arena](DEBATE_ARENA.md#7-galaxy-forum-and-connected-research--november-28-follow-up)。目前工作分支為 `llm_debate_arena`；本次使用者指定分支優先於下方歷史 main 指引。
 

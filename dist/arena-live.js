@@ -40,18 +40,11 @@ window.ArenaLive = (() => {
     return {nodes:[...nodes.values()],links};
   }
   function layout(nodes,links){
-    // Deterministic force layout holds positions when another read arrives.
-    const point=new Map(nodes.map((n,i)=>[n.id,{x:230+Math.cos(i*2.4)*Math.sqrt(i+1)*19,y:120+Math.sin(i*2.4)*Math.sqrt(i+1)*12}]));
-    for(let step=0;step<85;step++){
-      const forces=new Map(nodes.map(n=>[n.id,{x:0,y:0}]));
-      function force(a,b,k){const p=point.get(a),q=point.get(b),x=p.x-q.x,y=p.y-q.y,d=Math.max(1,Math.hypot(x,y));
-        const f=k(d);forces.get(a).x+=x/d*f;forces.get(a).y+=y/d*f;forces.get(b).x-=x/d*f;forces.get(b).y-=y/d*f;}
-      for(let i=0;i<nodes.length;i++)for(let j=i+1;j<nodes.length;j++)force(nodes[i].id,nodes[j].id,d=>330/(d*d+1));
-      for(const [a,b] of links)force(a,b,d=>(57-d)*.045);
-      for(const [id,p] of point){const f=forces.get(id);p.x=Math.max(15,Math.min(445,p.x+f.x+(230-p.x)*.002));p.y=Math.max(15,Math.min(225,p.y+f.y+(120-p.y)*.004));}
-    }
-    return point;
+    // Cheap deterministic fallback; the volumetric view computes its refinement off-thread.
+    const point=new Map(nodes.map((n,i)=>[n.id,{x:Math.cos(i*2.399)*Math.sqrt(i+1),y:Math.sin(i*2.399)*Math.sqrt(i+1)*.7}])),radius=Math.max(1,...[...point.values()].map(p=>Math.hypot(p.x,p.y)));
+    return new Map([...point].map(([id,p])=>[id,{x:230+p.x/radius*205,y:120+p.y/radius*100}]));
   }
+
   function mount({api,seatName}){
     let run=null,currentBook='news',pinned=null,chosen=null,seen=0,lastRun='',previewPacket=null,previewEpoch=0,previewStock='',previewLoading=false,previewError='';
     const phaseName=key=>phases[key]||({scout:'立論',challenger:'駁論',planner:'深化',lead:'總答辯'})[key]||key;
@@ -88,13 +81,13 @@ window.ArenaLive = (() => {
       $('galaxyTitle').textContent=currentBook==='wiki'?'LLM Wiki 星圖':'新聞節點星圖';
       $('galaxyScope').textContent=(currentBook==='wiki'?'L1 v'+(packet.wiki_version??'—'):'圖譜快照 '+(packet.graph_snapshot?.slice(0,8)||'—'))+(run?' · 本庭封存 ':' · 開庭前預覽（開庭時重新封存） ')+nodes.length+' 節點 / '+links.length+' 關聯'+(recent?' · '+eventText(recent):'');
       if(packet.library){const g=packet.library[currentBook];$('galaxyScope').textContent=packet.instrument+' · '+(currentBook==='wiki'?'L1 v'+(packet.wiki_version??0):'本機資料')+' · '+nodes.length+' / '+g.total+' 節點 · '+links.length+' 關聯';}
-      const plot=$('constellation');const signature=JSON.stringify([packet.instrument,packet.as_of,currentBook,nodes.map(n=>n.id),links]);
+      const plot=$('constellation');const signature=JSON.stringify([packet.instrument,run?.id||null,run?packet.as_of:null,packet.wiki_version,packet.graph_snapshot,currentBook,nodes.map(n=>n.id),links]);
       if(signature!==graphKey){graphView?.dispose();graphView=null;graphKey=signature;plot.replaceChildren();}
       $('graphNodes')?.replaceChildren();
       if(!nodes.length){plot.textContent=previewLoading&&!run?'讀取已保存的圖譜…':previewError&&!run?'圖譜預覽暫時無法讀取：'+previewError:'本庭尚無此類索引節點。';if(previewLoading&&!run)plot.append(el('progress'));if(previewError&&!run){const retry=el('button','重試讀取');retry.onclick=()=>preview(previewStock);plot.append(retry);}$('nodeDetail').replaceChildren();return;}
       if(!nodes.some(n=>n.id===chosen))chosen=(nodes.find(matches)||nodes[0]).id;
       const focus=id=>{chosen=id;drawGalaxy();[...($('graphNodes')?.children||[])].find(n=>n.dataset.node===id)?.focus({preventScroll:true});};
-      if(!graphView)graphView=window.ArenaScene?.galaxy(plot,{nodes,links},{selected:chosen,keys,onSelect:focus});
+      if(!graphView)graphView=window.ArenaScene?.galaxy(plot,{nodes,links},{selected:chosen,keys,onSelect:focus,scope:signature});
       else graphView.select(chosen,keys);
       for(const n of nodes){const button=el('button',[...n.keys].join('、')+' · '+n.label);button.classList.add('raw');button.type='button';button.dataset.node=n.id;button.classList.toggle('hit',matches(n));button.setAttribute('aria-pressed',String(n.id===chosen));button.onclick=()=>focus(n.id);$('graphNodes')?.append(button);}
       if(!graphView){plot.replaceChildren();
@@ -167,6 +160,7 @@ window.ArenaLive = (() => {
     $('galaxy').addEventListener('close',()=>{graphView?.dispose();graphView=null;graphKey='';});
     $('constellation').addEventListener('graph-unavailable',()=>{graphView?.dispose();graphView=null;window.ArenaScene.galaxy=()=>null;drawGalaxy();});
     $('galaxy').addEventListener('keydown',e=>{if(e.key==='Escape')$('galaxy').close();});
+    let phaseKey='';
     function render(r){
       const changed=(r?.id||'')!==lastRun;
       if(changed){agreed.clear();pinned=null;chosen=null;seen=0;lastRun=r?.id||'';room?.reset();}
@@ -175,10 +169,12 @@ window.ArenaLive = (() => {
       run=r;
       if($('researchBrief'))$('researchBrief').hidden=!!r;
       const list=events(),log=$('eventLog'),now=r?.phase;
-      $('phaseTrack').replaceChildren(...Object.entries(phases).map(([k,label])=>{
+      const nextPhase=JSON.stringify([r?.id,r?.status,now,list.filter(e=>e.kind==='stage').map(e=>e.phase)]);
+      if(nextPhase!==phaseKey)$('phaseTrack').replaceChildren(...Object.entries(phases).map(([k,label])=>{
         const n=el('span',label);if(r?.status==='running'&&now===k)n.setAttribute('aria-current','step');
         else if(list.some(ev=>ev.kind==='stage'&&ev.phase===k))n.classList.add('visited');return n;
       }));
+      phaseKey=nextPhase;
       const start=r?.status==='running';
       for(const seat of document.querySelectorAll('.seat')){
         const turn=start&&r.turns.findLast(t=>t.seat===seat.dataset.seat&&t.status==='running');
@@ -195,7 +191,8 @@ window.ArenaLive = (() => {
         for(const evt of fresh)visit(evt);
       }
       if(changed||seen!==list.length||!r||!log.childElementCount){
-        log.replaceChildren(...list.slice().reverse().map(evt=>{
+        if(changed||!r||seen>list.length||!seen)log.replaceChildren();
+        log.prepend(...list.filter(evt=>changed||!seen||evt.seq>seen).reverse().map(evt=>{
           const li=el('li'),time=el('time',new Date(evt.at).toLocaleTimeString('zh-TW',{hour12:false}));
           li.append(time);
           if(evt.book){const b=el('button',eventText(evt));b.onclick=()=>openBook(evt.book,evt);li.append(b);}

@@ -4,6 +4,22 @@ const fs=require('node:fs');
 const {JSDOM}=require('jsdom');
 const {randomUUID}=require('node:crypto');
 const tick=()=>new Promise(r=>setTimeout(r,5));
+test('Incremental English updates preserve an open source section and its focused control',async t=>{
+ const dom=new JSDOM('<main id="record"></main>',{url:'http://localhost/',runScripts:'outside-only',pretendToBeVisual:true});t.after(()=>dom.window.close());const w=dom.window,d=w.document;
+ for(const file of ['i18n.js','arena-i18n.js','arena-updates.js'])w.eval(fs.readFileSync('dist/'+file,'utf8'));
+ const render=()=>{const fragment=d.createDocumentFragment(),detail=d.createElement('details'),button=d.createElement('button');detail.dataset.key='packet';button.textContent='關閉';detail.append(button);fragment.append(detail);w.ArenaUpdates.reconcile(d.querySelector('main'),fragment);};
+ render();w.AtlasI18n.setLanguage('en');await tick();const original=d.querySelector('details'),button=d.querySelector('button');original.open=true;button.focus();assert.equal(button.textContent,'Close');
+ render();assert.equal(d.querySelector('details'),original);assert.equal(d.activeElement,button);assert.equal(original.open,true);assert.equal(button.textContent,'Close');
+});
+test('Returning to an unchanged stock preview reuses its layout scope; a new version invalidates it',async t=>{
+ const dom=new JSDOM(fs.readFileSync('dist/arena.html','utf8'),{url:'http://localhost/arena/court',runScripts:'outside-only'});t.after(()=>dom.window.close());const w=dom.window,d=w.document,scopes=[];
+ w.HTMLDialogElement.prototype.showModal=function(){this.open=true;};w.HTMLDialogElement.prototype.close=function(){this.open=false;this.dispatchEvent(new w.Event('close'));};
+ w.ArenaScene={mount:()=>null,galaxy(host,data,config){scopes.push(config.scope);return {dispose(){},select(){}};}};
+ w.eval(fs.readFileSync('dist/arena-live.js','utf8'));let version=1,time=0;
+ const live=w.ArenaLive.mount({seatName:x=>x,api:async url=>({instrument:new URL(url,'http://localhost').searchParams.get('instrument'),as_of:String(++time),wiki_version:version,sources:[{id:'E1',title:'Source',text:'Evidence'}],context:[]})});
+ for(const stock of ['NASDAQ:TSLA','NASDAQ:NVDA','NASDAQ:TSLA']){await live.preview(stock);d.querySelector('#newsBook').click();d.querySelector('#closeGalaxy').click();}
+ assert.equal(scopes[0],scopes[2]);assert.notEqual(scopes[0],scopes[1]);version++;await live.preview('NASDAQ:TSLA');d.querySelector('#newsBook').click();assert.notEqual(scopes[0],scopes[3]);
+});
 test('empty court, audition, drag to seat, cancel move, remove, keyboard setup and gavel',async t=>{
   const dom=new JSDOM(fs.readFileSync('dist/arena.html','utf8'),{url:'http://localhost/arena?instrument=NASDAQ:NVDA',runScripts:'outside-only'});
   t.after(()=>dom.window.close());const w=dom.window,d=w.document,$=id=>d.getElementById(id);

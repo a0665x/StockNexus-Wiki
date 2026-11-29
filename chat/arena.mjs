@@ -80,11 +80,11 @@ export function verdicts(run){
  });
 }
 export function createArena({directory,adapters,timeout=180000,chooseFirst=()=>benches[randomInt(2)]}){
- const runs=new Map(),controllers=new Map();
+ const runs=new Map(),controllers=new Map(),listeners=new Map();
  function save(r){
-  if(!directory)return;
-  mkdirSync(directory,{recursive:true,mode:0o700});const file=join(directory,r.id+'.json');
-  writeFileSync(file+'.tmp',JSON.stringify(r),{mode:0o600});renameSync(file+'.tmp',file);
+  if(directory){mkdirSync(directory,{recursive:true,mode:0o700});const file=join(directory,r.id+'.json');
+   writeFileSync(file+'.tmp',JSON.stringify(r),{mode:0o600});renameSync(file+'.tmp',file);}
+  for(const listener of listeners.get(r.id)||[])try{listener(r);}catch{/* A viewer cannot fail model persistence. */}
  }
  if(directory&&existsSync(directory)){
   for(const f of readdirSync(directory).filter(f=>uuid.test(f.slice(0,-5))&&f.endsWith('.json'))){
@@ -358,5 +358,6 @@ export function createArena({directory,adapters,timeout=180000,chooseFirst=()=>b
    return {answer:string(reply.text,32000).slice(0,6000),at,seq:run.protocol>=2?snapshot.events.length:null,model:profile.model};
   }finally{observing.delete(id);}
  }
- return {start, review, get, cancel, observe, catalog: adapters.catalog, list, close};
+ function watch(id,listener){get(id);if(!listeners.has(id))listeners.set(id,new Set());listeners.get(id).add(listener);return ()=>{const set=listeners.get(id);set?.delete(listener);if(!set?.size)listeners.delete(id);};}
+ return {start, review, get, cancel, observe, catalog: adapters.catalog, list, close, watch};
 }

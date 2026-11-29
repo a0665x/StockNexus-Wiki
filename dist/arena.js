@@ -230,13 +230,13 @@
   }
   function showRun(r) {
     if(observed?.id!==r.id)closeBoard(false,false);
-    const box=$('record');
-    const expanded=new Set(observed?.id===r.id ? [...box.querySelectorAll('details[open]')].map(d=>d.dataset.key) : []);
+    const recordBox=$('record'),box=document.createDocumentFragment();
+    const expanded=new Set(observed?.id===r.id ? [...recordBox.querySelectorAll('details[open]')].map(d=>d.dataset.key) : []);
     const section=key=>{const details=el('details');details.dataset.key=key;details.open=expanded.has(key);return details;};
     const switched=observed?.id!==r.id,statusChanged=observed?.status!==r.status;
     observed=r;if(reviewing()&&(switched||!reviewDraft))reviewDraft=read(prefix+'review.'+r.id,{seats:Object.fromEntries(Object.entries(r.seats).filter(([id])=>id.startsWith('judge-')))});else if(!reviewing())reviewDraft=null;
     if(switched&&r.instrument){stock=r.instrument;write(prefix+'stock',stock);if(parent!==window)parent.postMessage({arenaStock:stock,arenaRun:r.id},location.origin);}
-    $('draftMode').hidden=false;$('reuseRun').hidden=false;$('topic').readOnly=true;$('topic').value=r.topic;paintBoard();$('instrument').disabled=true;
+    $('draftMode').hidden=false;$('reuseRun').hidden=false;$('editTopic').textContent='閱讀封存命題';$('topic').readOnly=true;if($('topic').value!==r.topic){$('topic').value=r.topic;paintBoard();}$('instrument').disabled=true;
     if(r.instrument && ![...$('instrument').options].some(o=>o.value===r.instrument))$('instrument').append(option(r.instrument,r.instrument));
     $('instrument').value=r.instrument||'';
     if(switched||statusChanged)drawSeats();live.render(r);
@@ -288,18 +288,28 @@
       }
       box.append(detail);
     }
+    if(window.ArenaUpdates)window.ArenaUpdates.reconcile(recordBox,box);else recordBox.replaceChildren(box);
     readiness();
   }
+  let updates=null;
+  function stopUpdates(){updates?.close();updates=null;clearTimeout(poll);}
   async function view(id) {
     if(id!==selectedRun||!id)closeBoard(false,false);
-    const epoch=++generation;clearTimeout(poll);selectedRun=id;write(prefix+'lastRun',id);
+    const epoch=++generation;stopUpdates();selectedRun=id;write(prefix+'lastRun',id);
     if(!id){observed=null;reviewDraft=null;$('record').textContent='尚未選取庭次。';$('draftMode').hidden=true;$('reuseRun').hidden=true;
       $('instrument').disabled=false;$('instrument').value=stock;$('topic').readOnly=false;live.render(null);restore();if(parent!==window)parent.postMessage({arenaStock:stock},location.origin);history().catch(()=>{});return;}
     try{
       const run=await api('/api/arena/run?id='+encodeURIComponent(id));if(epoch!==generation)return;
-      showRun(run);if(run.status==='running')poll=setTimeout(()=>view(id),950);else await history();
+      showRun(run);
+      if((['running','awaiting_review'].includes(run.status)||run.turns.some(t=>t.status==='running'))&&!document.hidden){
+        const retry=()=>{if(epoch===generation&&!document.hidden)poll=setTimeout(()=>view(id),950);};
+        updates=window.ArenaUpdates?.watch(id,next=>{if(epoch!==generation)return;const changed=observed?.status!==next.status;showRun(next);if(changed)history().catch(()=>{});},retry);
+        if(!updates)retry();
+      }else await history();
     }catch(e){if(epoch!==generation)return;$('record').textContent='讀取庭次失敗：'+e.message;poll=setTimeout(()=>view(id),6000);}
   }
+  window.addEventListener('pagehide',stopUpdates);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)stopUpdates();else if(observed&&(['running','awaiting_review'].includes(observed.status)||observed.turns.some(t=>t.status==='running')))view(observed.id);});
   $('binding').onsubmit=e=>{
     e.preventDefault();
     const {seat,avatar,from,entry}=editing;if(busy||!editable(seat))return;

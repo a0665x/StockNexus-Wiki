@@ -1,3 +1,4 @@
+import {streamArena} from './arena-stream.mjs';
 import http from 'node:http';
 import {createArena} from './arena.mjs';
 import {createArenaAdapters} from './arena-adapters.mjs';
@@ -44,6 +45,7 @@ export function createService({makeThread,makeWikiThread,wikiModel=WIKI_DEFAULT_
    const url=new URL(path,'http://localhost'),action=url.pathname.slice(7);
    if(req.method==='GET'&&action==='catalog')return send(res,200,{adapters:await arena.catalog()});
    if(req.method==='GET'&&action==='runs')return send(res,200,{runs:arena.list()});
+   if(req.method==='GET'&&action==='events')return streamArena(req,res,arena,url.searchParams.get('id'));
    if(req.method==='GET'&&action==='run')return send(res,200,arena.get(url.searchParams.get('id')));
    if(req.method==='POST'&&action==='start')return send(res,202,await arena.start(await body(req)));
    if(req.method==='POST'&&action==='review')return send(res,202,await arena.review(await body(req)));

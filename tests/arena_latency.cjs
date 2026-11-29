@@ -1,0 +1,33 @@
+const assert=require('node:assert/strict');
+module.exports=async(page,run)=>{
+ run.packet={...run.packet,sources:Array.from({length:160},(_,i)=>({id:'E'+(i+1),revision:'article-'+i,title:'Source '+i,text:'Actual fixture source '+i})),context:[]};
+ await page.locator('#history').selectOption(run.id);await page.waitForFunction(()=>ArenaDiagnostics().actors.filter(a=>a.model).length===11);
+ await page.locator('#pauseScene').click();await page.waitForFunction(()=>ArenaDiagnostics().paused&&!ArenaDiagnostics().scheduled);
+ await page.evaluate(()=>{window.layoutPulses=0;window.layoutTimer=setInterval(()=>{if(document.querySelector('#constellation').getAttribute('aria-busy')==='true')layoutPulses++;},10);});
+ const jobs=await page.evaluate(()=>ArenaGraphLayout.stats.jobs);
+ await page.locator('#newsBook').click();await page.locator('#graphNodes button').last().click();
+ await page.waitForFunction(()=>document.querySelector('#constellation').getAttribute('aria-busy')==='false',null,{timeout:30000});
+ const state=await page.evaluate(()=>({pulses:layoutPulses,jobs:ArenaGraphLayout.stats.jobs,workers:ArenaGraphLayout.stats.workerJobs}));
+ assert.ok(state.pulses>=3,'The UI must keep servicing input/timers during first layout');assert.equal(state.jobs,jobs+1);assert.ok(state.workers>0);assert.match(await page.locator('#nodeDetail').innerText(),/Source 159/);
+ await page.locator('#closeGalaxy').click();await page.locator('#newsBook').click();await page.waitForFunction(()=>document.querySelector('#constellation').getAttribute('aria-busy')==='false');assert.equal(await page.evaluate(()=>ArenaGraphLayout.stats.jobs),state.jobs);
+ console.log('PASS worker layout leaves UI responsive; selection survives completion; reopen uses the versioned cache',JSON.stringify(state));
+ await page.locator('#closeGalaxy').click();
+ await page.evaluate(()=>{ArenaGraphLayout.clear();window.savedWorker=Worker;window.Worker=class{constructor(){throw Error('worker unavailable');}};layoutPulses=0;});
+ await page.locator('#newsBook').click();await page.waitForFunction(()=>document.querySelector('#constellation').getAttribute('aria-busy')==='false',null,{timeout:30000});
+ const fallback=await page.evaluate(()=>({pulses:layoutPulses,...ArenaGraphLayout.stats}));
+ assert.ok(fallback.pulses>=3&&fallback.fallbackJobs>0,JSON.stringify(fallback));
+ await page.locator('#closeGalaxy').click();await page.evaluate(()=>{Worker=savedWorker;clearInterval(layoutTimer);});
+ console.log('PASS unavailable-worker fallback yields to UI while computing the same source graph',JSON.stringify(fallback));
+ // Stream messages use the actual parser, reducers, rendering, and lifecycle controller.
+ run.status='running';await page.locator('#history').selectOption(run.id);await page.waitForFunction(()=>window.__streams?.length>0);
+ await page.evaluate(run=>__streams.at(-1).onmessage({data:JSON.stringify({type:'snapshot',run,revision:0})}),run);
+ await page.waitForFunction(()=>document.querySelector('#record details[data-key=packet]'));
+ await page.evaluate(()=>{window.retainedPacket=document.querySelector('#record details[data-key=packet]');});
+ const patch={type:'patch',id:run.id,revision:1,set:{phase:'opening'},unset:[],turns:[[0,{seat:'pro-scout',phase:'opening',task:'speech',status:'running'}]],events:[{seq:1,at:new Date().toISOString(),phase:'opening',kind:'turn_start',seat:'pro-scout'}]};
+ await page.evaluate(patch=>__streams.at(-1).onmessage({data:JSON.stringify(patch)}),patch);
+ await page.waitForFunction(()=>document.querySelector('[data-seat=pro-scout]').dataset.state==='speak');
+ assert.ok(await page.evaluate(()=>retainedPacket===document.querySelector('#record details[data-key=packet]')),'Unchanged source details retain their DOM and focus');
+ await page.locator('#draftMode').click();assert.ok(await page.evaluate(()=>__streams.at(-1).closed));
+ await page.evaluate(patch=>__streams.at(-1).onmessage({data:JSON.stringify({...patch,revision:2,set:{topic:'stale'}})}),patch);assert.doesNotMatch(await page.locator('#topic').inputValue(),/stale/);
+ console.log('PASS pushed turns update immediately, unchanged source DOM survives and abandoned streams cannot overwrite the draft');
+};

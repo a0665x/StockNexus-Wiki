@@ -1,0 +1,45 @@
+{
+  "recorded_at": "2026-11-29T06:32:12.304Z",
+  "baseline": "96c3715",
+  "limits": "Local Node timings for deterministic fixtures, not GPU FPS, INP, database latency, network latency or inference speed. Worker offloading preserves work but removes it from the main UI thread.",
+  "route": [
+    {
+      "fps": 10,
+      "seconds": 10,
+      "before_distance": 8.000000000000005,
+      "after_distance": 16.000000000000153
+    },
+    {
+      "fps": 30,
+      "seconds": 10,
+      "before_distance": 15.999999999999938,
+      "after_distance": 16.000000000000153
+    },
+    {
+      "fps": 60,
+      "seconds": 10,
+      "before_distance": 16.000000000000153,
+      "after_distance": 16.000000000000153
+    }
+  ],
+  "synchronous_layout": {
+    "nodes": 160,
+    "links": 159,
+    "samples_ms": [
+      1074,
+      1023.3,
+      1010.8,
+      1005.9,
+      1006.7
+    ],
+    "method": "Baseline CommonJS body evaluated in the same Node realm, with its unchanged arena-layout dependency"
+  },
+  "browser": {
+    "fixture_nodes": 160,
+    "worker_busy_timer_pulses": 95,
+    "fallback_busy_timer_pulses": 92,
+    "timer_interval_ms": 10,
+    "warm_reopen_new_layout_jobs": 0,
+    "scope": "Real Chromium SwiftShader, isolated API fixtures. Timers are a responsiveness regression signal, not an INP score."
+  }
+}

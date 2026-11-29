@@ -1,4 +1,10 @@
-# Glass galaxy implementation — November 29, 2026 (deployed and verified)
+# Arena latency tuning — November 29, 2026 (implemented; deployment verification pending)
+
+- Approved latency changes are implemented: fixed-step movement with interpolation, worker graph layout and version-scoped cache, responsive fallback, adaptive canvas resolution, persisted event stream and incremental bilingual DOM updates. The selected glass/galaxy/plush scene and research data remain intact. [Evidence and limits](../design/arena-cosmos-v4/latency/README.md).
+- Fresh acceptance: 43 Node tests, 43 Python tests, nine full Chromium groups and three targeted latency groups pass. A real-browser fallback starvation failure was reproduced and fixed; the final worker/fallback run serviced 95/92 timer pulses while laying out 160 nodes. Same ten-second travel is now 16 world units at 10/30/60 FPS. These are not hardware FPS or INP claims.
+- Two bounded read-only reviews have no remaining findings after fixes. No new import or inference was requested. Deployment and the user's exact TSLA URL still need final verification; the previous image recorded below remains the last verified release until then.
+
+# Glass galaxy implementation — November 29, 2026 (previous deployed baseline)
 
 - Runtime fixes are implemented: seamless glass over a flowing galaxy texture; no tiled ground or main-scene lines; six selected-look footless plush forms with eight views; 1,344 downloadable action frames. Furniture stays volumetric; characters are explicitly directional slices. [Assets and interaction](../design/arena-cosmos-v4/README.md).
 - Left/right broad drop, reserve return retaining settings, fixed homes, interrupted-task resumption and late-event queues; archived configuration cloning; protocol 3 partial seating and later reviewer admission are implemented. Old protocol 2 and existing TSLA/NVDA records remain sealed.

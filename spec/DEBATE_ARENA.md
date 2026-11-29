@@ -1,3 +1,15 @@
+# Latency tuning — November 29, 2026
+
+User approved the measured tuning plan after the glass deployment (`96c3715`):
+
+- Fixed simulation steps preserve travel time at 10/30/60 FPS; retain collision checks and interrupted-task resumption. Paused/hidden time does not cause catch-up jumps.
+- First graph open paints an interactive graph immediately; expensive refinement runs in a worker with yielding fallback. Position caches include stock, frozen run/version, book/filter and topology; stale or closed views cannot publish results.
+- Adapt backing resolution during sustained slow interaction frames, with bounded degradation and gradual recovery. Preserve geometry, selected assets, DOM text readability and reduced-motion/offscreen behavior.
+- Push persisted hearing changes over a read-only event stream. Incremental updates retain existing source/turn DOM where unchanged; reconnect resyncs, unsupported/failed streams fall back to polling. Closing a viewer never cancels model work.
+- Press/lift/drop feedback is immediate; background work must not gate input. Existing stock/language, truthful source graphs, reserve admission, model settings and sealed archives remain invariant. No additional paid inference is needed for acceptance.
+
+Acceptance: deterministic frame-rate navigation; worker responsiveness/cancel/cache isolation; live push/reconnect/unchanged DOM; existing camera/drag suites; actual TSLA deployment and immutable archived-record hashes. GPU hardware FPS remains distinct from software-renderer measurements.
+
 # Debate Arena 實作計畫與第一版操作規格
 
 **目標**　讓正反兩組代理人對同一個研究命題交換論證，讓多位評審檢閱每條主張的原始引文。使用者可以重看某次辯論當時有哪些材料、哪些席位發言失敗、哪一段推論仍有爭議。新聞圖譜、L1、L2 和庭次各自保有來源與版本。

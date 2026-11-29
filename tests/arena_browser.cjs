@@ -23,6 +23,7 @@ let child,browser,debugPage;
   if(u.pathname==='/api/arena/runs')data={runs:[run]};if(u.pathname==='/api/arena/run')data=run;
   await route.fulfill({contentType:'application/json',body:JSON.stringify(data)});
  });
+ if(process.env.ARENA_LATENCY_ONLY)await page.addInitScript(()=>{window.__streams=[];window.EventSource=class{constructor(){__streams.push(this);}close(){this.closed=true;}};});
  await page.goto(base+'/arena/court',{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>window.ArenaDiagnostics?.().renderer==='webgl',null,{timeout:60000});
  await page.waitForFunction(()=>document.querySelectorAll('.seat').length===11);
  if(process.env.ARENA_CAPTURE_ONLY){
@@ -36,6 +37,7 @@ let child,browser,debugPage;
   await page.screenshot({path:path.join(dir,'mobile.png'),fullPage:true});await page.locator('.court').screenshot({path:path.join(dir,'mobile-scene.png')});await page.locator('#toggleSeats').click();await page.locator('#newsBook').scrollIntoViewIfNeeded();await page.screenshot({path:path.join(dir,'mobile-controls.png')});
   const preview=await browser.newPage({viewport:{width:1100,height:950}});await preview.emulateMedia({reducedMotion:'reduce'});await preview.goto(base+'/arena/characters');await preview.waitForFunction(()=>window.ArenaCharacterDiagnostics?.().actors.length===6&&!ArenaCharacterDiagnostics().scheduled);await preview.evaluate(()=>document.fonts.ready);await preview.screenshot({path:path.join(dir,'characters.png'),fullPage:true});await preview.setViewportSize({width:390,height:844});await preview.screenshot({path:path.join(dir,'characters-mobile.png'),fullPage:true});await preview.close();assert.deepEqual(errors,[]);console.log('CAPTURED',dir);return;
  }
+ if(process.env.ARENA_LATENCY_ONLY){await require('./arena_latency.cjs')(page,run);assert.deepEqual(errors,[]);assert.equal(posts,0);return;}
  await require('./arena_atelier.cjs')(page,run);
  if(!process.env.ARENA_ATELIER_ONLY)await require('./arena_characters.cjs')(browser,base);
  assert.deepEqual(errors,[]);assert.equal(posts,0,'no model requests from spatial actions');console.log('PASS zero browser errors / model requests');

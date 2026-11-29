@@ -34,6 +34,7 @@ window.ArenaSpatial=(()=>{
    const hit=pick(e);if(!hit)return;
    const p=hit.kind==='actor'?floorPoint(e):null,a=actors.get(hit.id);
    press={...hit,idPointer:e.pointerId,x:e.clientX,y:e.clientY,moved:false,original:a?{...a.position}:null,home:a?{...a.home}:null,offset:p&&a?{x:a.position.x-p.x,z:a.position.z-p.z}:null};
+   if(a){a.pressed=true;canvas.classList.add('pressing-actor');wake();}
    if(hit.kind!=='book'){canvas.focus({preventScroll:true});e.preventDefault();e.stopImmediatePropagation();control.enable(false);canvas.setPointerCapture(e.pointerId);}
   }
   function moving(e){
@@ -45,7 +46,7 @@ window.ArenaSpatial=(()=>{
     if(p&&press.offset)place(a.id,{x:p.x+press.offset.x,z:p.z+press.offset.z});wake();
    }
   }
-  function end(e){if(!press||e.pointerId!==press.idPointer)return;const p=press;press=null;control.enable(true);canvas.classList.remove('moving-actor');document.body.classList.remove('arena-lifting');
+  function end(e){if(!press||e.pointerId!==press.idPointer)return;const p=press;press=null;const pressed=actors.get(p.id);if(pressed)pressed.pressed=false;canvas.classList.remove('pressing-actor');control.enable(true);canvas.classList.remove('moving-actor');document.body.classList.remove('arena-lifting');
    if(canvas.hasPointerCapture(e.pointerId))canvas.releasePointerCapture(e.pointerId);
    if(p.kind==='actor'){
     const a=actors.get(p.id),zone=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-drop-zone]')?.dataset.dropZone;
@@ -53,7 +54,7 @@ window.ArenaSpatial=(()=>{
    }else if(!p.moved){if(p.kind==='board')emit('arena-edit-board');else {const b=document.getElementById(p.id+'Book');b.focus({preventScroll:true});b.click();}}
    wake();
   }
-  function cancel(){if(!press)return;const p=press;press=null;const a=actors.get(p.id);if(a&&p.original){if(a.dragging)finish(a,p.original);}control.enable(true);canvas.classList.remove('moving-actor');document.body.classList.remove('arena-lifting');if(canvas.hasPointerCapture(p.idPointer))canvas.releasePointerCapture(p.idPointer);wake();}
+  function cancel(){if(!press)return;const p=press;press=null;canvas.classList.remove('pressing-actor');const a=actors.get(p.id);if(a)a.pressed=false;if(a&&p.original){if(a.dragging)finish(a,p.original);}control.enable(true);canvas.classList.remove('moving-actor');document.body.classList.remove('arena-lifting');if(canvas.hasPointerCapture(p.idPointer))canvas.releasePointerCapture(p.idPointer);wake();}
   function escape(e){if(press&&e.key==='Escape'){e.preventDefault();e.stopPropagation();cancel();}}
   function key(e){if(e.key==='Escape'&&press){e.preventDefault();cancel();return;}const id=e.target.closest('[data-seat]')?.dataset.seat;
    const steps={ArrowLeft:[-.5,0],ArrowRight:[.5,0],ArrowUp:[0,-.5],ArrowDown:[0,.5]};if(id&&steps[e.key]){e.preventDefault();move(id,...steps[e.key]);}

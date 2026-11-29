@@ -18,7 +18,13 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  await page.waitForFunction(stock=>AtlasRuntime.state().search.ticker===stock.split(':')[1]&&AtlasRuntime.state().counts.loaded>0&&AtlasWiki.runtime.state().instrument===stock&&AtlasWiki.runtime.state().counts.loaded>0,stock,{timeout:90000});
  await court.waitForFunction(()=>document.querySelector('#syncStatus').textContent.includes('已同步'),null,{timeout:90000});
  console.log('SYNC',JSON.stringify(await page.evaluate(()=>({news:AtlasRuntime.state().counts,wiki:AtlasWiki.runtime.state().counts,version:AtlasWiki.runtime.state().version}))));
- for(const book of ['news','wiki']){await court.locator('#'+book+'Book').click();assert.equal(await court.locator('#graphNodes button').count(),library.library[book].nodes.length);const first=library.library[book].nodes[0];await court.locator('#graphNodes button').first().click();assert.ok((await court.locator('#nodeDetail').innerText()).includes(first.label));await court.locator('#closeGalaxy').click();}
+ for(const book of ['news','wiki']){
+  await court.locator('#'+book+'Book').click();assert.equal(await court.locator('#graphNodes button').count(),library.library[book].nodes.length);
+  const first=library.library[book].nodes[0];await court.locator('#graphNodes button').first().click();
+  await court.waitForFunction(()=>document.querySelector('#constellation').getAttribute('aria-busy')==='false',null,{timeout:60000});
+  assert.ok((await court.locator('#nodeDetail').innerText()).includes(first.label));await court.locator('#closeGalaxy').click();
+ }
+ const layouts=await court.evaluate(()=>({...ArenaGraphLayout.stats}));assert.ok(layouts.workerJobs>=2);console.log('LAYOUT',JSON.stringify(layouts));
  await court.waitForFunction(()=>ArenaDiagnostics().renderer==='webgl',null,{timeout:60000});await require('./arena_camera.cjs')(page,court);
  await page.locator('#language').selectOption('en');await court.waitForFunction(()=>document.documentElement.lang==='en');assert.equal(await court.locator('.court-head h1').innerText(),'Galaxy forum');
  const untranslated=await court.evaluate(()=>{const walk=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),out=[];while(walk.nextNode()){const n=walk.currentNode,p=n.parentElement;if(p&&!p.closest('.raw,[data-own-i18n],script,style,textarea')&&p.getClientRects().length&&/[\u3400-\u9fff]/.test(n.textContent))out.push(n.textContent);}return out;});

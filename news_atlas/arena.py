@@ -259,6 +259,7 @@ def handle(handler):
         ("GET", "library"),
         ("GET", "runs"),
         ("GET", "run"),
+        ("GET", "events"),
         ("POST", "start"),
         ("POST", "cancel"),
         ("POST", "review"),
@@ -288,7 +289,7 @@ def handle(handler):
             if action == "start":
                 body["packet"] = evidence_packet(root, body.get("instrument", ""))
         suffix = ""
-        if action == "run":
+        if action in ("run", "events"):
             ident = urllib.parse.parse_qs(route.query).get("id", [""])[0]
             if not re.fullmatch(r"[a-f0-9-]{36}", ident):
                 raise ValueError("Invalid hearing ID")
@@ -302,6 +303,21 @@ def handle(handler):
             headers={"Content-Type": "application/json"},
         )
         response = conn.getresponse()
+        if action == "events" and response.status == 200:
+            handler.send_response(200)
+            handler.send_header("Content-Type", "text/event-stream")
+            handler.send_header("Cache-Control", "no-store")
+            handler.send_header("X-Accel-Buffering", "no")
+            handler.send_header("Connection", "close")
+            handler.end_headers()
+            handler.close_connection = True
+            try:
+                while line := response.readline():
+                    handler.wfile.write(line)
+                    handler.wfile.flush()
+            except (BrokenPipeError, ConnectionResetError, TimeoutError):
+                pass
+            return
         handler.json_response(response.status, json.load(response))
     except (ValueError, TypeError, KeyError, FileNotFoundError) as e:
         if isinstance(e, FileNotFoundError) and conn:
