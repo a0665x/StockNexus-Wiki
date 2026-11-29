@@ -14,7 +14,7 @@ window.ArenaCamera=(()=>{
   controls.addEventListener('change',changed);
   function home(){view='home';controls.target.fromArray(layout.camera.target);camera.position.fromArray(layout.camera.position);
    if(canvas.parentElement.dataset.compact==='true'){controls.target.x=0;camera.position.x=0;}
-   const offset=camera.position.clone().sub(controls.target),fit=28/(2*Math.tan(camera.fov*Math.PI/360)*camera.aspect);
+   const offset=camera.position.clone().sub(controls.target),fit=(layout.camera.frameWidth||28)/(2*Math.tan(camera.fov*Math.PI/360)*camera.aspect);
    camera.position.copy(controls.target).add(offset.setLength(Math.max(offset.length(),fit)));controls.update();changed();}
   function board(){
    view='board';const b=layout.board;controls.target.set(b.x,b.y,b.z);

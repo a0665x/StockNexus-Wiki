@@ -1,5 +1,7 @@
 # Interaction recovery — November 29, 2026
 
+目前 follow-up 契約：[切頁鏡頭、連通落點、模型／進度與事件視窗](references/arena-viewport-controls.md)。部署與驗測以 CURRENT_STATE 最新段落為準。
+
 最新回報：切換 News/Arena 時的備援小角色閃現、被提起角色受到地面避障限制、畫質降級後恢復過慢，以及俯視切片變成薄邊。[原因、修正契約、表示方式限制與驗測](references/arena-interaction-recovery.md)。保留原任務、席位配置、真實資料與所選角色；切片視角修正不能宣稱完整 3D 建模。
 
 # Latency tuning — November 29, 2026

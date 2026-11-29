@@ -92,3 +92,13 @@ test('Dropping over a desk lands on a navigable point and resumes home with occu
   assert.deepEqual(position,home);assert.ok(frames<2000);
  }
 });
+test('Outer drops on either side land in the original task’s connected aisle, with every other seat occupied',()=>{
+ for(const id of ['pro-scout','con-scout','pro-planner','con-planner','judge-2']){
+  const home=motion.homes[id],others=Object.entries(motion.homes).filter(([k])=>k!==id).map(([,p])=>p);
+  for(const x of [-14,-11,0,11,14])for(const z of [-9,-3,4,10,12]){
+   const landing=motion.safePlacement({x,z},others,home);
+   assert.ok(landing,'a connected landing must exist');
+   assert.ok(motion.route(landing,home,others).length,`${id}: ${x},${z} strands the actor at ${JSON.stringify(landing)}`);
+  }
+ }
+});

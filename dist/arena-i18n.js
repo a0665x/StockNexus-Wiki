@@ -2,6 +2,11 @@
 (() => {
  const i18n=window.AtlasI18n;if(!i18n)return;
  i18n.extend({
+ '儲存代理人':'Save agent','代理人已儲存，可拖曳入席。':'Agent saved. Drag it into a seat.',
+ '自訂模型 ID':'Custom model ID','儲存為預備區設定；已入席或封存的代理人保留原設定。':'Save to the reserve library. Seated and archived agents keep their own settings.',
+ '移動事件視窗':'Move activity window','移動':'Move','重設位置':'Reset position','收起事件視窗':'Minimize activity window',
+ '拖動「移動」按鈕，或用方向鍵移動；拖動視窗邊緣調整大小。':'Drag Move or use arrow keys to reposition; drag the window edges to resize.',
+
  '正在排列圖譜':'Arranging graph',
  '準備與攻防最多 30 次模型呼叫；評審另計，每位最多 2 次。封存材料會送至所選模型。':'Preparation and debate use up to 30 model calls; review adds up to 2 per reviewer. Sealed evidence is sent to the selected models.',
  '暫停動態':'Pause motion','繼續動態':'Resume motion','等待評審':'Awaiting review',

@@ -208,7 +208,7 @@ for side in [-1,1]:
 
 for side in [-1,1]:
     for i in range(4):
-        x=side*LAYOUT['deskX'];z=i*3
+        x=side*LAYOUT['deskX'];z=LAYOUT['deskRows'][i]
         desk(x,z)
         chair(x,z-1.3)
 

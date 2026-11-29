@@ -90,7 +90,7 @@ class CosmosAcceptance(unittest.TestCase):
         server=ThreadingHTTPServer(('127.0.0.1',0),Handler)
         thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
         try:
-            assets=['arena-models/atelier-galaxy.png',*['arena-models/atelier-'+f+'-motions.png'for f in ['round','egg','triangle','pillow','cloud','pear']],'arena-models/atelier-motion.json',*['arena-models/atelier-'+f+'.png' for f in ['round','egg','triangle','pillow','cloud','pear']],'arena-spatial.js','arena-models/cosmos-cast.glb','arena-models/cosmos-scene.glb','arena-models/cosmos-motion.json']
+            assets=['arena-progress.js','arena-panels.js','arena-models/atelier-galaxy.png',*['arena-models/atelier-'+f+'-motions.png'for f in ['round','egg','triangle','pillow','cloud','pear']],'arena-models/atelier-motion.json',*['arena-models/atelier-'+f+'.png' for f in ['round','egg','triangle','pillow','cloud','pear']],'arena-spatial.js','arena-models/cosmos-cast.glb','arena-models/cosmos-scene.glb','arena-models/cosmos-motion.json']
             assets += ['arena-models/cosmos-'+f+suffix+'.png' for f in ['round','egg','triangle','pillow','cloud','pear'] for suffix in ['', '-motions']]
             for file in assets:
                 with self.subTest(file=file),urlopen(f'http://127.0.0.1:{server.server_port}/'+file) as response:

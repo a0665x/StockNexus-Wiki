@@ -232,3 +232,29 @@ dialog:modal{overscroll-behavior:contain}dialog::backdrop{overflow:hidden;oversc
 .court[data-renderer=loading]>:not(canvas){visibility:hidden!important}
 #constellation{position:relative}
 .graph-layout-progress{position:absolute;bottom:12px;left:30%;width:40%;height:5px;pointer-events:none;accent-color:var(--accent,#92cbbb)}
+/* Progress stays beside the scene; counts reflect persisted model turns. */
+.hearing-status{padding:8px 14px;background:#182128;border-block:1px solid var(--line)}
+.hearing-status label{font-size:13px;color:var(--text)}
+.hearing-status progress{display:block;width:100%;height:8px;margin:7px 0;accent-color:#91baa6}
+.hearing-status p{margin:0;font-size:12px;color:var(--muted)}
+#roundSummary{margin:12px 0}#roundSummary>p{font-size:12px;color:var(--muted)}
+#roundSummary details{padding:9px 0;border-bottom:1px solid var(--line)}
+#roundSummary article{padding:10px 0}#roundSummary article>p{margin:5px 0}#roundSummary blockquote{font-size:12px;margin:8px 12px;color:var(--muted)}
+/* A nonmodal top-layer window, using the shared drag and resize primitives. */
+#eventsWindow{margin:0;inset:auto;position:fixed;padding:12px;width:var(--floating-width,430px);height:var(--floating-height,320px);max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px);box-sizing:border-box;overflow:hidden;border:1px solid #66727a;border-radius:8px;background:#182128;color:var(--text);box-shadow:0 14px 45px #0008}
+#eventsWindow:popover-open,#eventsWindow[open]{display:flex;flex-direction:column}
+#eventsWindow header{display:flex;align-items:center;gap:8px;flex:none}#eventsWindow h2{font-size:15px;margin:0 auto 0 0}
+#eventsWindow header button{min-height:36px;white-space:nowrap}#moveEvents{cursor:grab;touch-action:none;user-select:none}#moveEvents:active{cursor:grabbing}
+#eventsHelp{font-size:11px;line-height:1.5;color:var(--muted);margin:6px 0;flex:none}
+#eventsWindow #eventLog{overflow:auto;min-height:0;flex:1;padding:0 4px 0 20px;overscroll-behavior:contain}
+#eventsWindow .floating-size-handle{position:absolute;touch-action:none;z-index:3}
+#eventsWindow [data-resize-edge=n]{top:0;left:12px;right:12px;height:6px;cursor:n-resize}#eventsWindow [data-resize-edge=s]{bottom:0;left:12px;right:12px;height:6px;cursor:s-resize}
+#eventsWindow [data-resize-edge=w]{left:0;top:12px;bottom:12px;width:6px;cursor:w-resize}#eventsWindow [data-resize-edge=e]{right:0;top:12px;bottom:12px;width:6px;cursor:e-resize}
+#eventsWindow [data-resize-edge=nw],#eventsWindow [data-resize-edge=ne],#eventsWindow [data-resize-edge=sw],#eventsWindow [data-resize-edge=se]{width:12px;height:12px}
+#eventsWindow [data-resize-edge=nw]{top:0;left:0;cursor:nw-resize}#eventsWindow [data-resize-edge=ne]{top:0;right:0;cursor:ne-resize}#eventsWindow [data-resize-edge=sw]{bottom:0;left:0;cursor:sw-resize}#eventsWindow [data-resize-edge=se]{bottom:0;right:0;cursor:se-resize;border-right:2px solid #b4a17f;border-bottom:2px solid #b4a17f}
+#eventsWindow .floating-size-handle:focus-visible{outline:2px solid #e1c799;outline-offset:-2px}
+/* Configuration controls use viewport coordinates, never an orbiting projection. */
+.court.woodland:not([data-compact=true]) .mobile-seat-toggle{display:block;position:absolute;right:12px;top:12px;z-index:3;min-height:36px}
+.court.woodland:not([data-compact=true]) .seat{width:100px!important}
+.court.woodland:not([data-compact=true])[data-seat-controls=open] .seat>span:last-child{opacity:1;visibility:visible}
+.court.woodland:not([data-compact=true])[data-seat-controls=open] .seat{pointer-events:auto}

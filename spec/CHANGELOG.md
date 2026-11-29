@@ -1,3 +1,10 @@
+## 2026-11-29 — Arena viewport isolation and hearing controls
+
+- Defer News/Wiki fitting until visible; preserve same-stock cameras and recalibrate legacy stored camera values once. Validate the viewport version at the workspace persistence boundary.
+- Require released actors to land in the task's connected navigation component; widen furniture separation from one shared layout and bring the default framing closer. Keep configuration buttons stable across orbit angles.
+- Edit reserve agents directly; show complete provider model selects independent of Wiki restrictions. Add real stage progress and per-round public statements; move court events into a nonmodal movable, resizable window.
+- Tests, deployment and remaining boundaries: [current state](CURRENT_STATE.md), [contract](references/arena-viewport-controls.md), [CodeGraph pointers](codegraph/QUERIES.md).
+
 ## 2026-11-29 — Arena reentry, lifted dragging and visual recovery
 
 - Keep native fallback seats hidden until the first complete WebGL frame; restore them on real loading failure. Repeated News/Arena mode changes reuse the existing scene.

@@ -51,7 +51,7 @@ window.ArenaSpatial=(()=>{
    if(canvas.hasPointerCapture(e.pointerId))canvas.releasePointerCapture(e.pointerId);
    if(p.kind==='actor'){
     const a=actors.get(p.id),zone=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-drop-zone]')?.dataset.dropZone;
-    if(p.moved){if(zone){finish(a,p.original);emit('arena-transfer',{seat:p.id,zone});}else {const occupied=[...actors.values()].filter(other=>other.id!==a.id&&other.model).map(other=>other.position);finish(a,M.safePlacement(a.position,occupied)||p.original);emit('arena-position',{seat:p.id,position:{...a.position}});}}else emit('arena-select-seat',{seat:p.id});
+    if(p.moved){if(zone){finish(a,p.original);emit('arena-transfer',{seat:p.id,zone});}else {const occupied=[...actors.values()].filter(other=>other.id!==a.id&&other.model).map(other=>other.position);finish(a,M.safePlacement(a.position,occupied,a.returning||!a.task?a.home:a.destination)||p.original);emit('arena-position',{seat:p.id,position:{...a.position}});}}else emit('arena-select-seat',{seat:p.id});
    }else if(!p.moved){if(p.kind==='board')emit('arena-edit-board');else {const b=document.getElementById(p.id+'Book');b.focus({preventScroll:true});b.click();}}
    wake();
   }

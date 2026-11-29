@@ -7,17 +7,31 @@
  room.reviewers.forEach((p,i)=>homes['judge-'+(i+1)]={...p});
  const destinations=Object.fromEntries(Object.entries(room.books).map(([k,p])=>[k,{x:p.x,z:p.z+2.2}]));
  const obstacles=[...[-1,1].flatMap(side=>roles.flatMap((_,i)=>[
-  {x:side*room.deskX,z:i*3,width:2.5,depth:1.18},{x:side*room.deskX,z:i*3-1.3,width:1.5,depth:1.2}])),
+  {x:side*room.deskX,z:room.deskRows[i],width:2.5,depth:1.18},{x:side*room.deskX,z:room.deskRows[i]-1.3,width:1.5,depth:1.2}])),
   ...room.reviewers.flatMap(p=>[{x:p.x,z:p.z+(room.reviewDeskOffset??-1.5),width:2.5,depth:1.18},{x:p.x,z:p.z+(room.reviewChairOffset??-2.8),width:1.5,depth:1.2}]),
   {x:room.board.x,z:room.board.z,width:room.board.width+.8,depth:1.3},
   ...Object.values(room.books).map(p=>({x:p.x,z:p.z,width:room.bookSize.width+.2,depth:room.bookSize.depth+.2})),
   ...[[-9,-6.7],[-11,10.5],[10.8,11.5],[-6,-10.5],[5,-10.5]].map(([x,z])=>({x,z,width:1.8,depth:1.1}))];
  const walkable=p=>p.x>=-14&&p.x<=14&&p.z>=-10&&p.z<=12&&!obstacles.some(o=>Math.abs(p.x-o.x)<o.width/2+1.15&&Math.abs(p.z-o.z)<o.depth/2+1.15);
  const snap=p=>({x:Math.round(p.x*2)/2,z:Math.round(p.z*2)/2});
- function safePlacement(desired,occupied=[]){
+ function safePlacement(desired,occupied=[],destination=null){
   // A precise landing must also be clear after navigation snaps to its half-unit grid.
   const clear=p=>walkable(p)&&occupied.every(q=>Math.hypot(p.x-q.x,p.z-q.z)>=2.5);
   const valid=p=>clear(p)&&clear(snap(p));
+  if(destination){
+   // Flood the reachable half-unit grid once. An empty patch outside this component
+   // is not a landing: it can strand a figure behind furniture or the raised platform.
+   const goal=snap(destination),queue=[goal],seen=new Set([key(goal)]);
+   const free=p=>walkable(p)&&occupied.every(q=>Math.hypot(p.x-q.x,p.z-q.z)>=2.4);
+   if(!free(goal))return null;
+   for(let i=0;i<queue.length;i++)for(const [dx,dz] of [[.5,0],[-.5,0],[0,.5],[0,-.5]]){
+    const p=queue[i],n={x:p.x+dx,z:p.z+dz},k=key(n);
+    if(!seen.has(k)&&free(n)&&Math.abs(heightAt(n)-heightAt(p))<=.31){seen.add(k);queue.push(n);}
+   }
+   if(valid(desired)&&seen.has(key(snap(desired))))return {...desired};
+   let best=null,distance=Infinity;for(const p of queue)if(valid(p)){const d=(p.x-desired.x)**2+(p.z-desired.z)**2;if(d<distance){best=p;distance=d;}}
+   return best?{...best}:null;
+  }
   if(valid(desired))return {...desired};
   for(let r=.5;r<=6;r+=.5)for(let i=0;i<16;i++){const a=i*Math.PI/8,p={x:desired.x+Math.cos(a)*r,z:desired.z+Math.sin(a)*r};if(valid(p))return p;}return null;
  }

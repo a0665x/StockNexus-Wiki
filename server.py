@@ -212,6 +212,8 @@ class Handler(BaseHTTPRequestHandler):
         files['/arena-performance.js'] = ('dist/arena-performance.js','text/javascript; charset=utf-8')
         files['/arena-graph-layout.js'] = ('dist/arena-graph-layout.js','text/javascript; charset=utf-8')
         files['/arena-layout-worker.js'] = ('dist/arena-layout-worker.js','text/javascript; charset=utf-8')
+        files['/arena-progress.js'] = ('dist/arena-progress.js','text/javascript; charset=utf-8')
+        files['/arena-panels.js'] = ('dist/arena-panels.js','text/javascript; charset=utf-8')
         files['/arena-updates.js'] = ('dist/arena-updates.js','text/javascript; charset=utf-8')
         files['/arena-models.js'] = ('dist/arena-models.js', 'text/javascript; charset=utf-8')
         files['/arena-models/atelier-galaxy.png'] = ('dist/arena-models/atelier-galaxy.png','image/png')

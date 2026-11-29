@@ -6,6 +6,7 @@ const colors=Object.fromEntries(Object.entries(defaultColors).map(([p,value])=>[
 const sourceNames = { google: 'Google', yahoo: 'Yahoo', massive: 'Massive' };
 const relationNames = { shared_entity: '共同實體', shared_topic: '共同主題', similar_title: '相似標題' };
 let articles = [], relations = [], hovered = null, selected = null, controller = null, exportMeta = {}, currentSearch = 0, snapshotLoadTicket = 0;
+let newsFitPending=false;
 let graph = null, fitTimer = null, sourceArticles = new Map(), lastNetworkRender=null;
 let viewRelationJob=null,viewRelationState={phase:"idle",pairs_checked:0},viewRevision=0,viewRequestedSettings=null,restoredRelationSeed=null,restoredRelationViews=[],restoringRelations=false;
 const completedRelationViews=new Map();
@@ -85,6 +86,9 @@ function reportGraphFailure(kind,message){
 $('graph').addEventListener('webglcontextcreationerror',event=>{webglCreationReason=event.statusMessage||'';},true);
 $('graph').addEventListener('webglcontextlost',event=>{event.preventDefault();reportGraphFailure('context-lost',event.statusMessage||'WebGL context lost');},true);
 $('graph').addEventListener('webglcontextrestored',()=>{if(graphFailure?.kind==='context-lost'){graphFailure=null;updateGraphMessage();}},true);
+function newsVisible(){return viewMode==='network'&&!document.body.classList.contains('arena-open')&&$('wikiPanel').hidden;}
+function fitNews(settled=false){if(!newsFitPending||!graph||!newsVisible()||!graph.graphData().nodes.length)return;graph.zoomToFit(0,65);if(settled)newsFitPending=false;}
+function resumeNews(){if(!graph||!newsVisible())return;graph.resumeAnimation();if(newsFitPending){graph.d3ReheatSimulation();clearTimeout(fitTimer);fitTimer=setTimeout(()=>fitNews(),1000);}}
 function initializeGraph(){
 try {
   graph = ForceGraph3D()($('graph')).backgroundColor('#141617').nodeId('id')
@@ -92,6 +96,8 @@ try {
     .linkColor(linkColor).linkWidth(.6).linkOpacity(1)
     .onNodeHover(n => {if(interaction&&interaction.supported!==false)return;setHovered(n);})
     .onNodeClick(n => showArticle(n)).onBackgroundClick(()=>{if(!interaction)clearGraphSelection();}).onNodeDragEnd(n => { n.fx = undefined; n.fy = undefined; n.fz = undefined; rememberNetwork(); graph.d3ReheatSimulation(); });
+  graph.onEngineStop(()=>fitNews(true));
+  graph.controls()?.addEventListener?.('start',()=>{newsFitPending=false;clearTimeout(fitTimer);});
   graph.d3Force('charge').strength(-45); graph.d3Force('link').distance(l => AtlasView.linkStyle(l,internalLengths.get(edgeKey(l))).distance).strength(l=>AtlasView.linkStyle(l).strength); graph.cooldownTime(reducedMotion ? 800 : 8000);
   graph.d3Force('source-cluster', alpha => {
     if (!isSeparate()) return;
@@ -248,7 +254,7 @@ function renderNetwork(){
     restoredPositions.clear();
     graph.graphData({ nodes, links: slice.relations.map(r => ({ ...r, from: r.source, to: r.target })) });
     lastNetworkRender={graph,slice};
-    if (articles.length && !old.size) { clearTimeout(fitTimer); fitTimer = setTimeout(() => graph?.zoomToFit(0, 65), 1000); }
+    if (articles.length && !old.size) {newsFitPending=true;clearTimeout(fitTimer);if(newsVisible())fitTimer=setTimeout(()=>fitNews(),1000); }
    } catch(error) {reportGraphFailure('context-lost',error.message||String(error));}
   }
   updateActivity();
@@ -876,6 +882,7 @@ async function selectResearchStock(ident){
   const ticket=++externalStockTicket;
   await globalThis.AtlasNewsReady;
   if(ticket!==externalStockTicket)return;
+  if(exportMeta.instrument===ident&&focusView.articles.length)return {instrument:ident,articles:focusView.articles.length};
   controller?.abort();currentSearch++;snapshotLoadTicket++;viewRelationJob?.cancel();
   const searchAt=currentSearch,symbol=ident.split(':')[1],end=new Date(),start=new Date(end.getTime()-364*86400000);
   const body={instrument:ident,ticker:symbol,query:symbol,start:start.toISOString().slice(0,10),end:end.toISOString().slice(0,10),rss_region:$('rssRegion').value,sources:[...providers],defer_relations:true};
@@ -906,7 +913,7 @@ globalThis.AtlasWikiContext={
     const rows=visibleSources.flatMap(p=>(groups[p]?.articles||[]).filter(a=>mode!=='focus'||focus.has(a.id)||focus.has(p+'::'+a.id)));
     return {graph_universe:{ticker:(exportMeta.ticker||'').toUpperCase(),separate:isSeparate(),articles:viewSources().flatMap(p=>(groups[p]?.articles||[]).map(a=>({id:a.id,provider:p})))},graph_selection:highlightMode!=='category'?{ticker:(exportMeta.ticker||'').toUpperCase(),trees:(activeTrace.trees||[]).map(tree=>({root_id:tree.root,title:focusView.articles.find(a=>a.id===tree.root)?.title||tree.root,articles:[...tree.nodes.keys()].map(id=>focusView.articles.find(a=>a.id===id)).filter(Boolean).map(a=>({id:a.id.split('::').at(-1),provider:a.source.provider}))}))}:{ticker:(exportMeta.ticker||'').toUpperCase(),trees:[]},graph_settings:{relation_settings:basePayload.relation_settings||relationUI?.applied()||{},exploration:{...exploration}},price_horizon:priceLens?.state().horizon||3,graph_edges:relations.slice(0,30000).map(e=>({source:AtlasView.endpoint(e.source),target:AtlasView.endpoint(e.target),weight:Math.max(0,Math.min(100,Number(e.weight||e.score||1)))})),articles:rows.map(a=>({id:a.id,title:a.title,summary:a.summary||'',url:a.url,published_at:a.published_at,source:{provider:a.source.provider}})),sources:visibleSources,search:{instrument:exportMeta.instrument||'',query:exportMeta.query||'',ticker:exportMeta.ticker||'',rss_region:exportMeta.rss_region||'TW'}};
   },
-  visible(open){$('newsFloatingTools').hidden=open;document.querySelector('.layout').inert=open;if(open){if(typeof rememberNews==='function'&&!workspaceRestoring)rememberNews();clearTimeout(fitTimer);graph?.pauseAnimation();}else if(viewMode==='network')graph?.resumeAnimation();}
+  visible(open){$('newsFloatingTools').hidden=open;document.querySelector('.layout').inert=open;if(open){if(typeof rememberNews==='function'&&!workspaceRestoring)rememberNews();clearTimeout(fitTimer);graph?.pauseAnimation();}else if(viewMode==='network')resumeNews();}
 };
 
 // News and Wiki own separate persisted runtime records. No automatic source search.
@@ -915,14 +922,14 @@ const tickerSymbol=()=>String($('ticker').value).trim().toUpperCase().split(':')
 let autoQuerySymbol=tickerSymbol();
 function syncTickerQuery(){const symbol=tickerSymbol(),parts=$('query').value.split(/[,，]/).map(x=>x.trim()).filter(Boolean);if(autoQuerySymbol&&parts[0]?.toUpperCase()===autoQuerySymbol)parts.shift();if(symbol&&symbol!==parts[0]?.toUpperCase())parts.unshift(symbol);$('query').value=parts.join(', ');autoQuerySymbol=symbol;persistSearchDraft();}
 $('ticker').addEventListener('change',()=>{$('ticker').value=$('ticker').value.trim().toUpperCase();syncTickerQuery();});
-function rememberNews(){if(workspaceRestoring||controller)return;const value={draft:AtlasUI.read('searchDraft',{})};if(focusView.articles.length&&viewSources().length){value.snapshot=savedPayload();const c=graph?.cameraPosition();if(c)value.camera={x:c.x,y:c.y,z:c.z};}AtlasWorkspace.save('news',value);}
+function rememberNews(){if(workspaceRestoring||controller)return;const value={draft:AtlasUI.read('searchDraft',{}),viewportVersion:2};if(focusView.articles.length&&viewSources().length){value.snapshot=savedPayload();const c=!newsFitPending&&graph?.cameraPosition();value.camera=c?{x:c.x,y:c.y,z:c.z}:null;}AtlasWorkspace.save('news',value);}
 globalThis.addEventListener('pagehide',rememberNews);
 globalThis.scheduleNewsWorkspace=()=>{if(workspaceRestoring)return;clearTimeout(workspaceTimer);workspaceTimer=setTimeout(rememberNews,1000);};
 for(const event of ['input','change','pointerup','click'])document.addEventListener(event,e=>{if(e.target.closest?.('#wikiPanel,#wikiSettings,.chat-compose'))return;scheduleNewsWorkspace();});
 globalThis.AtlasNewsReady=AtlasWorkspace.ready.then(async()=>{try{
  const value=AtlasWorkspace.state.news;
  if(value?.draft){const d=value.draft;for(const id of ['query','ticker','rssRegion'])if(d[id==='rssRegion'?'rss_region':id]!==undefined)$(id).value=d[id==='rssRegion'?'rss_region':id];dateRange.restore(d.dates);for(const p of providers)if(d.sources)$('source-'+p).checked=d.sources.includes(p);persistSearchDraft();}
- if(value?.snapshot){await restoreSnapshot(null,value.snapshot);if(value.camera)graph?.cameraPosition(value.camera);}
+ if(value?.snapshot){await restoreSnapshot(null,value.snapshot);if(value.camera&&value.viewportVersion===2){newsFitPending=false;graph?.cameraPosition(value.camera);}}
  else if(!focusView.articles.length){
   const symbol=tickerSymbol()||AtlasWorkspace.state.wiki?.instrument?.split(':')[1];
   if(symbol){const body={ticker:symbol,query:$('query').value||symbol,start:$('start').value,end:$('end').value,rss_region:$('rssRegion').value,sources:providers.filter(p=>$('source-'+p).checked),defer_relations:true};const response=await fetch('/api/cache/graph',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});if(!response.ok){const error=await response.json();throw Error(error.error||'無法讀取本機新聞');}if(response.ok){const result=await response.json();exportMeta={...body,instrument:AtlasWorkspace.state.wiki?.instrument?.endsWith(':'+symbol)?AtlasWorkspace.state.wiki.instrument:''};rebuild(result.graph);$('saveStatus').textContent='已從本機 DB 恢復新聞，未重新抓取來源。';}}

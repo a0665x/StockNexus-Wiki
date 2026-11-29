@@ -68,7 +68,7 @@ window.ArenaScene=(()=>{
   for(let i=0;i<420;i++){starPose.position.set((rand()-.5)*130,8+rand()*44,-28-rand()*45);starPose.scale.setScalar(.015+rand()*.045);starPose.updateMatrix();stars.setMatrixAt(i,starPose.matrix);}scene.add(stars);
   const aura=document.createElement('canvas');aura.width=aura.height=128;const ac=aura.getContext('2d'),ag=ac.createRadialGradient(64,64,0,64,64,64);
   ag.addColorStop(0,'rgba(255,196,114,.22)');ag.addColorStop(.22,'rgba(238,167,83,.07)');ag.addColorStop(1,'rgba(232,152,70,0)');ac.fillStyle=ag;ac.fillRect(0,0,128,128);
-  const glowTexture=new T.CanvasTexture(aura),pools=[];for(const side of [-1,1])for(let i=0;i<4;i++)pools.push([side*L.deskX,0,i*3]);
+  const glowTexture=new T.CanvasTexture(aura),pools=[];for(const side of [-1,1])for(let i=0;i<4;i++)pools.push([side*L.deskX,0,L.deskRows[i]]);
   pools.push([0,0,6.5],[-3,.9,-8],[0,.9,-8],[3,.9,-8]);
   const lightPools=new T.InstancedMesh(new T.PlaneGeometry(1,1).rotateX(-Math.PI/2),new T.MeshBasicMaterial({map:glowTexture,transparent:true,depthWrite:false,blending:T.AdditiveBlending,toneMapped:false}),pools.length);
   pools.forEach(([x,y,z],i)=>{starPose.position.set(x,y+.023,z);starPose.scale.set(4.7,1,3.8);starPose.updateMatrix();lightPools.setMatrixAt(i,starPose.matrix);});scene.add(lightPools);
@@ -127,7 +127,9 @@ window.ArenaScene=(()=>{
    }else if(id){
     const judge=id.startsWith('judge'),index=judge?Number(id.at(-1))-1:['scout','challenger','planner','lead'].indexOf(id.split('-')[1]);
     const left=judge?width/2-162+index*112:id.startsWith('pro')?18:width-130,top=judge?52:height*.46+index*46;
-    label.style.left=(left-q.x+22)+'px';label.style.top=(top-q.y)+'px';node.style.width='44px';
+    // Seat controls live in screen space. A camera crossing the actor projection
+    // must never fling its configuration button off-screen or clip its label.
+    q={x:left+50,y:top};label.style.left='0';label.style.top='0';node.style.width='100px';
    }else{q={x:width/2+(node.id==='newsBook'?-60:60),y:height-56};node.style.width='108px';}
    node.style.left='0';node.style.top='0';node.style.transform='translate3d('+q.x+'px,'+q.y+'px,0) translate(-50%,0)';
   }
@@ -272,7 +274,7 @@ window.ArenaScene=(()=>{
   return {seats,reset,move:(id,dx,dz)=>spatial.move(id,dx,dz),
    placements(){reset();},
    dropPoint:(x,y)=>spatial.point({clientX:x,clientY:y}),
-   arrive(id,p){const a=actors.get(id);if(!a?.model||!p)return;const safe=M.safePlacement(p,occupied(id));if(safe){preview(a,safe);finish(a);}},
+   arrive(id,p){const a=actors.get(id);if(!a?.model||!p)return;const safe=M.safePlacement(p,occupied(id),a.home);if(safe){preview(a,safe);finish(a);}},
    agree(ids){if(reduced())return;for(const id of ids){const a=actors.get(id);if(a?.model){a.agree=1.5;const others=ids.filter(k=>k!==id).map(k=>actors.get(k)?.position).filter(Boolean);if(others.length)a.model.face(others[0].x-a.position.x,others[0].z-a.position.z,.25);}}wake();},
    visit(evt){const a=actors.get(evt.seat);if(!a||evt.recipient===evt.seat||reduced()||!host.querySelector('[data-seat="'+evt.seat+'"][data-occupied="true"]'))return;
     if(evt.seq!=null&&(a.task?.seq===evt.seq||a.queue.some(e=>e.seq===evt.seq)))return;

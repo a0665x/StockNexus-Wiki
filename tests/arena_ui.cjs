@@ -60,7 +60,7 @@ test('empty court, audition, drag to seat, cancel move, remove, keyboard setup a
   drop(seat('con-scout'),{avatar:'planner',from:'pro-scout',name:'Aria',runtime:'codex',model:'test-model'});
   $('dismiss').click();assert.match(seat('pro-scout').textContent,/Aria/);assert.match(seat('con-scout').textContent,/空席/);
   drop($('library'),{avatar:'planner',from:'pro-scout'});assert.match(seat('pro-scout').textContent,/空席/);
-  $('saved').querySelector('button').click();seat('con-lead').click();submit();assert.match(seat('con-lead').textContent,/Aria/);
+  $('saved').querySelector('button').click();assert.equal($('soul').open,true);submit();seat('con-lead').click();submit();assert.match(seat('con-lead').textContent,/Aria/);
   for(const s of [...d.querySelectorAll('.seat')].map(n=>n.dataset.seat).filter(s=>!['con-lead','judge-2','judge-3'].includes(s))){seat(s).click();submit();}
   $('editTopic').click();$('topic').value='Does the filing support the claim?';$('boardEditor').dispatchEvent(new w.Event('submit',{cancelable:true}));
   assert.equal($('gavel').disabled,false);$('gavel').click();await tick();

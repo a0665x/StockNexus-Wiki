@@ -45,19 +45,26 @@
     "width": 2.25,
     "depth": 1.45
   },
-  "deskX": 8.2,
+  "deskX": 9.4,
   "camera": {
     "position": [
-      1.5,
-      11.5,
-      26
+      0,
+      12,
+      23
     ],
     "target": [
+      0,
       1.5,
-      1.5,
-      -1
-    ]
+      0
+    ],
+    "frameWidth": 25.5
   },
   "reviewDeskOffset": -1.9,
-  "reviewChairOffset": -3.2
+  "reviewChairOffset": -3.2,
+  "deskRows": [
+    -1.5,
+    2.8,
+    7.1,
+    11.4
+  ]
 }

@@ -20,6 +20,16 @@ class WorkspaceTests(unittest.TestCase):
         with self.assertRaises(ValueError):save(other,'wiki',{'controls':{'key':'secret'}})
         save(other,'wiki',{'controls':{'wikiModel':'fixture|low'}})
         self.assertEqual(read(other)['news'],state['news'])
+    def test_viewport_version_and_pending_camera_survive_partial_saves(self):
+        for section in ('news','wiki'):
+            save(self.store,section,{'camera':{'x':0,'y':0,'z':22}})
+            save(self.store,section,{'viewportVersion':2,'camera':None})
+            state=read(Store(self.store.path))[section]
+            self.assertEqual(state['viewportVersion'],2)
+            self.assertIsNone(state['camera'])
+            for invalid in (True,'2',-1,999):
+                with self.assertRaises(ValueError):save(self.store,section,{'viewportVersion':invalid})
+
     def test_wiki_pane_dimensions_persist_and_validate(self):
         layout={'left':350,'right':410,'bottom':320,'changes':220,'live':100}
         state={'instrument':'NASDAQ:TSLA','layout':layout,'controls':{'wikiWorkers':'3'},'research_run':'run-example'}

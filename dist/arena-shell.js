@@ -53,7 +53,7 @@
       if(fromWiki && location.hash!=='#wiki'){sourceUrl='/#wiki';history.replaceState(history.state,'',sourceUrl);}
       history.pushState({arena:true},'', '/arena'+(ident?'?'+new URLSearchParams({instrument:ident}):''));
     }
-    active=true;shell.hidden=false;document.body.classList.add('arena-open');
+    active=true;shell.hidden=false;document.body.classList.add('arena-open');window.AtlasWiki?.suspend?.();
     shell.prepend(modes);
     if(!fromWiki)window.AtlasWikiContext?.visible(true);
     trigger.classList.add('active');trigger.setAttribute('aria-pressed','true');
@@ -68,7 +68,7 @@
     for(const b of modes.querySelectorAll('[data-arena-active]')){
       const on=b.dataset.arenaActive==='1';b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on));delete b.dataset.arenaActive;
     }
-    if(!fromWiki)window.AtlasWikiContext?.visible(false);
+    if(!fromWiki)window.AtlasWikiContext?.visible(false);else window.AtlasWiki?.resume?.();
     if(dest)history.pushState({},'',dest);
   }
   trigger.onclick=()=>activate();
