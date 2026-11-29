@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { randomUUID } from 'node:crypto';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { setTimeout as delay } from 'node:timers/promises';
@@ -258,4 +258,34 @@ test('observer answers while team members are waiting, without taking a seat or 
   const answer=await arena.observe({id:r.id,question:'現在在做什麼？'});
   assert.equal(answer.seq,seq);assert.equal(r.turns.length,previous);assert.equal(r.phase,'prepare');
   unblock();await finish(r);assert.equal(r.status,'completed');
+});
+
+test('Given one actor on each side, all duties run, then reviewers join in a separate idempotent stage',async()=>{
+ const req=hearing(0);req.protocol=3;req.seats=Object.fromEntries(Object.entries(req.seats).filter(([id])=>['pro-challenger','con-lead'].includes(id)));
+ const calls=[];const arena=createArena({chooseFirst:()=>'pro',adapters:{catalog,turn(p,prompt){calls.push({profile:p.name,...JSON.parse(prompt.split('\n').at(-1))});return response(p,prompt);}}});
+ const run=await finish(await arena.start(req));assert.equal(run.status,'awaiting_review');assert.equal(run.phase,'awaiting_review');assert.equal(run.decision,undefined);
+ assert.equal(run.turns.length,12);assert.deepEqual(new Set(run.turns.map(t=>t.seat)),new Set(['pro-challenger','con-lead']));
+ for(const side of ['pro','con'])assert.deepEqual(run.turns.filter(t=>t.task==='speech'&&t.seat.startsWith(side)).map(t=>t.duty),duties);
+ assert.ok(run.events.filter(e=>e.recipient).every(e=>run.seats[e.recipient]));assert.equal(calls.filter(c=>c.task==='ballot').length,0);
+ const review={id:run.id,requestId:randomUUID(),seats:{'judge-2':{avatar:'judge',name:'Late reviewer',runtime:'codex',model:'test-model',weight:1}}};
+ assert.equal(await arena.review(review),run);assert.equal(await arena.review(review),run);await finish(run);assert.equal(run.status,'completed');
+ assert.equal(calls.filter(c=>c.task==='ballot').length,1);assert.equal(run.turns.at(-1).seat,'judge-2');assert.equal(await arena.review(review),run);
+ await assert.rejects(arena.review({...review,requestId:randomUUID()}),/已封存/);arena.close();
+});
+test('Given a pending review after restart, invalid admission or cancellation cannot launch an extra model call',async()=>{
+ const dir=await mkdtemp(join(tmpdir(),'arena-review-')),req=hearing(0);req.protocol=3;
+ const first=createArena({directory:dir,adapters:{catalog,turn:response}});const run=await finish(await first.start(req));first.close();
+ let releaseCatalog,calls=0;const second=createArena({directory:dir,adapters:{catalog:()=>new Promise(r=>releaseCatalog=r),turn:()=>{calls++;throw Error('must not launch');}}});
+ assert.equal(second.get(run.id).status,'awaiting_review');const request={id:run.id,requestId:randomUUID(),seats:{'judge-1':{avatar:'judge',name:'Judge',runtime:'codex',model:'test-model'}}};
+ await assert.rejects(second.review({...request,seats:{'pro-scout':req.seats['pro-scout']}}),/只能配置評審/);
+ const pending=second.review(request);second.cancel(run.id);releaseCatalog(await catalog());await assert.rejects(pending,/狀態已改變/);assert.equal(calls,0);assert.equal(second.get(run.id).status,'cancelled');await rm(dir,{recursive:true,force:true});
+});
+
+test('Given a failed review save, retrying the same request persists before making exactly one model call',async()=>{
+ const directory=await mkdtemp(join(tmpdir(),'arena-save-')),req=hearing(0);req.protocol=3;let ballots=0;
+ const arena=createArena({directory,adapters:{catalog,turn(p,prompt){if(JSON.parse(prompt.split('\n').at(-1)).task==='ballot')ballots++;return response(p,prompt);}}});
+ const run=await finish(await arena.start(req)),before=JSON.stringify(run.seats),temporary=join(directory,run.id+'.json.tmp');
+ const request={id:run.id,requestId:randomUUID(),seats:{'judge-1':{avatar:'judge',name:'Reviewer',runtime:'codex',model:'test-model'}}};
+ await mkdir(temporary);await assert.rejects(arena.review(request));assert.equal(run.status,'awaiting_review');assert.equal(run.reviewRequest,undefined);assert.equal(JSON.stringify(run.seats),before);assert.equal(ballots,0);
+ await rm(temporary,{recursive:true});await finish(await arena.review(request));await arena.review(request);assert.equal(ballots,1);assert.equal(run.status,'completed');await rm(directory,{recursive:true,force:true});
 });

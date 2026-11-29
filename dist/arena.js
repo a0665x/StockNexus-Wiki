@@ -10,7 +10,7 @@
   };
   const sides = { pro: '支持方', con: '反對方', judge: '評審席' };
   const findings = { supported:'有證據支持', contradicted:'有證據反駁', insufficient:'目前材料不足', abstain:'棄權', unresolved:'未取得多數' };
-  const statuses = { running:'進行中', done:'完成', completed:'已結束', partial:'部分完成', interrupted:'服務中斷', cancelled:'已停止', failed:'失敗' };
+  const statuses = { running:'進行中', awaiting_review:'等待評審入席', done:'完成', completed:'已結束', partial:'部分完成', interrupted:'服務中斷', cancelled:'已停止', failed:'失敗' };
   const fallback = [
     ['codex','Codex','在橋接主機執行 codex login。'],
     ['claude','Claude Code','在橋接主機執行 claude auth login。'],
@@ -38,7 +38,7 @@
   };
   let stock=new URLSearchParams(location.search).get('instrument')||'';
   let profiles=read(prefix+'profiles',[]), draft, selected=null, editing=null, adapters=fallback;
-  let bridge=false, busy=false, observed=null, poll=null, selectedRun='', generation=0;
+  let bridge=false, busy=false, observed=null, poll=null, selectedRun='', generation=0, writing=null;
   async function api(path,body) {
     const res=await fetch(path,body===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
     const data=await res.json().catch(()=>({}));
@@ -51,7 +51,7 @@
     $('topic').value=draft.topic;
     paintBoard();
     selected=null;
-    drawPalette(); drawSeats();live.preview(stock);
+    drawPalette(); drawSeats();live.positions?.(draft.positions||{});live.preview(stock);
   }
   function remember() {write(prefix+stock,draft);}
   function markChanged() {delete draft.requestId; remember();}
@@ -59,15 +59,22 @@
     const adapter=adapters.find(a=>a.id===profile.runtime);
     return adapter?.available && (adapter.manualModel || adapter.models.includes(profile.model));
   }
+  let reviewDraft=null;
+  const reviewing=()=>observed?.status==='awaiting_review';
+  const editable=seat=>!observed||(reviewing()&&seat.startsWith('judge-'));
+  const currentSeats=()=>reviewing()?{...Object.fromEntries(Object.entries(observed.seats).filter(([id])=>!id.startsWith('judge-'))),...(reviewDraft?.seats||{})}:observed?.seats||draft.seats;
+  function saveReview(){delete reviewDraft.requestId;write(prefix+'review.'+observed.id,reviewDraft);}
   function readiness() {
-    const seats=Object.entries(observed?.seats||draft.seats), team=seats.filter(([key])=>!key.startsWith('judge')).length;
+    const seats=Object.entries(currentSeats()), team=seats.filter(([key])=>!key.startsWith('judge')).length;
     const jury=seats.length-team;
     $('count').textContent='辯方 '+team+'/8　評審 '+jury+'/3';
+    $('gavel').lastElementChild.textContent=reviewing()?'開始評審':'敲槌開庭';
+    if(reviewing()){const judges=Object.values(reviewDraft?.seats||{});$('gavel').disabled=busy||!bridge||!judges.length||judges.some(p=>!able(p));$('ready').textContent='攻防已完成；加入一至三位評審後按「開始評審」。會使用所選模型額度。';return;}
     const message=observed?'正在檢視庭次，可返回排席配置下一庭':busy?'正在送出開庭請求':
-      !draft.topic.trim()?'請先填寫辯論主題':team<8||!jury?'雙方各需四席，並至少配置一位評審':
+      !draft.topic.trim()?'請先填寫辯論主題':!seats.some(([id])=>id.startsWith('pro-'))||!seats.some(([id])=>id.startsWith('con-'))?'雙方至少各一位；在席角色會兼任空缺職責':
       !bridge?'請啟動主機橋接並檢查連線':seats.some(([,p])=>!able(p))?'部分席位的執行環境或模型無法使用':'';
     $('gavel').disabled=Boolean(message);
-    $('ready').textContent=message||'本庭含準備、攻防與評審，最多 '+(30+2*jury)+' 次席位呼叫。封存材料將送至所選模型。';
+    $('ready').textContent=message||'準備與攻防最多 30 次模型呼叫；評審另計，每位最多 2 次。封存材料會送至所選模型。';
   }
   function drag(node,payload) {
     node.draggable=true;
@@ -83,10 +90,10 @@
     node.addEventListener('dragover',e=>{if(e.dataTransfer.types.includes('application/x-arena-profile')){e.preventDefault();node.classList.add('drop-on');}});
     node.addEventListener('dragleave',()=>node.classList.remove('drop-on'));
     node.addEventListener('drop',e=>{
-      e.preventDefault();node.classList.remove('drop-on');document.body.classList.remove('dragging-agent');document.querySelectorAll('.drag-origin').forEach(n=>n.classList.remove('drag-origin'));
+      e.preventDefault();e.stopPropagation?.();node.classList.remove('drop-on');document.body.classList.remove('dragging-agent');document.querySelectorAll('.drag-origin').forEach(n=>n.classList.remove('drag-origin'));
       let payload;
       try {payload=JSON.parse(e.dataTransfer.getData('application/x-arena-profile'));}catch {return;}
-      if(payload && Object.hasOwn(roles,payload.avatar))accept(payload);
+      if(payload && Object.hasOwn(roles,payload.avatar))accept(payload,e);
     });
   }
   function card(profile,caption,detail) {
@@ -94,7 +101,7 @@
     button.className='avatar-card';button.type='button';button.dataset.avatar=profile.avatar;
     button.setAttribute('aria-pressed',String(selected?.avatar===profile.avatar && selected?.name===profile.name));
     label.append(profile.name?rawEl('strong',caption):el('strong',caption),el('small',detail));button.append(portrait(profile.avatar,profile.appearance),label);
-    button.onclick=()=>{selected=profile;drawPalette();$('notice').textContent='已選 '+caption+'，請點選空席。';};
+    button.onclick=()=>{selected=profile;drawPalette();$('notice').textContent='已選 '+caption+'，請點選支持方、反對方或評審入席。';};
     drag(button,profile);return button;
   }
   function drawPalette() {
@@ -105,7 +112,7 @@
   function drawSeats() {
     for(const key of ['pro','con','jury']) $(key).replaceChildren();
     for(const seat of slots) {
-      const p=(observed?.seats||draft.seats)[seat], button=el('button'),label=el('span'),role=roleOf(seat);
+      const p=currentSeats()[seat], button=el('button'),label=el('span'),role=roleOf(seat);
       button.type='button';button.className='seat';button.dataset.seat=seat;
       button.dataset.avatar=p?.avatar||role;button.dataset.occupied=String(!!p);
       button.dataset.appearance=window.ArenaModels.appearance(p?.avatar||role,p?.appearance,seat);
@@ -114,19 +121,20 @@
         el('small',p?roles[role][0]+' · '+p.model:'空席'));
       const icon=p?portrait(p.avatar,button.dataset.appearance):el('span','＋');icon.classList.add(p?'occupant':'vacant');const action=el('small');action.className='action-state';label.append(action);button.append(icon,label);
       button.onclick=()=>openSeat(seat,p||selected||{avatar:role});
-      button.disabled=!!observed;
-      if(p&&!observed)drag(button,{...p,from:seat});
+      button.dataset.sealed=String(!editable(seat));
+      if(p&&editable(seat))drag(button,{...p,from:seat});
       drop(button,payload=>{
-        if(observed||payload.from===seat)return;
-        if(draft.seats[seat]){ $('notice').textContent='請先將原席位的代理人移出，再放入另一位。';return; }
+        if(!editable(seat)){sealedNotice();return;}if(payload.from===seat)return;
+        if(currentSeats()[seat]){ $('notice').textContent='請先將原席位的代理人移出，再放入另一位。';return; }
         openSeat(seat,payload);
       });
       $(role==='judge'?'jury':seat.split('-')[0]).append(button);
     }
+    for(const side of ['pro','con','judge'])$(side+'Capacity').textContent=Object.keys(currentSeats()).filter(id=>id.startsWith(side+'-')).length+' / '+(side==='judge'?3:4);
     live.seats();readiness();
   }
   function removeSeat(seat) {
-    delete draft.seats[seat];markChanged();drawSeats();$('notice').textContent=seatName(seat)+' 已空出。';
+    if(busy)return;if(!editable(seat)){sealedNotice();return;}const target=reviewing()?reviewDraft.seats:draft.seats,p=target[seat];if(!p)return;profiles=[p,...profiles.filter(other=>other.name!==p.name)].slice(0,32);write(prefix+'profiles',profiles);delete target[seat];reviewing()?saveReview():markChanged();drawPalette();drawSeats();$('notice').textContent=p.name+' 已回到預備區，模型設定已保留。';
   }
   function adapterMenu() {
     const adapter=adapters.find(a=>a.id===$('runtime').value)||fallback[0];
@@ -137,7 +145,8 @@
     $('authLink').href=auth[adapter.id]?.url||'#';
   }
   function openSeat(seat,p) {
-    editing={seat,from:p.from,avatar:p.avatar};
+    if(busy){$('notice').textContent='請等待本次請求完成。';return;}
+    editing={seat,from:p.from,avatar:p.avatar,entry:p.entry};
     $('sideName').textContent=sides[seat.split('-')[0]];
     $('soulTitle').textContent='配置'+roles[roleOf(seat)][0];
     $('appearance').replaceChildren(...Object.entries(window.ArenaModels.forms).map(([id,label])=>option(id,label)));
@@ -147,7 +156,10 @@
     $('runtime').replaceChildren(...adapters.map(a=>option(a.id,a.name)));
     $('runtime').value=p.runtime||'codex';adapterMenu();$('model').value=p.model||adapters.find(a=>a.id===$('runtime').value)?.models[0]||'';
     $('persona').value=p.persona||'';$('weight').value=String(p.weight||1);$('weightRow').hidden=roleOf(seat)!=='judge';
-    $('remove').hidden=!draft.seats[seat];$('soul').showModal();
+    for(const input of $('binding').querySelectorAll('input,select,textarea'))input.disabled=!editable(seat);
+    $('binding').querySelector('[type=submit]').disabled=!editable(seat);
+    $('sealedProfile').hidden=editable(seat);$('copyProfile').hidden=!observed?.seats?.[seat];
+    $('remove').hidden=!editable(seat)||!currentSeats()[seat];$('soul').showModal();
   }
   async function checkAdapters() {
     try{adapters=(await api('/api/arena/catalog')).adapters;bridge=true;}
@@ -174,10 +186,22 @@
   }
   function paintBoard(edit=false){
     const value=$('topic').value;$('topicInk').textContent=value||'寫下雙方可以辯論的研究命題…';
-    document.querySelector('.board').classList.toggle('is-writing',edit);$('topic').hidden=!edit;$('topicInk').hidden=edit;$('finishTopic').hidden=!edit;
-    $('topicInk').disabled=!!observed;
+    $('editTopic').textContent=observed?'閱讀封存命題':'編輯命題';
+  }
+  function openBoard(){
+    if(writing)return;writing={value:$('topic').value,stock};$('boardEditor').hidden=false;
+    $('topic').readOnly=!!observed;$('finishTopic').hidden=!!observed;
+    document.querySelector('.court').dispatchEvent(new CustomEvent('arena-board-editor',{detail:true}));$('topic').focus({preventScroll:true});
+  }
+  function closeBoard(commit,focus=true){
+    if(!writing)return;
+    if(commit&&!observed&&writing.stock===stock){draft.topic=$('topic').value;markChanged();readiness();}
+    else $('topic').value=writing.value;
+    writing=null;$('boardEditor').hidden=true;paintBoard();
+    document.querySelector('.court').dispatchEvent(new CustomEvent('arena-board-editor',{detail:false}));if(focus)$('editTopic').focus({preventScroll:true});
   }
   function selectStock(ident){
+    closeBoard(false,false);
     stock=ident;write(prefix+'stock',stock);$('instrument').value=stock;
     if(parent!==window){$('syncStatus').textContent='正在讀取本機股票資料…';parent.postMessage({arenaStock:stock},location.origin);}
     restore();
@@ -205,18 +229,19 @@
     }
   }
   function showRun(r) {
+    if(observed?.id!==r.id)closeBoard(false,false);
     const box=$('record');
     const expanded=new Set(observed?.id===r.id ? [...box.querySelectorAll('details[open]')].map(d=>d.dataset.key) : []);
     const section=key=>{const details=el('details');details.dataset.key=key;details.open=expanded.has(key);return details;};
-    const switched=observed?.id!==r.id;
-    observed=r;
+    const switched=observed?.id!==r.id,statusChanged=observed?.status!==r.status;
+    observed=r;if(reviewing()&&(switched||!reviewDraft))reviewDraft=read(prefix+'review.'+r.id,{seats:Object.fromEntries(Object.entries(r.seats).filter(([id])=>id.startsWith('judge-')))});else if(!reviewing())reviewDraft=null;
     if(switched&&r.instrument){stock=r.instrument;write(prefix+'stock',stock);if(parent!==window)parent.postMessage({arenaStock:stock,arenaRun:r.id},location.origin);}
-    $('draftMode').hidden=false;$('topic').readOnly=true;$('topic').value=r.topic;paintBoard();$('instrument').disabled=true;
+    $('draftMode').hidden=false;$('reuseRun').hidden=false;$('topic').readOnly=true;$('topic').value=r.topic;paintBoard();$('instrument').disabled=true;
     if(r.instrument && ![...$('instrument').options].some(o=>o.value===r.instrument))$('instrument').append(option(r.instrument,r.instrument));
     $('instrument').value=r.instrument||'';
-    if(switched)drawSeats();live.render(r);
+    if(switched||statusChanged)drawSeats();live.render(r);
     box.replaceChildren(rawEl('h3',r.topic),el('p',(r.instrument||'無指定標的')+' · '+statuses[r.status]+(r.status==='running'?' · '+live.phaseName(r.phase):'')+' · '+r.turns.filter(t=>t.status==='done').length+' 回合完成'));
-    if(r.status==='running'){
+    if(['running','awaiting_review'].includes(r.status)){
       const stop=el('button','停止本庭');stop.onclick=async()=>{try{await api('/api/arena/cancel',{id:r.id});await view(r.id);}catch(e){$('notice').textContent=e.message;}};box.append(stop);
     }
     const packet=section('packet');packet.append(el('summary','本庭封存材料 · '+r.packet.sources.length+' 份原文 · L1 v'+(r.packet.wiki_version??'—')));
@@ -266,9 +291,10 @@
     readiness();
   }
   async function view(id) {
+    if(id!==selectedRun||!id)closeBoard(false,false);
     const epoch=++generation;clearTimeout(poll);selectedRun=id;write(prefix+'lastRun',id);
-    if(!id){observed=null;$('record').textContent='尚未選取庭次。';$('draftMode').hidden=true;
-      $('instrument').disabled=false;$('instrument').value=stock;$('topic').readOnly=false;restore();live.render(null);if(parent!==window)parent.postMessage({arenaStock:stock},location.origin);history().catch(()=>{});return;}
+    if(!id){observed=null;reviewDraft=null;$('record').textContent='尚未選取庭次。';$('draftMode').hidden=true;$('reuseRun').hidden=true;
+      $('instrument').disabled=false;$('instrument').value=stock;$('topic').readOnly=false;live.render(null);restore();if(parent!==window)parent.postMessage({arenaStock:stock},location.origin);history().catch(()=>{});return;}
     try{
       const run=await api('/api/arena/run?id='+encodeURIComponent(id));if(epoch!==generation)return;
       showRun(run);if(run.status==='running')poll=setTimeout(()=>view(id),950);else await history();
@@ -276,24 +302,30 @@
   }
   $('binding').onsubmit=e=>{
     e.preventDefault();
-    const {seat,avatar,from}=editing;
+    const {seat,avatar,from,entry}=editing;if(busy||!editable(seat))return;
     const p={avatar,appearance:$('appearance').value,runtime:$('runtime').value,model:$('model').value.trim(),name:$('agentName').value.trim(),persona:$('persona').value.trim(),weight:roleOf(seat)==='judge'?Number($('weight').value):1};
     if(!p.name||!(/^[a-zA-Z0-9][a-zA-Z0-9_./:-]{0,127}$/).test(p.model)){ $('connection').textContent='請填寫代理人名稱及有效的模型 ID。';return;}
-    if(from&&from!==seat)delete draft.seats[from];draft.seats[seat]=p;
+    const target=reviewing()?reviewDraft.seats:draft.seats;if(from&&from!==seat)delete target[from];target[seat]=p;
     profiles=[p,...profiles.filter(other=>other.name!==p.name)].slice(0,32);write(prefix+'profiles',profiles);
-    selected=null;markChanged();drawPalette();drawSeats();$('soul').close();const seated=document.querySelector('[data-seat="'+seat+'"]');seated.classList.add('just-seated');setTimeout(()=>seated.classList.remove('just-seated'),650);$('notice').textContent=p.name+' 已入席。';
+    selected=null;reviewing()?saveReview():markChanged();drawPalette();drawSeats();$('soul').close();live.arrive?.(seat,entry);const seated=document.querySelector('[data-seat="'+seat+'"]');seated.classList.add('just-seated');setTimeout(()=>seated.classList.remove('just-seated'),650);$('notice').textContent=p.name+' 已入席。';
   };
   $('dismiss').onclick=()=>$('soul').close();
   $('appearance').onchange=()=>$('portrait').replaceChildren(portrait(editing.avatar,$('appearance').value));
   $('remove').onclick=()=>{removeSeat(editing.seat);$('soul').close();};
   $('runtime').onchange=()=>{adapterMenu();$('model').value=adapters.find(a=>a.id===$('runtime').value)?.models[0]||'';};
   $('refresh').onclick=checkAdapters;
-  drop($('library'),p=>{if(slots.includes(p.from))removeSeat(p.from);});
-  $('topic').oninput=()=>{draft.topic=$('topic').value;markChanged();readiness();};
-  $('topicInk').onclick=()=>{paintBoard(true);$('topic').focus();};
-  $('finishTopic').onclick=()=>{paintBoard();$('topicInk').focus();};
-  $('topic').onblur=()=>paintBoard();
-  $('topic').onkeydown=e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();paintBoard();$('topicInk').focus();}};
+
+  $('editTopic').onclick=openBoard;
+  $('boardEditor').onsubmit=e=>{e.preventDefault();closeBoard(true);};
+  $('cancelTopic').onclick=()=>closeBoard(false);
+  $('topic').onkeydown=e=>{if(e.isComposing)return;if(e.key==='Escape'){e.preventDefault();closeBoard(false);}else if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();closeBoard(true);}};
+  const court=document.querySelector('.court');
+  court.addEventListener('arena-edit-board',openBoard);
+  court.addEventListener('arena-select-seat',e=>{const seat=e.detail.seat,p=currentSeats()[seat];if(p){document.querySelector('[data-seat="'+seat+'"]').focus({preventScroll:true});openSeat(seat,p);}});
+  court.addEventListener('arena-position',()=>{$('notice').textContent='角色已放下，正在返回原任務或自己的位置。';});
+  court.addEventListener('arena-move-result',e=>$('notice').textContent=e.detail.ok?'角色已放下，正在返回原任務或自己的位置。':'這裡太靠近家具或其他角色，請換個方向。');
+  for(const b of document.querySelectorAll('[data-move]'))b.onclick=()=>{const d={left:[-.5,0],right:[.5,0],up:[0,-.5],down:[0,.5]}[b.dataset.move];live.move?.(editing.seat,...d);};
+  $('copyProfile').onclick=async()=>{const seat=editing.seat;if(!observed?.seats?.[seat])return;const p={...observed.seats[seat]};$('soul').close();await view('');openSeat(seat,p);};
   $('instrument').onchange=()=>selectStock($('instrument').value);
   $('openConnections').onclick=()=>{$('connections').showModal();drawConnections();};
   $('closeConnections').onclick=()=>$('connections').close();
@@ -306,23 +338,47 @@
   };
   $('syncRetry').onclick=()=>{if(parent!==window)parent.postMessage({arenaStock:stock,arenaRun:selectedRun||undefined,arenaRetry:true},location.origin);};
   window.addEventListener('message',e=>{if(e.source!==parent||e.origin!==location.origin||e.data?.arenaSync?.instrument!==stock)return;const failed=[e.data.arenaSync.news,e.data.arenaSync.wiki].includes('rejected');$('syncStatus').textContent=failed?'背景資料讀取失敗，請重試':'背景資料已同步';$('syncRetry').hidden=!failed;$('syncStatus').dataset.error=e.data.arenaSync.error||'';});
+  function sealedNotice(){$('notice').textContent='這是封存庭次；請先選「沿用本庭配置」，再調整入席與預備區。';$('reuseRun').focus({preventScroll:true});}
+  function admit(zone,payload,entry=null){
+    if(busy){$('notice').textContent='請等待本次請求完成。';return;}
+    if(observed&&!(reviewing()&&(zone==='judge'||zone==='reserve'&&payload?.from?.startsWith('judge-')))){sealedNotice();return;}
+    if(zone==='reserve'){if(payload?.from)removeSeat(payload.from);else $('notice').textContent='將場景角色提到這裡，或在角色設定選「移出席位」。';return;}
+    const p=payload||selected||{avatar:zone==='judge'?'judge':'scout'};
+    const empty=slots.filter(id=>id.startsWith(zone+'-')&&!currentSeats()[id]);
+    const seat=empty.find(id=>roleOf(id)===p.avatar)||empty[0];
+    if(!seat){$('notice').textContent='這一側已滿，請先將角色提回預備區。';return;}
+    if(p.from&&currentSeats()[p.from]){const target=reviewing()?reviewDraft.seats:draft.seats,profile=target[p.from];if(!profile){sealedNotice();return;}delete target[p.from];target[seat]=profile;reviewing()?saveReview():markChanged();drawSeats();live.arrive?.(seat,entry);$('notice').textContent=profile.name+' 已換席，正在前往自己的位置。';}
+    else openSeat(seat,{...p,entry});
+  }
+  for(const target of document.querySelectorAll('[data-drop-zone]')){
+    drop(target,p=>admit(target.dataset.dropZone,p));
+    if(target.tagName==='BUTTON')target.onclick=()=>admit(target.dataset.dropZone,selected);
+  }
+  drop(court,(p,e)=>{const point=live.dropPoint?.(e.clientX,e.clientY);if(!point)return;admit(point.z < -4.5&&Math.abs(point.x)<6?'judge':point.x<0?'pro':'con',p,point);});
+  court.addEventListener('arena-transfer',e=>{const {seat,zone}=e.detail,p=currentSeats()[seat];if(p)admit(zone,{...p,from:seat});});
+  $('reuseRun').onclick=async()=>{if(!observed)return;const clone={topic:observed.topic,seats:JSON.parse(JSON.stringify(observed.seats))};await view('');draft=clone;markChanged();$('topic').value=draft.topic;paintBoard();drawSeats();$('notice').textContent='已複製成本機草稿。可換席、提回預備區或修改模型；原庭次保持封存。';};
   $('draftMode').onclick=()=>{ $('history').value='';view(''); };
   $('history').onchange=()=>view($('history').value);
   $('gavel').onclick=async()=>{
     if($('gavel').disabled)return;
+    const scope={generation,stock,draft,run:observed?.id};
+    const stillHere=()=>generation===scope.generation&&stock===scope.stock&&draft===scope.draft;
     busy=true;readiness();
     try{
+      if(reviewing()){const requestId=reviewDraft.requestId||crypto.randomUUID();reviewDraft.requestId=requestId;write(prefix+'review.'+observed.id,reviewDraft);const r=await api('/api/arena/review',{id:observed.id,requestId,seats:reviewDraft.seats});if(stillHere()&&observed?.id===scope.run)await view(r.id);else history().catch(()=>{});return;}
       const requestId=draft.requestId||crypto.randomUUID();draft.requestId=requestId;remember();
-      const r=await api('/api/arena/start',{id:requestId,instrument:stock,seats:draft.seats,topic:draft.topic});
-      delete draft.requestId;remember();showRun(r);
-      await view(r.id);
+      const r=await api('/api/arena/start',{id:requestId,protocol:3,instrument:stock,seats:draft.seats,topic:draft.topic});
+      const sameRequest=scope.draft.requestId===requestId,stored=read(prefix+scope.stock,null);
+      if(stored?.requestId===requestId){delete stored.requestId;write(prefix+scope.stock,stored);}
+      if(sameRequest)delete scope.draft.requestId;
+      if(stillHere()&&sameRequest&&!observed)await view(r.id);
       history().catch(()=>{});
 
     }catch(e){$('notice').textContent='開庭請求：'+e.message;}
     finally{busy=false;readiness();}
   };
   if(stock)$('instrument').append(option(stock,stock));
-  $('instrument').value=stock;restore();live.render(null);checkAdapters();
+  $('instrument').value=stock;live.render(null);restore();checkAdapters();
   api('/api/context/catalog').then(data=>{
     for(const item of data.instruments||[])if(item.instrument!==stock)$('instrument').append(option(item.instrument,item.instrument));
     if(!stock){const saved=read(prefix+'stock','');const chosen=data.instruments.find(i=>i.instrument===saved)||data.instruments.find(i=>i.instrument==='NASDAQ:NVDA')||data.instruments.find(i=>i.articles)||data.instruments[0];if(chosen)selectStock(chosen.instrument);}

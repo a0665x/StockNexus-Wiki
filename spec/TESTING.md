@@ -1,3 +1,15 @@
+# Glass galaxy implementation acceptance — November 29, 2026
+
+- `NODE_PATH=/tmp/arena-browser-tools/node_modules node --test tests/arena.test.mjs tests/arena_ui.cjs tests/arena_motion.test.cjs`: **33 pass**. Includes partial-seat duty coverage, explicit later review, idempotency, failed-save rollback/retry, cancellation during admission, cross-stock and same-stock late-response preservation, strict cited consensus and navigation.
+- `PYTHONPATH=.:tests python3 -m unittest test_arena_models test_arena_plush test_arena_woodland test_arena_cosmos test_server -q`: **50 pass**. Historical asset checks are labeled as such; current checks include furniture-only geometry, three risers, tall books, 1,344 RGBA action frames and exact HTTP asset bytes.
+- `NODE_PATH=/tmp/arena-browser-tools/node_modules node tests/arena_browser.cjs`: **nine acceptance groups pass**, real Chromium/SwiftShader with isolated data/model fixtures. Physical pickup → reserve, equal-side admission, archive cloning, temporary displacement/cancel, mid-task resumption, more than six same-book late events, cited consensus once, book graphs, Chinese board, pause/offscreen/mobile controls, six-form animation preview, no model submissions or browser errors.
+- `ARENA_ATELIER_ONLY=1 ARENA_GRAPH_ONLY=1` with the same browser command: graph layout is computed once per popup and reused on selection.
+- `NODE_PATH=/tmp/arena-browser-tools/node_modules node design/arena-cosmos-v4/probe-orientation.cjs`: all six tested actions change visible view; camera does not change heading; the front character pixel correctly hides the rear character. Actual WebGL pixels, not metadata-only assertions.
+- `NODE_PATH=/tmp/arena-browser-tools/node_modules node design/arena-cosmos-v4/replan/probe-render.cjs candidate`: **14 frames / 4 seconds**, 65,003 triangles, 43 calls; diagnostic floor 12 passes. Prior rejected C sample: 4 frames; historical release: 15. These are single shared-host software samples, not hardware FPS, power or DB causality. [Raw result](../design/arena-cosmos-v4/glass-performance.json).
+- `ARENA_CAPTURE_ONLY=1 ARENA_SCREENSHOTS=.impeccable/review` captures actual desktop/mobile/board/preview. Second bounded review ship is limited to the fixed visual scope. Production URL, served hashes and archived-record preservation are checked after deployment in CURRENT_STATE.
+
+Old results below are historical checkpoints, not substitutes for this suite.
+
 # Glass galaxy replan / C performance regression — November 29, 2026
 
 New glass/plush proposals are **not implemented** and have no new passing UI BDD claim. [Acceptance scenarios and revised flow](../design/arena-cosmos-v4/replan/BRIEF.md). Existing functional suites do not cover temporary task-resuming drag or partial-seat/reviewer admission yet.

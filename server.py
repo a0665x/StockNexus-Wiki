@@ -210,6 +210,17 @@ class Handler(BaseHTTPRequestHandler):
         files['/arena-characters.js'] = ('dist/arena-characters.js', 'text/javascript; charset=utf-8')
         files['/arena-characters.css'] = ('dist/arena-characters.css', 'text/css; charset=utf-8')
         files['/arena-models.js'] = ('dist/arena-models.js', 'text/javascript; charset=utf-8')
+        files['/arena-models/atelier-galaxy.png'] = ('dist/arena-models/atelier-galaxy.png','image/png')
+        files['/arena-models/atelier-motion.json'] = ('dist/arena-models/atelier-motion.json','application/json')
+        files['/arena-models/cosmos-motion.json'] = ('dist/arena-models/cosmos-motion.json','application/json')
+        files['/arena-spatial.js'] = ('dist/arena-spatial.js', 'text/javascript; charset=utf-8')
+        for asset in ('cosmos-scene.glb','cosmos-cast.glb'):
+            files['/arena-models/'+asset] = ('dist/arena-models/'+asset,'model/gltf-binary')
+        for form in ('round','egg','triangle','pillow','cloud','pear'):
+            files['/arena-models/atelier-'+form+'-motions.png'] = ('dist/arena-models/atelier-'+form+'-motions.png','image/png')
+            files['/arena-models/atelier-'+form+'.png'] = ('dist/arena-models/atelier-'+form+'.png','image/png')
+            files['/arena-models/cosmos-'+form+'.png'] = ('dist/arena-models/cosmos-'+form+'.png','image/png')
+            files['/arena-models/cosmos-'+form+'-motions.png'] = ('dist/arena-models/cosmos-'+form+'-motions.png','image/png')
         for asset, mime in (('planetarium.glb','model/gltf-binary'),('woodland.glb','model/gltf-binary'),
                             ('scholar.glb','model/gltf-binary'), ('scholar.png','image/png')):
             files['/arena-models/'+asset] = ('dist/arena-models/'+asset, mime)

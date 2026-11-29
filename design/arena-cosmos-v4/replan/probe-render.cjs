@@ -35,7 +35,7 @@ const run={id:'isolated-performance',instrument:'NASDAQ:NVDA',topic:'Rendering d
   await page.goto(base+'/arena/court',{waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>window.ArenaDiagnostics?.().renderer==='webgl',null,{timeout:90000});
   await page.locator('#history').selectOption(run.id);
-  await page.waitForFunction(()=>ArenaDiagnostics().actors.filter(a=>a.model).length===11&&!ArenaDiagnostics().scheduled,null,{timeout:90000});
+  await page.waitForFunction(()=>ArenaDiagnostics().actors.filter(a=>a.model).length===11&&ArenaDiagnostics().frames>2,null,{timeout:90000});
   // Rendering an active speaker exercises the real animation/render scheduling path without polling or DB.
   const result=await page.evaluate(async()=>{
    const node=document.querySelector('[data-seat="pro-scout"]');
@@ -46,7 +46,7 @@ const run={id:'isolated-performance',instrument:'NASDAQ:NVDA',topic:'Rendering d
    const after=ArenaDiagnostics();observer.disconnect();node.dataset.state='idle';
    return {elapsedMs:Math.round(performance.now()-start),frames:after.frames-before.frames,triangles:after.triangles,drawCalls:after.drawCalls,buffer:after.buffer,longTasks:long.map(Math.round)};
   });
-  report={...report,...result};console.log(JSON.stringify(report));
+  await page.screenshot({path:'/tmp/arena-glass-current.png'});report={...report,...result};console.log(JSON.stringify(report));
   assert.ok(result.frames>=12,`active character rendered only ${result.frames} frames in ${result.elapsedMs} ms (minimum diagnostic floor: 12)`);
  }finally{fs.writeFileSync('/tmp/arena-render-'+variant+'.json',JSON.stringify(report,null,2));await browser.close();}
 })().catch(e=>{console.error(e.message);process.exitCode=1;});

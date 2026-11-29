@@ -1,0 +1,86 @@
+{
+  "representation": "directional-slices",
+  "directions": 8,
+  "columns": 4,
+  "rows": 2,
+  "viewOrder": [
+    "front",
+    "front-right",
+    "right",
+    "back-right",
+    "back",
+    "back-left",
+    "left",
+    "front-left"
+  ],
+  "actions": [
+    "Idle",
+    "Walk",
+    "Read",
+    "Talk",
+    "Agree",
+    "Drag",
+    "Settle"
+  ],
+  "animation": "Runtime interpolates shared hop/drift, squash, tilt and dwell poses over eight authored views. Optional seven-action export sheets reproduce that renderer.",
+  "forms": {
+    "round": {
+      "atlas": "atelier-round.png",
+      "sha256": "d1199ed95fb2e579269bfc514301a22d7d98b90d11dbe3b720739ea2b0d46a39"
+    },
+    "egg": {
+      "atlas": "atelier-egg.png",
+      "sha256": "803b0f78aa00c6fa866670138ac50775e0a7315b59ffb4800fa2b44c8eaa31db"
+    },
+    "triangle": {
+      "atlas": "atelier-triangle.png",
+      "sha256": "15501c7a51f8fc553f7dfc7968d9d24db0cc3b5c57eb2d20609971c69565a977"
+    },
+    "pillow": {
+      "atlas": "atelier-pillow.png",
+      "sha256": "45d3969cb5922b6f17870aa290c0e4d57f7091055c10f72d2b0dd495845b1c07"
+    },
+    "cloud": {
+      "atlas": "atelier-cloud.png",
+      "sha256": "42418590b62272860bcf2a63a292590a5b45f73923f0e90159df18a8095f946a"
+    },
+    "pear": {
+      "atlas": "atelier-pear.png",
+      "sha256": "0b02abbbbd6dceacb3426c272980b309f0f7f23dd854f3d517335c037c62a611"
+    }
+  },
+  "exports": {
+    "cell": 128,
+    "columns": 8,
+    "rows": 28,
+    "views": [
+      "front",
+      "front-right",
+      "right",
+      "back-right",
+      "back",
+      "back-left",
+      "left",
+      "front-left"
+    ],
+    "actions": [
+      "Idle",
+      "Walk",
+      "Read",
+      "Talk",
+      "Agree",
+      "Drag",
+      "Settle"
+    ],
+    "times": [
+      0,
+      0.125,
+      0.25,
+      0.375
+    ],
+    "row": "actionIndex * 4 + timeIndex",
+    "column": "viewIndex",
+    "pattern": "atelier-{form}-motions.png",
+    "purpose": "Export from the actual directional renderer and shared pose controller. Runtime reuses the eight-view source and applies poses; these sheets are optional downloads."
+  }
+}

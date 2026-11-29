@@ -261,6 +261,7 @@ def handle(handler):
         ("GET", "run"),
         ("POST", "start"),
         ("POST", "cancel"),
+        ("POST", "review"),
         ("POST", "observe"),
     }:
         handler.json_response(404, {"error": "Unknown Arena route"})

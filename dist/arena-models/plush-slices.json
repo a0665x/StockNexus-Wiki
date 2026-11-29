@@ -36,7 +36,7 @@
         1774
       ],
       "sourceSha256": "5caed0cee4a59d430838f22e5a0242fb12a1111d01e040673382ef7d5a7b0eb0",
-      "atlasSha256": "81598be559e7b1c2b17da87a7f550ce9cfefcdb9118ffc511b89ce07fc8550ec",
+      "atlasSha256": "686b2f62aa4f0f99ff21dd8374ae00c3c7dd35f8d3b0921e1e60852157e9c7d1",
       "scale": 1.1231527093596059,
       "frames": [
         {
@@ -1191,7 +1191,8 @@
             199.92
           ]
         }
-      ]
+      ],
+      "thumbnailSha256": "041c9a2bc49b2ea11fabf570bc1be425d55c1cfcbe1195f49080cf5ace61241a"
     },
     {
       "id": "egg",
@@ -1203,7 +1204,7 @@
         1774
       ],
       "sourceSha256": "5bd1be493fa4af49a73cf6fdd32bead39157dd68ec2c0da4b6315cda46837395",
-      "atlasSha256": "7095383b4c8d5cd4d697d669b397515101e7b2742ab8b8392507c0ef6b4d7651",
+      "atlasSha256": "07f59291ff7daabaaf9b39f659334db22ab6aed7aaf46195da1afc4699a7a2eb",
       "scale": 1.116751269035533,
       "frames": [
         {
@@ -2358,7 +2359,8 @@
             212.18
           ]
         }
-      ]
+      ],
+      "thumbnailSha256": "4dd64e3153459a54be91de0800bffa588bed10134c07e3cc9534b8d878a851ef"
     },
     {
       "id": "triangle",
@@ -2370,7 +2372,7 @@
         1774
       ],
       "sourceSha256": "e7fe68afa4cf5f846552938b878d9667afb14689258feb186fb4c1c8073b588c",
-      "atlasSha256": "f7069e0d23e74e65c344bf9092e54bc762724b85cdd4e7818ee4bb674e902a62",
+      "atlasSha256": "bd3e5a1e66324ad5004eca3a1616831de9f09fc8b5ffb2a23acf353b2ec9b02f",
       "scale": 1.1135135135135135,
       "frames": [
         {
@@ -3525,7 +3527,8 @@
             204.89
           ]
         }
-      ]
+      ],
+      "thumbnailSha256": "5b49adc9ecc3db8cc1e06ab6dd2adc22f65464c872344a84f455e094d1e59cad"
     },
     {
       "id": "pillow",
@@ -3537,7 +3540,7 @@
         2172
       ],
       "sourceSha256": "2986953be360cb4abb59e3ecd9ee80d1af8b220d529d392b5191c56ecbab7073",
-      "atlasSha256": "40f06e783d707c17db110ef05f967d28bcd3f7bc0b9338849f0c9c013b3e02d9",
+      "atlasSha256": "896e7331cefecf51b9685bccd841524024ab23e292cf3a07d382f6656e0d7479",
       "scale": 1.2359550561797752,
       "frames": [
         {
@@ -4692,7 +4695,8 @@
             198.99
           ]
         }
-      ]
+      ],
+      "thumbnailSha256": "e00df49a45fa9cfa36e1802cb0fbc7bd5d28591682a3ff5fd0875ac08778720a"
     },
     {
       "id": "cloud",
@@ -4704,7 +4708,7 @@
         1774
       ],
       "sourceSha256": "56af1931c40a9b50802d2103e9ca104cc1ddc6d725a3568e6b7a7187df8a09d6",
-      "atlasSha256": "c47037765d68195b0e756d57353c8fb426145677a7ee8465772a5b92ee3d19b3",
+      "atlasSha256": "15f28869e5b3265169607f33787dfa483bf2696fbbe0b7a2b62bef30db392f32",
       "scale": 1.1515151515151516,
       "frames": [
         {
@@ -5859,7 +5863,8 @@
             209.58
           ]
         }
-      ]
+      ],
+      "thumbnailSha256": "8e064a28fb967e0a3e506b9e3332ea87feb69f12b37141d7c5b5320197cf6fff"
     },
     {
       "id": "pear",
@@ -5871,7 +5876,7 @@
         1774
       ],
       "sourceSha256": "98ea5bca8673ed2cd8e8015b3fd9fc52689d5c443f6fe23e4238e8887d990fab",
-      "atlasSha256": "6691705e74da9bd78e85f97a22efc7040d2e07788efdac04edd95206b8769143",
+      "atlasSha256": "cec4bc882e6ae984a0a1f7e70378a57fe0c984230afc8615f92345e170092a1f",
       "scale": 1.0957446808510638,
       "frames": [
         {
@@ -7026,7 +7031,8 @@
             209.29
           ]
         }
-      ]
+      ],
+      "thumbnailSha256": "ded3e312bc905d952827273601982087bb4b86f58f9b98f48ae83eb35861a3d4"
     }
   ]
 }

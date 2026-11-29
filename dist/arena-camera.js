@@ -5,7 +5,7 @@ window.ArenaCamera=(()=>{
   const T=window.ArenaThree,controls=new T.OrbitControls(camera,canvas),toolbar=document.getElementById('cameraTools');
   controls.enableDamping=false;controls.screenSpacePanning=false;controls.minDistance=7;controls.maxDistance=65;
   controls.minPolarAngle=.15;controls.maxPolarAngle=Math.PI/2-.08;controls.rotateSpeed=.7;
-  canvas.tabIndex=0;canvas.setAttribute('role','group');canvas.setAttribute('aria-label','林間研究場景');canvas.setAttribute('aria-describedby','cameraHelp');
+  canvas.tabIndex=0;canvas.setAttribute('role','group');canvas.setAttribute('aria-label','星海研究場景');canvas.setAttribute('aria-describedby','cameraHelp');
   let view='home';
   function changed(){
    const before=controls.target.clone();controls.target.x=Math.max(-24,Math.min(24,controls.target.x));controls.target.z=Math.max(-24,Math.min(24,controls.target.z));
@@ -13,6 +13,7 @@ window.ArenaCamera=(()=>{
   }
   controls.addEventListener('change',changed);
   function home(){view='home';controls.target.fromArray(layout.camera.target);camera.position.fromArray(layout.camera.position);
+   if(canvas.parentElement.dataset.compact==='true'){controls.target.x=0;camera.position.x=0;}
    const offset=camera.position.clone().sub(controls.target),fit=28/(2*Math.tan(camera.fov*Math.PI/360)*camera.aspect);
    camera.position.copy(controls.target).add(offset.setLength(Math.max(offset.length(),fit)));controls.update();changed();}
   function board(){
@@ -49,7 +50,7 @@ window.ArenaCamera=(()=>{
   canvas.addEventListener('lostpointercapture',end);canvas.addEventListener('pointercancel',end);canvas.addEventListener('keydown',key);
   toolbar.addEventListener('click',click);toolbar.hidden=false;
   home();
-  return {home,board,resize(){if(view==='board')board();else if(view==='home')home();},state(){return {view,position:camera.position.toArray(),target:controls.target.toArray(),distance:camera.position.distanceTo(controls.target)};},dispose(){controls.dispose();toolbar.hidden=true;toolbar.removeEventListener('click',click);canvas.removeEventListener('keydown',key);canvas.removeEventListener('lostpointercapture',end);canvas.removeEventListener('pointercancel',end);controls.removeEventListener('change',changed);controls.removeEventListener('start',start);controls.removeEventListener('end',end);}};
+  return {home,board,enable(value){controls.enabled=value;},restore(saved){if(!saved)return;view=saved.view;camera.position.fromArray(saved.position);controls.target.fromArray(saved.target);controls.update();changed();},resize(){if(view==='board')board();else if(view==='home')home();},state(){return {view,position:camera.position.toArray(),target:controls.target.toArray(),distance:camera.position.distanceTo(controls.target)};},dispose(){controls.dispose();toolbar.hidden=true;toolbar.removeEventListener('click',click);canvas.removeEventListener('keydown',key);canvas.removeEventListener('lostpointercapture',end);canvas.removeEventListener('pointercancel',end);controls.removeEventListener('change',changed);controls.removeEventListener('start',start);controls.removeEventListener('end',end);}};
  }
  return {mount};
 })();

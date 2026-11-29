@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "series": "C — Deep Sky Atelier",
+  "representation": "opaque volumetric GLB, runtime whole-body deformation",
+  "model": "cosmos-cast.glb",
+  "runtime": "/arena-models.js",
+  "forms": {
+    "round": "hop",
+    "egg": "drift",
+    "triangle": "hop",
+    "pillow": "drift",
+    "cloud": "hop",
+    "pear": "drift"
+  },
+  "actions": {
+    "Idle": "stationary hover",
+    "Walk": "speed-scaled drift or small hop",
+    "Read": "lean toward the source",
+    "Talk": "partner-facing twist and small hop",
+    "Agree": "1.5-second two-hop celebration, only on matching reviewer findings",
+    "Drag": "lift and subtle wobble",
+    "Settle": "0.4-second squash and recover"
+  },
+  "frames": [
+    0,
+    0.125,
+    0.25,
+    0.375
+  ],
+  "heading": "world-space, independent of camera",
+  "feet": false,
+  "clothing": false,
+  "notes": "Animation is procedural on actual geometry, not an embedded skeletal GLB animation or a camera-facing sprite.",
+  "atlases": {
+    "cell": 160,
+    "columns": 4,
+    "rows": 28,
+    "views": [
+      "front",
+      "right",
+      "back",
+      "left"
+    ],
+    "actions": [
+      "Idle",
+      "Walk",
+      "Read",
+      "Talk",
+      "Agree",
+      "Drag",
+      "Settle"
+    ],
+    "times": [
+      0,
+      0.125,
+      0.25,
+      0.375
+    ],
+    "row": "viewIndex * 7 + actionIndex",
+    "pattern": "cosmos-{form}-motions.png",
+    "purpose": "Reference/export frames. Live scene uses true volume, not these planes."
+  }
+}

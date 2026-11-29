@@ -245,3 +245,9 @@ The user explicitly selected 6.2 Sol for the refreshed NVDA annual L1 and reques
 ## Tree-based parallel progress (2026-11-20, active)
 
 The user requested 1/3/5/10 worker choices and explicitly selected **three GPT-6.1 Sol workers for the current NVDA L1 run**, superseding its earlier 6.2 Sol L1 choice. L2 research remains as previously requested. Use completed trees as the primary root-job unit, preserve article coverage as supporting detail, and provide expandable per-worker bars plus exact tree navigation. Do not label concurrency as guaranteed acceleration or a current tree ordinal as completed work. Validate actual overlapping calls, transactional publication, cancellation, segment resumption, and browser disclosure/navigation. Contracts: [Wiki runtime](WIKI_RUNTIME.md).
+
+## 2026-11-29 — Arena 真實頁面與完整拖放驗收
+
+- 使用者指出上一輪僅規劃、8765 未更新。後續同類工作必須核對使用者提供的完整 URL、實際 served bytes 和 image/commit；不得拿概念圖或未部署工作樹宣稱修復。
+- 左右廣域 drop、實體角色提回預備區、草稿／封存邊界、原任務與晚到事件恢復皆須有行為測試。測試不能把永久重設 home 當成暫時搬移的成功。
+- 地磚、路徑／關聯裝飾線、虛線空位均明確移除；圖上仍有這些元素也不構成重新加入的授權。選定角色外貌優先；方向切片必須如實標示，不能稱為立體 GLB。

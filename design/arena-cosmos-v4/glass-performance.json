@@ -1,0 +1,17 @@
+{
+  "variant": "candidate",
+  "environment": "SwiftShader, fixed 615 px arena buffer, relative workload only",
+  "elapsedMs": 4001,
+  "frames": 14,
+  "triangles": 65003,
+  "drawCalls": 43,
+  "buffer": [
+    615,
+    372
+  ],
+  "longTasks": [],
+  "diagnosticMinimumFrames": 12,
+  "historicalReleaseFrames": 15,
+  "rejectedCandidateFrames": 4,
+  "limitations": "Single software WebGL samples under a shared desktop workload; not hardware FPS/power or a database timing benchmark. Texture-based galaxy removed the expensive per-fragment procedural noise. A later lighting-intensity adjustment does not change geometry or shader complexity."
+}

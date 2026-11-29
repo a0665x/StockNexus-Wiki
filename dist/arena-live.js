@@ -1,6 +1,6 @@
 'use strict';
 window.ArenaLive = (() => {
-  const phases={prepare:'資料準備',opening:'立論',rebuttal:'攻防',regroup:'隊內重整',deepen:'深化',closing:'總答辯',judge:'裁決'};
+  const phases={prepare:'資料準備',opening:'立論',rebuttal:'攻防',regroup:'隊內重整',deepen:'深化',closing:'總答辯',awaiting_review:'等待評審',judge:'裁決'};
   const winners={pro:'支持方優勝',con:'反對方優勝',tie:'雙方平手',undecided:'未決出優勝方'};
   const NS='http://www.w3.org/2000/svg';
   const $=id=>document.getElementById(id);
@@ -8,7 +8,7 @@ window.ArenaLive = (() => {
   const svg=(tag,attrs)=>{const n=document.createElementNS(NS,tag);for(const [key,v] of Object.entries(attrs))n.setAttribute(key,v);return n;};
   function figure(role,appearance,seat){
     const person=el('span');person.className='figure '+role;person.setAttribute('aria-hidden','true');
-    const body=el('img');body.src='/arena-models/plush-'+window.ArenaModels.appearance(role,appearance,seat)+'.png';body.alt='';
+    const body=el('img');body.src='/arena-models/atelier-'+window.ArenaModels.appearance(role,appearance,seat)+'.png';body.alt='';
     person.append(body);return person;
   }
   // Nodes and links are drawn only when the sealed hearing records them.
@@ -55,7 +55,7 @@ window.ArenaLive = (() => {
   function mount({api,seatName}){
     let run=null,currentBook='news',pinned=null,chosen=null,seen=0,lastRun='',previewPacket=null,previewEpoch=0,previewStock='',previewLoading=false,previewError='';
     const phaseName=key=>phases[key]||({scout:'立論',challenger:'駁論',planner:'深化',lead:'總答辯'})[key]||key;
-    const chat=new Map(),asking=new Set(),timers=new Map();
+    const chat=new Map(),asking=new Set(),timers=new Map(),agreed=new Set();
     const room=window.ArenaScene?.mount();let graphView=null,graphKey='';
     window.addEventListener('pagehide',()=>{room?.dispose();graphView?.dispose();});
     const events=()=>run?.events||[];
@@ -145,7 +145,8 @@ window.ArenaLive = (() => {
       $('observerMessages').replaceChildren(...(chat.get(run?.id)||[]).map(m=>{
         const p=el('p',m.text);p.className='utterance raw '+m.role;return p;
       }));
-      $('observerInfo').textContent=run?'讀取本庭事件與公開發言 · '+run.seats['pro-lead'].runtime+' / '+run.seats['pro-lead'].model:'選取庭次後可詢問法庭進度。';
+      const narrator=run&&(run.seats['pro-lead']||Object.entries(run.seats).find(([id])=>id.startsWith('pro-'))?.[1]);
+      $('observerInfo').textContent=run?'讀取本庭事件與公開發言 · '+narrator.runtime+' / '+narrator.model:'選取庭次後可詢問法庭進度。';
       $('observerSend').disabled=!run||asking.has(run.id);
       $('observerSend').textContent=asking.has(run?.id)?'觀察員查閱中…':'送出';
     }
@@ -168,7 +169,8 @@ window.ArenaLive = (() => {
     $('galaxy').addEventListener('keydown',e=>{if(e.key==='Escape')$('galaxy').close();});
     function render(r){
       const changed=(r?.id||'')!==lastRun;
-      if(changed){pinned=null;chosen=null;seen=0;lastRun=r?.id||'';room?.reset();}
+      if(changed){agreed.clear();pinned=null;chosen=null;seen=0;lastRun=r?.id||'';room?.reset();}
+      for(const agreement of (window.ArenaMotion?.agreements(r)||[])){if(!changed&&!agreed.has(agreement.key))room?.agree(agreement.seats);agreed.add(agreement.key);}
       room?.packet(r?.packet||previewPacket,graph);
       run=r;
       if($('researchBrief'))$('researchBrief').hidden=!!r;
@@ -247,7 +249,7 @@ window.ArenaLive = (() => {
       try{const packet=await api('/api/arena/library?'+new URLSearchParams({instrument:stock}));if(epoch!==previewEpoch)return;if(!Array.isArray(packet.sources)||!Array.isArray(packet.context))throw Error('資料格式不完整');previewPacket=packet;previewLoading=false;if(!run){room?.packet(packet,graph);previewSummary();if($('galaxy').open)drawGalaxy();}}
       catch(error){if(epoch!==previewEpoch)return;previewLoading=false;previewError=error.message;if(!run){previewSummary();if($('galaxy').open)drawGalaxy();}}
     }
-    return {render,preview,phaseName,seats:()=>room?.seats()};
+    return {render,preview,phaseName,arrive:(id,p)=>room?.arrive(id,p),dropPoint:(x,y)=>room?.dropPoint(x,y),seats:()=>room?.seats(),positions:p=>room?.placements(p),move:(id,dx,dz)=>room?.move(id,dx,dz)};
   }
   return {figure,graph,mount};
 })();

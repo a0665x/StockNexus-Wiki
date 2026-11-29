@@ -1,0 +1,31 @@
+{
+  "actions": {
+    "Idle": true,
+    "Walk": true,
+    "Read": true,
+    "Talk": true,
+    "Agree": true,
+    "Drag": true
+  },
+  "cameraChangesVisibleSide": true,
+  "worldUnchanged": true,
+  "opaque": true,
+  "frontPixel": [
+    86,
+    70,
+    154,
+    255
+  ],
+  "overlapPixel": [
+    86,
+    70,
+    154,
+    255
+  ],
+  "rearPixel": [
+    126,
+    150,
+    95,
+    255
+  ]
+}

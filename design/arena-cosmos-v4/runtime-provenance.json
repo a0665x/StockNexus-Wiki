@@ -1,0 +1,105 @@
+{
+  "selected": "Fine-furred footless plush; seamless glass over a flowing galaxy",
+  "date": "2026-11-29 Asia/Taipei",
+  "method": "Authored Blender furniture, generated eight-view plush sources, depth-tested directional rendering and shared pose exports. Galaxy uses one generated emissive texture with a low-cost rotating UV loop. No tiles or main-scene edges.",
+  "prompts": [
+    "design/arena-cosmos-v4/atelier-prompts.json",
+    "design/arena-cosmos-v4/galaxy-prompt.json",
+    "design/arena-cosmos-v4/replan/prompts.json"
+  ],
+  "generators": {
+    "scripts/build_arena_cosmos.py": "4487c5c5c4103098704c631d6e98faaa4bddf58dc69d14cd96a8a0d217d43b13",
+    "scripts/arena_cosmos_materials.py": "5142abb3d455d0bd57ffa4ee0e87e865348e4413459fb415d45995566d27d987",
+    "scripts/render_arena_cosmos_frames.cjs": "2fe4db7654c9c7bd5fc424604146b6daa9eac49e53d77458a649a17647fa89cd",
+    "dist/arena-models.js": "456e4293ea3931fae4443cfa1da9543f019b2c3a7d59b5abb3fb32cc4ae698cf",
+    "dist/arena-scene.js": "4eaaa23e77cf199e737f44ceb7f4e17acca66fc6b6afebefb87265d89ab63f9d",
+    "scripts/arena-three-entry.mjs": "fe7a4243fb98bd8d1226db412fc4074eeebb29385961b1c73a4b57b32d7662f3"
+  },
+  "assets": [
+    {
+      "path": "dist/arena-models/atelier-cloud-motions.png",
+      "bytes": 2028732,
+      "sha256": "5fe775b1d86b946ae569d5947e0da6844f1e57757a1540735f9f33e96578c4c1"
+    },
+    {
+      "path": "dist/arena-models/atelier-cloud.png",
+      "bytes": 1917547,
+      "sha256": "42418590b62272860bcf2a63a292590a5b45f73923f0e90159df18a8095f946a"
+    },
+    {
+      "path": "dist/arena-models/atelier-egg-motions.png",
+      "bytes": 2176845,
+      "sha256": "21e309c1c1bbb067f2431bd9bc460cbc33ff868d7db834ed1f4ac921ca434262"
+    },
+    {
+      "path": "dist/arena-models/atelier-egg.png",
+      "bytes": 1922030,
+      "sha256": "803b0f78aa00c6fa866670138ac50775e0a7315b59ffb4800fa2b44c8eaa31db"
+    },
+    {
+      "path": "dist/arena-models/atelier-galaxy.png",
+      "bytes": 1982102,
+      "sha256": "1aecaebf1eb400a99620c1153f0cc8ad051f73029a66ca5879212f2c086c59dc"
+    },
+    {
+      "path": "dist/arena-models/atelier-motion.json",
+      "bytes": 2099,
+      "sha256": "5818f294baca9bae9d2a28cbcf2c10f8944c2a6f01360bbc8b485dd6777fb64e"
+    },
+    {
+      "path": "dist/arena-models/atelier-pear-motions.png",
+      "bytes": 1943350,
+      "sha256": "9e8c4b6a09394e9b90d9fdb16af15dc9ba073a57b8096c1b7205fbd2f4c67ca9"
+    },
+    {
+      "path": "dist/arena-models/atelier-pear.png",
+      "bytes": 1738339,
+      "sha256": "0b02abbbbd6dceacb3426c272980b309f0f7f23dd854f3d517335c037c62a611"
+    },
+    {
+      "path": "dist/arena-models/atelier-pillow-motions.png",
+      "bytes": 2143505,
+      "sha256": "035a1c39e3a22f6be4c34b6cbac4bb696fe86341892bfa8b4bdbda1c725bd27a"
+    },
+    {
+      "path": "dist/arena-models/atelier-pillow.png",
+      "bytes": 1945090,
+      "sha256": "45d3969cb5922b6f17870aa290c0e4d57f7091055c10f72d2b0dd495845b1c07"
+    },
+    {
+      "path": "dist/arena-models/atelier-round-motions.png",
+      "bytes": 2282116,
+      "sha256": "940a597b1af16d0d19c1d59ec327dc300e1f60a8784f8566186e912ea440c2a0"
+    },
+    {
+      "path": "dist/arena-models/atelier-round.png",
+      "bytes": 2540441,
+      "sha256": "d1199ed95fb2e579269bfc514301a22d7d98b90d11dbe3b720739ea2b0d46a39"
+    },
+    {
+      "path": "dist/arena-models/atelier-triangle-motions.png",
+      "bytes": 2336470,
+      "sha256": "e274f4949f5c1d18e39d1c5c3169efcda1dae7a56747a87f2ffd171d2c6ee3ff"
+    },
+    {
+      "path": "dist/arena-models/atelier-triangle.png",
+      "bytes": 2035185,
+      "sha256": "15501c7a51f8fc553f7dfc7968d9d24db0cc3b5c57eb2d20609971c69565a977"
+    },
+    {
+      "path": "dist/arena-models/cosmos-scene.glb",
+      "bytes": 3153056,
+      "sha256": "238f23df75a768b901dded04781e43658375e66bc25313006b47e20860b5e55b"
+    },
+    {
+      "path": "design/arena-cosmos-v4/cosmos-scene.blend",
+      "bytes": 2032996,
+      "sha256": "bd6437ac6b3a99df80037dcfbb570e86c8b12303b9f70c528e6e50cb1db52b56"
+    },
+    {
+      "path": "design/arena-cosmos-v4/layout.json",
+      "bytes": 822,
+      "sha256": "54b5c6a7e651aae0e70ee84be5f4fd96264350865856a33022e0f8cd34c2b14c"
+    }
+  ]
+}

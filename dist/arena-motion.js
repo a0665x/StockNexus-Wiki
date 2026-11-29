@@ -3,23 +3,29 @@
  'use strict';
  const roles=['scout','challenger','planner','lead'];
  const room=typeof module==='object'?require('./arena-layout.js'):root.ArenaLayout;
- const homes=Object.fromEntries(['pro','con'].flatMap(side=>roles.map((role,i)=>[side+'-'+role,{x:side==='pro'?-4:4,z:-1+i*3}])));
+ const homes=Object.fromEntries(['pro','con'].flatMap(side=>roles.map((role,i)=>[side+'-'+role,{x:side==='pro'?-5:5,z:[-3,2,6.5,10.5][i]}])));
  room.reviewers.forEach((p,i)=>homes['judge-'+(i+1)]={...p});
- const destinations=Object.fromEntries(Object.entries(room.books).map(([k,p])=>[k,{x:p.x,z:p.z+1.75}]));
+ const destinations=Object.fromEntries(Object.entries(room.books).map(([k,p])=>[k,{x:p.x,z:p.z+2.2}]));
  const obstacles=[...[-1,1].flatMap(side=>roles.flatMap((_,i)=>[
   {x:side*room.deskX,z:i*3,width:2.5,depth:1.18},{x:side*room.deskX,z:i*3-1.3,width:1.5,depth:1.2}])),
-  ...room.reviewers.flatMap(p=>[{x:p.x,z:p.z-1.5,width:2.5,depth:1.18},{x:p.x,z:p.z-2.8,width:1.5,depth:1.2}]),
+  ...room.reviewers.flatMap(p=>[{x:p.x,z:p.z+(room.reviewDeskOffset??-1.5),width:2.5,depth:1.18},{x:p.x,z:p.z+(room.reviewChairOffset??-2.8),width:1.5,depth:1.2}]),
   {x:room.board.x,z:room.board.z,width:room.board.width+.8,depth:1.3},
   ...Object.values(room.books).map(p=>({x:p.x,z:p.z,width:room.bookSize.width+.2,depth:room.bookSize.depth+.2})),
-  ...[-1,1].flatMap(side=>[2.7,6.2].map(z=>({x:side*10.7,z,width:1.5,depth:1.2})))];
- const walkable=p=>p.x>=-12&&p.x<=12&&p.z>=-10&&p.z<=12&&!obstacles.some(o=>Math.abs(p.x-o.x)<o.width/2+.55&&Math.abs(p.z-o.z)<o.depth/2+.55);
+  ...[[-9,-6.7],[-11,10.5],[10.8,11.5],[-6,-10.5],[5,-10.5]].map(([x,z])=>({x,z,width:1.8,depth:1.1}))];
+ const walkable=p=>p.x>=-14&&p.x<=14&&p.z>=-10&&p.z<=12&&!obstacles.some(o=>Math.abs(p.x-o.x)<o.width/2+1.15&&Math.abs(p.z-o.z)<o.depth/2+1.15);
+ function safePlacement(desired,occupied=[]){
+  const valid=p=>walkable(p)&&occupied.every(q=>Math.hypot(p.x-q.x,p.z-q.z)>=2.5);
+  if(valid(desired))return {...desired};
+  for(let r=.5;r<=6;r+=.5)for(let i=0;i<16;i++){const a=i*Math.PI/8,p={x:desired.x+Math.cos(a)*r,z:desired.z+Math.sin(a)*r};if(valid(p))return p;}return null;
+ }
  function heightAt(p){const s=room.platform;if(Math.abs(p.x)>s.width/2||p.z<s.back||p.z>s.front)return 0;return Math.min(s.steps,1+Math.floor((s.front-p.z)/s.tread))*s.riser;}
- function meetingPoint(seat){const h=homes[seat];if(!h)return null;return [[h.x<0?1.5:-1.5,0],[0,1.5],[0,-1.5]].map(([x,z])=>({x:h.x+x,z:h.z+z})).find(walkable)||null;}
+ function meetingPoint(seat,position=homes[seat],occupied=[]){const h=position;if(!h)return null;return [[h.x<0?2.7:-2.7,0],[0,2.7],[0,-2.7]].map(([x,z])=>({x:h.x+x,z:h.z+z})).find(p=>walkable(p)&&occupied.every(q=>Math.hypot(q.x-p.x,q.z-p.z)>=2.4))||null;}
  const key=p=>p.x+','+p.z;
- function route(start,end){
+ function route(start,end,occupied=[]){
   const snap=p=>({x:Math.round(p.x*2)/2,z:Math.round(p.z*2)/2});
   const a=snap(start),b=snap(end),goal=key(b),open=[a],cost=new Map([[key(a),0]]),previous=new Map(),points=new Map([[key(a),a]]);
-  if(!walkable(a)||!walkable(b))return [];
+  const free=p=>walkable(p)&&occupied.every(q=>Math.hypot(q.x-p.x,q.z-p.z)>=2.4);
+  if(!walkable(a)||!free(b))return [];
   while(open.length){
    open.sort((p,q)=>(cost.get(key(p))+Math.abs(p.x-b.x)+Math.abs(p.z-b.z))-(cost.get(key(q))+Math.abs(q.x-b.x)+Math.abs(q.z-b.z)));
    const p=open.shift(),id=key(p);
@@ -30,7 +36,7 @@
    }
    for(const [dx,dz] of [[.5,0],[0,.5],[-.5,0],[0,-.5]]){
     const n={x:p.x+dx,z:p.z+dz},k=key(n),g=cost.get(id)+.5;
-    if(!walkable(n)||Math.abs(heightAt(n)-heightAt(p))>.31||g>=(cost.get(k)??Infinity))continue;
+    if(!free(n)||Math.abs(heightAt(n)-heightAt(p))>.31||g>=(cost.get(k)??Infinity))continue;
     cost.set(k,g);previous.set(k,id);points.set(k,n);open.push(n);
    }
   }
@@ -59,6 +65,12 @@
   }
   return point;
  }
- const api={homes,destinations,obstacles,walkable,route,advance,follow,meetingPoint,layout,heightAt};
+ function agreements(run){return (run?.verdicts||[]).filter(v=>{
+  if(!v.claim||!['supported','contradicted'].includes(v.finding)||v.reviews?.length<2)return false;
+  const seats=new Set(v.reviews.map(r=>r.seat));if(seats.size!==v.reviews.length)return false;
+  return v.reviews.every(r=>run.seats?.[r.seat]&&r.finding===v.finding&&r.citations?.length&&r.citations.every(c=>run.packet?.sources?.some(s=>s.id===c.id&&c.quote?.length>=3&&s.text.includes(c.quote))));
+ }).map(v=>({key:v.claim+':'+v.finding,seats:v.reviews.map(r=>r.seat)}));}
+
+ const api={homes,destinations,obstacles,walkable,route,advance,follow,meetingPoint,layout,heightAt,agreements,safePlacement};
  if(typeof module==='object')module.exports=api;else root.ArenaMotion=api;
 })(globalThis);

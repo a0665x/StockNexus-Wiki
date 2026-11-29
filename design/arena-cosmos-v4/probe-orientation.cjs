@@ -1,44 +1,25 @@
-/* Baseline diagnosis, not passing release acceptance. Runs the current shipped
- * actor module with the real Three.js bundle; no server, API or model calls.
- * NODE_PATH=/tmp/arena-browser-tools/node_modules node design/arena-cosmos-v4/probe-orientation.cjs
- * Exit 1 means the user-reported camera-facing defect is still present. */
+/* Regression for diagnosis.json: actual alpha-tested directional slices, camera-independent world headings and depth. */
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const {chromium}=require('playwright');
-const assert=require('node:assert/strict');
-const path=require('node:path');
 const root=path.resolve(__dirname,'../..');
-(async()=>{
-  const browser=await chromium.launch({executablePath:process.env.CHROME_BIN||'/usr/bin/chromium',headless:true,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
-  try {
-    const page=await browser.newPage();
-    await page.setContent('<!doctype html><html><body></body></html>');
-    await page.addScriptTag({path:path.join(root,'dist/vendor/arena-three.min.js')});
-    await page.addScriptTag({path:path.join(root,'dist/arena-models.js')});
-    const result=await page.evaluate(()=>{
-      const T=window.ArenaThree,camera=new T.PerspectiveCamera(42,1,.1,100);
-      camera.position.set(0,5,12);camera.lookAt(0,1,0);camera.updateMatrixWorld();
-      const texture=new T.CanvasTexture(document.createElement('canvas'));
-      const actor=ArenaModels.actor(texture,'scout','round',camera);
-      const rows={};
-      for(const action of ['Walk','Idle','Read','Talk']){
-        actor.face(0,1,5);actor.pose(action,0);actor.orient(camera);
-        const front=Array.from(actor.model.geometry.attributes.uv.array);
-        actor.face(0,-1,5);actor.pose(action,0);actor.orient(camera);
-        const back=Array.from(actor.model.geometry.attributes.uv.array);
-        rows[action]={front,back,distinct:JSON.stringify(front)!==JSON.stringify(back)};
-      }
-      actor.face(0,1,5);actor.pose('Read',0);actor.orient(camera);
-      const before=Array.from(actor.model.geometry.attributes.uv.array);
-      camera.position.set(0,5,-12);camera.lookAt(0,1,0);camera.updateMatrixWorld();actor.orient(camera);
-      const after=Array.from(actor.model.geometry.attributes.uv.array);
-      const cameraOrbitChangesView=JSON.stringify(before)!==JSON.stringify(after);
-      actor.dispose();texture.dispose();
-      return {actions:Object.fromEntries(Object.entries(rows).map(([k,v])=>[k,v.distinct])),cameraOrbitChangesView};
-    });
-    console.log(JSON.stringify(result));
-    assert.equal(result.actions.Walk,true,'control: opposite walking headings must select different views');
-    assert.equal(result.actions.Read,true,'Reading opposite world headings must show different sides, rather than both facing the camera');
-    assert.equal(result.actions.Talk,true,'Talking actors must face their conversation partner');
-    assert.equal(result.cameraOrbitChangesView,true,'Orbiting around a stationary reader must reveal another side');
-    console.log('PASS independent action-facing views');
-  } finally {await browser.close();}
-})().catch(error=>{console.error(error.message);process.exitCode=1;});
+(async()=>{const browser=await chromium.launch({executablePath:'/usr/bin/chromium',headless:true,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader']});try{
+ const page=await browser.newPage();await page.setContent('<body></body>');
+ await page.addScriptTag({path:path.join(root,'dist/vendor/arena-three.min.js')});await page.addScriptTag({path:path.join(root,'dist/arena-models.js')});
+ const result=await page.evaluate(async data=>{
+  const T=ArenaThree,assets={};for(const [form,png]of Object.entries(data)){const texture=await new T.TextureLoader().loadAsync('data:image/png;base64,'+png);texture.colorSpace=T.SRGBColorSpace;const c=document.createElement('canvas');c.width=texture.image.width;c.height=texture.image.height;const ctx=c.getContext('2d');ctx.drawImage(texture.image,0,0);assets[form]={texture,width:c.width,height:c.height,alpha:ctx.getImageData(0,0,c.width,c.height).data};}
+  const r=new T.WebGLRenderer({preserveDrawingBuffer:true,antialias:false});r.setSize(160,160);r.setClearColor(0x152033);document.body.append(r.domElement);
+  const s=new T.Scene(),c=new T.PerspectiveCamera(36,1,.1,30);c.position.set(0,1.25,7);c.lookAt(0,1.25,0);s.add(new T.HemisphereLight(0xffffff,0x555566,3));
+  const a=ArenaModels.actor(assets.round,'scout','round');s.add(a.root);
+  const render=()=>{a.orient(c);r.render(s,c);return r.domElement.toDataURL();};const actions={};
+  for(const clip of ['Idle','Walk','Read','Talk','Agree','Drag']){a.face(0,1,5);a.pose(clip,.2,true);const front=render();a.face(0,-1,5);a.pose(clip,.2);const back=render();actions[clip]=front!==back;}
+  const heading=a.state().heading,rotation=a.model.quaternion.toArray();const before=render();c.position.set(6,2,1);c.lookAt(0,1.2,0);a.orient(c);const side=render();
+  const worldUnchanged=heading===a.state().heading;
+  c.position.set(0,1.25,7);c.lookAt(0,1.25,0);a.face(0,1,5);a.pose('Idle',0,true);a.root.position.z=.9;
+  const b=ArenaModels.actor(assets.egg,'challenger','egg');b.root.position.z=-.9;s.add(b.root);
+  const sample=()=>{a.orient(c);b.orient(c);r.render(s,c);const canvas=document.createElement('canvas');canvas.width=canvas.height=160;const ctx=canvas.getContext('2d');ctx.drawImage(r.domElement,0,0);return [...ctx.getImageData(80,79,1,1).data];};
+  b.root.visible=false;const frontPixel=sample();b.root.visible=true;const overlapPixel=sample();a.root.visible=false;const rearPixel=sample();a.root.visible=true;
+  let opaque=true;a.model.traverse(n=>{if(n.isMesh)opaque&&=!n.material.transparent&&n.material.depthTest&&n.material.depthWrite;});
+  return {actions,cameraChangesVisibleSide:before!==side,worldUnchanged,opaque,frontPixel,overlapPixel,rearPixel};
+ },Object.fromEntries(['round','egg'].map(f=>[f,fs.readFileSync(path.join(root,'dist/arena-models/atelier-'+f+'.png')).toString('base64')])));
+ console.log(JSON.stringify(result));assert.ok(Object.values(result.actions).every(Boolean));assert.ok(result.cameraChangesVisibleSide&&result.worldUnchanged&&result.opaque);assert.deepEqual(result.overlapPixel,result.frontPixel);assert.notDeepEqual(result.frontPixel,result.rearPixel);
+}finally{await browser.close();}})().catch(e=>{console.error(e);process.exitCode=1;});

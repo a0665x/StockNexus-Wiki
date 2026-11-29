@@ -46,6 +46,7 @@ export function createService({makeThread,makeWikiThread,wikiModel=WIKI_DEFAULT_
    if(req.method==='GET'&&action==='runs')return send(res,200,{runs:arena.list()});
    if(req.method==='GET'&&action==='run')return send(res,200,arena.get(url.searchParams.get('id')));
    if(req.method==='POST'&&action==='start')return send(res,202,await arena.start(await body(req)));
+   if(req.method==='POST'&&action==='review')return send(res,202,await arena.review(await body(req)));
    if(req.method==='POST'&&action==='observe')return send(res,200,await arena.observe(await body(req)));
    if(req.method==='POST'&&action==='cancel')return send(res,200,arena.cancel((await body(req)).id));
    throw fail('Unknown Arena action',404);

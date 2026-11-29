@@ -58,3 +58,25 @@ test('Reviewers descend the three low risers without walking off the high sides 
   }
  }
 });
+test('Given a crowded floor, routes clear other bodies and keep their final destinations separated',()=>{
+ for(const [id,home] of Object.entries(motion.homes)){
+  const others=Object.entries(motion.homes).filter(([key])=>key!==id).map(([,p])=>p);
+  for(const goal of Object.values(motion.destinations)){
+   const path=motion.route(home,goal,others);assert.ok(path.length>1,id+' can reach the archive');
+   let p={...home};const remaining=path.slice(1);while(remaining.length){p=motion.follow(p,remaining,.05);assert.ok(others.every(q=>Math.hypot(p.x-q.x,p.z-q.z)>=2.39));}
+  }
+ }
+});
+test('Agreement requires real matching findings by distinct reviewers, not one vote or a chat animation',()=>{
+ const verdict=(reviews,finding='supported')=>({seats:{'judge-1':{},'judge-2':{}},packet:{sources:[{id:'E1',text:'Exact evidence'}]},verdicts:[{claim:'C1',finding,reviews}]});
+ const r=(seat,finding)=>({seat,finding,citations:[{id:'E1',quote:'Exact evidence'}]});
+ for(const reviews of [[],[r('judge-1','supported')],[r('judge-1','supported'),r('judge-2','contradicted')],[r('judge-1','supported'),r('judge-1','supported')],[r('judge-1'),r('judge-2')],[r('judge-1','abstain'),r('judge-2','abstain')]])assert.deepEqual(motion.agreements(verdict(reviews)),[]);
+ assert.deepEqual(motion.agreements(verdict([r('judge-1','insufficient'),r('judge-2','insufficient')],'insufficient')),[]);
+ assert.deepEqual(motion.agreements(verdict([{...r('judge-1','supported'),citations:[]},r('judge-2','supported')])),[]);
+ assert.deepEqual(motion.agreements(verdict([r('judge-1','supported'),r('judge-2','supported')],'unresolved')),[]);
+ assert.deepEqual(motion.agreements(verdict([r('judge-1','supported'),r('judge-2','supported')])),[{key:'C1:supported',seats:['judge-1','judge-2']}]);
+});
+test('Adding a new seat after a manual move finds a safe nearby position instead of overlapping bodies',()=>{
+ const taken={x:-5,z:2},p=motion.safePlacement(taken,[taken]);assert.ok(p&&motion.walkable(p));assert.ok(Math.hypot(p.x-taken.x,p.z-taken.z)>=2.5);
+ const manual={x:-5.27,z:1.875};assert.deepEqual(motion.safePlacement(manual,[]),manual,'valid precise placements do not snap on reload');
+});

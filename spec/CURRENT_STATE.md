@@ -1,4 +1,12 @@
-# Glass galaxy replan — November 29, 2026 (Asia/Taipei; active handoff)
+# Glass galaxy implementation — November 29, 2026 (active delivery)
+
+- Runtime fixes are implemented: seamless glass over a flowing galaxy texture; no tiled ground or main-scene lines; six selected-look footless plush forms with eight views; 1,344 downloadable action frames. Furniture stays volumetric; characters are explicitly directional slices. [Assets and interaction](../design/arena-cosmos-v4/README.md).
+- Left/right broad drop, reserve return retaining settings, fixed homes, interrupted-task resumption and late-event queues; archived configuration cloning; protocol 3 partial seating and later reviewer admission are implemented. Old protocol 2 and existing TSLA/NVDA records remain sealed.
+- Fresh checks: 33 Node cases, 50 Python cases, nine Chromium acceptance groups, a separate graph-layout reuse check, and pixel orientation/depth checks pass. [Verification](TESTING.md). Software render probe: 65,003 triangles / 43 calls / 14 frames in 4 seconds; shared-host software measurement, not real GPU FPS. [Raw result](../design/arena-cosmos-v4/glass-performance.json).
+- Second bounded visual review: ship for the fixed scope; mobile clipping corrected. Remaining aesthetic calibration is documented, not hidden. [Review](../design/arena-cosmos-v4/finish-review.md).
+- Deployment pending at this checkpoint. Fresh preflight found 18 Wiki DBs, no active jobs/maintenance or active Arena run. Actual 8765 baseline at the preflight is image `a221e54fc28cff337670668d57a66f812cfcf5b3e3e42e742169fdb5610fdfe3`, serving the previous C prototype; this supersedes the stale B-baseline statement below. TSLA has 15 turns, NVDA 13; hashes captured for preservation checks.
+
+# Glass galaxy replan — November 29, 2026 (Asia/Taipei; historical planning checkpoint)
 
 - **Latest intent:** keep the exact selected fine-furred, expressive, footless C cast; seamless glass over flowing galaxy; no tiles, scene connection/path lines or dashed vacant seats. Four fixed positions per side, three reviewers; temporary pickup/drop resumes original task/home; partial seating supports discussion, with later reviewer admission. [Revised brief, generated targets and BDD](../design/arena-cosmos-v4/replan/BRIEF.md).
 - **Current delivery:** a concrete revised flow/spec, one glass-atrium scene proposal and one C04 eight-direction appearance sample with prompts/provenance. These are design artifacts, not new runtime assets. The previous C GLB implementation is still an uncommitted, rejected prototype; it was not deployed.

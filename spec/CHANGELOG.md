@@ -1,3 +1,10 @@
+## 2026-11-29 — Deployable glass galaxy and complete actor admission
+
+- Removed tiles, main-scene connection/path lines and dashed empty-seat indicators. Added flowing galaxy under glass, faithful eight-view plush, 1,344 action exports and bounded furniture geometry.
+- Implemented both-side broad drop, physical reserve return, sealed-to-draft reuse, fixed homes, task-preserving pickup and ordered late events. Corrected mobile clipping and all-action world heading/depth.
+- Added protocol 3 partial-seat discussion and explicit later reviewer admission with persisted idempotency and rollback. Protected newer stock drafts from delayed start/review responses; cited final agreement is required for consensus animation.
+- Verified 33 Node / 50 Python and Chromium/pixel/performance checks; production verification follows deployment. No new paid model run or data import. See CURRENT_STATE and TESTING for exact evidence.
+
 # 變更與驗證 log
 
 ## 2026-11-29 — Glass galaxy replan and measured C render regression

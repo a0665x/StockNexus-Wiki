@@ -171,3 +171,55 @@ body{scrollbar-color:#63706b var(--panel)}::selection{background:#86d5bf;color:#
 
 .board textarea::placeholder{color:#526559}
 .scene-toolbar .scene-status,.woodland .book-stack small,.woodland .seat strong{font-size:11px}
+
+/* Writing happens on the focused 3D board, using real HTML for IME and selection. */
+#topicInk[hidden],.board-editor[hidden]{display:none!important}
+.board-editor{position:absolute;z-index:8;display:flex;flex-direction:column;gap:8px;padding:16px;background:#283f38;color:#fff1cc;border:0;border-radius:2px;box-shadow:0 8px 26px #0005}
+.board-editor label{color:#e2d4ab;font-size:12px;margin:0}
+.board-editor textarea{flex:1;min-height:90px;width:100%;resize:none;border:0;background:transparent;color:#fff1cc;font:24px/1.45 'Arena Rounded',sans-serif;caret-color:#fff1cc;padding:4px}
+.board-editor textarea::placeholder{color:#d4c7a6}
+.board-editor #boardHint{color:#e2d4ab;font-size:11px;line-height:1.4}
+.board-editor>div{display:flex;justify-content:flex-end;gap:8px}
+.board-editor button,#finishTopic{min-height:44px;background:#354d43;color:#fff1cc;border:1px solid #8c987f;padding:8px 12px;font-size:12px}
+.court .board-editor textarea:focus-visible{outline:2px solid #d9bf80;outline-offset:3px}
+.court.woodland:not([data-compact=true]) .seat{pointer-events:none}
+.court.woodland:not([data-compact=true]) .seat .vacant{visibility:hidden}
+.court.woodland .seat>span:last-child{pointer-events:auto}
+.court>canvas.moving-actor{cursor:grabbing;-webkit-user-select:none;user-select:none}
+.actor-placement{border:0;padding:12px 0;margin:0}.actor-placement legend{font-size:13px}.actor-placement p{font-size:12px;color:var(--muted)}
+.actor-placement>div{display:flex;gap:8px}.actor-placement button{min-width:44px;min-height:44px}
+#sealedProfile{color:var(--muted);font-size:12px}.center{grid-template-columns:auto 1fr}
+dialog:modal{overscroll-behavior:contain}dialog::backdrop{overflow:hidden;overscroll-behavior:contain}
+@media(max-width:600px){.board-editor{padding:10px;gap:5px}.board-editor textarea{font-size:20px;min-height:80px}.board-editor>div{gap:4px}.center{grid-template-columns:1fr}.camera-hint{display:none}}
+
+.court:not(.is-3d) .board-editor:not([hidden]){inset:20px 5%;width:90%;min-height:250px}
+.mobile-seat-toggle{display:none}
+.court.woodland[data-compact=true]{height:542px}
+.woodland[data-compact=true] .mobile-seat-toggle{display:block;position:absolute;left:12px;right:12px;top:428px;width:calc(100% - 24px);min-height:44px;z-index:2;font-size:13px;text-align:left}
+.woodland[data-compact=true] .mobile-seat-toggle::after{content:'+';float:right}
+.woodland[data-compact=true] .mobile-seat-toggle[aria-expanded=true]::after{content:'−'}
+.woodland[data-compact=true]:not([data-seat-controls=open]) .seat{visibility:hidden}
+.court.woodland[data-compact=true][data-seat-controls=open]{height:800px}
+.woodland[data-compact=true] .seat strong{font-size:12px}
+.opinion-preview,#nodeDetail blockquote{border-left-width:1px}
+.board-editor #boardHint,.scene-status{font-size:12px}
+/* The court has fixed homes; admission and reserve are broad, explicit targets. */
+.figure{overflow:hidden;position:relative;aspect-ratio:1}
+.figure img{position:absolute;inset:0 auto auto 0;width:400%!important;height:200%!important;max-width:none;object-fit:fill}
+.court.woodland .seat[data-occupied=false]{visibility:hidden;pointer-events:none;border:0}
+.court.woodland .seat[data-occupied=false]::after{display:none}
+.court.woodland[data-seat-controls=open] .seat[data-occupied=false]{visibility:visible;pointer-events:auto;border:1px solid var(--line)}
+.admission{display:grid;grid-template-columns:1fr 1.2fr 1fr auto;gap:8px;padding:12px;background:var(--bg)}
+.admission button{min-height:56px;border:1px solid #556778;background:#1b2836;border-radius:8px;color:#e3e9ee}
+.admission small{display:block;font-size:11px;color:#aab9c6}
+.admission [data-drop-zone=pro]{border-bottom:3px solid #8dbdb0}.admission [data-drop-zone=con]{border-bottom:3px solid #b7a4cf}
+.admission [data-drop-zone=reserve]{background:#17212a}.admission [data-drop-zone=judge]{border-bottom:3px solid #c6aa78}
+.arena-lifting .admission button,.dragging-agent .admission button{background:#2a3c4c;box-shadow:inset 0 0 0 1px #8195a8}
+.arena-lifting [data-drop-zone],.figure,.court canvas{-webkit-user-select:none;user-select:none}
+.court-head{flex-wrap:wrap;gap:8px}.court-head #reuseRun{margin-left:auto;font-size:12px}
+@media(max-width:800px){.admission{grid-template-columns:1fr 1fr;gap:6px}.admission [data-drop-zone=reserve]{order:3}.admission [data-drop-zone=judge]{order:4}.admission button{min-height:52px}}
+.court.woodland:not([data-compact=true]) .seat>span:last-child{opacity:0;visibility:hidden;transition:opacity .15s}
+.court.woodland:not([data-compact=true]) .seat.is-pointed>span:last-child,.court.woodland:not([data-compact=true]) .seat:focus-within>span:last-child,.court.woodland:not([data-compact=true]) .seat[data-state=speak]>span:last-child{opacity:1;visibility:visible}
+@media(prefers-reduced-motion:reduce){.court .seat>span:last-child{transition:none}}
+
+.court.woodland>canvas.over-actor{cursor:grab}
