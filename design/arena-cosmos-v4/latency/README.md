@@ -26,8 +26,14 @@ Before deployment: **43 Node tests, 43 Python tests, nine full browser groups an
 
 Modern Web Guidance `2026_11_16-268fb9ea`, guide `performance`, informed separating UI updates from heavy computations and using `scheduler.yield()` with a fallback. The real browser regression adds the ordinary-task handoff needed for this workload.
 
+The first production pass also exposed an old camera-test assumption: `scheduled === false` can be the gap between intentional low-rate galaxy frames. The camera regression now explicitly pauses motion before asserting an unchanged frame count, then restores the prior pause state. It still requires zero additional paused frames; it does not relax the check to tolerate a rendering leak.
+
 ## Deployment and limits
 
-Deployment verification is pending until `./run.sh up --non-interactive` and the two read-only production suites complete. The deployed image, exact served hashes and unchanged TSLA/NVDA record hashes will be recorded alongside this report.
+`./run.sh up --non-interactive` completed from implementation commit `1dd5b23` on `llm_debate_arena`. The healthy container runs image `sha256:dfbaf8f8b20cc0aa9d6a685ec8c2f7608395f6a87703cfb9c4df37b78bf1ebf0`; the host bridge restarted with the new stream endpoint. All **36** checked runtime/asset files match checkout bytes. Existing TSLA 15-turn and NVDA 13-turn records retain their exact response hashes. A completed-run SSE request returns the identical archived snapshot and then closes. [Deployment proof](deployment.json).
+
+Both read-only production suites passed against the user's [exact TSLA URL](http://127.0.0.1:8765/arena?instrument=NASDAQ%3ATSLA&run=1c3a141b-6a97-41bf-8e15-e464388cd85c): real source graphs and background datasets, worker layout completion, camera/board/pause, English/Chinese, provider help, eleven actors, archive cloning/reload, and physical pickup → reserve → native readmission for pro/con/judge with model/prompt/appearance retained. They recorded zero page errors or inference requests. [Actual scene](runtime-scene.png) · [Actual workbench](runtime-workbench.png). Captures use SwiftShader with adaptive resolution; they document the deployed state, not a full-quality hardware GPU render.
+
+The previous image is retained as `news-atlas:before-latency-1dd5b23`. The persistent data mount remains unchanged; preflight found no active Arena/Wiki work or enabled maintenance across 18 Wiki stores. Later commits contain acceptance/docs/captures, while `1dd5b23` identifies the image's implementation source.
 
 No new paid inference or data import is part of this change. These tests do not establish hardware GPU FPS, database cache-hit rates, production INP percentiles or faster LLM inference. Further tuning should use a real-device frame/long-task recording while orbiting and dragging; only attribute delays to DB or providers after separately timing their requests. The lower backing resolution trades some scene sharpness for responsiveness under load.

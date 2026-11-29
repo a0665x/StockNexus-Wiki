@@ -3,7 +3,7 @@
 - Corrected frame-dependent slow travel with fixed-step simulation and interpolated presentation; added adaptive backing resolution and immediate press feedback.
 - Moved graph refinement to a worker, added bounded version-scoped position caching and a yielding fallback. Fixed a measured fallback scheduling starvation; closing a graph cancels unfinished work.
 - Stream persisted hearing snapshots/patches and retain unchanged bilingual source/turn DOM. Preserve focus, expanded details, stale-context protection and final cancellation settlements; viewer disconnects never cancel inference.
-- Passed 43 Node / 43 Python, nine full browser groups and three latency browser groups; resolved both bounded review reports. See [latency evidence](../design/arena-cosmos-v4/latency/README.md). Deployment verification is pending; no paid model run or import.
+- Passed 43 Node / 43 Python, nine full browser groups and three latency browser groups; resolved both bounded review reports. Deployed `1dd5b23` with `./run.sh up --non-interactive`: 36 served files match, both real TSLA production suites pass, original TSLA/NVDA archive hashes remain identical and the real stream endpoint returns the sealed snapshot. Corrected the camera acceptance's pause precondition. See [latency evidence](../design/arena-cosmos-v4/latency/README.md). No paid model run or import.
 
 ## 2026-11-29 — Deployed glass galaxy and complete actor admission
 

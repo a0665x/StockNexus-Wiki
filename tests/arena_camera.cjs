@@ -49,7 +49,11 @@ module.exports=async function cameraAcceptance(page,court=page){
  await court.locator('#topicInk').evaluate((el,text)=>{el.textContent=text;},topic);
  await court.waitForFunction(text=>ArenaDiagnostics().board.text===text,topic);
  await court.locator('[data-camera=home]').click();
- await court.waitForFunction(()=>!ArenaDiagnostics().scheduled);const frames=(await state()).frames;
- await page.waitForTimeout(200);assert.equal((await state()).frames,frames,'camera must rest without a perpetual animation loop');
+ // The flowing galaxy intentionally redraws at a low rate. Only a paused scene
+ // should have no further frames; scheduled=false alone is an inter-frame gap.
+ const wasPaused=(await state()).paused;if(!wasPaused)await court.locator('#pauseScene').click();
+ await court.waitForFunction(()=>ArenaDiagnostics().paused&&!ArenaDiagnostics().scheduled);const frames=(await state()).frames;
+ await page.waitForTimeout(250);assert.equal((await state()).frames,frames,'a paused camera must rest without a perpetual animation loop');
+ if(!wasPaused){await court.locator('#pauseScene').click();await court.waitForFunction(()=>!ArenaDiagnostics().paused);}
  console.log('PASS three raised reviewers; wheel, orbit, pan, keyboard, reset, board focus, direct book picking and drag/click separation');
 };
