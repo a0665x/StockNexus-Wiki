@@ -1,0 +1,18 @@
+{
+  "date": "2026-11-29",
+  "sourceCommit": "3a7b818a7b11bb7b080e77ce903518390fecb510",
+  "command": "NODE_PATH=/tmp/arena-browser-tools/node_modules node design/arena-cosmos-v4/probe-orientation.cjs",
+  "observedExit": 1,
+  "status": "reproduced open defect, not release acceptance",
+  "observations": {
+    "actions": {
+      "Walk": true,
+      "Idle": false,
+      "Read": false,
+      "Talk": false
+    },
+    "cameraOrbitChangesView": false
+  },
+  "scope": "actual actor module with Three.js; UV view selection; no network/server/model calls",
+  "unverified": "general close-range occlusion"
+}

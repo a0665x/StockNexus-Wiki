@@ -1,5 +1,11 @@
 # 變更與驗證 log
 
+## 2026-11-29 — Cosmos v4 visual samples and interaction correction
+
+- Recorded the user's revised direction: six gradient forms without clothes or feet, drift/hop motion, more detailed galaxy surroundings, direct blackboard editing and actor drag/settings. Produced three built-in imagegen sample boards for user selection; none is selected or deployed. [Samples, complete prompts and proposed BDD](../design/arena-cosmos-v4/README.md).
+- Reproduced the camera-facing defect through the actual actor/Three.js module: Walk changes atlas view for opposite headings; Idle/Read/Talk and reader orbit do not. The documented minimal probe exits 1 and remains an open defect, not a passing release test. General close-range occlusion still needs reproduction.
+- Preserved the deployed woodland baseline and existing research data. This delivery adds design/diagnosis artifacts and scoped documentation, not a runtime replacement or new inference.
+
 ## 2026-11-29 — B-series woodland forum and camera interaction
 
 - Replaced the D01 circular scene with a real wood/vine/sage-cushion environment on an extending plane, low side furniture, three central risers and three reviewer positions. Retained the selected six clothed plush forms. [Assets and controls](../design/arena-woodland/README.md).

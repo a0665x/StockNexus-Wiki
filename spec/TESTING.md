@@ -1,3 +1,9 @@
+# Cosmos v4 baseline diagnosis — November 29, 2026
+
+Visual concepts and motion storyboards are awaiting user selection; no runtime implementation or new passing BDD suite is claimed. [Proposed behavior acceptance](../design/arena-cosmos-v4/README.md#下一階段-bdd-驗收).
+
+`NODE_PATH=/tmp/arena-browser-tools/node_modules node design/arena-cosmos-v4/probe-orientation.cjs` was executed against `3a7b818` actor code and the actual Three.js bundle: **exit 1, expected current defect**. Opposite headings changed Walk UVs, but not Idle/Read/Talk; orbiting a reader also retained the same face. This probe deliberately lives in the design diagnosis directory rather than the passing CI suite. Close-range rendering/collision defects remain unverified. No server or model/API calls were made by the probe. Historical release results follow.
+
 # Woodland forum acceptance — November 29, 2026
 
 The B-series environment replaces D01, with the selected clothed plush cast retained. [Asset/layout contract, controls and limits](../design/arena-woodland/README.md).

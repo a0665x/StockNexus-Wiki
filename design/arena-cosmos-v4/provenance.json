@@ -1,0 +1,80 @@
+{
+  "date": "2026-11-29",
+  "timezone": "Asia/Taipei",
+  "generator": "built-in image_gen",
+  "status": "awaiting user selection; not runtime assets",
+  "referenceRoles": [
+    "six shapes, eyes, gradients; clothing and feet explicitly removed",
+    "wood/vine furniture and scene direction; rabbit excluded"
+  ],
+  "references": [
+    {
+      "path": "design/arena-plush-v3/cast-concept.png",
+      "sha256": "fd07aaa3333b5ca10e029fbd3ec3f2eedcdd4114ff11ce7b7de79e2fa234269c"
+    },
+    {
+      "path": "dist/arena-assets/B.png",
+      "sha256": "bb3160b829c182458405cfd8dfcb295ccd82528cd05acca4a4ce9d952945e2b9"
+    }
+  ],
+  "prompts": {
+    "path": "prompts.json",
+    "sha256": "4468dc9df84bfbe022470f99662d6ace1dd9f05992271d0b061de7629cae9617"
+  },
+  "files": [
+    {
+      "path": "A-starwood.png",
+      "original": "/home/a0665x/.codex/generated_images/01a22088-229f-72c2-82c7-806475ee05a0/exec-7b895a58-0335-49bb-a487-a39c8000d16e.png",
+      "sha256": "5b801cf2953960518c61716364c1f30c6382e2813a7f90e5e9686997d5776350",
+      "bytes": 2765692,
+      "dimensions": [
+        1672,
+        941
+      ],
+      "mode": "RGB",
+      "role": "unselected style concept"
+    },
+    {
+      "path": "B-moonlight.png",
+      "original": "/home/a0665x/.codex/generated_images/01a22088-229f-72c2-82c7-806475ee05a0/exec-e2694559-b053-4a99-99e2-8640658603c9.png",
+      "sha256": "896291520ec08e3674a86355eb62b71bdd6c5dfac1b9b8db393c98773e67c860",
+      "bytes": 2872153,
+      "dimensions": [
+        1672,
+        941
+      ],
+      "mode": "RGB",
+      "role": "unselected style concept"
+    },
+    {
+      "path": "C-deepsky.png",
+      "original": "/home/a0665x/.codex/generated_images/01a22088-229f-72c2-82c7-806475ee05a0/exec-e418f2a8-94e5-4436-88d3-5d49406a7b4f.png",
+      "sha256": "7b224a9e92577217d3bded1918d67c53c365ffd923f5e7ac793dfe4d854b8e2f",
+      "bytes": 2651828,
+      "dimensions": [
+        1672,
+        941
+      ],
+      "mode": "RGB",
+      "role": "unselected style concept"
+    },
+    {
+      "path": "motion-storyboard.png",
+      "original": "/home/a0665x/.codex/generated_images/01a22088-229f-72c2-82c7-806475ee05a0/exec-4815a7c8-0a3a-492c-baed-cda71a3d451a.png",
+      "sha256": "16f41bac9561153e870bc35029e98999d3d1e1a45ad2c45b0204a03668a1ca72",
+      "bytes": 1989622,
+      "dimensions": [
+        1122,
+        1402
+      ],
+      "mode": "RGB",
+      "role": "motion storyboard concept"
+    }
+  ],
+  "limitations": [
+    "Generated graphs are illustrative, not stock data.",
+    "Samples are raster concepts, not GLB models or production animation atlases.",
+    "Rendered B/C characters remain soft/fuzzy; prompted material alternatives are not guaranteed by the output.",
+    "Exact stair count, furnishings and clearance must be verified in the later model/layout."
+  ]
+}
