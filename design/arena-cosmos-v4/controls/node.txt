@@ -1,0 +1,310 @@
+TAP version 13
+# Subtest: A remote cancellation streams the final settled turns and turn_end events before EOF
+ok 1 - A remote cancellation streams the final settled turns and turn_end events before EOF
+  ---
+  duration_ms: 138.448529
+  type: 'test'
+  ...
+# Subtest: SSE publishes durable incremental turns immediately; reconnect resyncs and disconnect never cancels work
+ok 2 - SSE publishes durable incremental turns immediately; reconnect resyncs and disconnect never cancels work
+  ---
+  duration_ms: 74.856624
+  type: 'test'
+  ...
+# Subtest: A chosen plush appearance survives a saved hearing and does not change model duties
+ok 3 - A chosen plush appearance survives a saved hearing and does not change model duties
+  ---
+  duration_ms: 12.960158
+  type: 'test'
+  ...
+# Subtest: Given local embedding and chat models, only a completion-capable model is offered for a seat
+ok 4 - Given local embedding and chat models, only a completion-capable model is offered for a seat
+  ---
+  duration_ms: 26.109369
+  type: 'test'
+  ...
+# Subtest: Given a response with too many citations, one correction may publish only after exact quote validation
+ok 5 - Given a response with too many citations, one correction may publish only after exact quote validation
+  ---
+  duration_ms: 9.097093
+  type: 'test'
+  ...
+# Subtest: Given repeated invented citations, correction is bounded and neither response becomes evidence
+ok 6 - Given repeated invented citations, correction is bounded and neither response becomes evidence
+  ---
+  duration_ms: 8.335884
+  type: 'test'
+  ...
+# Subtest: team preparation precedes alternating exchanges, the second speaker targets the first and jurors vote independently
+ok 7 - team preparation precedes alternating exchanges, the second speaker targets the first and jurors vote independently
+  ---
+  duration_ms: 9.281282
+  type: 'test'
+  ...
+# Subtest: a stuck opening seat expires independently and the other side and later rounds finish
+ok 8 - a stuck opening seat expires independently and the other side and later rounds finish
+  ---
+  duration_ms: 78.16683
+  type: 'test'
+  ...
+# Subtest: a fabricated quote invalidates that ballot, missing votes retain their denominator
+ok 9 - a fabricated quote invalidates that ballot, missing votes retain their denominator
+  ---
+  duration_ms: 8.32846
+  type: 'test'
+  ...
+# Subtest: admission requires complete seats and a discoverable model, only one hearing may run
+ok 10 - admission requires complete seats and a discoverable model, only one hearing may run
+  ---
+  duration_ms: 9.658527
+  type: 'test'
+  ...
+# Subtest: persisted hearing is replayable and a process interruption never relaunches agents
+ok 11 - persisted hearing is replayable and a process interruption never relaunches agents
+  ---
+  duration_ms: 299.717756
+  type: 'test'
+  ...
+# Subtest: runtime contracts route the selected model, sandbox options, credentials, stdin and usage
+ok 12 - runtime contracts route the selected model, sandbox options, credentials, stdin and usage
+  ---
+  duration_ms: 190.642978
+  type: 'test'
+  ...
+# Subtest: host bridge accepts start and exposes the complete frozen hearing through its HTTP routes
+ok 13 - host bridge accepts start and exposes the complete frozen hearing through its HTTP routes
+  ---
+  duration_ms: 913.529656
+  type: 'test'
+  ...
+# Subtest: agent-requested reads resolve exact packet nodes; checked citations, winner and observer share the same log
+ok 14 - agent-requested reads resolve exact packet nodes; checked citations, winner and observer share the same log
+  ---
+  duration_ms: 13.914036
+  type: 'test'
+  ...
+# Subtest: a speaker cannot attach a made-up reply target or log imaginary source lookups
+ok 15 - a speaker cannot attach a made-up reply target or log imaginary source lookups
+  ---
+  duration_ms: 12.039815
+  type: 'test'
+  ...
+# Subtest: observer answers while team members are waiting, without taking a seat or advancing the hearing
+ok 16 - observer answers while team members are waiting, without taking a seat or advancing the hearing
+  ---
+  duration_ms: 7.26175
+  type: 'test'
+  ...
+# Subtest: Given one actor on each side, all duties run, then reviewers join in a separate idempotent stage
+ok 17 - Given one actor on each side, all duties run, then reviewers join in a separate idempotent stage
+  ---
+  duration_ms: 14.039155
+  type: 'test'
+  ...
+# Subtest: Given a pending review after restart, invalid admission or cancellation cannot launch an extra model call
+ok 18 - Given a pending review after restart, invalid admission or cancellation cannot launch an extra model call
+  ---
+  duration_ms: 239.893104
+  type: 'test'
+  ...
+# Subtest: Given a failed review save, retrying the same request persists before making exactly one model call
+ok 19 - Given a failed review save, retrying the same request persists before making exactly one model call
+  ---
+  duration_ms: 33.304849
+  type: 'test'
+  ...
+# Subtest: tests/arena_camera.cjs
+ok 2 - tests/arena_camera.cjs
+  ---
+  duration_ms: 56.206155
+  type: 'test'
+  ...
+# Subtest: My agent opens an editor with the entire runtime catalog and saves a different Ollama model without altering a sealed run
+ok 21 - My agent opens an editor with the entire runtime catalog and saves a different Ollama model without altering a sealed run
+  ---
+  duration_ms: 554.584497
+  type: 'test'
+  ...
+# Subtest: Review progress uses finished ballots, shows the current round and preserves earlier statements without inventing a winner
+ok 22 - Review progress uses finished ballots, shows the current round and preserves earlier statements without inventing a winner
+  ---
+  duration_ms: 208.292687
+  type: 'test'
+  ...
+# Subtest: Stopping while awaiting reviewers retains four completed rounds instead of reverting to an empty regroup stage
+ok 23 - Stopping while awaiting reviewers retains four completed rounds instead of reverting to an empty regroup stage
+  ---
+  duration_ms: 172.646101
+  type: 'test'
+  ...
+# Subtest: Given occupied desks, when an agent visits an archive, then every step stays in a walkable aisle
+ok 24 - Given occupied desks, when an agent visits an archive, then every step stays in a walkable aisle
+  ---
+  duration_ms: 92.305249
+  type: 'test'
+  ...
+# Subtest: Given a long frame or resumed tab, when an agent advances, then speed is bounded and the destination is not overshot
+ok 25 - Given a long frame or resumed tab, when an agent advances, then speed is bounded and the destination is not overshot
+  ---
+  duration_ms: 0.514651
+  type: 'test'
+  ...
+# Subtest: Given the same sealed graph, layout is deterministic, three dimensional and keeps only provided links
+ok 26 - Given the same sealed graph, layout is deterministic, three dimensional and keeps only provided links
+  ---
+  duration_ms: 6.086627
+  type: 'test'
+  ...
+# Subtest: Given a corner inside this frame, remaining distance continues along the next aisle without speeding up
+ok 27 - Given a corner inside this frame, remaining distance continues along the next aisle without speeding up
+  ---
+  duration_ms: 0.577882
+  type: 'test'
+  ...
+# Subtest: A conversation stops beside the recipient, with a navigable route and no overlapping seat
+ok 28 - A conversation stops beside the recipient, with a navigable route and no overlapping seat
+  ---
+  duration_ms: 529.680853
+  type: 'test'
+  ...
+# Subtest: Every seat completes archive visits and returns through safe bounded simulation steps
+ok 29 - Every seat completes archive visits and returns through safe bounded simulation steps
+  ---
+  duration_ms: 127.35696
+  type: 'test'
+  ...
+# Subtest: Reviewers descend the three low risers without walking off the high sides of the platform
+ok 30 - Reviewers descend the three low risers without walking off the high sides of the platform
+  ---
+  duration_ms: 18.187657
+  type: 'test'
+  ...
+# Subtest: Given a crowded floor, routes clear other bodies and keep their final destinations separated
+ok 31 - Given a crowded floor, routes clear other bodies and keep their final destinations separated
+  ---
+  duration_ms: 54.611963
+  type: 'test'
+  ...
+# Subtest: Agreement requires real matching findings by distinct reviewers, not one vote or a chat animation
+ok 32 - Agreement requires real matching findings by distinct reviewers, not one vote or a chat animation
+  ---
+  duration_ms: 2.787556
+  type: 'test'
+  ...
+# Subtest: Adding a new seat after a manual move finds a safe nearby position instead of overlapping bodies
+ok 33 - Adding a new seat after a manual move finds a safe nearby position instead of overlapping bodies
+  ---
+  duration_ms: 3.251808
+  type: 'test'
+  ...
+# Subtest: Dropping over a desk lands on a navigable point and resumes home with occupied seats
+ok 34 - Dropping over a desk lands on a navigable point and resumes home with occupied seats
+  ---
+  duration_ms: 4.430323
+  type: 'test'
+  ...
+# Subtest: Outer drops on either side land in the original task’s connected aisle, with every other seat occupied
+ok 35 - Outer drops on either side land in the original task’s connected aisle, with every other seat occupied
+  ---
+  duration_ms: 676.675208
+  type: 'test'
+  ...
+# Subtest: The same ten seconds completes the same journey at 10, 30 and 60 FPS, including corners
+ok 36 - The same ten seconds completes the same journey at 10, 30 and 60 FPS, including corners
+  ---
+  duration_ms: 9.627487
+  type: 'test'
+  ...
+# Subtest: Paused or hidden time never becomes a catch-up leap on resume
+ok 37 - Paused or hidden time never becomes a catch-up leap on resume
+  ---
+  duration_ms: 1.73403
+  type: 'test'
+  ...
+# Subtest: 120 Hz presentation interpolates between simulation steps without repeated travel positions
+ok 38 - 120 Hz presentation interpolates between simulation steps without repeated travel positions
+  ---
+  duration_ms: 1.589872
+  type: 'test'
+  ...
+# Subtest: Repeated slow active frames lower resolution; idle gaps do not and recovery has hysteresis
+ok 39 - Repeated slow active frames lower resolution; idle gaps do not and recovery has hysteresis
+  ---
+  duration_ms: 1.15058
+  type: 'test'
+  ...
+# Subtest: Resolution recovers within two seconds of idle viewing instead of waiting for fast active frames
+ok 40 - Resolution recovers within two seconds of idle viewing instead of waiting for fast active frames
+  ---
+  duration_ms: 0.734297
+  type: 'test'
+  ...
+# Subtest: A cached layout is reused only for the same stock, version, filter and topology
+ok 41 - A cached layout is reused only for the same stock, version, filter and topology
+  ---
+  duration_ms: 8.211629
+  type: 'test'
+  ...
+# Subtest: Unsupported workers yield during layout; closing cancels obsolete results
+ok 42 - Unsupported workers yield during layout; closing cancels obsolete results
+  ---
+  duration_ms: 4.930702
+  type: 'test'
+  ...
+# Subtest: Incremental English updates preserve an open source section and its focused control
+ok 43 - Incremental English updates preserve an open source section and its focused control
+  ---
+  duration_ms: 330.041735
+  type: 'test'
+  ...
+# Subtest: Returning to an unchanged stock preview reuses its layout scope; a new version invalidates it
+ok 44 - Returning to an unchanged stock preview reuses its layout scope; a new version invalidates it
+  ---
+  duration_ms: 215.295048
+  type: 'test'
+  ...
+# Subtest: empty court, audition, drag to seat, cancel move, remove, keyboard setup and gavel
+ok 45 - empty court, audition, drag to seat, cancel move, remove, keyboard setup and gavel
+  ---
+  duration_ms: 618.841639
+  type: 'test'
+  ...
+# Subtest: news and Wiki books show the sealed graph, a read highlights its nodes, observer asks about the selected hearing
+ok 46 - news and Wiki books show the sealed graph, a read highlights its nodes, observer asks about the selected hearing
+  ---
+  duration_ms: 117.1409
+  type: 'test'
+  ...
+# Subtest: switching into the court preserves header and the original mode controls, including browser back
+ok 47 - switching into the court preserves header and the original mode controls, including browser back
+  ---
+  duration_ms: 100.375852
+  type: 'test'
+  ...
+# Subtest: Given two stock previews in flight, the later selection owns the visible graph even if the old response finishes last
+ok 48 - Given two stock previews in flight, the later selection owns the visible graph even if the old response finishes last
+  ---
+  duration_ms: 93.207253
+  type: 'test'
+  ...
+# Subtest: Given an archived hearing, reuse creates a draft; partial debate then admits reviewers without editing the sealed speakers
+ok 49 - Given an archived hearing, reuse creates a draft; partial debate then admits reviewers without editing the sealed speakers
+  ---
+  duration_ms: 329.292776
+  type: 'test'
+  ...
+# Subtest: Given a delayed TSLA start response, switching to NVDA keeps the new stock and its own draft
+ok 50 - Given a delayed TSLA start response, switching to NVDA keeps the new stock and its own draft
+  ---
+  duration_ms: 210.64578
+  type: 'test'
+  ...
+1..50
+# tests 50
+# suites 0
+# pass 50
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3632.134543

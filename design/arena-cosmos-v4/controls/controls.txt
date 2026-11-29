@@ -1,0 +1,3 @@
+PASS planner configuration remains accessible through eight orbit angles, both sides
+PASS nonmodal activity window moves, resizes, reopens, reclamps and closes by keyboard
+PASS saved-agent editor opens directly, retains model and prompt, and activity controls translate

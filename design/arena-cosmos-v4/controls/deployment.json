@@ -1,0 +1,245 @@
+{
+  "recorded_at": "2026-11-29T15:59:24.653056+00:00",
+  "implementation_commit": "dcf7b81b17c85d86f130d6b5a9aa687556b61bfb",
+  "branch": "llm_debate_arena",
+  "command": "./run.sh up --non-interactive",
+  "container": "news-atlas-atlas-1",
+  "image": "sha256:1317f06e8f143ec63793ebf2c540fd6e2a2cccc9c1b5b19c501eb6a4407ddf1c",
+  "previous_image": "sha256:3bd03f0d16f0158cbb78459d2aab5d3e1921ae563b36805384dcbdbfa319b4e5",
+  "rollback_tag": "news-atlas:before-controls-3a13ed2",
+  "health": "healthy",
+  "data_mount": "/home/a0665x/Desktop/AI_AGX_WS/StockNexus-Wiki/data",
+  "url": "http://127.0.0.1:8765/arena?instrument=NASDAQ%3ATSLA&run=1c3a141b-6a97-41bf-8e15-e464388cd85c",
+  "checks": {
+    "static": {
+      "arena-models.js": {
+        "url": "/arena-models.js",
+        "sha256": "43b5b9b4f071f166540f0615be8df6df91675d0a4e447095b119ae126b035dde"
+      },
+      "arena-scene.js": {
+        "url": "/arena-scene.js",
+        "sha256": "436749b5ad08f4e35ba68c8022225e5b5e903e6b9bf0442779a438326bc20dfd"
+      },
+      "arena-spatial.js": {
+        "url": "/arena-spatial.js",
+        "sha256": "fe99b9ba796f6c21dcc0b317a5ff75094ea79c63f19cf8398a461895539a1dc5"
+      },
+      "arena-motion.js": {
+        "url": "/arena-motion.js",
+        "sha256": "00d8f27400d092dcbca334ff16a467cb9c70e5c2eb2ed65b16ad4384d0b9216b"
+      },
+      "arena-camera.js": {
+        "url": "/arena-camera.js",
+        "sha256": "58154ca0d52ada07f9d0c863fbb88d8480596eb24e27ea69770a2ebad8726d24"
+      },
+      "arena.js": {
+        "url": "/arena.js",
+        "sha256": "13162fa06472d813c3f7e7143cdd77d9e22c5b2d951fcc61465d39be922cdf2d"
+      },
+      "arena.html": {
+        "url": "/arena/court",
+        "sha256": "190acdcb7d66f5ef55598929aeb0dede6a1665645b420f19044802694f684135"
+      },
+      "arena.css": {
+        "url": "/arena.css",
+        "sha256": "60e2f9c43d9aeaf8ebbcdf7de7ba8c4a56d63f1e146ce63046865915d8922d28"
+      },
+      "arena-live.js": {
+        "url": "/arena-live.js",
+        "sha256": "61538a09b57d8f43fb7ba4646e53823fbeeb8ba5bd7804676f824c7cbbff0d2b"
+      },
+      "arena-characters.js": {
+        "url": "/arena-characters.js",
+        "sha256": "3ed5755bb3dd756eabc5125611d9c1ab220b75caf6ec9c326e36249cece86093"
+      },
+      "vendor/arena-three.min.js": {
+        "url": "/vendor/arena-three.min.js",
+        "sha256": "0375d7aa978c69956e796cbaf6fe5ac09762cc8872963a78ac64b684f7b26530"
+      },
+      "arena-models/atelier-galaxy.png": {
+        "url": "/arena-models/atelier-galaxy.png",
+        "sha256": "1aecaebf1eb400a99620c1153f0cc8ad051f73029a66ca5879212f2c086c59dc"
+      },
+      "arena-i18n.js": {
+        "url": "/arena-i18n.js",
+        "sha256": "79e3dea0c106417ae867fc49d4bf2e879bdc4e7a72cafc3aace2b35a3a600c2e"
+      },
+      "arena-shell.js": {
+        "url": "/arena-shell.js",
+        "sha256": "3a92a28e633a7200d4e8872eafc79ceb10592fc1d0304a03dbb52458e952389e"
+      },
+      "arena-layout.js": {
+        "url": "/arena-layout.js",
+        "sha256": "2c4ba83a31d8ae438ecfd81c5ed15adb82b158e415df72e607605f0098e0240e"
+      },
+      "arena-characters.css": {
+        "url": "/arena-characters.css",
+        "sha256": "f36146160265da5d8464f7ee04786f533e816b36e6fdfc6d77a59267dd9d5a8a"
+      },
+      "arena-rounded.woff2": {
+        "url": "/arena-rounded.woff2",
+        "sha256": "f186535f11ae2fbd391f5dc91f38c9e12cf60ef68519fb7d0914c2157dcc40cc"
+      },
+      "arena-handwriting.woff2": {
+        "url": "/arena-handwriting.woff2",
+        "sha256": "34cde776742f338ada24bec373c1e227e195610f053c25c96a2db39a7e93df62"
+      },
+      "arena-models/cosmos-scene.glb": {
+        "url": "/arena-models/cosmos-scene.glb",
+        "sha256": "dd83e4feeaca3dd826469b56c66e0c1b20bdce89a36fba6fb290fc3f32b6eac9"
+      },
+      "arena-models/atelier-motion.json": {
+        "url": "/arena-models/atelier-motion.json",
+        "sha256": "5818f294baca9bae9d2a28cbcf2c10f8944c2a6f01360bbc8b485dd6777fb64e"
+      },
+      "arena-models/atelier-round.png": {
+        "url": "/arena-models/atelier-round.png",
+        "sha256": "d1199ed95fb2e579269bfc514301a22d7d98b90d11dbe3b720739ea2b0d46a39"
+      },
+      "arena-models/atelier-round-motions.png": {
+        "url": "/arena-models/atelier-round-motions.png",
+        "sha256": "940a597b1af16d0d19c1d59ec327dc300e1f60a8784f8566186e912ea440c2a0"
+      },
+      "arena-models/atelier-egg.png": {
+        "url": "/arena-models/atelier-egg.png",
+        "sha256": "803b0f78aa00c6fa866670138ac50775e0a7315b59ffb4800fa2b44c8eaa31db"
+      },
+      "arena-models/atelier-egg-motions.png": {
+        "url": "/arena-models/atelier-egg-motions.png",
+        "sha256": "21e309c1c1bbb067f2431bd9bc460cbc33ff868d7db834ed1f4ac921ca434262"
+      },
+      "arena-models/atelier-triangle.png": {
+        "url": "/arena-models/atelier-triangle.png",
+        "sha256": "15501c7a51f8fc553f7dfc7968d9d24db0cc3b5c57eb2d20609971c69565a977"
+      },
+      "arena-models/atelier-triangle-motions.png": {
+        "url": "/arena-models/atelier-triangle-motions.png",
+        "sha256": "e274f4949f5c1d18e39d1c5c3169efcda1dae7a56747a87f2ffd171d2c6ee3ff"
+      },
+      "arena-models/atelier-pillow.png": {
+        "url": "/arena-models/atelier-pillow.png",
+        "sha256": "45d3969cb5922b6f17870aa290c0e4d57f7091055c10f72d2b0dd495845b1c07"
+      },
+      "arena-models/atelier-pillow-motions.png": {
+        "url": "/arena-models/atelier-pillow-motions.png",
+        "sha256": "035a1c39e3a22f6be4c34b6cbac4bb696fe86341892bfa8b4bdbda1c725bd27a"
+      },
+      "arena-models/atelier-cloud.png": {
+        "url": "/arena-models/atelier-cloud.png",
+        "sha256": "42418590b62272860bcf2a63a292590a5b45f73923f0e90159df18a8095f946a"
+      },
+      "arena-models/atelier-cloud-motions.png": {
+        "url": "/arena-models/atelier-cloud-motions.png",
+        "sha256": "5fe775b1d86b946ae569d5947e0da6844f1e57757a1540735f9f33e96578c4c1"
+      },
+      "arena-models/atelier-pear.png": {
+        "url": "/arena-models/atelier-pear.png",
+        "sha256": "0b02abbbbd6dceacb3426c272980b309f0f7f23dd854f3d517335c037c62a611"
+      },
+      "arena-models/atelier-pear-motions.png": {
+        "url": "/arena-models/atelier-pear-motions.png",
+        "sha256": "9e8c4b6a09394e9b90d9fdb16af15dc9ba073a57b8096c1b7205fbd2f4c67ca9"
+      },
+      "arena-performance.js": {
+        "url": "/arena-performance.js",
+        "sha256": "0d05792a9fc902823c2714b3e823c31e3b3dd2725704e28a75a62c7297fd0789"
+      },
+      "arena-graph-layout.js": {
+        "url": "/arena-graph-layout.js",
+        "sha256": "71bb1f155a3dc60c855aa9f37b947e092a3fa176f0e17ee4602e3d2e35254b40"
+      },
+      "arena-layout-worker.js": {
+        "url": "/arena-layout-worker.js",
+        "sha256": "b228a24727457133f2cb8153b85e42910f8a423b5a9d374773d16c8fa23b1138"
+      },
+      "arena-updates.js": {
+        "url": "/arena-updates.js",
+        "sha256": "44a1df8421c1d5dfa0c9065358e680c1010fac0d5b65bebf802395bf47443ce2"
+      },
+      "arena-progress.js": {
+        "url": "/arena-progress.js",
+        "sha256": "2adabca4d56a5221af220c28c9cfa022150fb9faf6958e2d1d448a263e64d6a7"
+      },
+      "arena-panels.js": {
+        "url": "/arena-panels.js",
+        "sha256": "8c2e588d28c4912a60615ee474f19f9a54f31e26223856f9bc76cba77edd89e7"
+      },
+      "app.js": {
+        "url": "/app.js",
+        "sha256": "13e9dd116e763e1c11ef4602a34a4014a21806f5720e3db555f0d58379a01b09"
+      },
+      "wiki-view.js": {
+        "url": "/wiki-view.js",
+        "sha256": "4b8b0d6675f2ff83c40064fe9c2c91cbbe459912844dfefaf6941cecb0f87757"
+      },
+      "explorer-ui.js": {
+        "url": "/explorer-ui.js",
+        "sha256": "35850ec5de32dba18654fdfb756c63822297de8ee92613a60b2f9224e6a06cb6"
+      },
+      "floating-resize.js": {
+        "url": "/floating-resize.js",
+        "sha256": "beeaf41e7714f771cbe6d3dde50b1f5e658f9448a1425963b6dc7e8981ccd838"
+      }
+    },
+    "runs": {
+      "1c3a141b-6a97-41bf-8e15-e464388cd85c": {
+        "sha256": "983f3dc6f871a2a3883f39b4e6618ea5e0d2b0aeec6e37cb5ff84541db3ec9da",
+        "turns": 15,
+        "status": "completed"
+      },
+      "ed8ebfda-70f5-462a-b697-4ad9c1b2ec14": {
+        "sha256": "01a3ce577ffd21ac61b206d90e81f8566a065d4d525f8ce0db80254b43640243",
+        "turns": 13,
+        "status": "completed"
+      }
+    },
+    "container_source": {
+      "server.py": "225002553aaa9c457d7a2e7c0242b8cf3e2db5019b99ad7f74ec3f17d1515416",
+      "news_atlas/workspace.py": "15e42829b0c35b2f94203a378bb7c2f62300ba167e68fcabf932007c34fe967f"
+    },
+    "provider_models": {
+      "codex": {
+        "available": true,
+        "models": [
+          "gpt-6.2-sol",
+          "gpt-6.2-astra",
+          "gpt-6.1-terra",
+          "gpt-6.1-sol",
+          "gpt-6-astra",
+          "gpt-6-sol",
+          "gpt-6-luna",
+          "gpt-5.6-sol",
+          "gpt-5.6-terra",
+          "gpt-5.6-luna"
+        ]
+      },
+      "ollama": {
+        "available": true,
+        "models": [
+          "qwen3.5:27b",
+          "gemma4:26b",
+          "qwen3.5:35b",
+          "qwen3.5:latest",
+          "bakllava:7b",
+          "qwen3-embedding:latest"
+        ]
+      },
+      "claude": {
+        "available": false,
+        "models": []
+      },
+      "gemini": {
+        "available": false,
+        "models": []
+      }
+    },
+    "host_ollama_names": [
+      "qwen3.5:27b",
+      "gemma4:26b",
+      "qwen3.5:35b",
+      "qwen3.5:latest",
+      "bakllava:7b",
+      "qwen3-embedding:latest"
+    ]
+  }
+}

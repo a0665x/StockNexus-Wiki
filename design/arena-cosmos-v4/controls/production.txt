@@ -1,0 +1,46 @@
+LIBRARY {"version":324,"news":{"shown":160,"total":5029,"edges":0},"wiki":{"shown":160,"total":3411,"edges":137}}
+SYNC {"news":{"loaded":4079,"visible":4079,"scope":4079,"edges":0,"rendered":800},"wiki":{"loaded":2060,"visible":800,"scope":800,"edges":1837},"version":324}
+LAYOUT {"jobs":2,"hits":0,"cancelled":0,"workerJobs":2,"fallbackJobs":0}
+PASS three raised reviewers; wheel, orbit, pan, keyboard, reset, board focus, direct book picking and drag/click separation
+PASS English interface preserves raw evidence
+AUTH Codex
+Connected
+Host sign-in required
+
+Uses the bridge host’s Codex session. Run codex login in the host terminal if needed.
+
+Host Codex session · npx --no-install codex login
+
+Sign-in guide ↗
+Ollama
+Connected
+No local sign-in required
+
+Local models need no login. Start Ollama and download a model; cloud models also require ollama signin.
+
+Local host models · ollama serve, then ollama pull a model
+
+Sign-in guide ↗
+Claude Code
+Not ready
+Host sign-in required
+
+Run claude auth login on the bridge host. Complete browser sign-in, then check again here.
+
+Install Claude Code on the bridge host
+
+Sign-in guide ↗
+Gemini CLI
+Not ready
+Host API key required
+
+This adapter uses GEMINI_API_KEY; it does not reuse Gemini CLI browser OAuth. Configure the host key and restart the bridge.
+
+Host Gemini CLI · Bridge requires GEMINI_API_KEY and a CLI supporting --admin-policy
+
+Sign-in guide ↗
+MODELS {"scene":"deep-sky-atelier","actors":11,"triangles":65004,"drawCalls":43}
+PASS repeated News/Arena switching retains actors without thumbnail rows; paused scene restores baseline resolution
+PASS real full model catalogs in editor {"codex":10,"ollama":6}
+RELOAD_URL http://127.0.0.1:8765/arena?instrument=NASDAQ%3ATSLA&run=1c3a141b-6a97-41bf-8e15-e464388cd85c
+PASS production source content, background datasets, languages, model help, completed real discussion and deep-link reload; no new model calls

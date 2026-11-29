@@ -1,0 +1,8 @@
+PASS no tiled geometry or main-scene lines; camera changes views without turning actors; source graphs retain real edges
+PASS archived records stay sealed; clone → physical lift → reserve; native drop works on both sides
+PASS temporary displacement returns home; Escape restores the pre-lift state
+PASS mid-task drop preserves the exact job, home and queued event; both jobs complete in order
+PASS late same-book events survive pickup beyond six entries; context change clears only visualization
+PASS only matching final findings with valid quotes celebrate, once; insufficient evidence does not
+PASS flowing glass, depth-aware views, real book graphs, Chinese board, motion pause and mobile drop targets
+PASS zero browser errors / model requests

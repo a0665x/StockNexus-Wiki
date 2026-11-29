@@ -1,0 +1,5 @@
+PASS exact archived URL opened and cloned into an isolated draft
+PASS deployed physical pickup → reserve → pro admission; model/prompt preserved
+PASS deployed physical pickup → reserve → con admission; model/prompt preserved
+PASS deployed physical pickup → reserve → judge admission; model/prompt preserved
+PASS actual TSLA workbench left/right/reviewer gestures; archived hearing unchanged and no inference

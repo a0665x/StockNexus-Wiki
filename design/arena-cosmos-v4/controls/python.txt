@@ -1,0 +1,217 @@
+......127.0.0.1 - - [29/Nov/2026 23:26:16] "GET /api/arena/events?id=11111111-1111-4111-8111-111111111111 HTTP/1.1" 200 -
+..127.0.0.1 - - [29/Nov/2026 23:26:16] "GET /arena-progress.js HTTP/1.1" 200 -
+127.0.0.1 - - [29/Nov/2026 23:26:16] "GET /arena-panels.js HTTP/1.1" 200 -
+127.0.0.1 - - [29/Nov/2026 23:26:16] "GET /arena-models/atelier-galaxy.png HTTP/1.1" 200 -
+127.0.0.1 - - [29/Nov/2026 23:26:16] "GET /arena-models/atelier-round-motions.png HTTP/1.1" 200 -
+127.0.0.1 - - [29/Nov/2026 23:26:16] "GET /arena-models/atelier-egg-motions.png HTTP/1.1" 200 -
+127.0.0.1 - - [29/Nov/2026 23:26:16] "GET /arena-models/atelier-triangle-motions.png HTTP/1.1" 200 -
+127.0.0.1 - - [29/Nov/2026 23:26:16] "GET /arena-models/atelier-pillow-motions.png HTTP/1.1" 200 -
+127.0.0.1 - - [29/Nov/2026 23:26:16] "GET /arena-models/atelier-cloud-motions.png HTTP/1.1" 200 -
+127.0.0.1 - - [29/Nov/2026 23:26:16] "GET /arena-models/atelier-pear-motions.png HTTP/1.1" 200 -
+127.0.0.1 - - [29/Nov/2026 23:26:16] "GET /arena-models/atelier-motion.json HTTP/1.1" 200 -
+127.0.0.1 - - [29/Nov/2026 23:26:16] "GET /arena-models/atelier-round.png HTTP/1.1" 200 -
+127.0.0.1 - - [29/Nov/2026 23:26:16] "GET /arena-models/atelier-egg.png HTTP/1.1" 200 -
+127.0.0.1 - - [29/Nov/2026 23:26:16] "GET /arena-models/atelier-triangle.png HTTP/1.1" 200 -
+127.0.0.1 - - [29/Nov/2026 23:26:16] "GET /arena-models/atelier-pillow.png HTTP/1.1" 200 -
+127.0.0.1 - - [29/Nov/2026 23:26:16] "GET /arena-models/atelier-cloud.png HTTP/1.1" 200 -
+127.0.0.1 - - [29/Nov/2026 23:26:16] "GET /arena-models/atelier-pear.png HTTP/1.1" 200 -
+127.0.0.1 - - [29/Nov/2026 23:26:16] "GET /arena-spatial.js HTTP/1.1" 200 -
+127.0.0.1 - - [29/Nov/2026 23:26:16] "GET /arena-models/cosmos-cast.glb HTTP/1.1" 200 -
+127.0.0.1 - - [29/Nov/2026 23:26:16] "GET /arena-models/cosmos-scene.glb HTTP/1.1" 200 -
+127.0.0.1 - - [29/Nov/2026 23:26:16] "GET /arena-models/cosmos-motion.json HTTP/1.1" 200 -
+127.0.0.1 - - [29/Nov/2026 23:26:16] "GET /arena-models/cosmos-round.png HTTP/1.1" 200 -
+127.0.0.1 - - [29/Nov/2026 23:26:16] "GET /arena-models/cosmos-round-motions.png HTTP/1.1" 200 -
+127.0.0.1 - - [29/Nov/2026 23:26:16] "GET /arena-models/cosmos-egg.png HTTP/1.1" 200 -
+127.0.0.1 - - [29/Nov/2026 23:26:16] "GET /arena-models/cosmos-egg-motions.png HTTP/1.1" 200 -
+127.0.0.1 - - [29/Nov/2026 23:26:16] "GET /arena-models/cosmos-triangle.png HTTP/1.1" 200 -
+127.0.0.1 - - [29/Nov/2026 23:26:16] "GET /arena-models/cosmos-triangle-motions.png HTTP/1.1" 200 -
+127.0.0.1 - - [29/Nov/2026 23:26:16] "GET /arena-models/cosmos-pillow.png HTTP/1.1" 200 -
+127.0.0.1 - - [29/Nov/2026 23:26:16] "GET /arena-models/cosmos-pillow-motions.png HTTP/1.1" 200 -
+127.0.0.1 - - [29/Nov/2026 23:26:16] "GET /arena-models/cosmos-cloud.png HTTP/1.1" 200 -
+127.0.0.1 - - [29/Nov/2026 23:26:16] "GET /arena-models/cosmos-cloud-motions.png HTTP/1.1" 200 -
+127.0.0.1 - - [29/Nov/2026 23:26:16] "GET /arena-models/cosmos-pear.png HTTP/1.1" 200 -
+127.0.0.1 - - [29/Nov/2026 23:26:16] "GET /arena-models/cosmos-pear-motions.png HTTP/1.1" 200 -
+...............wiki_job failed instrument=NASDAQ:TSLA job=367634f45fb04eac8bb6f9b3f3373503 error_type=RuntimeError
+../home/a0665x/miniconda3/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0xffffa973b880>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/a0665x/miniconda3/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0xffffa973b790>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/a0665x/miniconda3/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0xffffa973bb50>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/a0665x/miniconda3/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0xffffa973b970>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/a0665x/miniconda3/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0xffffa973bd30>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/a0665x/miniconda3/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0xffffa973ba60>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/a0665x/miniconda3/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0xffffa973bf10>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/a0665x/miniconda3/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0xffffa973bc40>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/a0665x/miniconda3/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0xffffa973be20>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/a0665x/miniconda3/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0xffffa9458130>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/a0665x/miniconda3/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0xffffa9458310>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/a0665x/miniconda3/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0xffffa9458040>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/a0665x/miniconda3/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0xffffa94584f0>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/a0665x/miniconda3/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0xffffa9458220>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/a0665x/miniconda3/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0xffffa94586d0>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/a0665x/miniconda3/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0xffffa9458400>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/a0665x/miniconda3/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0xffffa94588b0>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/a0665x/miniconda3/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0xffffa94585e0>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/a0665x/miniconda3/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0xffffa9458a90>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/a0665x/miniconda3/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0xffffa94587c0>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/a0665x/miniconda3/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0xffffa9458c70>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/a0665x/miniconda3/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0xffffa9458b80>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/a0665x/miniconda3/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0xffffa94589a0>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/a0665x/miniconda3/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0xffffa9458d60>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/a0665x/miniconda3/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0xffffa9459030>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/a0665x/miniconda3/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0xffffa9458e50>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/a0665x/miniconda3/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0xffffa9458f40>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/a0665x/miniconda3/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0xffffa9459120>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/a0665x/miniconda3/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0xffffa9459210>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/a0665x/miniconda3/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0xffffa94593f0>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/a0665x/miniconda3/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0xffffa94594e0>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/a0665x/miniconda3/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0xffffa94595d0>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/a0665x/miniconda3/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0xffffa9459300>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/a0665x/miniconda3/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0xffffa94596c0>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/a0665x/miniconda3/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0xffffa94597b0>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/a0665x/miniconda3/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0xffffa94598a0>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/a0665x/miniconda3/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0xffffa9459990>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/a0665x/miniconda3/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0xffffa9459a80>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/a0665x/miniconda3/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0xffffa9459b70>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/a0665x/miniconda3/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0xffffa9459c60>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/a0665x/miniconda3/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0xffffa9459d50>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/a0665x/miniconda3/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0xffffa9459e40>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/a0665x/miniconda3/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0xffffa9459f30>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/a0665x/miniconda3/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0xffffa945a020>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/a0665x/miniconda3/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0xffffa945a110>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/a0665x/miniconda3/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0xffffa945a200>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/a0665x/miniconda3/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0xffffa945a5c0>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/a0665x/miniconda3/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0xffffa945a7a0>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/a0665x/miniconda3/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0xffffa945a890>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/a0665x/miniconda3/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0xffffa945a980>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/a0665x/miniconda3/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0xffffa945ad40>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/a0665x/miniconda3/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0xffffa945af20>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/a0665x/miniconda3/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0xffffa945b100>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/a0665x/miniconda3/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0xffffa945ba60>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/a0665x/miniconda3/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0xffffa9468310>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./home/a0665x/miniconda3/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0xffffa945bc40>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/a0665x/miniconda3/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0xffffa945ae30>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+../home/a0665x/miniconda3/lib/python3.13/site-packages/attr/_make.py:1658: ResourceWarning: unclosed database in <sqlite3.Connection object at 0xffffa9459f30>
+  attrs = [a for a in attrs if a.eq]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/a0665x/miniconda3/lib/python3.13/site-packages/attr/_make.py:1658: ResourceWarning: unclosed database in <sqlite3.Connection object at 0xffffa9459c60>
+  attrs = [a for a in attrs if a.eq]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+....wiki_job failed instrument=NASDAQ:TSLA job=b11729802f774b93bdede8d412e0c5e8 error_type=ValueError
+.....
+----------------------------------------------------------------------
+Ran 37 tests in 8.064s
+
+OK

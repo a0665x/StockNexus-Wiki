@@ -3,6 +3,8 @@
 - Defer News/Wiki fitting until visible; preserve same-stock cameras and recalibrate legacy stored camera values once. Validate the viewport version at the workspace persistence boundary.
 - Require released actors to land in the task's connected navigation component; widen furniture separation from one shared layout and bring the default framing closer. Keep configuration buttons stable across orbit angles.
 - Edit reserve agents directly; show complete provider model selects independent of Wiki restrictions. Add real stage progress and per-round public statements; move court events into a nonmodal movable, resizable window.
+- Actual 800-node acceptance caught a second camera race: defer engine-stop fitting until mesh/world matrices update, and reheat before synchronous resume. Viewport v3 clears previously poisoned cameras while preserving future custom views. Dense/small regression and real TSLA viewport tests pass.
+- Deployed `dcf7b81`, verified 42 frontend and 2 backend files, all three production suites and unchanged TSLA/NVDA archives; full provider catalogs match host metadata. No new inference/import.
 - Tests, deployment and remaining boundaries: [current state](CURRENT_STATE.md), [contract](references/arena-viewport-controls.md), [CodeGraph pointers](codegraph/QUERIES.md).
 
 ## 2026-11-29 — Arena reentry, lifted dragging and visual recovery
