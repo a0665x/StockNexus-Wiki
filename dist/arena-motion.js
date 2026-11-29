@@ -13,8 +13,11 @@
   ...Object.values(room.books).map(p=>({x:p.x,z:p.z,width:room.bookSize.width+.2,depth:room.bookSize.depth+.2})),
   ...[[-9,-6.7],[-11,10.5],[10.8,11.5],[-6,-10.5],[5,-10.5]].map(([x,z])=>({x,z,width:1.8,depth:1.1}))];
  const walkable=p=>p.x>=-14&&p.x<=14&&p.z>=-10&&p.z<=12&&!obstacles.some(o=>Math.abs(p.x-o.x)<o.width/2+1.15&&Math.abs(p.z-o.z)<o.depth/2+1.15);
+ const snap=p=>({x:Math.round(p.x*2)/2,z:Math.round(p.z*2)/2});
  function safePlacement(desired,occupied=[]){
-  const valid=p=>walkable(p)&&occupied.every(q=>Math.hypot(p.x-q.x,p.z-q.z)>=2.5);
+  // A precise landing must also be clear after navigation snaps to its half-unit grid.
+  const clear=p=>walkable(p)&&occupied.every(q=>Math.hypot(p.x-q.x,p.z-q.z)>=2.5);
+  const valid=p=>clear(p)&&clear(snap(p));
   if(valid(desired))return {...desired};
   for(let r=.5;r<=6;r+=.5)for(let i=0;i<16;i++){const a=i*Math.PI/8,p={x:desired.x+Math.cos(a)*r,z:desired.z+Math.sin(a)*r};if(valid(p))return p;}return null;
  }
@@ -22,7 +25,6 @@
  function meetingPoint(seat,position=homes[seat],occupied=[]){const h=position;if(!h)return null;return [[h.x<0?2.7:-2.7,0],[0,2.7],[0,-2.7]].map(([x,z])=>({x:h.x+x,z:h.z+z})).find(p=>walkable(p)&&occupied.every(q=>Math.hypot(q.x-p.x,q.z-p.z)>=2.4))||null;}
  const key=p=>p.x+','+p.z;
  function route(start,end,occupied=[]){
-  const snap=p=>({x:Math.round(p.x*2)/2,z:Math.round(p.z*2)/2});
   const a=snap(start),b=snap(end),goal=key(b),open=[a],cost=new Map([[key(a),0]]),previous=new Map(),points=new Map([[key(a),a]]);
   const free=p=>walkable(p)&&occupied.every(q=>Math.hypot(q.x-p.x,q.z-p.z)>=2.4);
   if(!walkable(a)||!free(b))return [];

@@ -23,6 +23,7 @@ window.ArenaModels=(()=>{
   const shadow=contactShadow();root.add(shadow);
   const halo=new T.Mesh(new T.RingGeometry(1,1.04,40),new T.MeshBasicMaterial({color:0xe2bf7b,transparent:true,opacity:0,side:T.DoubleSide,depthWrite:false}));halo.rotation.x=-Math.PI/2;halo.position.y=.055;halo.visible=false;root.add(halo);
   let active='Idle',elapsed=0,heading=0,target=0,view=0,tilt=0,mirrored=false,cell=0;
+  const center=new T.Vector3();
   const hopping=['round','triangle','cloud'].includes(form);
   function setView(index){
    view=index;cell=index;mirrored=false;
@@ -47,7 +48,7 @@ window.ArenaModels=(()=>{
   }
   pose('Idle');setView(0);
   return {root,model,halo,role,form,pose,
-   orient(camera){const angle=Math.atan2(camera.position.x-root.position.x,camera.position.z-root.position.z),relative=(heading-angle+Math.PI*4)%(Math.PI*2);setView(Math.round(relative/(Math.PI/4))%8);model.rotation.set(0,angle,tilt,'YXZ');},
+   orient(camera){model.getWorldPosition(center);const dx=camera.position.x-center.x,dz=camera.position.z-center.z,angle=Math.atan2(dx,dz),elevation=Math.atan2(camera.position.y-center.y,Math.hypot(dx,dz)),relative=(heading-angle+Math.PI*4)%(Math.PI*2);setView(Math.round(relative/(Math.PI/4))%8);model.rotation.set(-elevation,angle,tilt,'YXZ');},
    face(x,z,dt){if(Math.hypot(x,z)>.001)target=Math.atan2(x,z);const d=Math.atan2(Math.sin(target-heading),Math.cos(target-heading));heading+=d*(1-Math.exp(-dt*12));},
    state(){return {id:root.uuid,form,clip:active,representation:'directional-slices',heading,view,frame:Math.floor(elapsed*8)%4,movement:hopping?'hop':'drift',deformation:{height:model.position.y,squash:model.scale.y,tilt}};},
    dispose(){texture.dispose();model.geometry.dispose();material.dispose();halo.geometry.dispose();halo.material.dispose();shadow.geometry.dispose();shadow.material.dispose();root.removeFromParent();}

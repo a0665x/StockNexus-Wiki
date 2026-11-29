@@ -6,6 +6,9 @@
 
 | 要修改的行為 | 第一個查詢 | 狀態／資料由誰持有；接著追哪裡 | 驗證入口 |
 | --- | --- | --- | --- |
+| News/Arena 切頁的小角色閃現／載入備援 | `dist/arena-scene.js stageState` | `mount/frame/fallback` 持有 loading → webgl/fallback；[arena.html](../../dist/arena.html) 初始 loading， [arena.css](../../dist/arena.css) 隱藏尚未投影的原生座位。外層 iframe 由 [arena-shell.js](../../dist/arena-shell.js) 保留。不要把載入中顯示備援直接歸因於 cache。 | [arena_reentry.cjs](../../tests/arena_reentry.cjs)、[arena_production.cjs](../../tests/arena_production.cjs) |
+| 被提起後碰桌子就停／放下後永遠等待 | `dist/arena-spatial.js` | 提起時 `preview` 不走地面碰撞；放下才交給 [arena-motion.js](../../dist/arena-motion.js) 的 `safePlacement`。它與 `route` 共用 `snap`，精確位置和導航網格都要可走。任務由 scene 的 `finish/resume` 保留。 | [arena_drag_constraints.cjs](../../tests/arena_drag_constraints.cjs)、[arena_motion.test.cjs](../../tests/arena_motion.test.cjs)、[arena_atelier.cjs](../../tests/arena_atelier.cjs) |
+| 俯視角色像紙片／相機改變任務朝向 | `dist/arena-models.js` | `actor.orient` 根據世界 heading 與鏡頭 yaw 選八方向 atlas，再依 elevation 轉切片；scene 在插值後、每個呈現 frame 呼叫。仍是 directional slices，沒有完整立體身體或頭頂素材。 | [arena_top_view.cjs](../../tests/arena_top_view.cjs)、[probe-orientation.cjs](../../design/arena-cosmos-v4/probe-orientation.cjs) |
 | 低幀率移動、插值、解析度調整 | `dist/arena-performance.js` | `clock` 持有累積時間、`quality` 持有解析度與恢復計數；[arena-scene.js](../../dist/arena-scene.js) 的 `frame` 消費步長並繪製。路徑前進在 [arena-motion.js](../../dist/arena-motion.js) 的 `follow`。 | [arena_performance.test.cjs](../../tests/arena_performance.test.cjs)、[arena_motion.test.cjs](../../tests/arena_motion.test.cjs) |
 | 提起、放下、返回任務與預備欄 | `dist/arena-spatial.js` | [arena-scene.js](../../dist/arena-scene.js) 持有角色 `position/home/task/queue` 與保留區；`lift/preview/finish/resume` 處理空間動作。[arena.js](../../dist/arena.js) 持有可編輯席位配置，不能把臨時搬動當成改寫封存席位。 | [arena_atelier.cjs](../../tests/arena_atelier.cjs)、[arena_production_drop.cjs](../../tests/arena_production_drop.cjs) |
 | 書堆 Graph 初開卡頓、快取或關閉取消 | `dist/arena-graph-layout.js` | `create/acquire` 持有 layout cache、引用數與 worker；[arena-live.js](../../dist/arena-live.js) 提供股票／版本／書堆範圍，[arena-scene.js](../../dist/arena-scene.js) 的 `galaxy` 持有視圖與選取。[arena-layout-worker.js](../../dist/arena-layout-worker.js) 執行 `ArenaMotion.layout`；降級使用 `layoutSteps/yieldLayout`。 | [arena_latency.cjs](../../tests/arena_latency.cjs)、[arena_performance.test.cjs](../../tests/arena_performance.test.cjs)、[arena_ui.cjs](../../tests/arena_ui.cjs) |
@@ -34,7 +37,8 @@ codegraph explore 'dist/arena-performance.js tests/arena_performance.test.cjs' -
 - **串流邊界**：持久化通知 → `streamArena` → Unix socket／Python 逐行 flush → `/api/arena/events` → `EventSource` → `apply/reconcile`。關閉觀察視窗不取消模型；取消庭次後仍要送完 running turn 的結束事件。斷線、舊 revision 與換股票的晚回應都需跨邊界驗測。
 - **資料邊界**：封存 packet 不變；目前股票的 preview 依實際版本、節點與邊界定快取，新請求的 `as_of` 不能單獨讓同資料失效。查閱、選股、開 Graph 和唯讀驗收不應啟動推論。
 - **渲染邊界**：星河低頻重繪是預期動畫，`scheduled === false` 可能只是影格間隙。驗證停止重繪需先暫停；見 [arena_camera.cjs](../../tests/arena_camera.cjs)。畫面幀率、模擬速度、DB 請求與模型生成等待是不同量測。
+- **畫質恢復**：`quality.sample` 的 idle 分支經約 700 ms 樣本恢復 scale=1；`quality.restore` 由 scene 的暫停／編輯／減少動態分支立即呼叫。慢影格降級、active 快影格恢復、idle 恢復分開測，不把刻意低頻星河更新算成渲染超時。
 
-只跑與改動相關的測試；完整指令、fixture／正式資料區分及最近結果見 [TESTING](../TESTING.md#arena-latency-acceptance--november-29-2026)，效能證據與未量測項目見 [延遲報告](../../design/arena-cosmos-v4/latency/README.md)。測試 helper `arena_latency.cjs` 由 `ARENA_LATENCY_ONLY=1 node tests/arena_browser.cjs` 執行，不是獨立啟動腳本。
+只跑與改動相關的測試；完整指令、fixture／正式資料區分及最近結果見 [TESTING](../TESTING.md)，本次互動根因與表示方式限制見 [切頁／拖曳／畫質／俯視契約](../references/arena-interaction-recovery.md)，先前效能證據見 [延遲報告](../../design/arena-cosmos-v4/latency/README.md)。測試 helper `arena_latency.cjs` 由 `ARENA_LATENCY_ONLY=1 node tests/arena_browser.cjs` 執行，不是獨立啟動腳本。
 
 `.codegraph/` 是本機產物，不隨 Git 提交；`codegraph.json` 保留既有排除範圍。換 checkout 時先檢查有沒有可用索引。此頁保存查詢與程式／測試入口，不保存圖的原始 payload、節點數或會過時的索引狀態；每次以 live status 和目前原始碼為準。

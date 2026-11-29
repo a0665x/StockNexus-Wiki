@@ -227,5 +227,8 @@ dialog:modal{overscroll-behavior:contain}dialog::backdrop{overflow:hidden;oversc
 /* Immediate input feedback remains legible while the graph worker refines its layout. */
 .court canvas.pressing-actor{cursor:grabbing}
 .admission button:active,.avatar-card:active{filter:brightness(1.16);transform:translateY(1px)}
+/* Do not flash the flat fallback seats while the first 3D frame is still loading. */
+.court[data-renderer=loading]{height:clamp(480px,49vw,620px);min-height:0;display:block;overflow:hidden}
+.court[data-renderer=loading]>:not(canvas){visibility:hidden!important}
 #constellation{position:relative}
 .graph-layout-progress{position:absolute;bottom:12px;left:30%;width:40%;height:5px;pointer-events:none;accent-color:var(--accent,#92cbbb)}

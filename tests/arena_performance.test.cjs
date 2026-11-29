@@ -23,6 +23,11 @@ test('Repeated slow active frames lower resolution; idle gaps do not and recover
  const low=q.scale;for(let n=0;n<10;n++)q.sample(16,4000+n*16,true);assert.equal(q.scale,low);
  for(let n=0;n<180;n++)q.sample(16,5000+n*16,true);assert.ok(q.scale>low&&q.scale<=1);
 });
+test('Resolution recovers within two seconds of idle viewing instead of waiting for fast active frames',()=>{
+ const q=perf.quality();for(let n=0;n<20;n++)q.sample(90,n*100,true);assert.equal(q.scale,.55);
+ for(let n=0;n<25;n++)q.sample(83,2500+n*83,false);
+ assert.equal(q.scale,1,'Stopping interaction must restore a sharp resting scene');
+});
 test('A cached layout is reused only for the same stock, version, filter and topology',async()=>{
  const jobs=[];const service=layouts.create({motion,worker:()=>{const w={postMessage(data){jobs.push(data);queueMicrotask(()=>w.onmessage({data:{positions:[...motion.layout(data.nodes,data.links)]}}));},terminate(){}};return w;}});
  const data={nodes:[{id:'a'},{id:'b'}],links:[['a','b']]};

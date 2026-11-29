@@ -80,3 +80,15 @@ test('Adding a new seat after a manual move finds a safe nearby position instead
  const taken={x:-5,z:2},p=motion.safePlacement(taken,[taken]);assert.ok(p&&motion.walkable(p));assert.ok(Math.hypot(p.x-taken.x,p.z-taken.z)>=2.5);
  const manual={x:-5.27,z:1.875};assert.deepEqual(motion.safePlacement(manual,[]),manual,'valid precise placements do not snap on reload');
 });
+test('Dropping over a desk lands on a navigable point and resumes home with occupied seats',()=>{
+ for(const side of ['pro','con'])for(const crowded of [false,true]){
+  const id=side+'-scout',home=motion.homes[id],others=crowded?Object.entries(motion.homes).filter(([key])=>key!==id).map(([,p])=>p):[];
+  const landing=motion.safePlacement({x:side==='pro'?-8.28:8.28,z:0},others);
+  assert.ok(landing&&motion.walkable(landing));
+  const route=motion.route(landing,home,others);
+  assert.ok(route.length>1,`${side} crowded=${crowded}: landing ${JSON.stringify(landing)} must resume the original job`);
+  let position={...landing},frames=0;const remaining=route.slice(1);
+  while(remaining.length&&frames++<2000){position=motion.follow(position,remaining,.05);assert.ok(motion.walkable(position));}
+  assert.deepEqual(position,home);assert.ok(frames<2000);
+ }
+});

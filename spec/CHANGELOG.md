@@ -1,3 +1,10 @@
+## 2026-11-29 — Arena reentry, lifted dragging and visual recovery
+
+- Keep native fallback seats hidden until the first complete WebGL frame; restore them on real loading failure. Repeated News/Arena mode changes reuse the existing scene.
+- Lifted actors cross furniture without walking collision gates; release selects a clear position that remains navigable after grid snapping. Existing home/task/queue and reserve transfer survive.
+- Restore baseline resolution on idle or pause instead of requiring fast active frames. Apply camera elevation to the selected directional actor slices so overhead views retain their silhouette; this does not add solid character models.
+- Added real-pointer, delayed-load workbench, image-pixel and navigation/quality regressions; updated the shared contract and CodeGraph source/test pointers. Current release status and exact results: [CURRENT_STATE](CURRENT_STATE.md), [TESTING](TESTING.md).
+
 ## 2026-11-29 — Arena graph-assisted continuation
 
 - Added reusable [CodeGraph queries and ownership/test pointers](codegraph/QUERIES.md) for motion timing, resumable dragging, graph cache and hearing streams. Documented Worker/HTTP/DOM boundaries and corrected the old onboarding instruction to switch to `main`.

@@ -11,9 +11,11 @@
   }};
  }
  function quality(){
-  let scale=1,slow=0,fast=0,changed=-Infinity,frameMs=0;
-  return {get scale(){return scale;},get frameMs(){return frameMs;},sample(ms,now,active){
-   if(!active||ms<=0){slow=fast=0;return false;}
+  let scale=1,slow=0,fast=0,changed=-Infinity,frameMs=0,idleSince=null;
+  function restore(now){const before=scale;scale=1;slow=fast=0;idleSince=null;changed=now;return before!==scale;}
+  return {get scale(){return scale;},get frameMs(){return frameMs;},restore,sample(ms,now,active){
+   if(!active){slow=fast=0;idleSince??=now;if(scale<1&&now-idleSince>=700)return restore(now);return false;}
+   idleSince=null;if(ms<=0)return false;
    frameMs=ms;slow=ms>40?slow+1:0;fast=ms<22?fast+1:0;
    const before=scale;
    if(slow>=4&&now-changed>500){scale=Math.max(.55,+(scale-.15).toFixed(2));slow=0;}

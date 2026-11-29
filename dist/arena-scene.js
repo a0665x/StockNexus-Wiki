@@ -51,9 +51,10 @@ window.ArenaScene=(()=>{
  }
  function mount(){
   const host=document.querySelector('.court');if(!host)return null;
-  if(!T||!M||!window.ArenaModels){host.dataset.renderer='fallback';document.getElementById('sceneStatus').textContent='平面配置 · 此瀏覽器無法啟用 3D';return null;}
+  const stageState=value=>{host.dataset.renderer=value;host.setAttribute('aria-busy',String(value==='loading'));};
+  if(!T||!M||!window.ArenaModels){stageState('fallback');document.getElementById('sceneStatus').textContent='平面配置 · 此瀏覽器無法啟用 3D';return null;}
   const status=document.getElementById('sceneStatus'),pause=document.getElementById('pauseScene');
-  let r;try{r=renderer(host);}catch{host.dataset.renderer='fallback';status.textContent='平面配置 · 此瀏覽器無法啟用 3D';return null;}
+  let r;try{r=renderer(host);}catch{stageState('fallback');status.textContent='平面配置 · 此瀏覽器無法啟用 3D';return null;}
   const simulation=window.ArenaPerformance.clock(),quality=window.ArenaPerformance.quality();let wasActive=false;
   const scene=new T.Scene(),camera=new T.PerspectiveCamera(42,1,.1,180);
   scene.background=new T.Color(0x111b30);scene.fog=new T.Fog(0x111b30,28,90);
@@ -108,7 +109,7 @@ window.ArenaScene=(()=>{
   const actors=new Map(),reservations=new Map();let request=0,last=0,alive=true,visible=true,frames=0,packet=null,width=host.clientWidth,height=host.clientHeight,assets=null,paused=false,skipped=false,retryTimer=0,ambientTimer=0,releaseTextures=()=>{};
   let attentionUntil=0;
   const cameraControl=window.ArenaCamera.mount(r.domElement,camera,{layout:L,invalidate:wake});
-  host.dataset.renderer='loading';status.textContent='正在載入星海觀測所…';pause.hidden=false;
+  stageState('loading');status.textContent='正在載入星海觀測所…';pause.hidden=false;
   const spatial=window.ArenaSpatial.mount({canvas:r.domElement,camera,host,actors,environment:()=>assets?.environment.scene,board,books:bookTargets,control:cameraControl,wake,lift,preview,finish,project});
   const observer=new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;host.dataset.paused=String(!visible||paused);if(visible)wake();else stop();});observer.observe(host);
   function stop(){cancelAnimationFrame(request);request=0;last=0;simulation.reset();wasActive=false;clearTimeout(retryTimer);retryTimer=0;clearTimeout(ambientTimer);ambientTimer=0;}
@@ -162,7 +163,7 @@ window.ArenaScene=(()=>{
    request=0;if(!alive||document.hidden||!visible||skipped||!host.clientWidth||!host.clientHeight){last=0;return;}
    const elapsed=last?(time-last)/1000:0;last=time;let moving=false;
    const calm=reduced()||paused||spatial.editing();
-   if(quality.sample(elapsed*1000,time,wasActive&&!calm))resize(r,host,camera,height,quality.scale);
+   if(calm?quality.restore(time):quality.sample(elapsed*1000,time,wasActive))resize(r,host,camera,height,quality.scale);
    const steps=simulation.advance(elapsed,!calm);
    for(let stepIndex=0;stepIndex<steps.length;stepIndex++){const dt=steps[stepIndex];
    for(const [id,a] of actors){
@@ -200,7 +201,9 @@ window.ArenaScene=(()=>{
      const highlighted=a.pressed||a.dragging||a.agree>0||node.classList.contains('drop-on')||node.classList.contains('drag-origin')||document.activeElement===node;
      a.model.halo.visible=highlighted;
      a.model.halo.material.opacity=highlighted?.85:0;
-     const lifted=(a.dragging||node.classList.contains('drag-origin'))&&!calm;
+     const carried=a.dragging||node.classList.contains('drag-origin'),lifted=carried&&!calm;
+     // A carried figure remains visible over furniture; normal depth resumes on release.
+     a.model.model.material.depthTest=!carried;a.model.model.material.depthWrite=!carried;a.model.model.renderOrder=carried?20:0;
      const floor=M.heightAt(a.position);
      if(lifted){clip='Drag';a.model.root.position.y=floor+.12;a.lifted=true;}
      else {a.model.root.position.y=floor;if(a.lifted){a.lifted=false;a.settle=.4;}}
@@ -209,7 +212,6 @@ window.ArenaScene=(()=>{
      if(a.agree>0&&!calm){a.agree-=dt;moving=true;clip='Agree';}if(a.dragging&&!calm){clip='Drag';moving=true;}
      a.model.root.position.x=a.position.x;a.model.root.position.z=a.position.z;
      if(!paused)a.model.pose(reduced()?'Idle':clip,reduced()?0:dt,reduced(),a.speed/1.6);
-     a.model.orient(camera);
     }
    }
    }
@@ -217,10 +219,13 @@ window.ArenaScene=(()=>{
     const alpha=calm||a.dragging||!a.task?1:simulation.alpha,previous=a.previous||a.position;
     a.display=window.ArenaPerformance.interpolate(previous,a.position,alpha);
     a.model.root.position.x=a.display.x;a.model.root.position.z=a.display.z;
+    a.model.orient(camera);
     place(host.querySelector('[data-seat="'+id+'"]'),a.display,M.heightAt(a.display)+2.3);
    }
    for(const [book,p] of Object.entries(M.destinations))place(document.getElementById(book+'Book'),{x:p.x,z:4.1},.1);
-   if(!calm){galaxyTime.value=time/1000;galaxy.rotation.value.set(Math.cos(time*.000018),Math.sin(time*.000018));}spatial.layoutEditor();r.render(scene,camera);frames++;wasActive=(moving||time<attentionUntil)&&!calm;
+   if(!calm){galaxyTime.value=time/1000;galaxy.rotation.value.set(Math.cos(time*.000018),Math.sin(time*.000018));}spatial.layoutEditor();r.render(scene,camera);frames++;
+   if(host.dataset.renderer==='loading'){stageState('webgl');status.textContent='星海觀測所 · 漸層研究員';}
+   wasActive=(moving||time<attentionUntil)&&!calm;
    if((moving||time<attentionUntil)&&!calm)wake();else if(!calm){ambientTimer=setTimeout(()=>{ambientTimer=0;wake();},83);}else {last=0;simulation.reset();}
   }
   function seats(){
@@ -237,7 +242,7 @@ window.ArenaScene=(()=>{
   }
   function reset(){simulation.reset();last=0;spatial.cancel();reservations.clear();for(const [id,a] of actors){Object.assign(a,{position:{...M.homes[id]},previous:null,display:null,home:{...M.homes[id]},queue:[],path:[],task:null,settle:0,speed:0,reservation:null,resumePending:false,dragging:false});a.model?.face(-a.position.x,2-a.position.z,5);a.model?.pose('Idle',0,true);if(a.model)a.model.root.rotation.y=0;}wake();}
   function fallback(message){
-   stop();alive=false;spatial.dispose();cameraControl.dispose();host.classList.remove('is-3d','woodland');host.dataset.renderer='fallback';status.textContent=message;pause.hidden=true;document.getElementById('cameraTools').hidden=false;for(const b of document.querySelectorAll('[data-camera]'))b.disabled=true;r.domElement.hidden=true;
+   stop();alive=false;spatial.dispose();cameraControl.dispose();host.classList.remove('is-3d','woodland');stageState('fallback');status.textContent=message;pause.hidden=true;document.getElementById('cameraTools').hidden=false;for(const b of document.querySelectorAll('[data-camera]'))b.disabled=true;r.domElement.hidden=true;
    for(const n of host.querySelectorAll('[data-seat],.book-stack')){n.style.left='';n.style.top='';n.style.transform='';delete n.dataset.moving;delete n.dataset.model;}
   }
   function size(){
@@ -260,8 +265,8 @@ window.ArenaScene=(()=>{
   pause.onclick=()=>{paused=!paused;pause.textContent=paused?'繼續動態':'暫停動態';host.dataset.paused=String(paused);wake();};
   r.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();fallback('平面配置 · 3D 已暫停，重新整理可重試');});
   window.ArenaModels.load().then(value=>{
-   if(!alive)return;assets=value;galaxy.image.value=value.galaxy;releaseTextures=finishMaterials(value.environment.scene);scene.add(value.environment.scene);host.classList.add('is-3d','woodland');host.dataset.renderer='webgl';
-   status.textContent='星海觀測所 · 漸層研究員';size();seats();wake();
+   if(!alive)return;assets=value;galaxy.image.value=value.galaxy;releaseTextures=finishMaterials(value.environment.scene);scene.add(value.environment.scene);host.classList.add('is-3d','woodland');
+   size();seats();wake();
   }).catch(()=>{if(alive)fallback('平面配置 · 模型載入失敗，重新整理可重試');});
   seats();resize(r,host,camera);paintTopic();document.fonts.load('148px "Arena Rounded"').then(()=>{if(alive)paintTopic();}).catch(()=>{});document.fonts.ready.then(()=>{if(alive)paintTopic();});
   return {seats,reset,move:(id,dx,dz)=>spatial.move(id,dx,dz),

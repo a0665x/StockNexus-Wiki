@@ -43,14 +43,15 @@ window.ArenaSpatial=(()=>{
    if(Math.hypot(e.clientX-press.x,e.clientY-press.y)>5)press.moved=true;
    if(press.kind==='actor'&&press.moved){
     e.preventDefault();const a=actors.get(press.id),p=floorPoint(e);if(!a.dragging)lift(a);canvas.classList.add('moving-actor');document.body.classList.add('arena-lifting');
-    if(p&&press.offset)place(a.id,{x:p.x+press.offset.x,z:p.z+press.offset.z});wake();
+    // Carrying is not walking: furniture constrains the landing, not the held pointer.
+    if(p&&press.offset)preview(a,{x:p.x+press.offset.x,z:p.z+press.offset.z});wake();
    }
   }
   function end(e){if(!press||e.pointerId!==press.idPointer)return;const p=press;press=null;const pressed=actors.get(p.id);if(pressed)pressed.pressed=false;canvas.classList.remove('pressing-actor');control.enable(true);canvas.classList.remove('moving-actor');document.body.classList.remove('arena-lifting');
    if(canvas.hasPointerCapture(e.pointerId))canvas.releasePointerCapture(e.pointerId);
    if(p.kind==='actor'){
     const a=actors.get(p.id),zone=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-drop-zone]')?.dataset.dropZone;
-    if(p.moved){if(zone){finish(a,p.original);emit('arena-transfer',{seat:p.id,zone});}else {finish(a);emit('arena-position',{seat:p.id,position:{...a.position}});}}else emit('arena-select-seat',{seat:p.id});
+    if(p.moved){if(zone){finish(a,p.original);emit('arena-transfer',{seat:p.id,zone});}else {const occupied=[...actors.values()].filter(other=>other.id!==a.id&&other.model).map(other=>other.position);finish(a,M.safePlacement(a.position,occupied)||p.original);emit('arena-position',{seat:p.id,position:{...a.position}});}}else emit('arena-select-seat',{seat:p.id});
    }else if(!p.moved){if(p.kind==='board')emit('arena-edit-board');else {const b=document.getElementById(p.id+'Book');b.focus({preventScroll:true});b.click();}}
    wake();
   }

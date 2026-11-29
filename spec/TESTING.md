@@ -1,3 +1,13 @@
+# Arena interaction recovery acceptance — November 29, 2026
+
+- `NODE_PATH=/tmp/arena-browser-tools/node_modules node --test tests/arena.test.mjs tests/arena_ui.cjs tests/arena_motion.test.cjs tests/arena_performance.test.cjs`: **45 pass**. New cases reproduce idle quality recovery and desk-edge landings with routes back through both empty and occupied seats.
+- `PYTHONPATH=.:tests python3 -m unittest test_server test_arena_cosmos -q`: **42 pass**. Server routes/assets unchanged; no model calls.
+- With the same Node dependency path, `node tests/arena_browser.cjs`: **nine groups pass** after the final landing fix. Includes mid-task pickup/drop, job/queue retention, reserve return, partial admission, cited consensus, real graph fixtures, mobile and selected-form previews.
+- `node tests/arena_drag_constraints.cjs`: **pass**, actual pointer capture and Three.js raycasting over furniture, with all other seats occupied. Asserts the held position reaches the target, release is safe and a real route back exists. It isolates spatial input from WebGL rendering cost.
+- `node tests/arena_top_view.cjs`: **pass**, actual authored texture pixels at front/steep/overhead: 4,999/4,999/4,999 versus pre-fix 4,987/661/0. `node design/arena-cosmos-v4/probe-orientation.cjs`: **pass**, six actions change views, camera preserves world heading and front pixels occlude rear pixels. Characters remain directional slices, not solid models.
+- `node tests/arena_reentry.cjs`: **pass**, including paused-sharpness restoration and an actual scene overhead capture. Actual workbench with isolated SQLite data, delayed GLB, three News/Arena switches, stable model/window identities, and a genuine GLB-failure fallback; no model writes.
+- Production suites and exact served-byte checks are pending the new deployment. [Reproductions, boundaries and evidence](../design/arena-cosmos-v4/interaction/README.md). Earlier releases below retain their original dates/results.
+
 # Arena latency acceptance — November 29, 2026
 
 - `NODE_PATH=/tmp/arena-browser-tools/node_modules node --test tests/arena.test.mjs tests/arena_ui.cjs tests/arena_motion.test.cjs tests/arena_performance.test.cjs`: **43 pass**. Includes fixed-step/interpolated navigation, adaptive resolution, cache identity/cancellation, actual HTTP stream reconnect/final cancellation settlement and unchanged English DOM focus/open state.

@@ -50,6 +50,7 @@ window.ArenaLive = (() => {
     const phaseName=key=>phases[key]||({scout:'立論',challenger:'駁論',planner:'深化',lead:'總答辯'})[key]||key;
     const chat=new Map(),asking=new Set(),timers=new Map(),agreed=new Set();
     const room=window.ArenaScene?.mount();let graphView=null,graphKey='';
+    if(!room){const host=document.querySelector('.court');host.dataset.renderer='fallback';host.setAttribute('aria-busy','false');}
     window.addEventListener('pagehide',()=>{room?.dispose();graphView?.dispose();});
     const events=()=>run?.events||[];
     const readEvents=book=>events().filter(e=>e.book===book);

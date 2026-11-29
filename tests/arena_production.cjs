@@ -37,7 +37,20 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  assert.ok((await court.locator('#record').innerText()).includes(turns+' 回合完成'));await court.locator('#newsBook').click();assert.match(await court.locator('#galaxyScope').innerText(),/本庭封存/);await court.locator('#closeGalaxy').click();
  await court.locator('.court').scrollIntoViewIfNeeded();await court.waitForFunction(n=>ArenaDiagnostics().renderer==='webgl'&&ArenaDiagnostics().actors.filter(a=>a.model).length===n,Object.keys(recorded.seats).length,{timeout:60000});
  const modelState=await court.evaluate(()=>ArenaDiagnostics());assert.equal(modelState.scene,'deep-sky-atelier');assert.equal(modelState.floor,'continuous-glass');assert.equal(modelState.sceneLines,0);assert.ok(modelState.actors.filter(a=>a.model).every(a=>a.model.representation==='directional-slices'));assert.ok(modelState.triangles<80000);assert.equal(new Set(modelState.actors.filter(a=>a.model).map(a=>a.model.form)).size,6);console.log('MODELS',JSON.stringify({scene:modelState.scene,actors:modelState.actors.filter(a=>a.model).length,triangles:modelState.triangles,drawCalls:modelState.drawCalls}));
+ const wasPaused=modelState.paused;if(!wasPaused)await court.locator('#pauseScene').click();
+ await court.waitForFunction(()=>ArenaDiagnostics().paused&&!ArenaDiagnostics().scheduled&&ArenaDiagnostics().resolutionScale===1);
+ const ids=modelState.actors.filter(a=>a.model).map(a=>a.model.id);
+ for(let i=0;i<3;i++){
+  await page.locator('#modeNetwork').click();await page.locator('#modeArena').click();
+  const visible=await court.evaluate(()=>({ids:ArenaDiagnostics().actors.filter(a=>a.model).map(a=>a.model.id),renderer:ArenaDiagnostics().renderer,figures:[...document.querySelectorAll('.court .seat .figure')].filter(n=>n.checkVisibility({visibilityProperty:true})).length}));
+  assert.deepEqual(visible.ids,ids);assert.equal(visible.renderer,'webgl');assert.equal(visible.figures,0);
+ }
+ const canvas=court.locator('.court > canvas');await canvas.focus();for(let i=0;i<12;i++)await canvas.press('ArrowUp');
+ await court.waitForFunction(()=>!ArenaDiagnostics().scheduled);await court.locator('.court').screenshot({path:'/tmp/arena-cosmos-overhead.png'});
+ await canvas.press('Home');await court.waitForFunction(()=>!ArenaDiagnostics().scheduled);
+ console.log('PASS repeated News/Arena switching retains actors without thumbnail rows; paused scene restores baseline resolution');
  await court.locator('.court').screenshot({path:'/tmp/arena-cosmos-live.png'});
+ if(!wasPaused)await court.locator('#pauseScene').click();
  await page.screenshot({path:'/tmp/arena-v2-real-discussion.png'});
  await court.locator('#reuseRun').click();await court.waitForFunction(()=>document.querySelector('#reuseRun').hidden);assert.equal(await court.locator('.seat .occupant').count(),Object.keys(recorded.seats).length);await court.locator('#history').selectOption(run);
  // Selecting a history option starts an asynchronous read. Reload the accepted run URL,
