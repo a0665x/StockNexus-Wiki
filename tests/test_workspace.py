@@ -23,9 +23,9 @@ class WorkspaceTests(unittest.TestCase):
     def test_viewport_version_and_pending_camera_survive_partial_saves(self):
         for section in ('news','wiki'):
             save(self.store,section,{'camera':{'x':0,'y':0,'z':22}})
-            save(self.store,section,{'viewportVersion':2,'camera':None})
+            save(self.store,section,{'viewportVersion':3,'camera':None})
             state=read(Store(self.store.path))[section]
-            self.assertEqual(state['viewportVersion'],2)
+            self.assertEqual(state['viewportVersion'],3)
             self.assertIsNone(state['camera'])
             for invalid in (True,'2',-1,999):
                 with self.assertRaises(ValueError):save(self.store,section,{'viewportVersion':invalid})

@@ -1,0 +1,77 @@
+/home/a0665x/Desktop/AI_AGX_WS/StockNexus-Wiki/news_atlas/wiki/classifier.py:97: ResourceWarning: unclosed database in <sqlite3.Connection object at 0xffffb09d15d0>
+  'dates':sorted({dates[c['article_revision_id']] for i in ids for c in [*byid[i].get('citations',[]),*byid[i].get('corroborating_citations',[])] if dates.get(c['article_revision_id'])})} for root,ids in members.items()]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/a0665x/Desktop/AI_AGX_WS/StockNexus-Wiki/news_atlas/wiki/classifier.py:97: ResourceWarning: unclosed database in <sqlite3.Connection object at 0xffffb09d16c0>
+  'dates':sorted({dates[c['article_revision_id']] for i in ids for c in [*byid[i].get('citations',[]),*byid[i].get('corroborating_citations',[])] if dates.get(c['article_revision_id'])})} for root,ids in members.items()]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/a0665x/Desktop/AI_AGX_WS/StockNexus-Wiki/news_atlas/wiki/classifier.py:97: ResourceWarning: unclosed database in <sqlite3.Connection object at 0xffffb09d18a0>
+  'dates':sorted({dates[c['article_revision_id']] for i in ids for c in [*byid[i].get('citations',[]),*byid[i].get('corroborating_citations',[])] if dates.get(c['article_revision_id'])})} for root,ids in members.items()]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/a0665x/Desktop/AI_AGX_WS/StockNexus-Wiki/news_atlas/wiki/classifier.py:97: ResourceWarning: unclosed database in <sqlite3.Connection object at 0xffffb09d1300>
+  'dates':sorted({dates[c['article_revision_id']] for i in ids for c in [*byid[i].get('citations',[]),*byid[i].get('corroborating_citations',[])] if dates.get(c['article_revision_id'])})} for root,ids in members.items()]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/a0665x/Desktop/AI_AGX_WS/StockNexus-Wiki/news_atlas/wiki/classifier.py:97: ResourceWarning: unclosed database in <sqlite3.Connection object at 0xffffb09d17b0>
+  'dates':sorted({dates[c['article_revision_id']] for i in ids for c in [*byid[i].get('citations',[]),*byid[i].get('corroborating_citations',[])] if dates.get(c['article_revision_id'])})} for root,ids in members.items()]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/a0665x/Desktop/AI_AGX_WS/StockNexus-Wiki/news_atlas/wiki/classifier.py:97: ResourceWarning: unclosed database in <sqlite3.Connection object at 0xffffb09d1990>
+  'dates':sorted({dates[c['article_revision_id']] for i in ids for c in [*byid[i].get('citations',[]),*byid[i].get('corroborating_citations',[])] if dates.get(c['article_revision_id'])})} for root,ids in members.items()]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/a0665x/Desktop/AI_AGX_WS/StockNexus-Wiki/news_atlas/wiki/classifier.py:97: ResourceWarning: unclosed database in <sqlite3.Connection object at 0xffffb09d1a80>
+  'dates':sorted({dates[c['article_revision_id']] for i in ids for c in [*byid[i].get('citations',[]),*byid[i].get('corroborating_citations',[])] if dates.get(c['article_revision_id'])})} for root,ids in members.items()]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/a0665x/Desktop/AI_AGX_WS/StockNexus-Wiki/news_atlas/wiki/classifier.py:97: ResourceWarning: unclosed database in <sqlite3.Connection object at 0xffffb09d1b70>
+  'dates':sorted({dates[c['article_revision_id']] for i in ids for c in [*byid[i].get('citations',[]),*byid[i].get('corroborating_citations',[])] if dates.get(c['article_revision_id'])})} for root,ids in members.items()]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/a0665x/Desktop/AI_AGX_WS/StockNexus-Wiki/news_atlas/wiki/classifier.py:97: ResourceWarning: unclosed database in <sqlite3.Connection object at 0xffffb09d1e40>
+  'dates':sorted({dates[c['article_revision_id']] for i in ids for c in [*byid[i].get('citations',[]),*byid[i].get('corroborating_citations',[])] if dates.get(c['article_revision_id'])})} for root,ids in members.items()]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/a0665x/Desktop/AI_AGX_WS/StockNexus-Wiki/news_atlas/wiki/classifier.py:97: ResourceWarning: unclosed database in <sqlite3.Connection object at 0xffffb09d1d50>
+  'dates':sorted({dates[c['article_revision_id']] for i in ids for c in [*byid[i].get('citations',[]),*byid[i].get('corroborating_citations',[])] if dates.get(c['article_revision_id'])})} for root,ids in members.items()]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/a0665x/Desktop/AI_AGX_WS/StockNexus-Wiki/news_atlas/wiki/classifier.py:97: ResourceWarning: unclosed database in <sqlite3.Connection object at 0xffffb09d2020>
+  'dates':sorted({dates[c['article_revision_id']] for i in ids for c in [*byid[i].get('citations',[]),*byid[i].get('corroborating_citations',[])] if dates.get(c['article_revision_id'])})} for root,ids in members.items()]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/a0665x/Desktop/AI_AGX_WS/StockNexus-Wiki/news_atlas/wiki/classifier.py:97: ResourceWarning: unclosed database in <sqlite3.Connection object at 0xffffb09d1c60>
+  'dates':sorted({dates[c['article_revision_id']] for i in ids for c in [*byid[i].get('citations',[]),*byid[i].get('corroborating_citations',[])] if dates.get(c['article_revision_id'])})} for root,ids in members.items()]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/a0665x/Desktop/AI_AGX_WS/StockNexus-Wiki/news_atlas/wiki/classifier.py:97: ResourceWarning: unclosed database in <sqlite3.Connection object at 0xffffb09d2200>
+  'dates':sorted({dates[c['article_revision_id']] for i in ids for c in [*byid[i].get('citations',[]),*byid[i].get('corroborating_citations',[])] if dates.get(c['article_revision_id'])})} for root,ids in members.items()]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/a0665x/Desktop/AI_AGX_WS/StockNexus-Wiki/news_atlas/wiki/classifier.py:97: ResourceWarning: unclosed database in <sqlite3.Connection object at 0xffffb09d1f30>
+  'dates':sorted({dates[c['article_revision_id']] for i in ids for c in [*byid[i].get('citations',[]),*byid[i].get('corroborating_citations',[])] if dates.get(c['article_revision_id'])})} for root,ids in members.items()]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/a0665x/Desktop/AI_AGX_WS/StockNexus-Wiki/news_atlas/wiki/classifier.py:97: ResourceWarning: unclosed database in <sqlite3.Connection object at 0xffffb09d23e0>
+  'dates':sorted({dates[c['article_revision_id']] for i in ids for c in [*byid[i].get('citations',[]),*byid[i].get('corroborating_citations',[])] if dates.get(c['article_revision_id'])})} for root,ids in members.items()]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/a0665x/Desktop/AI_AGX_WS/StockNexus-Wiki/news_atlas/wiki/classifier.py:97: ResourceWarning: unclosed database in <sqlite3.Connection object at 0xffffb09d2110>
+  'dates':sorted({dates[c['article_revision_id']] for i in ids for c in [*byid[i].get('citations',[]),*byid[i].get('corroborating_citations',[])] if dates.get(c['article_revision_id'])})} for root,ids in members.items()]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/a0665x/Desktop/AI_AGX_WS/StockNexus-Wiki/news_atlas/wiki/classifier.py:97: ResourceWarning: unclosed database in <sqlite3.Connection object at 0xffffb09d25c0>
+  'dates':sorted({dates[c['article_revision_id']] for i in ids for c in [*byid[i].get('citations',[]),*byid[i].get('corroborating_citations',[])] if dates.get(c['article_revision_id'])})} for root,ids in members.items()]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/a0665x/Desktop/AI_AGX_WS/StockNexus-Wiki/news_atlas/wiki/classifier.py:97: ResourceWarning: unclosed database in <sqlite3.Connection object at 0xffffb09d22f0>
+  'dates':sorted({dates[c['article_revision_id']] for i in ids for c in [*byid[i].get('citations',[]),*byid[i].get('corroborating_citations',[])] if dates.get(c['article_revision_id'])})} for root,ids in members.items()]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/a0665x/Desktop/AI_AGX_WS/StockNexus-Wiki/news_atlas/wiki/classifier.py:97: ResourceWarning: unclosed database in <sqlite3.Connection object at 0xffffb09d27a0>
+  'dates':sorted({dates[c['article_revision_id']] for i in ids for c in [*byid[i].get('citations',[]),*byid[i].get('corroborating_citations',[])] if dates.get(c['article_revision_id'])})} for root,ids in members.items()]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/a0665x/Desktop/AI_AGX_WS/StockNexus-Wiki/news_atlas/wiki/classifier.py:97: ResourceWarning: unclosed database in <sqlite3.Connection object at 0xffffb09d24d0>
+  'dates':sorted({dates[c['article_revision_id']] for i in ids for c in [*byid[i].get('citations',[]),*byid[i].get('corroborating_citations',[])] if dates.get(c['article_revision_id'])})} for root,ids in members.items()]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/a0665x/Desktop/AI_AGX_WS/StockNexus-Wiki/news_atlas/wiki/classifier.py:97: ResourceWarning: unclosed database in <sqlite3.Connection object at 0xffffb09d2980>
+  'dates':sorted({dates[c['article_revision_id']] for i in ids for c in [*byid[i].get('citations',[]),*byid[i].get('corroborating_citations',[])] if dates.get(c['article_revision_id'])})} for root,ids in members.items()]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/a0665x/Desktop/AI_AGX_WS/StockNexus-Wiki/news_atlas/wiki/classifier.py:97: ResourceWarning: unclosed database in <sqlite3.Connection object at 0xffffb09d2890>
+  'dates':sorted({dates[c['article_revision_id']] for i in ids for c in [*byid[i].get('citations',[]),*byid[i].get('corroborating_citations',[])] if dates.get(c['article_revision_id'])})} for root,ids in members.items()]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/a0665x/Desktop/AI_AGX_WS/StockNexus-Wiki/news_atlas/wiki/classifier.py:97: ResourceWarning: unclosed database in <sqlite3.Connection object at 0xffffb09d26b0>
+  'dates':sorted({dates[c['article_revision_id']] for i in ids for c in [*byid[i].get('citations',[]),*byid[i].get('corroborating_citations',[])] if dates.get(c['article_revision_id'])})} for root,ids in members.items()]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/a0665x/Desktop/AI_AGX_WS/StockNexus-Wiki/news_atlas/wiki/classifier.py:97: ResourceWarning: unclosed database in <sqlite3.Connection object at 0xffffb09d2a70>
+  'dates':sorted({dates[c['article_revision_id']] for i in ids for c in [*byid[i].get('citations',[]),*byid[i].get('corroborating_citations',[])] if dates.get(c['article_revision_id'])})} for root,ids in members.items()]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+......
+----------------------------------------------------------------------
+Ran 6 tests in 1.563s
+
+OK

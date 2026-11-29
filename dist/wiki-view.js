@@ -676,7 +676,7 @@
      .linkLabel(l=>el('span',relationName(l.edge.relation_type)).outerHTML).linkColor(linkColor).linkOpacity(.65).linkDirectionalArrowLength(3).linkDirectionalArrowRelPos(1).linkWidth(linkWidth)
      .onNodeHover(n=>{hoverNode=n;glow?.refresh();}).cooldownTicks(70).onNodeClick(n=>{focusGalaxy(n.id);detailRequest++;details(n);if(n.kind!=='ArticleRevision'&&n.layer!=='L2')openViewpoint(n);}).onLinkClick(l=>{detailRequest++;details(l.edge,true);})
      .onBackgroundClick(()=>{if(backgroundClickAllowed)clearGalaxy();})
-     .onEngineStop(()=>{shapeArguments();fitVisible();});
+     .onEngineStop(()=>{shapeArguments();scheduleFit(true);});
     if(Array.isArray(graph.controls()?.keys)){graph.controls().keys=[];graph.controls().keyState=-1;}
     graph.controls()?.addEventListener?.('start',()=>{fitPending=false;});
     installGlow();
@@ -863,7 +863,7 @@
   }else link.href=a.url;link.target='_blank';link.rel='noopener noreferrer';b.replaceWith(link);});box.append(b);}
  }
  let storedUniverse,storedInstrument;
- function saveRuntime(){if(!initialized||restoringUI)return;const controls=Object.fromEntries(runtimeKeys.map(id=>[id,$(id).type==='checkbox'?$(id).checked:$(id).value]));const c=!fitPending&&graph?.cameraPosition();const value={viewportVersion:2,instrument:current(),research_run:researchRun?.id||null,controls,layout:layout.state(),root_selection:rootSelection,graph_universe:graphUniverse,graph_settings:graphSettings,root:focusRoot,selected:selectedDetail?.id||null,camera:c?{x:c.x,y:c.y,z:c.z}:null};if(value.instrument){savedViews.delete(value.instrument);savedViews.set(value.instrument,value);if(savedViews.size>4)savedViews.delete(savedViews.keys().next().value);}const {graph_universe,...compact}=value;
+ function saveRuntime(){if(!initialized||restoringUI)return;const controls=Object.fromEntries(runtimeKeys.map(id=>[id,$(id).type==='checkbox'?$(id).checked:$(id).value]));const c=!fitPending&&graph?.cameraPosition();const value={viewportVersion:3,instrument:current(),research_run:researchRun?.id||null,controls,layout:layout.state(),root_selection:rootSelection,graph_universe:graphUniverse,graph_settings:graphSettings,root:focusRoot,selected:selectedDetail?.id||null,camera:c?{x:c.x,y:c.y,z:c.z}:null};if(value.instrument){savedViews.delete(value.instrument);savedViews.set(value.instrument,value);if(savedViews.size>4)savedViews.delete(savedViews.keys().next().value);}const {graph_universe,...compact}=value;
   const changed=storedUniverse!==graph_universe||storedInstrument!==value.instrument;
   try{
    if(changed)localStorage.setItem('stocknexus.wikiUniverse',JSON.stringify({instrument:value.instrument,graph_universe}));
@@ -945,8 +945,20 @@
   if(dates){p.set('start',dates.start);p.set('end',dates.end);}
   return String(p);
  }
- function fitVisible(){if(!fitPending||panel.hidden||document.body.classList.contains('arena-open')||!graph?.graphData().nodes.length)return;const r=canvas.getBoundingClientRect();if(!r.width||!r.height)return;graph.width(r.width).height(r.height);graph.zoomToFit(0,35);fitPending=false;}
- function resumeGraph(){if(panel.hidden||document.body.classList.contains('arena-open'))return;graph?.resumeAnimation();if(fitPending)graph?.d3ReheatSimulation();}
+ function fitVisible(settled=false){
+  if(!fitPending||panel.hidden||document.body.classList.contains('arena-open')||!graph?.graphData().nodes.length)return;
+  const r=canvas.getBoundingClientRect();if(!r.width||!r.height)return;
+  if(graph.width()!==r.width||graph.height()!==r.height)graph.width(r.width).height(r.height);
+  graph.scene().updateMatrixWorld(true);graph.zoomToFit(0,35);if(settled)fitPending=false;
+ }
+ function scheduleFit(settled=false){
+  if(!fitPending||panel.hidden||document.body.classList.contains('arena-open'))return;
+  const key=fitKey;
+  // ForceGraph fires engine-stop before copying layout positions into its meshes.
+  // Fit on the next frame, after that copy, and never after a different stock/filter wins.
+  requestAnimationFrame(()=>{if(key===fitKey)fitVisible(settled);});
+ }
+ function resumeGraph(){if(panel.hidden||document.body.classList.contains('arena-open'))return;if(fitPending)graph?.d3ReheatSimulation();graph?.resumeAnimation();scheduleFit();}
  function preload(news){
   if(!panel.hidden||!(news?.ticker||news?.instrument))return;
   const requested=news.instrument||news.ticker;
@@ -979,7 +991,7 @@
    const meta=await cache.state(ident);if(ticket!==externalStockEpoch||current()!==ident)return;
    const saved=rememberedView(ident),ok=await load(true,saved,meta,true);
    if(ticket!==externalStockEpoch||current()!==ident)return;
-   if(saved?.camera&&saved.viewportVersion===2){fitPending=false;graph?.cameraPosition(saved.camera);}
+   if(saved?.camera&&saved.viewportVersion===3){fitPending=false;graph?.cameraPosition(saved.camera);}
    if(panel.hidden||document.body.classList.contains('arena-open'))graph?.pauseAnimation();
    if(!ok)throw Error(graphLoadError||t('Wiki 圖譜讀取失敗','Wiki graph could not load'));
    saveRuntime();return {instrument:ident,version:data?.version};
@@ -1029,7 +1041,7 @@
     else await load(changed,restored);
     if(!valid()||current()!==openingStock)return;
     if(restored?.selected){const n=data?.nodes.find(n=>n.id===restored.selected);if(n){details(n);if(n.kind!=='ArticleRevision'&&n.layer!=='L2')await openViewpoint(n);}}
-    if(restored?.camera&&restored.viewportVersion===2){fitPending=false;graph?.cameraPosition(restored.camera);}
+    if(restored?.camera&&restored.viewportVersion===3){fitPending=false;graph?.cameraPosition(restored.camera);}
    }
    if(!valid()||current()!==openingStock)return;
    const newsView=hooks.selection('global'),selected=newsView.graph_selection;

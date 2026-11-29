@@ -27,7 +27,7 @@ def save(store,section,value):
     if section not in ('news','wiki') or not isinstance(value,dict):raise ValueError('Invalid workspace section')
     allowed={'news':{'draft','snapshot','camera','viewportVersion'},'wiki':{'instrument','research_run','controls','layout','root_selection','graph_universe','graph_settings','camera','root','selected','viewportVersion'}}[section]
     if set(value)-allowed:raise ValueError('Unknown workspace fields')
-    if 'viewportVersion' in value and (type(value['viewportVersion']) is not int or value['viewportVersion'] not in (1,2)):
+    if 'viewportVersion' in value and (type(value['viewportVersion']) is not int or value['viewportVersion'] not in (1,2,3)):
         raise ValueError('Invalid viewport version')
     if section=='news':
         if 'snapshot' in value:value['snapshot']=validate_snapshot(value['snapshot'])
