@@ -10,6 +10,8 @@ Read the project map and latest handoff. With an existing index, call `codegraph
 codegraph explore 'initHeaderResize frameBrand initFloatingPanel' --max-files 2
 ```
 
+For Arena movement, drag/drop, graph layout/cache and hearing streams, use the [scoped query and ownership map](QUERIES.md). It links each entrypoint to its state owner, dynamic boundaries and regression tests; choose only the row relevant to the change.
+
 Follow the returned paths to the current implementation and its browser journey. HTML and CSS geometry also needs a browser measurement. [Feature-to-test index](../TESTING.md#workbench-release-verification) · [Architecture](../ARCHITECTURE.md)
 
 For tooltip timing or dismissal, `codegraph explore 'dist/workbench-help.js helpAt' --max-files 1` locates the shared controller. Its browser interactions are driven through the DOM. Use the [contextual help journey](../../tests/browser_workbench_help.py) to follow them.

@@ -1,3 +1,8 @@
+## 2026-11-29 — Arena graph-assisted continuation
+
+- Added reusable [CodeGraph queries and ownership/test pointers](codegraph/QUERIES.md) for motion timing, resumable dragging, graph cache and hearing streams. Documented Worker/HTTP/DOM boundaries and corrected the old onboarding instruction to switch to `main`.
+- Recorded the user's graph-maintenance preference. Checked the existing index with `codegraph status --strict .`, resolved the new modules/tests through MCP and verified the CLI fallback. Local document links and diff whitespace pass; no runtime change or redeployment.
+
 ## 2026-11-29 — Arena interaction latency
 
 - Corrected frame-dependent slow travel with fixed-step simulation and interpolated presentation; added adaptive backing resolution and immediate press feedback.

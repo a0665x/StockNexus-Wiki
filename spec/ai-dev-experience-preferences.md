@@ -1,5 +1,9 @@
 # AI 開發協作與互動驗證偏好
 
+## P-GRAPH-CONT-02 — 圖譜與修改定位要可延續（2026-11-29，active）
+
+Scope: 本專案。使用者明確要求維護 `project-spec-graph-onboarding` 的 graph，讓之後修改能定位。交接前確認既有 CodeGraph 能查到本次變更的代表性模組、相依入口與測試，並在共用 spec 保留可重用查詢、狀態持有者、必要契約與驗測指令。索引若需增量同步，維持既有排除範圍；一般查碼不因缺圖自行建立新索引。不要只留聊天記憶或原始 graph dump。驗證入口為 `codegraph status --strict .`、一個範圍限定查詢、目前 HEAD／工作樹及文件連結檢查。[Arena 定位範例](codegraph/QUERIES.md) · [CodeGraph 維護](codegraph/INDEX.md)。
+
 ## P-ARENA-GLASS-05 — 已選毛絨、玻璃星河與可中斷任務 — November 29, 2026 (active)
 
 Scope: Arena. Latest explicit correction rejects the C implementation's primitive appearance, tiled ground, visible connecting lines, dashed vacant places and jank. Keep the selected C reference's fine-furred, expressive, footless gradient family. Glass covers a flowing galaxy; no path or relation lines in the main scene. Four fixed places per side, three reviewers; newly dropped actors reach assigned places automatically. Mid-task pickup/drop preserves actor identity, original home, current task and pending events, then replans/resumes. Partial seating must still support discussion and rebuttal; review has a separate reviewer-admission stage. Measure render/background work/API/cache before attributing latency. [Concrete revised brief, representation limits and BDD](../design/arena-cosmos-v4/replan/BRIEF.md).

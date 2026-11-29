@@ -6,7 +6,7 @@ Arena 語系／股票連動、真實圖譜庫、模型登入、銀河場景與�
 
 L1 新聞如何補引文、修訂或延伸舊觀點、建立新主題，以及日期範圍、舊新聞連線與 NVDA × VIX 的分組驗收，見 [L1 觀點鏈](references/l1-opinion-lineage.md)。
 
-Start a new `project-spec-graph-onboarding` session on `main`. The November 20 workbench release comes from `llm_wiki_unslop`. Run `git status -sb` and `git log -3 --oneline`, read the latest handoff, then choose one feature and its test. [Current handoff](CURRENT_STATE.md#workbench-release-handoff) · [Feature-to-test index](TESTING.md#workbench-release-verification) · [CodeGraph access](codegraph/INDEX.md)
+Continue a `project-spec-graph-onboarding` session on the user's requested branch; verify the current branch and working tree before changing anything. The November 20 `main` / `llm_wiki_unslop` handoff is historical. Read the latest section of [CURRENT_STATE](CURRENT_STATE.md), then choose one feature and its test. [CodeGraph access](codegraph/INDEX.md) · [Arena query / state-owner / test map](codegraph/QUERIES.md)
 
 The shared News and Wiki tool contract covers the resizable header, centered launcher icons, chart gestures, split restoration and the path for replacing the logo. [Window behavior and browser acceptance](references/wiki-timeline-workbench.md)
 
@@ -46,6 +46,7 @@ Use this checkout's existing index first. Pass the repository root as `projectPa
 | 任務／領域 | Level 2 入口 | 優先原始碼 |
 | --- | --- | --- |
 | Debate Arena、多代理人席位與逐項裁決 | [DEBATE_ARENA.md](DEBATE_ARENA.md) | news_atlas/arena.py、chat/arena.mjs、chat/arena-adapters.mjs、dist/arena.js |
+| Arena 延遲、拖放、Graph 快取與事件推送 | [CodeGraph 定位與驗測入口](codegraph/QUERIES.md) | dist/arena-performance.js、arena-spatial.js、arena-graph-layout.js、arena-updates.js、chat/arena-stream.mjs |
 | 客戶文章／資料夾、JSONL 上傳、文件 Graph | [DOCUMENT_IMPORT.md](DOCUMENT_IMPORT.md)（English） | news_atlas/documents.py、dist/documents.js、skills/stocknexus-document-import/ |
 | 計算定義、輸入／顯示範圍、進度與目的 | [CALCULATION_METHODS.md](CALCULATION_METHODS.md) | model.py、exploration.py、price_lens.py、wiki/forest.py |
 | 操作、設定、刷新、快照、開發交付 | [WORKFLOWS.md](WORKFLOWS.md) | run.sh、server.py、dist/app.js、dist/workspace.js、news_atlas/workspace.py |
