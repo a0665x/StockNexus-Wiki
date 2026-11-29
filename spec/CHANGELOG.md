@@ -1,5 +1,12 @@
 # 變更與驗證 log
 
+## 2026-11-29 — Glass galaxy replan and measured C render regression
+
+- Captured the latest explicit correction in a [concrete brief](../design/arena-cosmos-v4/replan/BRIEF.md): selected plush fidelity, glass/flowing galaxy, no main-scene lines or dashed vacancies, fixed homes, task-preserving drop, partial-seat rebuttal and separate reviewer admission. Updated active preference and source/runtime status instead of leaving C selection marked pending.
+- Produced one reference-driven glass scene proposal and one C04 eight-view appearance sample with exact built-in imagegen prompts, alpha validation and provenance. Neither is a deployed asset or a completed animation model.
+- Reproduced the C rendering regression without DB/model work: software render probe release 15 frames in 4 seconds versus candidate 4; simplified material 10, hidden environment 2. Recorded rejected prototype source hashes and fresh results separately from old functional passes; full candidate browser suite still fails its visit/return timeout. See [diagnosis](../design/arena-cosmos-v4/replan/PERFORMANCE.md).
+- Preserved running B-series service and existing completed NVDA evidence; no new inference or deployment. Implementation of the revised behavior and its BDD remains pending.
+
 ## 2026-11-29 — Cosmos v4 visual samples and interaction correction
 
 - Recorded the user's revised direction: six gradient forms without clothes or feet, drift/hop motion, more detailed galaxy surroundings, direct blackboard editing and actor drag/settings. Produced three built-in imagegen sample boards for user selection; none is selected or deployed. [Samples, complete prompts and proposed BDD](../design/arena-cosmos-v4/README.md).

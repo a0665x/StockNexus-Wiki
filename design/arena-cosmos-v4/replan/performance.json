@@ -1,0 +1,856 @@
+{
+  "date": "2026-11-29",
+  "sourceHead": "a343d8c",
+  "sourceState": "uncommitted rejected C prototype, not deployed",
+  "release": "3a7b818 / B-series",
+  "renderSamples": [
+    {
+      "variant": "release",
+      "environment": "SwiftShader, fixed 615 px arena buffer, relative workload only",
+      "elapsedMs": 4001,
+      "frames": 15,
+      "triangles": 81542,
+      "drawCalls": 44,
+      "buffer": [
+        615,
+        372
+      ],
+      "longTasks": []
+    },
+    {
+      "variant": "candidate",
+      "environment": "SwiftShader, fixed 615 px arena buffer, relative workload only",
+      "elapsedMs": 4002,
+      "frames": 4,
+      "triangles": 269368,
+      "drawCalls": 81,
+      "buffer": [
+        615,
+        372
+      ],
+      "longTasks": []
+    },
+    {
+      "variant": "flat",
+      "environment": "SwiftShader, fixed 615 px arena buffer, relative workload only",
+      "elapsedMs": 4001,
+      "frames": 10,
+      "triangles": 269368,
+      "drawCalls": 81,
+      "buffer": [
+        615,
+        372
+      ],
+      "longTasks": []
+    },
+    {
+      "variant": "no-environment",
+      "environment": "SwiftShader, fixed 615 px arena buffer, relative workload only",
+      "elapsedMs": 4001,
+      "frames": 2,
+      "triangles": 71732,
+      "drawCalls": 63,
+      "buffer": [
+        615,
+        372
+      ],
+      "longTasks": []
+    }
+  ],
+  "workbenchInitial": {
+    "environment": "Chromium SwiftShader; workload/cause comparison, not hardware FPS",
+    "base": "http://127.0.0.1:8765",
+    "api": [
+      {
+        "stock": "NASDAQ:TSLA",
+        "repeat": 0,
+        "status": 200,
+        "ms": 153,
+        "bytes": 229207
+      },
+      {
+        "stock": "NASDAQ:TSLA",
+        "repeat": 1,
+        "status": 200,
+        "ms": 94,
+        "bytes": 229207
+      },
+      {
+        "stock": "NASDAQ:TSLA",
+        "repeat": 2,
+        "status": 200,
+        "ms": 91,
+        "bytes": 229207
+      },
+      {
+        "stock": "NASDAQ:NVDA",
+        "repeat": 0,
+        "status": 200,
+        "ms": 291,
+        "bytes": 329647
+      },
+      {
+        "stock": "NASDAQ:NVDA",
+        "repeat": 1,
+        "status": 200,
+        "ms": 588,
+        "bytes": 329647
+      },
+      {
+        "stock": "NASDAQ:NVDA",
+        "repeat": 2,
+        "status": 200,
+        "ms": 202,
+        "bytes": 329647
+      }
+    ],
+    "samples": [
+      {
+        "label": "full-workbench-idle",
+        "elapsedMs": 8002,
+        "cpu": {
+          "LayoutDuration": 0.09393200000000002,
+          "RecalcStyleDuration": 0.12714099999999995,
+          "ScriptDuration": 0.2977419999999995,
+          "TaskDuration": 3.329500000000003,
+          "JSHeapUsedSize": 60822596
+        },
+        "frames": [
+          {
+            "path": "/arena",
+            "long": [
+              {
+                "ms": 209,
+                "start": 39047.199999928474
+              },
+              {
+                "ms": 591,
+                "start": 39256.699999928474
+              },
+              {
+                "ms": 363,
+                "start": 40176.299999952316
+              },
+              {
+                "ms": 346,
+                "start": 43078.799999952316
+              },
+              {
+                "ms": 272,
+                "start": 43425.60000002384
+              },
+              {
+                "ms": 61,
+                "start": 43709.299999952316
+              },
+              {
+                "ms": 128,
+                "start": 44054.799999952316
+              },
+              {
+                "ms": 492,
+                "start": 44182.89999997616
+              },
+              {
+                "ms": 154,
+                "start": 44677.89999997616
+              }
+            ],
+            "contexts": [
+              {
+                "parent": "scene-container",
+                "visible": false,
+                "width": 814,
+                "height": 932,
+                "draws": 0,
+                "clears": 0
+              },
+              {
+                "parent": "scene-container",
+                "visible": false,
+                "width": 1440,
+                "height": 1000,
+                "draws": 0,
+                "clears": 1
+              }
+            ],
+            "arena": null
+          },
+          {
+            "path": "/arena/court",
+            "long": [
+              {
+                "ms": 209,
+                "start": 23904.799999952316
+              },
+              {
+                "ms": 591,
+                "start": 24114.299999952316
+              },
+              {
+                "ms": 363,
+                "start": 25033.899999976158
+              },
+              {
+                "ms": 346,
+                "start": 27936.399999976158
+              },
+              {
+                "ms": 272,
+                "start": 28283.200000047684
+              },
+              {
+                "ms": 61,
+                "start": 28566.899999976158
+              },
+              {
+                "ms": 128,
+                "start": 28912.399999976158
+              },
+              {
+                "ms": 492,
+                "start": 29040.5
+              },
+              {
+                "ms": 154,
+                "start": 29535.5
+              }
+            ],
+            "contexts": [
+              {
+                "parent": "court is-3d woodland",
+                "visible": true,
+                "width": 815,
+                "height": 620,
+                "draws": 24,
+                "clears": 1
+              }
+            ],
+            "arena": {
+              "frames": 3,
+              "triangles": 101978,
+              "drawCalls": 24
+            }
+          }
+        ],
+        "hot": [
+          {
+            "function": "(idle)",
+            "file": "",
+            "line": -1,
+            "hits": 2475
+          },
+          {
+            "function": "(program)",
+            "file": "",
+            "line": -1,
+            "hits": 326
+          },
+          {
+            "function": "fetch",
+            "file": "",
+            "line": -1,
+            "hits": 242
+          },
+          {
+            "function": "(anonymous)",
+            "file": "/workspace.js",
+            "line": 4,
+            "hits": 74
+          },
+          {
+            "function": "(garbage collector)",
+            "file": "",
+            "line": -1,
+            "hits": 53
+          },
+          {
+            "function": "setAttribute",
+            "file": "",
+            "line": -1,
+            "hits": 36
+          },
+          {
+            "function": "createElementNS",
+            "file": "",
+            "line": -1,
+            "hits": 20
+          },
+          {
+            "function": "make",
+            "file": "/timeline.js",
+            "line": 143,
+            "hits": 17
+          },
+          {
+            "function": "WebGLRenderer.setSize",
+            "file": "/3d-force-graph.min.js",
+            "line": 4,
+            "hits": 17
+          },
+          {
+            "function": "append",
+            "file": "",
+            "line": -1,
+            "hits": 15
+          },
+          {
+            "function": "renderDensity",
+            "file": "/timeline.js",
+            "line": 141,
+            "hits": 14
+          },
+          {
+            "function": "setAttribute",
+            "file": "",
+            "line": -1,
+            "hits": 11
+          }
+        ]
+      },
+      {
+        "label": "arena-hidden-same-workbench",
+        "elapsedMs": 8002,
+        "cpu": {
+          "LayoutDuration": 0,
+          "RecalcStyleDuration": 0,
+          "ScriptDuration": 0.001504000000000616,
+          "TaskDuration": 0.3614549999999994,
+          "JSHeapUsedSize": 48123348
+        },
+        "frames": [
+          {
+            "path": "/arena",
+            "long": [],
+            "contexts": [
+              {
+                "parent": "scene-container",
+                "visible": false,
+                "width": 814,
+                "height": 932,
+                "draws": 0,
+                "clears": 0
+              },
+              {
+                "parent": "scene-container",
+                "visible": false,
+                "width": 1440,
+                "height": 1000,
+                "draws": 0,
+                "clears": 0
+              }
+            ],
+            "arena": null
+          },
+          {
+            "path": "/arena/court",
+            "long": [],
+            "contexts": [
+              {
+                "parent": "court is-3d woodland",
+                "visible": false,
+                "width": 815,
+                "height": 620,
+                "draws": 0,
+                "clears": 0
+              }
+            ],
+            "arena": {
+              "frames": 3,
+              "triangles": 101978,
+              "drawCalls": 24
+            }
+          }
+        ],
+        "hot": [
+          {
+            "function": "(idle)",
+            "file": "",
+            "line": -1,
+            "hits": 3777
+          },
+          {
+            "function": "(garbage collector)",
+            "file": "",
+            "line": -1,
+            "hits": 47
+          },
+          {
+            "function": "(program)",
+            "file": "",
+            "line": -1,
+            "hits": 18
+          },
+          {
+            "function": "fetch",
+            "file": "",
+            "line": -1,
+            "hits": 1
+          }
+        ]
+      },
+      {
+        "label": "standalone-arena-idle",
+        "elapsedMs": 8003,
+        "cpu": {
+          "LayoutDuration": 0,
+          "RecalcStyleDuration": 0,
+          "ScriptDuration": 0,
+          "TaskDuration": 0.1590910000000001,
+          "JSHeapUsedSize": 11869400
+        },
+        "frames": [
+          {
+            "path": "/arena/court",
+            "long": [],
+            "contexts": [
+              {
+                "parent": "court is-3d woodland",
+                "visible": true,
+                "width": 865,
+                "height": 620,
+                "draws": 0,
+                "clears": 0
+              }
+            ],
+            "arena": {
+              "frames": 3,
+              "triangles": 101978,
+              "drawCalls": 24
+            }
+          }
+        ],
+        "hot": [
+          {
+            "function": "(idle)",
+            "file": "",
+            "line": -1,
+            "hits": 3845
+          },
+          {
+            "function": "(program)",
+            "file": "",
+            "line": -1,
+            "hits": 1
+          }
+        ]
+      }
+    ],
+    "errors": [],
+    "readyMs": 35295
+  },
+  "candidateHashes": {
+    "dist/arena-scene.js": "b6d8046ffd381849eda10ee132faf6226513f851d534a5e6f97315f3a4d1a688",
+    "dist/arena-models.js": "70ef429e9eb27026e6109b463f9cabcc10ca9e1a12ae715672d2340170d762cd",
+    "dist/arena-motion.js": "62705482687fec3f381f3c39b8d7798b9f64ab0252e2c882847fe73734fc1c6d",
+    "dist/arena-spatial.js": "9251aaa2abb2268c0fd40aac300a583dc5cbb8e9ccdfe1162cffbcf13fc90b6d",
+    "dist/vendor/arena-three.min.js": "7f16a9b9bf441840669e923855dc669b4a91c2ab77cc420ee4533fd7c9315544",
+    "dist/arena-models/cosmos-scene.glb": "b18f8cbd9160b8f0089e59034b724743770691461560b8150f09280e202849cc",
+    "dist/arena-models/cosmos-cast.glb": "343c6ab38a3f9f72ed4d4f2c6c4bc146e835fa903ef8a9630298c6f365ac3adb"
+  },
+  "workbenchSettled": {
+    "environment": "Chromium SwiftShader; workload/cause comparison, not hardware FPS",
+    "base": "http://127.0.0.1:8765",
+    "api": [
+      {
+        "stock": "NASDAQ:TSLA",
+        "repeat": 0,
+        "status": 200,
+        "ms": 156,
+        "bytes": 229207
+      },
+      {
+        "stock": "NASDAQ:TSLA",
+        "repeat": 1,
+        "status": 200,
+        "ms": 173,
+        "bytes": 229207
+      },
+      {
+        "stock": "NASDAQ:TSLA",
+        "repeat": 2,
+        "status": 200,
+        "ms": 90,
+        "bytes": 229207
+      },
+      {
+        "stock": "NASDAQ:NVDA",
+        "repeat": 0,
+        "status": 200,
+        "ms": 145,
+        "bytes": 329647
+      },
+      {
+        "stock": "NASDAQ:NVDA",
+        "repeat": 1,
+        "status": 200,
+        "ms": 143,
+        "bytes": 329647
+      },
+      {
+        "stock": "NASDAQ:NVDA",
+        "repeat": 2,
+        "status": 200,
+        "ms": 139,
+        "bytes": 329647
+      }
+    ],
+    "samples": [
+      {
+        "label": "full-workbench-idle",
+        "elapsedMs": 8002,
+        "cpu": {
+          "LayoutDuration": 0.0007380000000000164,
+          "RecalcStyleDuration": 0.0018500000000000183,
+          "ScriptDuration": 0.1658849999999994,
+          "TaskDuration": 3.620227,
+          "JSHeapUsedSize": 37840636
+        },
+        "frames": [
+          {
+            "path": "/arena",
+            "long": [
+              {
+                "ms": 62,
+                "start": 38075.60000002384
+              },
+              {
+                "ms": 104,
+                "start": 38156.5
+              },
+              {
+                "ms": 2624,
+                "start": 38263.5
+              },
+              {
+                "ms": 155,
+                "start": 40892.799999952316
+              }
+            ],
+            "contexts": [
+              {
+                "parent": "scene-container",
+                "visible": false,
+                "width": 814,
+                "height": 932,
+                "draws": 0,
+                "clears": 0
+              },
+              {
+                "parent": "scene-container",
+                "visible": false,
+                "width": 1440,
+                "height": 1000,
+                "draws": 0,
+                "clears": 1
+              }
+            ],
+            "arena": null
+          },
+          {
+            "path": "/arena/court",
+            "long": [
+              {
+                "ms": 62,
+                "start": 22775.300000071526
+              },
+              {
+                "ms": 104,
+                "start": 22856.200000047684
+              },
+              {
+                "ms": 2624,
+                "start": 22963.200000047684
+              },
+              {
+                "ms": 155,
+                "start": 25592.5
+              }
+            ],
+            "contexts": [
+              {
+                "parent": "court is-3d woodland",
+                "visible": true,
+                "width": 815,
+                "height": 620,
+                "draws": 24,
+                "clears": 1
+              }
+            ],
+            "arena": {
+              "frames": 3,
+              "triangles": 101978,
+              "drawCalls": 24
+            }
+          }
+        ],
+        "hot": [
+          {
+            "function": "(idle)",
+            "file": "",
+            "line": -1,
+            "hits": 2336
+          },
+          {
+            "function": "getContext",
+            "file": "",
+            "line": -1,
+            "hits": 1063
+          },
+          {
+            "function": "(program)",
+            "file": "",
+            "line": -1,
+            "hits": 120
+          },
+          {
+            "function": "(garbage collector)",
+            "file": "",
+            "line": -1,
+            "hits": 47
+          },
+          {
+            "function": "WebGLRenderer.setSize",
+            "file": "/3d-force-graph.min.js",
+            "line": 4,
+            "hits": 15
+          },
+          {
+            "function": "classificationTags",
+            "file": "/wiki-view.js",
+            "line": 697,
+            "hits": 14
+          },
+          {
+            "function": "classificationTags",
+            "file": "/wiki-view.js",
+            "line": 697,
+            "hits": 12
+          },
+          {
+            "function": "classificationTags",
+            "file": "/wiki-view.js",
+            "line": 697,
+            "hits": 10
+          },
+          {
+            "function": "classificationTags",
+            "file": "/wiki-view.js",
+            "line": 697,
+            "hits": 7
+          },
+          {
+            "function": "render",
+            "file": "/wiki-view.js",
+            "line": 632,
+            "hits": 6
+          },
+          {
+            "function": "(anonymous)",
+            "file": "/3d-force-graph.min.js",
+            "line": 4,
+            "hits": 5
+          },
+          {
+            "function": "(anonymous)",
+            "file": "/3d-force-graph.min.js",
+            "line": 4,
+            "hits": 4
+          }
+        ]
+      },
+      {
+        "label": "full-workbench-settled",
+        "elapsedMs": 8005,
+        "cpu": {
+          "LayoutDuration": 0,
+          "RecalcStyleDuration": 0,
+          "ScriptDuration": 0.00038599999999888723,
+          "TaskDuration": 0.2887400000000042,
+          "JSHeapUsedSize": 37736864
+        },
+        "frames": [
+          {
+            "path": "/arena",
+            "long": [],
+            "contexts": [
+              {
+                "parent": "scene-container",
+                "visible": false,
+                "width": 814,
+                "height": 932,
+                "draws": 0,
+                "clears": 0
+              },
+              {
+                "parent": "scene-container",
+                "visible": false,
+                "width": 1440,
+                "height": 1000,
+                "draws": 0,
+                "clears": 0
+              }
+            ],
+            "arena": null
+          },
+          {
+            "path": "/arena/court",
+            "long": [],
+            "contexts": [
+              {
+                "parent": "court is-3d woodland",
+                "visible": true,
+                "width": 815,
+                "height": 620,
+                "draws": 0,
+                "clears": 0
+              }
+            ],
+            "arena": {
+              "frames": 3,
+              "triangles": 101978,
+              "drawCalls": 24
+            }
+          }
+        ],
+        "hot": [
+          {
+            "function": "(idle)",
+            "file": "",
+            "line": -1,
+            "hits": 3780
+          },
+          {
+            "function": "(garbage collector)",
+            "file": "",
+            "line": -1,
+            "hits": 48
+          },
+          {
+            "function": "(program)",
+            "file": "",
+            "line": -1,
+            "hits": 18
+          }
+        ]
+      },
+      {
+        "label": "arena-hidden-same-workbench",
+        "elapsedMs": 8002,
+        "cpu": {
+          "LayoutDuration": 0,
+          "RecalcStyleDuration": 0,
+          "ScriptDuration": 0.0013980000000017867,
+          "TaskDuration": 0.20237800000000306,
+          "JSHeapUsedSize": 39069524
+        },
+        "frames": [
+          {
+            "path": "/arena",
+            "long": [],
+            "contexts": [
+              {
+                "parent": "scene-container",
+                "visible": false,
+                "width": 814,
+                "height": 932,
+                "draws": 0,
+                "clears": 0
+              },
+              {
+                "parent": "scene-container",
+                "visible": false,
+                "width": 1440,
+                "height": 1000,
+                "draws": 0,
+                "clears": 0
+              }
+            ],
+            "arena": null
+          },
+          {
+            "path": "/arena/court",
+            "long": [],
+            "contexts": [
+              {
+                "parent": "court is-3d woodland",
+                "visible": false,
+                "width": 815,
+                "height": 620,
+                "draws": 0,
+                "clears": 0
+              }
+            ],
+            "arena": {
+              "frames": 3,
+              "triangles": 101978,
+              "drawCalls": 24
+            }
+          }
+        ],
+        "hot": [
+          {
+            "function": "(idle)",
+            "file": "",
+            "line": -1,
+            "hits": 3837
+          },
+          {
+            "function": "(program)",
+            "file": "",
+            "line": -1,
+            "hits": 2
+          }
+        ]
+      },
+      {
+        "label": "standalone-arena-idle",
+        "elapsedMs": 8002,
+        "cpu": {
+          "LayoutDuration": 0,
+          "RecalcStyleDuration": 0,
+          "ScriptDuration": 0,
+          "TaskDuration": 0.13821699999999915,
+          "JSHeapUsedSize": 10898080
+        },
+        "frames": [
+          {
+            "path": "/arena/court",
+            "long": [],
+            "contexts": [
+              {
+                "parent": "court is-3d woodland",
+                "visible": true,
+                "width": 865,
+                "height": 620,
+                "draws": 0,
+                "clears": 0
+              }
+            ],
+            "arena": {
+              "frames": 3,
+              "triangles": 101978,
+              "drawCalls": 24
+            }
+          }
+        ],
+        "hot": [
+          {
+            "function": "(idle)",
+            "file": "",
+            "line": -1,
+            "hits": 3847
+          },
+          {
+            "function": "(program)",
+            "file": "",
+            "line": -1,
+            "hits": 2
+          }
+        ]
+      }
+    ],
+    "errors": [],
+    "readyMs": 35071
+  }
+}

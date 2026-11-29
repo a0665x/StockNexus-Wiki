@@ -1,0 +1,19 @@
+{
+  "reference": "../C-deepsky.png",
+  "assets": {
+    "pillow-turnaround": {
+      "tool": "built-in image_gen",
+      "prompt": "pillow-turnaround.prompt.txt",
+      "file": "pillow-turnaround.png",
+      "sha256": "45d3969cb5922b6f17870aa290c0e4d57f7091055c10f72d2b0dd495845b1c07",
+      "status": "proposal, not runtime"
+    },
+    "glass-atrium": {
+      "tool": "built-in image_gen",
+      "prompt": "glass-atrium.prompt.txt",
+      "file": "glass-atrium.png",
+      "sha256": "5c6fb7057e8cbdae5f9a147d21873ab8e180b873a7c8bb0a166fdadbdb8a3a0a",
+      "status": "proposal, not runtime"
+    }
+  }
+}

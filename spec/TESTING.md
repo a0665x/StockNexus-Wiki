@@ -1,4 +1,12 @@
-# Cosmos v4 baseline diagnosis — November 29, 2026
+# Glass galaxy replan / C performance regression — November 29, 2026
+
+New glass/plush proposals are **not implemented** and have no new passing UI BDD claim. [Acceptance scenarios and revised flow](../design/arena-cosmos-v4/replan/BRIEF.md). Existing functional suites do not cover temporary task-resuming drag or partial-seat/reviewer admission yet.
+
+Fresh minimal rendering diagnosis: `NODE_PATH=/tmp/arena-browser-tools/node_modules node design/arena-cosmos-v4/replan/probe-render.cjs <release|candidate|flat|no-environment>`. All API responses are isolated fixtures; 11 actors and a fixed 615 × 372 buffer, 4-second active-speaker sample. Release: **15 frames, exit 0**. Candidate: **4 frames, exit 1**. Flat materials: **10 frames, exit 1**. Hidden environment: **2 frames, exit 1**. The fixed diagnostic floor is 12 frames; it catches this regression but is not an acceptable production frame-rate target. [Raw measurements and source hashes](../design/arena-cosmos-v4/replan/performance.json) · [Interpretation and limits](../design/arena-cosmos-v4/replan/PERFORMANCE.md).
+
+The preceding C full-suite log `/tmp/cosmos-browser-final.log` passes its first physical interaction/graph groups, then **fails** the 90-second return wait at `tests/arena_browser.cjs:74`. Earlier 49 Python tests, 14 protocol tests, four DOM and ten navigation scenarios were recorded for that prototype, not rerun or claimed as passing for this new design. Both visual reviews returned **rebuild**. The prototype must not be described as accepted or deployed.
+
+# Cosmos v4 baseline diagnosis — November 29, 2026 (historical concept stage)
 
 Visual concepts and motion storyboards are awaiting user selection; no runtime implementation or new passing BDD suite is claimed. [Proposed behavior acceptance](../design/arena-cosmos-v4/README.md#下一階段-bdd-驗收).
 

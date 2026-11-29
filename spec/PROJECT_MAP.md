@@ -1,6 +1,6 @@
 # StockNexus-Wiki — 專案入口
 
-Arena 最新校正是**無衣著、無腳的六種漸層角色**，搭配更精緻的銀河星圖環境；使用者要求先看樣板再選擇。[v4 樣板、動作與互動契約、朝向缺陷重現](../design/arena-cosmos-v4/README.md)。新風格尚未選定／部署，正式服務仍是 [B 系列林間研究小院](../design/arena-woodland/README.md) 加 [服裝布偶切片](../design/arena-plush-v3/README.md)；服裝及小腳不再是下一版的需求。保留延展平面、三階三評審、大黑板、可點擊的真實 Graph 書堆。動畫預覽入口 `/arena/characters`；歷史多風格選樣仍在 `/arena/assets`。
+Arena 最新要求為 **C 系列毛絨角色＋透明玻璃下流動星河**：移除地磚、主場景連線與虛線空位；左右各四個固定位置，拖走角色後恢復原任務，缺席仍可討論，評審分階段加入。[重新規劃、資產樣本與 BDD](../design/arena-cosmos-v4/replan/BRIEF.md)。**C 試作外觀與效能未通過，尚未部署**；線上仍是 B 系列，實際狀態以 [CURRENT_STATE](CURRENT_STATE.md) 為準。保留真實 Graph 書堆、股票／語系連動與直接黑板編輯。
 
 Arena 語系／股票連動、真實圖譜庫、模型登入、銀河場景與實際 NVDA 討論：[Debate Arena](DEBATE_ARENA.md#7-galaxy-forum-and-connected-research--november-28-follow-up)。目前工作分支為 `llm_debate_arena`；本次使用者指定分支優先於下方歷史 main 指引。
 
