@@ -1,5 +1,7 @@
 # 前端互動與狀態
 
+將圖形效果帶到其他領域時，先讀 [3D Graph 通用方法](methods/graph-3d/README.md)：資料與 renderer 隔離、星塵光效、同幀投影、相機生命週期與實際操作驗收。本頁繼續維持本專案的具體 UI 契約。
+
 The [Wiki timeline and comparison reader](references/wiki-timeline-workbench.md) defines chart filtering, pan, zoom, docking, window state and responsive controls.
 
 News and Wiki share the draggable header edge. Its local height preference controls the News canvas, drawers and Wiki top offset. The source filter uses a stacked database icon and the time/size focus uses a magnifier around a curve. [Header controls, artwork and acceptance](references/wiki-timeline-workbench.md#resizing-the-shared-header)

@@ -1,3 +1,9 @@
+## 2026-12-01 — Two reusable visual development methods
+
+- Added portable [Graph](methods/graph-3d/README.md) and [scene/character](methods/scene-characters/README.md) guides: data/render boundaries, stardust glow, asset and sprite production, direction/depth, task-preserving drag, lifecycle, performance diagnosis and real-action BDD.
+- Kept current source, failed prototypes and remaining limitations in a separate [evidence appendix](methods/source-notes.md). Added dependency-free examples with 10 boundary checks and linked the catalog from project/UI/Arena/CodeGraph entries.
+- Documentation/examples only; application and deployment unchanged. Verification scope: [TESTING](TESTING.md).
+
 ## 2026-12-01 — Measured browser journeys and interaction gaps
 
 - Added nine executable BDD journeys with actual mouse, keyboard, forms, page/history navigation, source reading, model editing, drag/drop, mobile controls, four discussion rounds, later reviewers, cancellation and failure recovery. The fixture uses real HTTP/SQLite and the production Arena engine/SSE with a deterministic external model adapter.

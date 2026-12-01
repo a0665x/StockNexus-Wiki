@@ -1,5 +1,7 @@
 # StockNexus-Wiki — 專案入口
 
+跨專案可重用的方法：[開發方法目錄](methods/README.md)，分為 [星塵 3D Graph](methods/graph-3d/README.md) 與 [3D 場景／角色／切片動畫](methods/scene-characters/README.md)。核心是與業務無關的架構、製作流程、踩坑與 BDD；[原專案來源附錄](methods/source-notes.md) 才包含本庫程式及歷史證據。
+
 一般使用者連續點擊／切換／拖放與逐步等待紀錄：[Arena 使用者旅程 BDD](references/arena-user-journeys.md)。包含可重播 seed、HTML／JSON／截圖報告、真實 HTTP／SQLite／SSE 和外部模型 fixture 的邊界；最新結果見 CURRENT_STATE。
 
 Arena 最新五項修正：[切頁鏡頭、連通落點、模型／進度與事件視窗](references/arena-viewport-controls.md)。部署與驗測以 CURRENT_STATE 最新段落為準。
@@ -49,6 +51,7 @@ Use this checkout's existing index first. Pass the repository root as `projectPa
 
 | 任務／領域 | Level 2 入口 | 優先原始碼 |
 | --- | --- | --- |
+| 將 Graph 光效或角色場景移植到其他專案 | [可重用開發方法](methods/README.md) | [來源／測試對照](methods/source-notes.md)、methods/examples/ |
 | Debate Arena、多代理人席位與逐項裁決 | [DEBATE_ARENA.md](DEBATE_ARENA.md) | news_atlas/arena.py、chat/arena.mjs、chat/arena-adapters.mjs、dist/arena.js |
 | Arena 延遲、拖放、Graph 快取與事件推送 | [CodeGraph 定位與驗測入口](codegraph/QUERIES.md) | dist/arena-performance.js、arena-spatial.js、arena-graph-layout.js、arena-updates.js、chat/arena-stream.mjs |
 | 客戶文章／資料夾、JSONL 上傳、文件 Graph | [DOCUMENT_IMPORT.md](DOCUMENT_IMPORT.md)（English） | news_atlas/documents.py、dist/documents.js、skills/stocknexus-document-import/ |

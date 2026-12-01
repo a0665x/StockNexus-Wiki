@@ -1,3 +1,9 @@
+# Reusable visual methods — December 1, 2026
+
+Documentation and portable examples only. `node spec/methods/examples/verify.mjs` passes **10 checks** covering renderer mutation isolation, required-node budgets, malformed endpoints, parallel edges, clip projection, latest-request publication, camera-relative direction, atlas padding, animation timing and frame-rate-independent turning. The examples have no renderer, navigation, server or model dependency; this result does not establish browser, GPU or aesthetic acceptance.
+
+`python3 spec/scripts/verify_docs.py` passes for all local spec links; `git diff --check` passes. Both JSON examples parse, all three ESM files pass `node --check`, and copying only the two guide folders plus `examples/` into an isolated temporary directory still passes all 10 checks. Existing CodeGraph is current and resolves the new `graph-contract.mjs` symbols without changing index exclusions. [Method catalog](methods/README.md), [source/evidence appendix](methods/source-notes.md). Earlier application BDD results below remain historical; this documentation change does not require an application restart or another paid discussion.
+
 # Measured user journeys — December 1, 2026
 
 Use `NODE_PATH=/tmp/arena-browser-tools/node_modules node tests/arena_user_journeys.cjs`; set `BDD_SCENARIO`, `BDD_OUTPUT`, `BDD_SEED`, `BDD_TRACE` and optionally `BDD_STRICT_UX=1` as described in the [journey contract](references/arena-user-journeys.md). All final batches below exit **0**. The model adapter is synthetic at the external boundary; browser actions, HTTP, SQLite, Arena scheduling and SSE are real.

@@ -1,3 +1,9 @@
+# Reusable visual development methods — December 1, 2026 (documentation)
+
+- Added two domain-neutral guides under [methods](methods/README.md): [3D Graph / stardust links](methods/graph-3d/README.md) and [3D scenes / assets / directional characters](methods/scene-characters/README.md). They cover implementation order, ownership, asset production, failure diagnosis, real-action BDD and timing evidence.
+- [Source appendix](methods/source-notes.md) maps current source/tests and historical failures separately. It explicitly distinguishes same-frame Canvas glow from GPU bloom, directional slices/procedural poses from full meshes/export sheets, and proposed improvements from implemented behavior.
+- Included two dependency-free educational ESM examples and 10 executable boundary checks; validation commands and limits are in [TESTING](TESTING.md). Updated entry links, scoped preference and CodeGraph queries. This delivery changes documentation/examples only; no application, asset, data, inference or deployment change. The deployed baseline and remaining UX gaps below still apply.
+
 # Arena measured user journeys — December 1, 2026 (deployed and verified)
 
 - Added nine real-browser Given/When/Then journeys covering **69 steps**, all passing in four normally completed batches. Records include action/outcome waits, last-input latency, page changes, screenshots, HTTP and expected/actual values. **11 steps retain timing warnings**; functional PASS does not mean the experience met every budget.

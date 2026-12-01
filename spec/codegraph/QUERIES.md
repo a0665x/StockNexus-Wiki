@@ -1,4 +1,6 @@
-# Arena 的 CodeGraph 定位
+# Graph 與 Arena 的 CodeGraph 定位
+
+跨專案方法從 [methods/README](../methods/README.md) 進入；[來源對照](../methods/source-notes.md) 連回本庫實作與事故證據。Markdown 方法本身直接閱讀；下面的精確查詢用於核對程式，不假設 AST 圖包含所有文字文件。
 
 從 [PROJECT_MAP](../PROJECT_MAP.md)、[CURRENT_STATE 最新交接](../CURRENT_STATE.md) 和 [Arena 契約](../DEBATE_ARENA.md) 決定這次要改的行為。先核對目前分支、HEAD 與未提交變更；部署來源以交接與部署證據為準，不能從 HEAD 推定線上版本。
 
@@ -6,6 +8,9 @@
 
 | 要修改的行為 | 第一個查詢 | 狀態／資料由誰持有；接著追哪裡 | 驗證入口 |
 | --- | --- | --- | --- |
+| 重用節點光暈、漸層連線和同幀投影 | `dist/glow.js` | `attach/draw/appearance` 管理材質副本及 renderer 包裝；`graph-view.js` 管理資料探索，不能把外觀操作當拓撲變更。私有物件欄位留在固定版本 adapter。 | [通用渲染方法](../methods/graph-3d/rendering.md)、[test_glow_sync.cjs](../../tests/test_glow_sync.cjs) |
+| 重用方向切片、程序 pose 和離線分鏡匯出 | `dist/arena-models.js` | `actor` 保存世界 heading、UV、alpha 與 pose；接著查 `scripts/render_arena_cosmos_frames.cjs` 和 manifest。runtime 八方向＋程序動畫，匯出動作表是不同產物。 | [通用資產方法](../methods/scene-characters/asset-pipeline.md)、[arena_top_view.cjs](../../tests/arena_top_view.cjs) |
+| 核對可移植範例的資料／投影／UV 契約 | `spec/methods/examples/graph-contract.mjs` | 不呼叫應用；另一入口為 `spec/methods/examples/directional-sprite.mjs`。教學邊界不宣稱實作完整 renderer／導航。 | [verify.mjs](../methods/examples/verify.mjs) |
 | 使用者連續操作、等待時間與前後畫面紀錄 | `tests/arena_user_journeys.cjs tests/helpers/journey-recorder.cjs` | runner 選擇旅程與隔離／正式模式；recorder 只觀測輸入、DOM、HTTP 與時間，不發應用 action。`tests/journeys/` 保存 Given／When／Then；`arena_workbench_server.py --journey` → `arena_journey_bridge.mjs` → 真實 `createArena/streamArena`，只有外部模型 adapter 是 fixture。 | [旅程契約與指令](../references/arena-user-journeys.md)、[記錄器驗證](../../tests/journey_recorder.cjs) |
 | 正式資料首次 Wiki 往返等待超標 | `dist/wiki-view.js openWiki render dist/arena-shell.js leave` | 先對照 live report 的 actionMs、outcomeWaitMs、longtask 與 HTTP，再追初始化及顯示切換。3.1 s 切換與 10.3 s 複合往返是已觀測警示；尚未量測服務端分段，不能先認定 DB 問題。 | `arena_user_journeys.cjs` 的 navigation、`arena-interactions.cjs` 的 explore；[正式資料紀錄](../../design/arena-user-journeys-20261201/live-summary.json) |
 | 快速切回上一支股票、背景仍停在中途股票 | `dist/arena-shell.js syncStock` | `syncingStock` 是正在同步的意圖，`syncedStock` 是最後成功值，不能混用；最新 `syncTicket` 才能通知完成。接著追 `app.js selectResearchStock` 和 `wiki-view.js selectInstrument` 的各自資料世代。 | [arena-core.cjs](../../tests/journeys/arena-core.cjs) 的 `stocks`（實際 News 原文）與 `network`（503／重試） |
