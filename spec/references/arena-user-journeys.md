@@ -25,6 +25,8 @@ node tests/arena_user_journeys.cjs
 
 依賴沿用專案瀏覽器測試：`playwright` 與 `/usr/bin/chromium`，可用 `CHROME_BIN` 指定。`BDD_SCENARIO` 預設 `all`；`BDD_SEED` 預設 `20261201`。`BDD_TRACE=1` 額外輸出每個旅程的 Playwright trace；`BDD_STRICT_UX=1` 讓等待預算警示也回傳非零退出碼。一般模式中，功能失敗仍必定非零；功能成功與體驗預算各有獨立狀態。
 
+本輪環境為 Node 22.19.0、Playwright **1.65.1**、Chromium **156.0.8078.73**（Ubuntu 22.04.5）。其他 checkout 若尚未準備瀏覽器測試依賴，可用 `npm install --prefix /tmp/arena-browser-tools playwright@1.65.1` 建立相同 Node 套件位置，並安裝 Chromium 或以 `CHROME_BIN` 指定已有的執行檔；不把 `/tmp` 已有工具當作永久專案依賴。
+
 每次輸出 `report.html`、`report.json`、`steps.jsonl`、逐步前後／失敗 PNG，以及隔離服務的 `fixture.log`。HTML 可直接開啟並展開事件時序、HTTP、長任務和狀態差異。`BDD_REPORT` 在瀏覽器與 fixture 清理完畢後才印出；未完成清理時報告維持 running，清理失敗或未知旅程記為失敗，不能把中斷的命令當通過。輸出可能含新聞及自訂命題，屬本機診斷資料；不要整包當公開 telemetry。預設放 `/tmp`，需長期保存時指定自己的目錄。
 
 ## 可執行行為

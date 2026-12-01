@@ -16,7 +16,9 @@ Use `NODE_PATH=/tmp/arena-browser-tools/node_modules node tests/arena_user_journ
 - Invalid `BDD_SCENARIO` exits 1 with a failed report and zero started steps. Recorder regressions first failed on wrong child-attribute attribution, then passed with actual element values and disappearing-state diffs. Cleanup must complete before a runner report can become PASS.
 - Chromium/SwiftShader numbers are controlled observations, not hardware FPS, field INP or real-provider latency. Screenshots and state collection are outside the timed interval. Compound gestures and actionability waits are broken out from outcome waiting; see the contract before interpreting an over-budget step as server latency.
 
-Production read-only journeys and deployment proof will be recorded after the implementation is deployed.
+Production command, with the same Node dependency path: `BDD_BASE_URL=http://127.0.0.1:8765 BDD_STOCK=NASDAQ:TSLA BDD_SCENARIO=navigation,explore BDD_OUTPUT=/tmp/arena-bdd-live node tests/arena_user_journeys.cjs`: **24 steps pass / exit 0 / complete cleanup**, with **3 timing warnings** (cold entry 22.1 s, first Wiki switch 3.1 s, first fresh-context Wiki/Arena exploration 10.3 s). Real data, native history navigation, repeated mode switching, camera/book and event-window exploration pass with zero prohibited requests. Workspace writes were intercepted. [Actual live step timings](../design/arena-user-journeys-20261201/live-summary.json); full report `/tmp/arena-bdd-live/report.html` is also linked from the local summary page.
+
+Deployed `46aa99a` through `./run.sh up --non-interactive`; one healthy container, three exact served-byte matches, and five unchanged hearing hashes after both deployment and live BDD. No active work across 18 Wiki stores and no newly started model turn. [Deployment proof](../design/arena-user-journeys-20261201/deployment.json). Source delivery includes documentation/evidence commits after the deployed implementation.
 
 # Arena viewport and hearing-controls acceptance — November 29, 2026
 

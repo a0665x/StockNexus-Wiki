@@ -1,0 +1,406 @@
+{
+  "at": "2026-12-01T11:09:24.082473+00:00",
+  "source": "46aa99a537b3096572960a545004030fc6f4fffe",
+  "command": "./run.sh up --non-interactive",
+  "image": "sha256:6310224761e147bdf48a3a8a71738ae6ef83f99ef65a2f02f6a7d973a8d75dbd",
+  "health": "healthy",
+  "servedFiles": {
+    "arena-shell.js": "14f97011e18b152b19133fbeb753ec90e7c4a4a070f09e65141901ece4dade64",
+    "arena-scene.js": "72c7c0ec53c9b9151297fe1cb3e072c7f64ae9678ea38d672611943a2f4afee1",
+    "arena.css": "0d02ded4ce90c0b525306767cc0fe1791434c2299a8eeb9a55744a3f9f3b9214"
+  },
+  "rollback": "news-atlas:before-bdd-46aa99a",
+  "before": {
+    "at": "2026-12-01T11:07:50.640292+00:00",
+    "runs": [
+      {
+        "id": "4761109a-c943-43e5-8fe1-7d130a16737c",
+        "status": "awaiting_review",
+        "running_turns": 0,
+        "hash": "7d6fb57876a8a7dae00b152cd3a3bfef0614e2e0079952563d043cf76ee1ce0f"
+      },
+      {
+        "id": "4a7e0dbc-139e-431d-89cc-9728b68e9736",
+        "status": "awaiting_review",
+        "running_turns": 0,
+        "hash": "adfcf5fe5c54272d95377700e57d883b1b84f2a7885123e12c9c3e2fa3b82094"
+      },
+      {
+        "id": "1c3a141b-6a97-41bf-8e15-e464388cd85c",
+        "status": "completed",
+        "running_turns": 0,
+        "hash": "4f8835f2f1d9e82342c9c09ef6091d97a8eb1bde3effe61d1cf90ee0d6459851"
+      },
+      {
+        "id": "ed8ebfda-70f5-462a-b697-4ad9c1b2ec14",
+        "status": "completed",
+        "running_turns": 0,
+        "hash": "fa8a701bd5cca39bed759fe73544e02366e33d6953931fdb29980d0742d6d79f"
+      },
+      {
+        "id": "bb1fb3d8-3280-48d8-9a85-e9b541a36f59",
+        "status": "partial",
+        "running_turns": 0,
+        "hash": "f1e7bc8e38d5a6eb533ad08e906b13e5b834926efa0084390d873b6bfee4b9e2"
+      }
+    ],
+    "wikiStores": [
+      {
+        "instrument": "NASDAQ:AAPL",
+        "enabled": false,
+        "active": []
+      },
+      {
+        "instrument": "NASDAQ:AMD",
+        "enabled": false,
+        "active": []
+      },
+      {
+        "instrument": "NASDAQ:AMZN",
+        "enabled": false,
+        "active": []
+      },
+      {
+        "instrument": "NASDAQ:ASML",
+        "enabled": false,
+        "active": []
+      },
+      {
+        "instrument": "NASDAQ:GOOG",
+        "enabled": false,
+        "active": []
+      },
+      {
+        "instrument": "NASDAQ:GOOGL",
+        "enabled": false,
+        "active": []
+      },
+      {
+        "instrument": "NASDAQ:GOOGLT",
+        "enabled": false,
+        "active": []
+      },
+      {
+        "instrument": "NASDAQ:META",
+        "enabled": false,
+        "active": []
+      },
+      {
+        "instrument": "NASDAQ:NVDA",
+        "enabled": false,
+        "active": []
+      },
+      {
+        "instrument": "NASDAQ:QQQ",
+        "enabled": false,
+        "active": []
+      },
+      {
+        "instrument": "NYSE:RDW",
+        "enabled": false,
+        "active": []
+      },
+      {
+        "instrument": "NASDAQ:SNDK",
+        "enabled": false,
+        "active": []
+      },
+      {
+        "instrument": "NASDAQ:SPCX",
+        "enabled": false,
+        "active": []
+      },
+      {
+        "instrument": "NASDAQ:T",
+        "enabled": false,
+        "active": []
+      },
+      {
+        "instrument": "NASDAQ:TS",
+        "enabled": false,
+        "active": []
+      },
+      {
+        "instrument": "NASDAQ:TSLA",
+        "enabled": false,
+        "active": []
+      },
+      {
+        "instrument": "NASDAQ:TSM",
+        "enabled": false,
+        "active": []
+      },
+      {
+        "instrument": "CBOE:VIX",
+        "enabled": false,
+        "active": []
+      }
+    ],
+    "wiki_active": [],
+    "hearingHashesUnchanged": true
+  },
+  "after": {
+    "at": "2026-12-01T11:09:03.646983+00:00",
+    "runs": [
+      {
+        "id": "4761109a-c943-43e5-8fe1-7d130a16737c",
+        "status": "awaiting_review",
+        "running_turns": 0,
+        "hash": "7d6fb57876a8a7dae00b152cd3a3bfef0614e2e0079952563d043cf76ee1ce0f"
+      },
+      {
+        "id": "4a7e0dbc-139e-431d-89cc-9728b68e9736",
+        "status": "awaiting_review",
+        "running_turns": 0,
+        "hash": "adfcf5fe5c54272d95377700e57d883b1b84f2a7885123e12c9c3e2fa3b82094"
+      },
+      {
+        "id": "1c3a141b-6a97-41bf-8e15-e464388cd85c",
+        "status": "completed",
+        "running_turns": 0,
+        "hash": "4f8835f2f1d9e82342c9c09ef6091d97a8eb1bde3effe61d1cf90ee0d6459851"
+      },
+      {
+        "id": "ed8ebfda-70f5-462a-b697-4ad9c1b2ec14",
+        "status": "completed",
+        "running_turns": 0,
+        "hash": "fa8a701bd5cca39bed759fe73544e02366e33d6953931fdb29980d0742d6d79f"
+      },
+      {
+        "id": "bb1fb3d8-3280-48d8-9a85-e9b541a36f59",
+        "status": "partial",
+        "running_turns": 0,
+        "hash": "f1e7bc8e38d5a6eb533ad08e906b13e5b834926efa0084390d873b6bfee4b9e2"
+      }
+    ],
+    "wikiStores": [
+      {
+        "instrument": "NASDAQ:AAPL",
+        "enabled": false,
+        "active": []
+      },
+      {
+        "instrument": "NASDAQ:AMD",
+        "enabled": false,
+        "active": []
+      },
+      {
+        "instrument": "NASDAQ:AMZN",
+        "enabled": false,
+        "active": []
+      },
+      {
+        "instrument": "NASDAQ:ASML",
+        "enabled": false,
+        "active": []
+      },
+      {
+        "instrument": "NASDAQ:GOOG",
+        "enabled": false,
+        "active": []
+      },
+      {
+        "instrument": "NASDAQ:GOOGL",
+        "enabled": false,
+        "active": []
+      },
+      {
+        "instrument": "NASDAQ:GOOGLT",
+        "enabled": false,
+        "active": []
+      },
+      {
+        "instrument": "NASDAQ:META",
+        "enabled": false,
+        "active": []
+      },
+      {
+        "instrument": "NASDAQ:NVDA",
+        "enabled": false,
+        "active": []
+      },
+      {
+        "instrument": "NASDAQ:QQQ",
+        "enabled": false,
+        "active": []
+      },
+      {
+        "instrument": "NYSE:RDW",
+        "enabled": false,
+        "active": []
+      },
+      {
+        "instrument": "NASDAQ:SNDK",
+        "enabled": false,
+        "active": []
+      },
+      {
+        "instrument": "NASDAQ:SPCX",
+        "enabled": false,
+        "active": []
+      },
+      {
+        "instrument": "NASDAQ:T",
+        "enabled": false,
+        "active": []
+      },
+      {
+        "instrument": "NASDAQ:TS",
+        "enabled": false,
+        "active": []
+      },
+      {
+        "instrument": "NASDAQ:TSLA",
+        "enabled": false,
+        "active": []
+      },
+      {
+        "instrument": "NASDAQ:TSM",
+        "enabled": false,
+        "active": []
+      },
+      {
+        "instrument": "CBOE:VIX",
+        "enabled": false,
+        "active": []
+      }
+    ],
+    "wiki_active": [],
+    "hearingHashesUnchanged": true
+  },
+  "afterLiveAcceptance": {
+    "at": "2026-12-01T11:12:10.328423+00:00",
+    "runs": [
+      {
+        "id": "4761109a-c943-43e5-8fe1-7d130a16737c",
+        "status": "awaiting_review",
+        "running_turns": 0,
+        "hash": "7d6fb57876a8a7dae00b152cd3a3bfef0614e2e0079952563d043cf76ee1ce0f"
+      },
+      {
+        "id": "4a7e0dbc-139e-431d-89cc-9728b68e9736",
+        "status": "awaiting_review",
+        "running_turns": 0,
+        "hash": "adfcf5fe5c54272d95377700e57d883b1b84f2a7885123e12c9c3e2fa3b82094"
+      },
+      {
+        "id": "1c3a141b-6a97-41bf-8e15-e464388cd85c",
+        "status": "completed",
+        "running_turns": 0,
+        "hash": "4f8835f2f1d9e82342c9c09ef6091d97a8eb1bde3effe61d1cf90ee0d6459851"
+      },
+      {
+        "id": "ed8ebfda-70f5-462a-b697-4ad9c1b2ec14",
+        "status": "completed",
+        "running_turns": 0,
+        "hash": "fa8a701bd5cca39bed759fe73544e02366e33d6953931fdb29980d0742d6d79f"
+      },
+      {
+        "id": "bb1fb3d8-3280-48d8-9a85-e9b541a36f59",
+        "status": "partial",
+        "running_turns": 0,
+        "hash": "f1e7bc8e38d5a6eb533ad08e906b13e5b834926efa0084390d873b6bfee4b9e2"
+      }
+    ],
+    "wikiStores": [
+      {
+        "instrument": "NASDAQ:AAPL",
+        "enabled": false,
+        "active": []
+      },
+      {
+        "instrument": "NASDAQ:AMD",
+        "enabled": false,
+        "active": []
+      },
+      {
+        "instrument": "NASDAQ:AMZN",
+        "enabled": false,
+        "active": []
+      },
+      {
+        "instrument": "NASDAQ:ASML",
+        "enabled": false,
+        "active": []
+      },
+      {
+        "instrument": "NASDAQ:GOOG",
+        "enabled": false,
+        "active": []
+      },
+      {
+        "instrument": "NASDAQ:GOOGL",
+        "enabled": false,
+        "active": []
+      },
+      {
+        "instrument": "NASDAQ:GOOGLT",
+        "enabled": false,
+        "active": []
+      },
+      {
+        "instrument": "NASDAQ:META",
+        "enabled": false,
+        "active": []
+      },
+      {
+        "instrument": "NASDAQ:NVDA",
+        "enabled": false,
+        "active": []
+      },
+      {
+        "instrument": "NASDAQ:QQQ",
+        "enabled": false,
+        "active": []
+      },
+      {
+        "instrument": "NYSE:RDW",
+        "enabled": false,
+        "active": []
+      },
+      {
+        "instrument": "NASDAQ:SNDK",
+        "enabled": false,
+        "active": []
+      },
+      {
+        "instrument": "NASDAQ:SPCX",
+        "enabled": false,
+        "active": []
+      },
+      {
+        "instrument": "NASDAQ:T",
+        "enabled": false,
+        "active": []
+      },
+      {
+        "instrument": "NASDAQ:TS",
+        "enabled": false,
+        "active": []
+      },
+      {
+        "instrument": "NASDAQ:TSLA",
+        "enabled": false,
+        "active": []
+      },
+      {
+        "instrument": "NASDAQ:TSM",
+        "enabled": false,
+        "active": []
+      },
+      {
+        "instrument": "CBOE:VIX",
+        "enabled": false,
+        "active": []
+      }
+    ],
+    "wiki_active": [],
+    "hearingHashesUnchanged": true
+  },
+  "environment": {
+    "node": "22.19.0",
+    "playwright": "1.65.1",
+    "chromium": "156.0.8078.73",
+    "renderer": "SwiftShader"
+  }
+}

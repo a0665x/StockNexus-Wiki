@@ -4,6 +4,7 @@
 - Added per-step before/after captures, expected/actual states, DOM/HTTP timelines, separate action/result waits, timing-budget warnings, seeded exploration, optional traces and a guarded live-read-only mode. Recorder validation preserves failures and incomplete execution honestly.
 - Reproduced and fixed the stock synchronization race, camera controls covering the seat picker, and queued archive tasks overtaking a dropped actor's interrupted job.
 - Final fixture acceptance: **69 steps pass**, with **11 timing warnings retained**; 34 Node runner tests and 11 Python tests pass. Updated scoped user preferences and CodeGraph entry points. [Contract](references/arena-user-journeys.md), [evidence and open gaps](../design/arena-user-journeys-20261201/README.md), [deployment status](CURRENT_STATE.md).
+- Deployed `46aa99a` with a healthy container and exact served-byte matches. Actual TSLA read-only acceptance adds **24 passing steps / 3 timing warnings**; all five existing hearings remain unchanged. No paid model run, import or production preference update.
 
 ## 2026-11-29 — Arena viewport isolation and hearing controls
 
