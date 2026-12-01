@@ -11,14 +11,14 @@
   shell.append(frame);document.body.append(shell);
   const anchor=document.createComment('workbench modes');
   modes.before(anchor);
-  let active=false,fromWiki=false,sourceUrl='/',loadedStock=null,syncTicket=0,syncedStock=null;
+  let active=false,fromWiki=false,sourceUrl='/',loadedStock=null,syncTicket=0,syncedStock=null,syncingStock=null;
   function language(){frame.contentWindow?.postMessage({arenaLanguage:window.AtlasI18n?.language()||'zh-Hant'},location.origin);}
   async function syncStock(ident){
     if(!ident)return;
-    const ticket=++syncTicket;
+    const ticket=++syncTicket;syncingStock=ident;
     const results=await Promise.allSettled([window.AtlasWikiContext?.selectInstrument?.(ident),window.AtlasWiki?.selectInstrument?.(ident)]);
     if(ticket!==syncTicket)return;
-    syncedStock=results.every(r=>r.status==='fulfilled')?ident:null;
+    syncingStock=null;syncedStock=results.every(r=>r.status==='fulfilled')?ident:null;
     frame.contentWindow?.postMessage({arenaSync:{instrument:ident,news:results[0].status,wiki:results[1].status,error:results.filter(r=>r.status==='rejected').map(r=>r.reason?.message||String(r.reason)).join(' / ')}},location.origin);
   }
   function returnFocus(){(fromWiki?$('wikiArena'):trigger).focus();}
@@ -91,7 +91,8 @@
     const query=new URLSearchParams(loadedStock?{instrument:loadedStock}:{});
     if(e.data.arenaRun)query.set('run',e.data.arenaRun);
     history.replaceState({arena:true},'', '/arena'+(query.size?'?'+query:''));
-    if(syncedStock!==loadedStock||e.data.arenaRetry)syncStock(loadedStock);
+    // Returning to the last completed stock must supersede a different in-flight choice.
+    if((syncingStock??syncedStock)!==loadedStock||e.data.arenaRetry)syncStock(loadedStock);
   });
   frame.addEventListener('load',()=>{fit();language();});
   window.addEventListener('atlas-language',language);

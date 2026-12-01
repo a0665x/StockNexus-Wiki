@@ -1,8 +1,10 @@
-"""Real HTTP/SQLite fixture for Arena → News → Wiki acceptance; no model process."""
+"""Real HTTP/SQLite fixture; optional real Arena bridge with a deterministic model adapter."""
 import datetime as dt
 import os
 import sys
 import tempfile
+import subprocess
+import signal
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -35,5 +37,21 @@ with tempfile.TemporaryDirectory(prefix='arena-workbench-') as tmp:
     http.wiki = wiki
     base = 'http://127.0.0.1:'+str(http.server_port)
     os.environ['NEWS_ATLAS_WIKI_ORIGINS'] = base
-    print(base, flush=True)
-    http.serve_forever()
+    bridge = None
+    if '--journey' in sys.argv:
+        bridge = subprocess.Popen(['node', str(Path(__file__).with_name('arena_journey_bridge.mjs')),
+                                   str(store.data_root / 'private')], stdout=subprocess.PIPE, text=True)
+        if bridge.stdout.readline().strip() != 'FIXTURE_BRIDGE_READY':
+            raise RuntimeError('Isolated Arena bridge did not start')
+    def stop(*_):
+        raise SystemExit(0)
+    signal.signal(signal.SIGTERM, stop)
+    try:
+        print(base, flush=True)
+        http.serve_forever()
+    finally:
+        http.server_close()
+        if bridge:
+            bridge.terminate()
+            try:bridge.wait(timeout=5)
+            except subprocess.TimeoutExpired:bridge.kill();bridge.wait()

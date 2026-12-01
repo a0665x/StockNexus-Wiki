@@ -1,5 +1,9 @@
 # AI 開發協作與互動驗證偏好
 
+## P-BDD-JOURNEY-01 — 用普通人的連續操作檢查體驗（2026-12-01，active）
+
+Scope: 研究工作區與 Arena。使用者明確要求增加 BDD，以滑鼠、鍵盤、連續點擊、換頁／換股、拖放、取消及重試驗證；逐步記錄等待時間、當下頁面變動、預期與實際結果。功能通過與等待預算分開報告，失敗留下前後畫面和最後狀態；不要用內部 action／注入角色狀態安排成功，也不能用 force click 跳過遮擋。固定 seed 的探索須能重播。模型 fixture 與正式模型品質／額度分開；實測發現的缺口一併修正，保持 spec／CodeGraph 可定位。[契約與入口](references/arena-user-journeys.md)。
+
 ## P-GRAPH-CONT-02 — 圖譜與修改定位要可延續（2026-11-29，active）
 
 Scope: 本專案。使用者明確要求維護 `project-spec-graph-onboarding` 的 graph，讓之後修改能定位。交接前確認既有 CodeGraph 能查到本次變更的代表性模組、相依入口與測試，並在共用 spec 保留可重用查詢、狀態持有者、必要契約與驗測指令。索引若需增量同步，維持既有排除範圍；一般查碼不因缺圖自行建立新索引。不要只留聊天記憶或原始 graph dump。驗證入口為 `codegraph status --strict .`、一個範圍限定查詢、目前 HEAD／工作樹及文件連結檢查。[Arena 定位範例](codegraph/QUERIES.md) · [CodeGraph 維護](codegraph/INDEX.md)。

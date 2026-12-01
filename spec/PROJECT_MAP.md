@@ -1,5 +1,7 @@
 # StockNexus-Wiki — 專案入口
 
+一般使用者連續點擊／切換／拖放與逐步等待紀錄：[Arena 使用者旅程 BDD](references/arena-user-journeys.md)。包含可重播 seed、HTML／JSON／截圖報告、真實 HTTP／SQLite／SSE 和外部模型 fixture 的邊界；最新結果見 CURRENT_STATE。
+
 Arena 最新五項修正：[切頁鏡頭、連通落點、模型／進度與事件視窗](references/arena-viewport-controls.md)。部署與驗測以 CURRENT_STATE 最新段落為準。
 
 Arena 最新要求為 **C 系列毛絨角色＋透明玻璃下流動星河**：移除地磚、主場景連線與虛線空位；左右各四個固定位置，拖走角色後恢復原任務，缺席仍可討論，評審分階段加入。[重新規劃、資產樣本與 BDD](../design/arena-cosmos-v4/replan/BRIEF.md)。**玻璃星河與延遲調校已部署驗收**；固定步長、背景圖譜排版／快取、自適應解析度及庭次事件推送見 [延遲調校證據](../design/arena-cosmos-v4/latency/README.md)，實際程式、驗測與部署狀態以 [CURRENT_STATE](CURRENT_STATE.md) 為準。保留真實 Graph 書堆、股票／語系連動與直接黑板編輯。

@@ -162,8 +162,9 @@ body{scrollbar-color:#63706b var(--panel)}::selection{background:#86d5bf;color:#
 .camera-tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:8px 14px;border-top:1px solid var(--line);position:relative;z-index:4}
 .camera-tools[hidden]{display:none}.camera-tools button,.camera-tools summary{min-height:36px;min-width:36px;font-size:12px}
 .camera-tools [data-camera=board]{color:#e7d4a9;border-color:#8e805b;background:#343c30}
-.camera-tools details{position:relative}.camera-tools summary{cursor:pointer;display:flex;align-items:center;padding:5px 10px;border:1px solid var(--line);border-radius:4px;list-style:revert}
-.camera-tools details[open]{position:absolute;top:8px;right:14px;width:min(340px,calc(100% - 28px));padding:8px;background:var(--panel);border:1px solid var(--line);box-shadow:0 12px 28px #0005}
+.camera-tools details{min-inline-size:0}.camera-tools summary{cursor:pointer;display:list-item;padding:5px 10px;border:1px solid var(--line);border-radius:4px;list-style:revert;list-style-position:inside}
+/* Expanded controls occupy their own row instead of covering the seat picker. */
+.camera-tools details[open]{flex-basis:100%;padding:8px;background:var(--panel);border:1px solid var(--line);box-shadow:0 12px 28px #0005}
 .camera-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}.camera-tools details p{font-size:12px;line-height:1.7;color:var(--muted);margin:10px 0 0}
 .camera-hint{font-size:11px;color:var(--muted);margin-left:auto}
 .visually-hidden:not(:focus-within){position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}

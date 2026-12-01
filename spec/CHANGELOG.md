@@ -1,3 +1,10 @@
+## 2026-12-01 — Measured browser journeys and interaction gaps
+
+- Added nine executable BDD journeys with actual mouse, keyboard, forms, page/history navigation, source reading, model editing, drag/drop, mobile controls, four discussion rounds, later reviewers, cancellation and failure recovery. The fixture uses real HTTP/SQLite and the production Arena engine/SSE with a deterministic external model adapter.
+- Added per-step before/after captures, expected/actual states, DOM/HTTP timelines, separate action/result waits, timing-budget warnings, seeded exploration, optional traces and a guarded live-read-only mode. Recorder validation preserves failures and incomplete execution honestly.
+- Reproduced and fixed the stock synchronization race, camera controls covering the seat picker, and queued archive tasks overtaking a dropped actor's interrupted job.
+- Final fixture acceptance: **69 steps pass**, with **11 timing warnings retained**; 34 Node runner tests and 11 Python tests pass. Updated scoped user preferences and CodeGraph entry points. [Contract](references/arena-user-journeys.md), [evidence and open gaps](../design/arena-user-journeys-20261201/README.md), [deployment status](CURRENT_STATE.md).
+
 ## 2026-11-29 — Arena viewport isolation and hearing controls
 
 - Defer News/Wiki fitting until visible; preserve same-stock cameras and recalibrate legacy stored camera values once. Validate the viewport version at the workspace persistence boundary.

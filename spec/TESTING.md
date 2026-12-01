@@ -1,3 +1,23 @@
+# Measured user journeys — December 1, 2026
+
+Use `NODE_PATH=/tmp/arena-browser-tools/node_modules node tests/arena_user_journeys.cjs`; set `BDD_SCENARIO`, `BDD_OUTPUT`, `BDD_SEED`, `BDD_TRACE` and optionally `BDD_STRICT_UX=1` as described in the [journey contract](references/arena-user-journeys.md). All final batches below exit **0**. The model adapter is synthetic at the external boundary; browser actions, HTTP, SQLite, Arena scheduling and SSE are real.
+
+| Final batch / `BDD_SCENARIO` | Passing steps | Steps with timing warnings | Local report directory |
+| --- | ---: | ---: | --- |
+| `network,stocks,spatial` | 18 | 6 | `/tmp/arena-bdd-release-core` |
+| `navigation,editor,windows` | 25 | 2 | `/tmp/arena-bdd-release-ui-final` |
+| `hearing` | 8 | 2 | `/tmp/arena-bdd-release-hearing` |
+| `recovery,explore` | 18 | 1 | `/tmp/arena-bdd-release-recovery-explore` |
+
+**Nine scenarios / 69 steps pass; 11 steps need timing review.** `/tmp/arena-bdd-summary.html` links the complete local reports. [Committed summary with step timings and source hashes](../design/arena-user-journeys-20261201/summary.json), [three original failed-step observations](../design/arena-user-journeys-20261201/reproductions.json) and [scope/remaining gaps](../design/arena-user-journeys-20261201/README.md) make the result reproducible. Earlier interrupted combined invocations and the overly broad test guard that blocked read-only Wiki range counts are not counted as successful runs.
+
+- `node --test tests/arena.test.mjs`: **19 pass**; `node --test tests/arena_ui.cjs tests/arena_controls.cjs tests/arena_camera.cjs`: **12 pass**; `node --test tests/arena_motion.test.cjs tests/arena_performance.test.cjs`: **2 runner files pass**; `node --test tests/journey_recorder.cjs`: **1 pass**. The two standalone motion/performance runners contain multiple assertions, not separately counted test cases. Logs: `/tmp/arena-bdd-engine.log`, `controls.log`, `motion.log`, `recorder-release.log` with the same `arena-bdd-` prefix.
+- `PYTHONPATH=tests python3 -m unittest test_arena test_arena_stream test_wiki_view_sync -q`: **11 pass** (`/tmp/arena-bdd-python.log`). No production inference or data import.
+- Invalid `BDD_SCENARIO` exits 1 with a failed report and zero started steps. Recorder regressions first failed on wrong child-attribute attribution, then passed with actual element values and disappearing-state diffs. Cleanup must complete before a runner report can become PASS.
+- Chromium/SwiftShader numbers are controlled observations, not hardware FPS, field INP or real-provider latency. Screenshots and state collection are outside the timed interval. Compound gestures and actionability waits are broken out from outcome waiting; see the contract before interpreting an over-budget step as server latency.
+
+Production read-only journeys and deployment proof will be recorded after the implementation is deployed.
+
 # Arena viewport and hearing-controls acceptance — November 29, 2026
 
 - With `NODE_PATH=/tmp/arena-browser-tools/node_modules`, `node --test tests/arena_motion.test.cjs tests/arena_performance.test.cjs tests/arena_ui.cjs tests/arena_controls.cjs tests/arena_camera.cjs tests/arena.test.mjs`: **50 pass**. Includes 125 occupied-room outer landings, full model selects, direct saved-agent editing, actual jury progress and stopped-awaiting 4/4 retention.

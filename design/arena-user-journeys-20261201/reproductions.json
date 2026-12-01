@@ -1,0 +1,425 @@
+[
+  {
+    "run": "stocks-first",
+    "sourceReport": "/tmp/arena-bdd-stocks-first/report.json",
+    "sha256": "ea98e201ddf0fe19ec9a0b42ca3a87faeb536eb5c561fc39d33e6c6078608581",
+    "scenario": "stocks",
+    "when": "開啟 Wiki 書堆，再關閉並切到 News",
+    "then": "兩個入口均顯示最後選擇的 NVDA",
+    "error": "Timed out after 15011 ms: 兩個入口均顯示最後選擇的 NVDA; last observed {\"ok\":false,\"stock\":\"NASDAQ:AMD\"}",
+    "actual": null,
+    "elapsedMs": 18905,
+    "actionMs": 3893,
+    "outcomeWaitMs": 15012
+  },
+  {
+    "run": "validation",
+    "sourceReport": "/tmp/arena-bdd-validation/report.json",
+    "sha256": "d1ff123a03983b72f59489d1877f40a97267c431de1a4eb32bbc4adb511c5a1d",
+    "scenario": "spatial",
+    "when": "旋轉視角後透過席位清單開啟規劃員",
+    "then": "任何視角仍能配置規劃員；取消不會多一位角色",
+    "error": "locator.click: Timeout 12000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('#arenaPanel iframe').contentFrame().locator('#toggleSeats')\u001b[22m\n\u001b[2m    - locator resolved to <button type=\"button\" id=\"toggleSeats\" aria-expanded=\"false\" class=\"mobile-seat-toggle\" aria-controls=\"jury pro con\">角色席位</button>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is visible, enabled and stable\u001b[22m\n\u001b[2m      - scrolling into view if needed\u001b[22m\n\u001b[2m      - done scrolling\u001b[22m\n\u001b[2m      - <button type=\"button\" data-camera=\"tiltDown\">降低視角</button> from <div id=\"cameraTools\" class=\"camera-tools\">…</div> subtree intercepts pointer events\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is visible, enabled and stable\u001b[22m\n\u001b[2m      - scrolling into view if needed\u001b[22m\n\u001b[2m      - done scrolling\u001b[22m\n\u001b[2m      - <button type=\"button\" data-camera=\"tiltDown\">降低視角</button> from <div id=\"cameraTools\" class=\"camera-tools\">…</div> subtree intercepts pointer events\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    17 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m       - element is visible, enabled and stable\u001b[22m\n\u001b[2m       - scrolling into view if needed\u001b[22m\n\u001b[2m       - done scrolling\u001b[22m\n\u001b[2m       - <button type=\"button\" data-camera=\"tiltDown\">降低視角</button> from <div id=\"cameraTools\" class=\"camera-tools\">…</div> subtree intercepts pointer events\u001b[22m\n\u001b[2m     - retrying click action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n\u001b[2m    - waiting for element to be visible, enabled and stable\u001b[22m\n",
+    "actual": null,
+    "elapsedMs": 12876,
+    "actionMs": null,
+    "outcomeWaitMs": null
+  },
+  {
+    "run": "hearing-resume-probe",
+    "sourceReport": "/tmp/arena-bdd-hearing-resume-probe/report.json",
+    "sha256": "b8c81a173a578014c9f0f618df2023c5ac5c35a05c6689c3908f3b72d2b684fa",
+    "scenario": "hearing",
+    "when": "討論中提起正在工作的角色，放在別的空地",
+    "then": "放下後續作同一工作，角色身分與原席位保留；不靠注入動畫事件",
+    "error": "Timed out after 60088 ms: 放下後續作同一工作，角色身分與原席位保留；不靠注入動畫事件; last observed {\"ok\":false,\"actor\":{\"id\":\"pro-scout\",\"position\":{\"x\":0.5555547112350974,\"z\":8.468738184928688},\"home\":{\"x\":-5,\"z\":-3},\"task\":{\"seq\":4,\"at\":\"2026-12-01T10:45:36.696Z\",\"phase\":\"prepare\",\"kind\":\"read\",\"seat\":\"pro-scout\",\"book\":\"news\",\"ids\":[\"E1\",\"E2\",\"E3\",\"E4\"]},\"returning\":false,\"dragging\":false,\"resuming\":true,\"screen\":{\"x\":512.8418280119291,\"y\":482.87804328528443},\"floor\":0,\"moving\":true,\"queued\":4,\"reservation\":null,\"model\":{\"id\":\"b25eddca-2f96-4342-8298-8ca60250878b\",\"form\":\"round\",\"clip\":\"Idle\",\"representation\":\"directional-slices\",\"heading\":2.008146022673055e-15,\"view\":0,\"frame\":1,\"movement\":\"hop\",\"deformation\":{\"height\":1.4649999999999999,\"squash\":1,\"tilt\":0}}},\"heldTask\":{\"seq\":4,\"at\":\"2026-12-01T10:45:36.696Z\",\"phase\":\"prepare\",\"kind\":\"read\",\"seat\":\"pro-scout\",\"book\":\"news\",\"ids\":[\"E1\",\"E2\",\"E3\",\"E4\"]},\"actors\":[{\"id\":\"judge-1\",\"position\":{\"x\":-3,\"z\":-6},\"home\":{\"x\":-3,\"z\":-6},\"task\":null,\"returning\":false,\"dragging\":false,\"resuming\":false,\"screen\":{\"x\":408.04619869092033,\"y\":229.55125435860947},\"floor\":0.8999999999999999,\"moving\":false,\"queued\":0,\"reservation\":null,\"model\":null},{\"id\":\"judge-2\",\"position\":{\"x\":0,\"z\":-6},\"home\":{\"x\":0,\"z\":-6},\"task\":null,\"returning\":false,\"dragging\":false,\"resuming\":false,\"screen\":{\"x\":487.5,\"y\":229.55125435860947},\"floor\":0.8999999999999999,\"moving\":false,\"queued\":0,\"reservation\":null,\"model\":null},{\"id\":\"judge-3\",\"position\":{\"x\":3,\"z\":-6},\"home\":{\"x\":3,\"z\":-6},\"task\":null,\"returning\":false,\"dragging\":false,\"resuming\":false,\"screen\":{\"x\":566.9538013090797,\"y\":229.55125435860947},\"floor\":0.8999999999999999,\"moving\":false,\"queued\":0,\"reservation\":null,\"model\":null},{\"id\":\"pro-scout\",\"position\":{\"x\":0.5555547112350974,\"z\":8.468738184928688},\"home\":{\"x\":-5,\"z\":-3},\"task\":{\"seq\":4,\"at\":\"2026-12-01T10:45:36.696Z\",\"phase\":\"prepare\",\"kind\":\"read\",\"seat\":\"pro-scout\",\"book\":\"news\",\"ids\":[\"E1\",\"E2\",\"E3\",\"E4\"]},\"returning\":false,\"dragging\":false,\"resuming\":true,\"screen\":{\"x\":512.8418280119291,\"y\":482.87804328528443},\"floor\":0,\"moving\":true,\"queued\":4,\"reservation\":null,\"model\":{\"id\":\"b25eddca-2f96-4342-8298-8ca60250878b\",\"form\":\"round\",\"clip\":\"Idle\",\"representation\":\"directional-slices\",\"heading\":2.008146022673055e-15,\"view\":0,\"frame\":1,\"movement\":\"hop\",\"deformation\":{\"height\":1.4649999999999999,\"squash\":1,\"tilt\":0}}},{\"id\":\"pro-challenger\",\"position\":{\"x\":-5,\"z\":2},\"home\":{\"x\":-5,\"z\":2},\"task\":null,\"returning\":false,\"dragging\":false,\"resuming\":false,\"screen\":{\"x\":316.32039984564346,\"y\":347.77903306595687},\"floor\":0,\"moving\":false,\"queued\":0,\"reservation\":null,\"model\":null},{\"id\":\"pro-planner\",\"position\":{\"x\":-5,\"z\":6.5},\"home\":{\"x\":-5,\"z\":6.5},\"task\":null,\"returning\":false,\"dragging\":false,\"resuming\":false,\"screen\":{\"x\":280.37580942978644,\"y\":433.1273227746786},\"floor\":0,\"moving\":false,\"queued\":0,\"reservation\":null,\"model\":null},{\"id\":\"pro-lead\",\"position\":{\"x\":-5,\"z\":10.5},\"home\":{\"x\":-5,\"z\":10.5},\"task\":null,\"returning\":false,\"dragging\":false,\"resuming\":false,\"screen\":{\"x\":232.8441917384429,\"y\":545.988318827519},\"floor\":0,\"moving\":false,\"queued\":0,\"reservation\":null,\"model\":null},{\"id\":\"con-scout\",\"position\":{\"x\":5,\"z\":-1.3397649453268805},\"home\":{\"x\":5,\"z\":-3},\"task\":{\"seq\":31,\"at\":\"2026-12-01T10:45:38.653Z\",\"phase\":\"rebuttal\",\"kind\":\"verify\",\"seat\":\"con-scout\",\"book\":\"news\",\"ids\":[\"E1\"]},\"returning\":true,\"dragging\":false,\"resuming\":false,\"screen\":{\"x\":639.1662901005684,\"y\":301.44584021610547},\"floor\":0,\"moving\":true,\"queued\":2,\"reservation\":\"news\",\"model\":{\"id\":\"57472bd7-e3b7-45be-8a49-f5bb6b1afd12\",\"form\":\"round\",\"clip\":\"Walk\",\"representation\":\"directional-slices\",\"heading\":-15.70796326794897,\"view\":-4,\"frame\":0,\"movement\":\"hop\",\"deformation\":{\"height\":1.4649999999999999,\"squash\":1.0729281592134805,\"tilt\":-0.014387589065337028}}},{\"id\":\"con-challenger\",\"position\":{\"x\":5,\"z\":2},\"home\":{\"x\":5,\"z\":2},\"task\":null,\"returning\":false,\"dragging\":false,\"resuming\":false,\"screen\":{\"x\":658.6796001543565,\"y\":347.77903306595687},\"floor\":0,\"moving\":false,\"queued\":0,\"reservation\":null,\"model\":null},{\"id\":\"con-planner\",\"position\":{\"x\":5,\"z\":6.5},\"home\":{\"x\":5,\"z\":6.5},\"task\":null,\"returning\":false,\"dragging\":false,\"resuming\":false,\"screen\":{\"x\":694.6241905702135,\"y\":433.1273227746786},\"floor\":0,\"moving\":false,\"queued\":0,\"reservation\":null,\"model\":null},{\"id\":\"con-lead\",\"position\":{\"x\":5,\"z\":10.5},\"home\":{\"x\":5,\"z\":10.5},\"task\":null,\"returning\":false,\"dragging\":false,\"resuming\":false,\"screen\":{\"x\":742.1558082615571,\"y\":545.988318827519},\"floor\":0,\"moving\":false,\"queued\":0,\"reservation\":null,\"model\":null}]}",
+    "actual": {
+      "ok": false,
+      "actor": {
+        "id": "pro-scout",
+        "position": {
+          "x": 0.5555547112350974,
+          "z": 8.468738184928688
+        },
+        "home": {
+          "x": -5,
+          "z": -3
+        },
+        "task": {
+          "seq": 4,
+          "at": "2026-12-01T10:45:36.696Z",
+          "phase": "prepare",
+          "kind": "read",
+          "seat": "pro-scout",
+          "book": "news",
+          "ids": [
+            "E1",
+            "E2",
+            "E3",
+            "E4"
+          ]
+        },
+        "returning": false,
+        "dragging": false,
+        "resuming": true,
+        "screen": {
+          "x": 512.8418280119291,
+          "y": 482.87804328528443
+        },
+        "floor": 0,
+        "moving": true,
+        "queued": 4,
+        "reservation": null,
+        "model": {
+          "id": "b25eddca-2f96-4342-8298-8ca60250878b",
+          "form": "round",
+          "clip": "Idle",
+          "representation": "directional-slices",
+          "heading": 2.008146022673055e-15,
+          "view": 0,
+          "frame": 1,
+          "movement": "hop",
+          "deformation": {
+            "height": 1.4649999999999999,
+            "squash": 1,
+            "tilt": 0
+          }
+        }
+      },
+      "heldTask": {
+        "seq": 4,
+        "at": "2026-12-01T10:45:36.696Z",
+        "phase": "prepare",
+        "kind": "read",
+        "seat": "pro-scout",
+        "book": "news",
+        "ids": [
+          "E1",
+          "E2",
+          "E3",
+          "E4"
+        ]
+      },
+      "actors": [
+        {
+          "id": "judge-1",
+          "position": {
+            "x": -3,
+            "z": -6
+          },
+          "home": {
+            "x": -3,
+            "z": -6
+          },
+          "task": null,
+          "returning": false,
+          "dragging": false,
+          "resuming": false,
+          "screen": {
+            "x": 408.04619869092033,
+            "y": 229.55125435860947
+          },
+          "floor": 0.8999999999999999,
+          "moving": false,
+          "queued": 0,
+          "reservation": null,
+          "model": null
+        },
+        {
+          "id": "judge-2",
+          "position": {
+            "x": 0,
+            "z": -6
+          },
+          "home": {
+            "x": 0,
+            "z": -6
+          },
+          "task": null,
+          "returning": false,
+          "dragging": false,
+          "resuming": false,
+          "screen": {
+            "x": 487.5,
+            "y": 229.55125435860947
+          },
+          "floor": 0.8999999999999999,
+          "moving": false,
+          "queued": 0,
+          "reservation": null,
+          "model": null
+        },
+        {
+          "id": "judge-3",
+          "position": {
+            "x": 3,
+            "z": -6
+          },
+          "home": {
+            "x": 3,
+            "z": -6
+          },
+          "task": null,
+          "returning": false,
+          "dragging": false,
+          "resuming": false,
+          "screen": {
+            "x": 566.9538013090797,
+            "y": 229.55125435860947
+          },
+          "floor": 0.8999999999999999,
+          "moving": false,
+          "queued": 0,
+          "reservation": null,
+          "model": null
+        },
+        {
+          "id": "pro-scout",
+          "position": {
+            "x": 0.5555547112350974,
+            "z": 8.468738184928688
+          },
+          "home": {
+            "x": -5,
+            "z": -3
+          },
+          "task": {
+            "seq": 4,
+            "at": "2026-12-01T10:45:36.696Z",
+            "phase": "prepare",
+            "kind": "read",
+            "seat": "pro-scout",
+            "book": "news",
+            "ids": [
+              "E1",
+              "E2",
+              "E3",
+              "E4"
+            ]
+          },
+          "returning": false,
+          "dragging": false,
+          "resuming": true,
+          "screen": {
+            "x": 512.8418280119291,
+            "y": 482.87804328528443
+          },
+          "floor": 0,
+          "moving": true,
+          "queued": 4,
+          "reservation": null,
+          "model": {
+            "id": "b25eddca-2f96-4342-8298-8ca60250878b",
+            "form": "round",
+            "clip": "Idle",
+            "representation": "directional-slices",
+            "heading": 2.008146022673055e-15,
+            "view": 0,
+            "frame": 1,
+            "movement": "hop",
+            "deformation": {
+              "height": 1.4649999999999999,
+              "squash": 1,
+              "tilt": 0
+            }
+          }
+        },
+        {
+          "id": "pro-challenger",
+          "position": {
+            "x": -5,
+            "z": 2
+          },
+          "home": {
+            "x": -5,
+            "z": 2
+          },
+          "task": null,
+          "returning": false,
+          "dragging": false,
+          "resuming": false,
+          "screen": {
+            "x": 316.32039984564346,
+            "y": 347.77903306595687
+          },
+          "floor": 0,
+          "moving": false,
+          "queued": 0,
+          "reservation": null,
+          "model": null
+        },
+        {
+          "id": "pro-planner",
+          "position": {
+            "x": -5,
+            "z": 6.5
+          },
+          "home": {
+            "x": -5,
+            "z": 6.5
+          },
+          "task": null,
+          "returning": false,
+          "dragging": false,
+          "resuming": false,
+          "screen": {
+            "x": 280.37580942978644,
+            "y": 433.1273227746786
+          },
+          "floor": 0,
+          "moving": false,
+          "queued": 0,
+          "reservation": null,
+          "model": null
+        },
+        {
+          "id": "pro-lead",
+          "position": {
+            "x": -5,
+            "z": 10.5
+          },
+          "home": {
+            "x": -5,
+            "z": 10.5
+          },
+          "task": null,
+          "returning": false,
+          "dragging": false,
+          "resuming": false,
+          "screen": {
+            "x": 232.8441917384429,
+            "y": 545.988318827519
+          },
+          "floor": 0,
+          "moving": false,
+          "queued": 0,
+          "reservation": null,
+          "model": null
+        },
+        {
+          "id": "con-scout",
+          "position": {
+            "x": 5,
+            "z": -1.3397649453268805
+          },
+          "home": {
+            "x": 5,
+            "z": -3
+          },
+          "task": {
+            "seq": 31,
+            "at": "2026-12-01T10:45:38.653Z",
+            "phase": "rebuttal",
+            "kind": "verify",
+            "seat": "con-scout",
+            "book": "news",
+            "ids": [
+              "E1"
+            ]
+          },
+          "returning": true,
+          "dragging": false,
+          "resuming": false,
+          "screen": {
+            "x": 639.1662901005684,
+            "y": 301.44584021610547
+          },
+          "floor": 0,
+          "moving": true,
+          "queued": 2,
+          "reservation": "news",
+          "model": {
+            "id": "57472bd7-e3b7-45be-8a49-f5bb6b1afd12",
+            "form": "round",
+            "clip": "Walk",
+            "representation": "directional-slices",
+            "heading": -15.70796326794897,
+            "view": -4,
+            "frame": 0,
+            "movement": "hop",
+            "deformation": {
+              "height": 1.4649999999999999,
+              "squash": 1.0729281592134805,
+              "tilt": -0.014387589065337028
+            }
+          }
+        },
+        {
+          "id": "con-challenger",
+          "position": {
+            "x": 5,
+            "z": 2
+          },
+          "home": {
+            "x": 5,
+            "z": 2
+          },
+          "task": null,
+          "returning": false,
+          "dragging": false,
+          "resuming": false,
+          "screen": {
+            "x": 658.6796001543565,
+            "y": 347.77903306595687
+          },
+          "floor": 0,
+          "moving": false,
+          "queued": 0,
+          "reservation": null,
+          "model": null
+        },
+        {
+          "id": "con-planner",
+          "position": {
+            "x": 5,
+            "z": 6.5
+          },
+          "home": {
+            "x": 5,
+            "z": 6.5
+          },
+          "task": null,
+          "returning": false,
+          "dragging": false,
+          "resuming": false,
+          "screen": {
+            "x": 694.6241905702135,
+            "y": 433.1273227746786
+          },
+          "floor": 0,
+          "moving": false,
+          "queued": 0,
+          "reservation": null,
+          "model": null
+        },
+        {
+          "id": "con-lead",
+          "position": {
+            "x": 5,
+            "z": 10.5
+          },
+          "home": {
+            "x": 5,
+            "z": 10.5
+          },
+          "task": null,
+          "returning": false,
+          "dragging": false,
+          "resuming": false,
+          "screen": {
+            "x": 742.1558082615571,
+            "y": 545.988318827519
+          },
+          "floor": 0,
+          "moving": false,
+          "queued": 0,
+          "reservation": null,
+          "model": null
+        }
+      ]
+    },
+    "elapsedMs": 64070,
+    "actionMs": 3981,
+    "outcomeWaitMs": 60089
+  }
+]

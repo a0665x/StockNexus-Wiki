@@ -137,6 +137,8 @@ window.ArenaScene=(()=>{
   function next(actor){
    const evt=actor.queue[0];if(!evt){actor.task=null;return;}
    const key=evt.book||evt.recipient;if(reservations.has(key)&&reservations.get(key)!==actor.id){retry();return;}
+   // A dropped figure resumes its interrupted job before another queued job can reclaim the resource.
+   if([...actors.values()].some(a=>a!==actor&&a.resumePending&&!a.dragging&&!a.returning&&(a.task?.book||a.task?.recipient)===key)){retry();return;}
    actor.queue.shift();const to=evt.book?M.destinations[evt.book]:M.meetingPoint(evt.recipient,actors.get(evt.recipient)?.position,occupied(actor.id));
    const path=to?M.route(actor.position,to,occupied(actor.id)):[];if(!path.length){actor.queue.unshift(evt);actor.retryUntil=performance.now()+500;retry();return;}
    reservations.set(key,actor.id);actor.reservation=key;
