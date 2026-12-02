@@ -2,6 +2,19 @@
 (() => {
  const i18n=window.AtlasI18n;if(!i18n)return;
  i18n.extend({
+ '目前無法取得 Codex 模型清單。請檢查橋接主機上的登入狀態。':'Codex models are unavailable. Check sign-in on the bridge host.',
+ '目前找不到可用的本機模型。請檢查 Ollama 服務及已下載的模型。':'No local models available. Check the Ollama service and downloaded models.',
+ '尚未同時偵測到 Gemini CLI 與 GEMINI_API_KEY。':'The bridge needs both Gemini CLI and GEMINI_API_KEY.',
+ '代理人來源':'Agent provider','如何連接這個來源':'Connect this provider','檢查主機連線':'Check host connection',
+ 'ChatGPT 帳號登入':'ChatGPT account sign-in','Claude 帳號登入':'Claude account sign-in','本機模型服務':'Local model service','Gemini 主機 API key':'Gemini host API key',
+ '在執行橋接服務的主機上，從專案目錄執行下列指令，在瀏覽器完成帳號授權後回來檢查連線。':'Run this command in the project directory on the bridge host. Complete sign-in in your browser, then check the connection here.',
+ '在橋接主機以執行服務的使用者登入 Claude Code，依終端機提示完成瀏覽器授權。':'Run this as the user who runs the bridge. Follow the terminal prompt to sign in through your browser.',
+ '在橋接主機啟動 Ollama，再於另一個終端機下載模型。下列指令以 llama3.2 為例。':'Start Ollama on the bridge host. In another terminal, download your model. This example uses llama3.2.',
+ '在橋接主機安裝 Gemini CLI，將 GEMINI_API_KEY 設為橋接程序的環境變數，再重新啟動橋接。此來源目前支援 API key。':'Install Gemini CLI on the bridge host, set GEMINI_API_KEY in the bridge environment, then restart the bridge. This adapter uses API key authentication.',
+ '已取得 Codex 模型清單。':'Codex model catalog available.','已偵測到 Claude Code 登入狀態。請填入要指派的模型 ID。':'Claude Code is signed in. Enter the model ID for this agent.',
+ '已找到可用的本機模型。':'Local models available.','已偵測到 Gemini CLI 和主機金鑰。模型權限於開庭時確認。':'Gemini CLI and the host key are present. Model access is checked when the hearing runs.',
+ '請先在專案目錄執行 ./run.sh chat start，再檢查主機連線。':'Run ./run.sh chat start in the project directory, then check the connection here.',
+ 'Codex 登入文件 ↗':'Codex sign-in docs ↗','Claude Code 登入文件 ↗':'Claude Code sign-in docs ↗','Ollama 連線文件 ↗':'Ollama connection docs ↗','Gemini CLI 認證文件 ↗':'Gemini CLI authentication docs ↗',
  '儲存代理人':'Save agent','代理人已儲存，可拖曳入席。':'Agent saved. Drag it into a seat.',
  '自訂模型 ID':'Custom model ID','儲存為預備區設定；已入席或封存的代理人保留原設定。':'Save to the reserve library. Seated and archived agents keep their own settings.',
  '移動事件視窗':'Move activity window','移動':'Move','重設位置':'Reset position','收起事件視窗':'Minimize activity window',

@@ -2,7 +2,7 @@ const assert = require('node:assert/strict');
 const vm = require('node:vm');
 const fs = require('node:fs');
 class Element {
-  constructor() { this.value=''; this.children=[]; this.handlers={}; this.style={}; this.className=''; this.disabled=false; this.classList={add(){},remove(){},toggle(){}}; }
+  constructor() { this.value=''; this.children=[]; this.handlers={}; this.style={}; this.className=''; this.disabled=false; this.classList={add(){},remove(){},toggle(){},contains(){return false}}; }
   reportValidity(){return true}
   setAttribute(name,value){this[name]=value}
   append(...e){this.children.push(...e)} replaceChildren(...e){this.children=e}
@@ -10,6 +10,7 @@ class Element {
 }
 const elements = new Map();
 const get = id => {if(!elements.has(id))elements.set(id,new Element());return elements.get(id)};
+get('wikiPanel').hidden=true;
 get('query').value='TSLA';get('ticker').value='NASDAQ:TSLA';get('start').value='2026-01-01';get('end').value='2026-01-07';
 let data={nodes:[],links:[]};const graph=new Proxy(function(){},{get(t,k){if(k==='graphData')return x=>{if(x){data=x;return graph}return data};if(k==='d3Force')return ()=>({strength(){return this},distance(){return this}});return ()=>graph},apply(){return graph}});
 const article={id:'one',title:'Tesla launches product',source:{provider:'massive',publisher:'Publisher'},symbols:['TSLA'],url:'https://example.com/a',published_at:'2026-01-01T00:00:00Z',summary:''};

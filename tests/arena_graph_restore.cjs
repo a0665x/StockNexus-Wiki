@@ -37,7 +37,7 @@ let server,browser;
  await page.evaluate(()=>AtlasWiki.graph().cameraPosition({x:80,y:60,z:240},undefined,0));
  await page.waitForTimeout(300);
  const before=await page.evaluate(()=>AtlasWiki.graph().cameraPosition());
- await page.locator('#wikiArena').click();await page.locator('#modeWiki').click();await page.waitForTimeout(300);
+ await page.locator('#modeArena').click();await page.locator('#modeWiki').click();await page.waitForTimeout(300);
  assert.deepEqual(await page.evaluate(()=>AtlasWiki.graph().cameraPosition()),before,'Returning to the same Wiki must preserve its user camera');
  await page.evaluate(async()=>{AtlasWorkspace.save('wiki',{camera:{x:80,y:60,z:240},viewportVersion:3});await AtlasWorkspace.flush();});
  await page.goto(base+'/arena',{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>window.AtlasWiki?.runtime.data()?.nodes.length===(window.denseWiki?800:2));await page.locator('#modeWiki').click();await page.waitForTimeout(4500);

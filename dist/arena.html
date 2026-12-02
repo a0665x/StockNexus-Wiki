@@ -63,8 +63,13 @@
 <div class="identity"><span id="portrait"></span><p id="duty"></p></div>
 <label>角色外觀<select id="appearance"></select></label>
 <label>代理人名稱<input id="agentName" required maxlength="60"></label>
-<div class="fields"><label>執行環境<select id="runtime"></select></label><label>模型<select id="model" required></select></label></div>
-<label id="manualModelRow" hidden>自訂模型 ID<input id="manualModel" maxlength="128"></label><p id="profileHint" hidden>儲存為預備區設定；已入席或封存的代理人保留原設定。</p><div class="connection"><p id="connection"></p><p id="authHint"></p><a id="authLink" target="_blank" rel="noopener noreferrer">登入說明 ↗</a><button id="refresh" type="button">重新檢查連線</button></div>
+<label>代理人來源<select id="runtime"></select></label>
+<section class="connection" aria-labelledby="authMethod">
+<strong id="authMethod"></strong><p id="connection" role="status"></p>
+<details id="authSetup"><summary>如何連接這個來源</summary><p id="authHint"></p><pre><code class="raw" id="authCommand"></code></pre><a id="authLink" target="_blank" rel="noopener noreferrer"></a></details>
+<button id="refresh" type="button">檢查主機連線</button></section>
+<label>模型<select id="model" required></select></label><label id="manualModelRow" hidden>自訂模型 ID<input id="manualModel" maxlength="128"></label>
+<p id="profileHint" hidden>儲存為預備區設定；已入席或封存的代理人保留原設定。</p>
 <label>角色指示（選填）<textarea id="persona" rows="2" maxlength="800" placeholder="例如：特別留意時間順序與同源轉載"></textarea></label>
 <label id="weightRow" hidden>評審權重<select id="weight"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
 <fieldset class="actor-placement"><legend>場景位置</legend><p>也可用方向鍵暫時搬移，角色隨後會續作或回到自己的位置。</p><div><button type="button" data-move="left">向左</button><button type="button" data-move="right">向右</button><button type="button" data-move="up">向前</button><button type="button" data-move="down">向後</button></div></fieldset><p id="sealedProfile" hidden>這是封存設定；修改會用於下一場討論。</p><button id="copyProfile" type="button" hidden>複製到下一場並編輯</button><footer><button type="button" id="remove">移出席位</button><button type="submit" class="primary">確認入席</button></footer>

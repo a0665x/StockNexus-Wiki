@@ -105,7 +105,7 @@ def main():
             checks['TooltipReturnsOnMove']=js("Number(getComputedStyle(document.getElementById('relationTooltip')).opacity)>.9")
             click('relationClose')
             js("exportMeta={start:'2025-11-03',end:'2026-11-02'};timelineCutoff=null")
-            click('modeTimeline')
+            js("switchMode('timeline')")
             checks['DensityOnly']=js("!document.getElementById('timelineStyle')&&!document.getElementById('timelinePlay')&&timelineStyle==='density'")
             checks['ZoomAtChannelRight']=js("(()=>{const a=document.getElementById('channelFilter').getBoundingClientRect(),b=document.getElementById('timelineZoom').getBoundingClientRect();return b.left>a.right&&Math.abs(b.top-a.top)<25})()")
             click('timelineZoomIn');checks['ZoomIn']=js("document.getElementById('timelineZoom').value==='1.5'&&document.getElementById('timelineZoomValue').textContent==='1.5×'")
@@ -122,7 +122,7 @@ def main():
             js("(()=>{relationUI.restore(AtlasRelations.defaults);const seed=initialGraph.source_graphs.google.articles[0];const all=Array.from({length:1201},(_,i)=>({...seed,id:i.toString(16).padStart(24,'0'),published_at:i%2?'2025-12-31T12:00:00Z':'2026-01-01T12:00:00Z'}));channelFilter='all';timelineCutoff=null;rebuild({source_graphs:{google:{articles:all,relations:[],total_articles:all.length}},relation_settings:AtlasRelations.defaults,channel_definitions:initialGraph.channel_definitions});})()")
             checks['All1201InTimeline']=js("articles.length===1201&&AtlasTimeline.density(currentView,channelDefinitions).buckets.reduce((n,b)=>n+b.articles.length,0)===1201")
             click('modeNetwork');checks['Bounded3DCompleteData']=js("!!graph&&graph.graphData().nodes.length===800&&articles.length===1201")
-            click('modeTimeline')
+            js("switchMode('timeline')")
             import base64
             Path('/tmp/atlas-timeline-native.png').write_bytes(base64.b64decode(call('Page.captureScreenshot',{'format':'png'})['data']))
             print(json.dumps(checks));call('Browser.close');ws.close()

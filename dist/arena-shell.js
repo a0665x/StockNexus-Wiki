@@ -9,8 +9,6 @@
   const frame=document.createElement('iframe');
   frame.title='Debate Arena 辯論法庭';
   shell.append(frame);document.body.append(shell);
-  const anchor=document.createComment('workbench modes');
-  modes.before(anchor);
   let active=false,fromWiki=false,sourceUrl='/',loadedStock=null,syncTicket=0,syncedStock=null,syncingStock=null;
   function language(){frame.contentWindow?.postMessage({arenaLanguage:window.AtlasI18n?.language()||'zh-Hant'},location.origin);}
   async function syncStock(ident){
@@ -21,7 +19,17 @@
     syncingStock=null;syncedStock=results.every(r=>r.status==='fulfilled')?ident:null;
     frame.contentWindow?.postMessage({arenaSync:{instrument:ident,news:results[0].status,wiki:results[1].status,error:results.filter(r=>r.status==='rejected').map(r=>r.reason?.message||String(r.reason)).join(' / ')}},location.origin);
   }
-  function returnFocus(){(fromWiki?$('wikiArena'):trigger).focus();}
+  function returnFocus(){(fromWiki?$('modeWiki'):$('modeNetwork')).focus();}
+  function markMode(){
+    const id=active?'modeArena':$('wikiPanel').hidden?'modeNetwork':'modeWiki';
+    for(const button of modes.querySelectorAll('button:not([hidden])')){
+      const current=button.id===id;
+      button.classList.toggle('active',current);
+      button.setAttribute('aria-pressed',String(current));
+    }
+  }
+  window.addEventListener('atlas-wiki-visibility',markMode);
+  markMode();
   function fit(){
     if(!active)return;
     const root=document.documentElement;
@@ -29,20 +37,12 @@
     const style=getComputedStyle(fromWiki?wiki:root);
     const left=style.getPropertyValue(fromWiki?'--wiki-left':'--left-width').trim()||'280px';
     const right=style.getPropertyValue(fromWiki?'--wiki-right':'--right-width').trim()||'280px';
-    const head=$('workbenchHeader').getBoundingClientRect();
+    const head=modes.getBoundingClientRect();
     shell.style.top=head.bottom+'px';
     for(const [name,v] of [['left',left],['right',right]]){
       shell.style.setProperty('--arena-'+name,v);
       frame.contentDocument?.documentElement?.style.setProperty('--arena-'+name,v);
     }
-    const tools=$('graphTools').getBoundingClientRect(),compact=innerWidth<=800;
-    const stage=$('stage').getBoundingClientRect();
-    const margin=Math.max(0,tools.left-stage.left);
-    const top=Math.max(4,tools.top-stage.top);
-    shell.style.setProperty('--mode-left',compact?'10px':fromWiki?'calc('+left+' + 10px + '+margin+'px)':tools.left+'px');
-    shell.style.setProperty('--mode-top',top+'px');
-    const row=modes.getBoundingClientRect();
-    frame.contentDocument?.documentElement?.style.setProperty('--mode-height',Math.ceil(row.height+top+6)+'px');
   }
   function activate(push=true){
     if(active)return;
@@ -54,31 +54,34 @@
       history.pushState({arena:true},'', '/arena'+(ident?'?'+new URLSearchParams({instrument:ident}):''));
     }
     active=true;shell.hidden=false;document.body.classList.add('arena-open');window.AtlasWiki?.suspend?.();
-    shell.prepend(modes);
+    markMode();
     if(!fromWiki)window.AtlasWikiContext?.visible(true);
-    trigger.classList.add('active');trigger.setAttribute('aria-pressed','true');
-    for(const b of modes.querySelectorAll('button'))if(b!==trigger){b.dataset.arenaActive=b.classList.contains('active')?'1':'0';b.classList.remove('active');b.setAttribute('aria-pressed','false');}
     if(loadedStock!==ident){loadedStock=ident;const query=new URLSearchParams(ident?{instrument:ident}:{});const run=new URLSearchParams(location.search).get('run');if(run)query.set('run',run);frame.src='/arena/court?'+query;}
     fit();
   }
   function leave(dest){
     if(!active)return;
     active=false;shell.hidden=true;document.body.classList.remove('arena-open');
-    anchor.after(modes);trigger.classList.remove('active');trigger.setAttribute('aria-pressed','false');
-    for(const b of modes.querySelectorAll('[data-arena-active]')){
-      const on=b.dataset.arenaActive==='1';b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on));delete b.dataset.arenaActive;
-    }
+    markMode();
     if(!fromWiki)window.AtlasWikiContext?.visible(false);else window.AtlasWiki?.resume?.();
     if(dest)history.pushState({},'',dest);
   }
   trigger.onclick=()=>activate();
-  $('wikiArena').onclick=()=>activate();
-  for(const [id,url] of [['modeNetwork','/'],['modeTimeline','/'],['modeWiki','/#wiki']]){
-    $(id).addEventListener('click',()=>{
-      if(!active)return;leave(url);
-      if(id!=='modeWiki'&&!$('wikiPanel').hidden)$('wikiBack').click();
-    },true);
+  function route(dest){
+    if(location.pathname+location.search+location.hash!==dest)history.pushState({},'',dest);
   }
+  $('modeWiki').addEventListener('click',()=>{
+    if(active)leave();
+    route('/#wiki');
+  },true);
+  $('modeNetwork').addEventListener('click',e=>{
+    const returning=active||!$('wikiPanel').hidden;
+    if(active)leave();
+    if(!$('wikiPanel').hidden)window.AtlasWiki.hide();
+    route('/');
+    if(returning)e.stopImmediatePropagation();
+  },true);
+  $('wikiBack').addEventListener('click',()=>route('/'),true);
   for(const [id,pane] of [['openSearch','library'],['openResults','sources']]){
     $(id).addEventListener('click',e=>{
       if(!active)return;e.stopImmediatePropagation();frame.contentWindow?.postMessage({arenaPane:pane},location.origin);
@@ -90,7 +93,8 @@
     loadedStock=e.data.arenaStock;
     const query=new URLSearchParams(loadedStock?{instrument:loadedStock}:{});
     if(e.data.arenaRun)query.set('run',e.data.arenaRun);
-    history.replaceState({arena:true},'', '/arena'+(query.size?'?'+query:''));
+    const search=query.toString();
+    history.replaceState({arena:true},'', '/arena'+(search?'?'+search:''));
     // Returning to the last completed stock must supersede a different in-flight choice.
     if((syncingStock??syncedStock)!==loadedStock||e.data.arenaRetry)syncStock(loadedStock);
   });
@@ -101,10 +105,10 @@
   window.addEventListener('resize',fit);
   window.addEventListener('popstate',()=>{
     if(location.pathname==='/arena')activate(false);
-    else if(active){
-      leave();
-      if(location.hash==='#wiki')$('modeWiki').click();
-      else if(!$('wikiPanel').hidden)$('wikiBack').click();
+    else{
+      if(active)leave();
+      if(location.hash==='#wiki'&&$('wikiPanel').hidden)window.AtlasWiki.show();
+      else if(location.hash!=='#wiki'&&!$('wikiPanel').hidden)window.AtlasWiki.hide();
     }
   });
   if(location.pathname==='/arena')activate(false);

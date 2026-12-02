@@ -19,7 +19,10 @@ const rows=Array.from({length:100},(_,i)=>{
  const date=new Date(Date.UTC(2026,7,1+i)).toISOString().slice(0,10);
  return {id:'thesis-'+i,title:'Viewpoint '+i,kind:'Thesis',dates:[date],classification_terms:[terms[i%2].id]};
 });
-const value={instrument,version:124,versions:[{version:124}],nodes:rows,edges:[],total_nodes:rows.length,
+const value={instrument,version:124,versions:[{version:124}],nodes:rows,edges:[
+ {id:'energy-support',source:{stable_id:'thesis-0'},target:{stable_id:'thesis-2'},relation_type:'SUPPORTS'},
+ {id:'demand-extension',source:{stable_id:'thesis-1'},target:{stable_id:'thesis-3'},relation_type:'EXTENDS'}
+],total_nodes:rows.length,
  taxonomy:{terms},opinion_index:rows,jobs:[],config:{enabled:false}};
 const oldFetch=fetch;window.fetch=async(url,opts)=>{
  const path=String(url);
@@ -238,6 +241,37 @@ def docked_launchers(page):
     print('Both nested split slots release space, survive a mobile cancellation, and return after a launcher drag and reload.',flush=True)
 
 
+def wiki_graph_filters(page):
+    page.js("""window.wikiGraph=AtlasWiki.graph();
+      window.changeWiki=(id,value)=>{const c=$(id);c.value=value;c.dispatchEvent(new Event('change',{bubbles:true}));};
+      window.visibleIds=()=>wikiGraph.graphData().nodes.map(n=>n.id).sort().join(',');
+      window.viewportState=()=>[...wikiGraph.camera().position.toArray(),...wikiGraph.controls().target.toArray()];
+      wikiGraph.cameraPosition({x:90,y:50,z:240},{x:12,y:5,z:-9});
+      window.beforeFilters=viewportState();window.wikiFits=0;
+      const fit=wikiGraph.zoomToFit;wikiGraph.zoomToFit=(...args)=>{wikiFits++;return fit.apply(wikiGraph,args);};""")
+    page.check('connected-only defaults off', "!$('wikiConnectedOnly').checked&&wikiGraph.graphData().nodes.length===100")
+    click(page, '#wikiConnectedOnly')
+    page.check('only visible edge endpoints remain', "visibleIds()==='thesis-0,thesis-1,thesis-2,thesis-3'&&wikiGraph.graphData().links.length===2")
+    page.js("changeWiki('wikiRelation','EXTENDS')")
+    page.check('relation and checkbox compose', "visibleIds()==='thesis-1,thesis-3'&&wikiGraph.graphData().links.length===1")
+    click(page, '#wikiTimeline [data-term=energy]')
+    page.check('empty edge intersection explains how to recover', "visibleIds()===''&&!$('wikiEmpty').hidden&&$('wikiEmpty').textContent.includes('連線')&&$('wikiRelation').value==='EXTENDS'")
+    click(page, '#wikiTimelineReset')
+    page.check('chart reset preserves the separate display choices', "visibleIds()==='thesis-1,thesis-3'&&$('wikiConnectedOnly').checked&&$('wikiRelation').value==='EXTENDS'")
+    page.js("changeWiki('wikiRelation','');changeWiki('wikiBudget','1600');changeWiki('wikiLayer','L2');changeWiki('wikiLayer','L1')")
+    click(page, '#wikiConnectedOnly')
+    page.check('clearing restores all nodes and keeps the timeline intact', "wikiGraph.graphData().nodes.length===100&&wikiGraph.graphData().links.length===2&&document.querySelectorAll('#wikiTimeline rect').length>10")
+    # Exercise the same deferred fit callback that runs when the force layout settles.
+    page.js("wikiGraph.onEngineStop()();new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)))")
+    page.check('filters, empty results and chart reset keep zoom, rotation and pan',
+               "wikiFits===0&&viewportState().every((n,i)=>Math.abs(n-beforeFilters[i])<1e-7)")
+    page.js("changeWiki('wikiBudget','800');changeWiki('wikiVersion','124')")
+    page.wait("AtlasWiki.runtime.state().version===124&&$('wikiVersion').value==='124'")
+    page.js("changeWiki('wikiVersion','');AtlasWiki.refresh()")
+    page.check('switching the pinned version keeps the pan target',
+               "viewportState().every((n,i)=>Math.abs(n-beforeFilters[i])<1e-7)")
+
+
 def run(page):
     viewport(page,1223,914)
     page.wait("typeof AtlasWiki!=='undefined'")
@@ -253,6 +287,7 @@ def run(page):
     time.sleep(2.3)
     page.check('idle polling preserves the live result and coverage DOM',
                "idleResult===$('wikiShowPublished')&&idleLegend===$('wikiCoverage').firstElementChild")
+    wiki_graph_filters(page)
     energy="#wikiTimeline [data-term=energy]"
     plot="#wikiTimeline svg"
     page.wait("!!document.querySelector('#wikiTimeline [data-term=energy]')")
@@ -377,10 +412,13 @@ def run(page):
     icon=rect(page,'#wikiTimelineLauncher')
     assert abs(icon['left']+22-180)<2 and abs(icon['top']+22-360)<2
     page.check('reading and all gestures use zero model writes and produce no script errors',"!wikiPosts.length&&!errors.length&&!languageErrors.length")
+    page.js("AtlasWiki.graph().cameraPosition({x:90,y:50,z:240},{x:12,y:5,z:-9});$('wikiConnectedOnly').click()")
     page.call('Page.reload')
     page.wait("typeof AtlasWiki!=='undefined'")
     page.js(SETUP)
     page.wait("AtlasWiki.runtime.state().version===124")
+    page.check('reload restores the connected filter and panned viewport',
+               "$('wikiConnectedOnly').checked&&AtlasWiki.graph().graphData().nodes.length===4&&[...AtlasWiki.graph().camera().position.toArray(),...AtlasWiki.graph().controls().target.toArray()].every((n,i)=>Math.abs(n-[90,50,240,12,5,-9][i])<1e-7)")
     after=rect(page,'#wikiTimelineLauncher')
     assert all(abs(icon[k]-after[k])<2 for k in ('x','y','width','height'))
     page.check('a reload restores the minimized tool', "$('wikiTimelineTool').dataset.mode==='collapsed'&&!$('wikiTimelineLauncher').hidden")

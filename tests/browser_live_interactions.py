@@ -54,10 +54,11 @@ with tempfile.TemporaryDirectory(prefix='wiki-feedback-') as tmp:
    wait("document.getElementById("+json.dumps(ident)+").value==="+json.dumps(value))
   wait("AtlasRuntime.state().counts.loaded>0",90)
   js('window.newsCount=AtlasRuntime.state().counts.loaded;window.originalBudget=document.getElementById("renderBudget").value')
-  measure('modeTimeline',"document.getElementById('modeTimeline').classList.contains('active')")
+  check('Timeline is hidden from navigation; custom channel rules remain available', "$('modeTimeline').hidden&&!!$('channelManager').querySelector('#channelForm')")
+  js("switchMode('timeline')")  # Exercise the fallback controls.
   click('timelineZoomIn');check('Timeline zoom changes its readout',"Number(document.getElementById('timelineZoom').value)>1")
   click('timelineZoomOut')
-  measure('modeNetwork',"document.getElementById('modeNetwork').classList.contains('active')")
+  measure('modeNetwork',"AtlasRuntime.state().view_mode==='network'")
   choose('renderBudget','400');check('GPU budget preserves full news data',"AtlasRuntime.state().counts.loaded===newsCount")
   choose('renderBudget',js('originalBudget'))
   measure('relationOpen',"document.getElementById('relationDialog').open")

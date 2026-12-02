@@ -1,5 +1,5 @@
 """Same-origin UI workspace, independent from inference and acquisition state."""
-import json,sqlite3,datetime as dt
+import json,math,sqlite3,datetime as dt
 from pathlib import Path
 from .snapshots import validate_snapshot
 from .wiki.store import instrument
@@ -25,7 +25,7 @@ def read(store):
 
 def save(store,section,value):
     if section not in ('news','wiki') or not isinstance(value,dict):raise ValueError('Invalid workspace section')
-    allowed={'news':{'draft','snapshot','camera','viewportVersion'},'wiki':{'instrument','research_run','controls','layout','root_selection','graph_universe','graph_settings','camera','root','selected','viewportVersion'}}[section]
+    allowed={'news':{'draft','snapshot','camera','viewportVersion'},'wiki':{'instrument','research_run','controls','layout','root_selection','graph_universe','graph_settings','camera','cameraTarget','root','selected','viewportVersion'}}[section]
     if set(value)-allowed:raise ValueError('Unknown workspace fields')
     if 'viewportVersion' in value and (type(value['viewportVersion']) is not int or value['viewportVersion'] not in (1,2,3)):
         raise ValueError('Invalid viewport version')
@@ -41,8 +41,10 @@ def save(store,section,value):
         if run_id is not None and (not isinstance(run_id,str) or not 0<len(run_id)<=150):
             raise ValueError('Invalid saved research run')
         controls=value.get('controls',{})
-        keys={'wikiLayer','wikiScope','wikiModel','wikiOperation','wikiRange','wikiStartDate','wikiEndDate','wikiRangeStart','wikiRangeEnd','wikiVersion','wikiKind','wikiRelation','wikiBudget','wikiAssessment','wikiLanguages','wikiEvidenceSize','wikiStrategy','wikiContinuous','wikiWorkers'}
+        keys={'wikiLayer','wikiScope','wikiModel','wikiOperation','wikiRange','wikiStartDate','wikiEndDate','wikiRangeStart','wikiRangeEnd','wikiVersion','wikiKind','wikiRelation','wikiBudget','wikiAssessment','wikiConnectedOnly','wikiLanguages','wikiEvidenceSize','wikiStrategy','wikiContinuous','wikiWorkers'}
         if not isinstance(controls,dict) or set(controls)-keys or any(not isinstance(v,(str,bool,int,float)) or len(str(v))>150 for v in controls.values()):raise ValueError('Invalid Wiki controls')
+        if 'wikiConnectedOnly' in controls and type(controls['wikiConnectedOnly']) is not bool:
+            raise ValueError('Invalid connected nodes filter')
         if 'wikiWorkers' in controls and str(controls['wikiWorkers']) not in ('1','3','5','10'):
             raise ValueError('Invalid saved worker count')
         layout=value.get('layout')
@@ -66,14 +68,16 @@ def save(store,section,value):
             from .wiki.evidence import graph_options
             value['graph_settings']=graph_options(value['graph_settings'])
         if len(json.dumps(value))>2000000:raise ValueError('Wiki state too large')
-    if value.get('camera'):
-        c=value['camera']
-        import math
+    for key in ('camera','cameraTarget'):
+        c=value.get(key)
+        if c is None:continue
         if not isinstance(c,dict) or set(c)!={'x','y','z'} or any(type(n) not in (int,float) or not math.isfinite(n) or abs(n)>1e7 for n in c.values()):raise ValueError('Invalid camera')
     read(store)
     with sqlite3.connect(path(store)) as db:
         old=db.execute('SELECT payload FROM state WHERE name=?',(section,)).fetchone()
         merged={**(json.loads(old[0]) if old else {}),**value}
+        if section=='wiki' and 'camera' in value and 'cameraTarget' not in value:
+            merged.pop('cameraTarget',None)
         db.execute('INSERT OR REPLACE INTO state VALUES (?,?)',(section,json.dumps(merged,ensure_ascii=False)))
     return {'saved':True}
 

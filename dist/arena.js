@@ -16,7 +16,7 @@
     ['claude','Claude Code','在橋接主機執行 claude auth login。'],
     ['ollama','Ollama','在橋接主機執行 ollama serve，再下載模型。'],
     ['gemini','Gemini CLI','在橋接主機配置 GEMINI_API_KEY 與 Gemini CLI。']
-  ].map(([id,name,connection])=>({id,name,connection,available:false,models:[]}));
+  ].map(([id,name,connection])=>({id,name,connection,available:false,manualModel:['claude','gemini'].includes(id),models:[]}));
   const slots = ['pro','con'].flatMap(side=>Object.keys(roles).slice(0,4).map(role=>side+'-'+role))
     .concat(['judge-1','judge-2','judge-3']);
   const roleOf = seat => seat.startsWith('judge-') ? 'judge' : seat.split('-')[1];
@@ -31,10 +31,10 @@
   const prefix='stocknexus.arena.v1.';
   const language=()=>window.AtlasI18n?.language()||'zh-Hant';
   const auth={
-    codex:{kind:'需要主機登入',hint:'沿用橋接主機的 Codex 登入。未登入時，在主機終端機執行 codex login。',url:'https://developers.openai.com/codex/auth/'},
-    ollama:{kind:'本機不需登入',hint:'本機模型不需登入。啟動 Ollama 並下載模型；雲端模型另需 ollama signin。',url:'https://docs.ollama.com/api/authentication'},
-    claude:{kind:'需要主機登入',hint:'在橋接主機執行 claude auth login，完成瀏覽器登入後回來重新檢查。',url:'https://code.claude.com/docs/en/authentication'},
-    gemini:{kind:'需要主機 API key',hint:'目前轉接器使用 GEMINI_API_KEY；Gemini CLI 的瀏覽器 OAuth 登入不會沿用。設定主機金鑰後重啟橋接。',url:'https://geminicli.com/docs/get-started/authentication/'}
+    codex:{kind:'ChatGPT 帳號登入',hint:'在執行橋接服務的主機上，從專案目錄執行下列指令，在瀏覽器完成帳號授權後回來檢查連線。',command:'npx --no-install codex login',missing:'目前無法取得 Codex 模型清單。請檢查橋接主機上的登入狀態。',ready:'已取得 Codex 模型清單。',link:'Codex 登入文件 ↗',url:'https://developers.openai.com/codex/auth/'},
+    claude:{kind:'Claude 帳號登入',hint:'在橋接主機以執行服務的使用者登入 Claude Code，依終端機提示完成瀏覽器授權。',command:'claude auth login',ready:'已偵測到 Claude Code 登入狀態。請填入要指派的模型 ID。',link:'Claude Code 登入文件 ↗',url:'https://code.claude.com/docs/en/authentication'},
+    ollama:{kind:'本機模型服務',hint:'在橋接主機啟動 Ollama，再於另一個終端機下載模型。下列指令以 llama3.2 為例。',command:'ollama serve\nollama pull llama3.2',missing:'目前找不到可用的本機模型。請檢查 Ollama 服務及已下載的模型。',ready:'已找到可用的本機模型。',link:'Ollama 連線文件 ↗',url:'https://docs.ollama.com/api/authentication'},
+    gemini:{kind:'Gemini 主機 API key',hint:'在橋接主機安裝 Gemini CLI，將 GEMINI_API_KEY 設為橋接程序的環境變數，再重新啟動橋接。此來源目前支援 API key。',command:'./run.sh chat stop\n./run.sh chat start',missing:'尚未同時偵測到 Gemini CLI 與 GEMINI_API_KEY。',ready:'已偵測到 Gemini CLI 和主機金鑰。模型權限於開庭時確認。',link:'Gemini CLI 認證文件 ↗',url:'https://geminicli.com/docs/get-started/authentication/'}
   };
   let stock=new URLSearchParams(location.search).get('instrument')||'';
   let profiles=read(prefix+'profiles',[]), draft, selected=null, editing=null, adapters=fallback;
@@ -148,9 +148,15 @@
     const adapter=adapters.find(a=>a.id===$('runtime').value)||fallback[0];
     modelOptions('model','manualModel',adapter,$('model').value);
     $('manualModelRow').hidden=!adapter.manualModel;
-    $('connection').textContent=(adapter.planned?'規劃中':adapter.available?'已偵測執行環境':bridge?'尚未偵測到':'橋接離線')+' · '+adapter.connection;
-    $('authHint').textContent=auth[adapter.id]?.hint||'';
-    $('authLink').href=auth[adapter.id]?.url||'#';
+    const method=auth[adapter.id];
+    $('authMethod').textContent=method?.kind||adapter.name;
+    $('connection').textContent=!bridge?'請先在專案目錄執行 ./run.sh chat start，再檢查主機連線。':adapter.available?method?.ready||adapter.connection:method?.missing||adapter.connection;
+    $('authSetup').open=!adapter.available;
+    $('authHint').textContent=method?.hint||'';
+    $('authCommand').textContent=method?.command||'';
+    $('authLink').hidden=!method;
+    if(method){$('authLink').href=method.url;$('authLink').textContent=method.link;}
+
   }
   function openSeat(seat,p) {
     if(busy){$('notice').textContent='請等待本次請求完成。';return;}
@@ -170,8 +176,12 @@
     $('remove').hidden=!seat||!editable(seat)||!currentSeats()[seat];$('profileHint').hidden=!!seat;$('binding').querySelector('.actor-placement').hidden=!seat;$('binding').querySelector('[type=submit]').textContent=seat?'確認入席':'儲存代理人';$('soul').showModal();
   }
   async function checkAdapters() {
+    const buttons=[$('refresh'),$('recheckConnections')];
+    if(buttons[0].disabled)return;
+    for(const button of buttons){button.disabled=true;button.setAttribute('aria-busy','true');}
     try{adapters=(await api('/api/arena/catalog')).adapters;bridge=true;}
     catch{adapters=fallback;bridge=false;}
+    finally{for(const button of buttons){button.disabled=false;button.removeAttribute('aria-busy');}}
     if($('soul').open)adapterMenu();drawConnections();readiness();
   }
   function setupModels(){
@@ -181,14 +191,14 @@
     $('fillSeats').disabled=!a.available||!!observed;
   }
   function drawConnections(){
-    $('connectionSummary').textContent=adapters.filter(a=>a.available).map(a=>a.name).join(' · ')||'橋接離線';
+    $('connectionSummary').textContent=adapters.filter(a=>a.available).map(a=>a.name).join(' · ')||(bridge?'未就緒':'橋接離線');
     const old=$('setupRuntime').value;
     $('setupRuntime').replaceChildren(...adapters.map(a=>option(a.id,a.name+(a.available?' · 已連線':' · 未就緒'))));
     $('setupRuntime').value=old||adapters.find(a=>a.available)?.id||'codex';setupModels();
     $('runtimeCards').replaceChildren(...adapters.map(a=>{
       const row=el('section'),head=el('header'),state=el('span',a.available?'已連線':'未就緒');row.dataset.runtime=a.id;state.className=a.available?'runtime-ready':'runtime-offline';
       head.append(el('h3',a.name),state);row.append(head,el('small',auth[a.id]?.kind),el('p',auth[a.id]?.hint),el('p',a.connection));
-      const link=el('a','登入說明 ↗');link.href=auth[a.id]?.url;link.target='_blank';link.rel='noopener noreferrer';row.append(link);return row;
+      if(!auth[a.id])return row;const link=el('a',auth[a.id].link);link.href=auth[a.id].url;link.target='_blank';link.rel='noopener noreferrer';row.append(link);return row;
     }));
   }
   function paintBoard(edit=false){

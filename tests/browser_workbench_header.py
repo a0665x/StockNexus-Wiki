@@ -42,9 +42,11 @@ def check_geometry(page, wiki=False):
     assert frame['left']-2<=art['left']<=20 and art['right']<=frame['right']+2,(art,frame)
     assert frame['top']-2<=art['top']<art['bottom']<=frame['bottom']+2,(art,frame)
     layout=rect(page,'.layout')
-    assert abs(layout['top']-header['bottom'])<1 and abs(layout['bottom']-page.js('innerHeight'))<1,layout
+    modes=rect(page,'#workbenchModes')
+    assert abs(modes['top']-header['bottom'])<1,modes
+    assert abs(layout['top']-modes['bottom'])<1 and abs(layout['bottom']-page.js('innerHeight'))<1,layout
     if wiki:
-        page.wait("Math.abs($('wikiPanel').getBoundingClientRect().top-$('workbenchHeader').getBoundingClientRect().bottom)<1")
+        page.wait("Math.abs($('wikiPanel').getBoundingClientRect().top-$('workbenchModes').getBoundingClientRect().bottom)<1")
     obscured=page.js("""[...$('workbenchHeader').querySelectorAll('button,select')].filter(n=>n.offsetWidth).flatMap(n=>{
         const r=n.getBoundingClientRect(),hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
         return r.left>=0&&r.right<=innerWidth&&n.contains(hit)?[]:[{id:n.id,x:r.x,y:r.y,

@@ -8,6 +8,10 @@ The chart starts below the graph. Drag its title or use the expand icon to open 
 
 Select a legend entry to isolate its series and filter the graph. Select it again to see all classifications. Other legend entries stay available for a direct switch. The return arrow restores all series and the full sidebar interval. It preserves the separate node-type selection. A wheel gesture zooms around the pointer. Drag horizontally to change the visible days without changing their count. Horizontal wheel input also pans. The focused plot supports the arrow keys, plus, minus and Home. A deliberate bar click or keyboard activation opens the dated viewpoints in the details tab.
 
+The first visible graph for a stock fits its layout, or restores the saved camera position and orbit target. Changing the layer, version, render budget, relation, classification or date range keeps that view, including a timeline reset and a filter that temporarily hides every node.
+
+**Show only connected nodes** is a display preference beside the graph counts. After the other filters and the render budget select the candidate nodes, it keeps just the endpoints of visible edges. The graph totals and groups describe that result. The citation timeline and maintenance scope still use their original data. Clearing the checkbox restores isolated nodes.
+
 The six graph filters center their labels and values and wrap as the center column narrows. The header displays the user-supplied ribbon and wordmark from `dist/stocknexus-wiki.png`. The chart, settings dialog, L1 archive and comparison reader use the same icon controls with localized names and tooltips for reset, close and paging. Selecting viewpoints and submitting a model comparison retain visible action labels. The comparison reader accommodates long selections and history on desktop and fits the phone viewport.
 
 ## Movable tools and replaceable header artwork

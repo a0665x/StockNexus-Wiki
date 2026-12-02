@@ -25,7 +25,7 @@ test('empty court, audition, drag to seat, cancel move, remove, keyboard setup a
   t.after(()=>dom.window.close());const w=dom.window,d=w.document,$=id=>d.getElementById(id);
   w.HTMLDialogElement.prototype.show=w.HTMLDialogElement.prototype.showModal=function(){this.open=true;};w.HTMLDialogElement.prototype.close=function(){this.open=false;};
   w.HTMLElement.prototype.scrollIntoView=()=>{};Object.defineProperty(w,"crypto",{value:{randomUUID}});
-  const catalog={adapters:[{id:'codex',models:['test-model'],available:true,name:'Codex',connection:'host'}]};
+  const catalog={adapters:[{id:'codex',models:['test-model'],available:true,name:'Codex',connection:'host'},{id:'gemini',name:'Gemini CLI',available:false,manualModel:true,models:[],connection:'Gemini CLI'}]};
   const posts=[];let result=null;
   w.fetch=async(path,opts={})=>{
     let body={};
@@ -55,7 +55,13 @@ test('empty court, audition, drag to seat, cancel move, remove, keyboard setup a
   }
   assert.equal(d.querySelectorAll('.seat').length,11);assert.equal(d.querySelectorAll('.occupant').length,0);
   assert.equal($('gavel').disabled,true);assert.equal(posts.length,0);
-  drop(seat('pro-scout'),{avatar:'planner'});assert.equal($('soul').open,true);$('agentName').value='Aria';submit();
+  drop(seat('pro-scout'),{avatar:'planner'});assert.equal($('soul').open,true);
+  assert.equal($('authSetup').open,false);assert.match($('authCommand').textContent,/codex login/);
+  $('runtime').value='gemini';$('runtime').dispatchEvent(new w.Event('change'));
+  assert.equal($('authSetup').open,true);assert.match($('authHint').textContent,/GEMINI_API_KEY/);assert.match($('authLink').href,/geminicli/);
+  $('manualModel').value='custom-id';await $('refresh').onclick();assert.equal($('manualModel').value,'custom-id');
+  $('runtime').value='codex';$('runtime').dispatchEvent(new w.Event('change'));
+  $('agentName').value='Aria';submit();
   assert.match(seat('pro-scout').textContent,/Aria/);assert.match($('saved').textContent,/Aria/);
   drop(seat('con-scout'),{avatar:'planner',from:'pro-scout',name:'Aria',runtime:'codex',model:'test-model'});
   $('dismiss').click();assert.match(seat('pro-scout').textContent,/Aria/);assert.match(seat('con-scout').textContent,/空席/);
@@ -93,18 +99,33 @@ test('news and Wiki books show the sealed graph, a read highlights its nodes, ob
 });
 
 test('switching into the court preserves header and the original mode controls, including browser back',async()=>{
-  const dom=new JSDOM('<header id="workbenchHeader"><button id="openSearch"></button><button id="openResults"></button><button id="relationOpen"></button></header><main id="stage"><div id="graphTools"><div class="mode-tabs"><button id="modeNetwork" class="active"></button><button id="modeTimeline"></button><button id="modeWiki"></button><button id="modeArena"></button></div></div></main><section hidden id="wikiPanel"><button id="wikiArena"></button><button id="wikiBack"></button></section>',{url:'http://localhost/',runScripts:'outside-only'});
+  const dom=new JSDOM('<header id="workbenchHeader"><button id="openSearch"></button><button id="openResults"></button><button id="relationOpen"></button></header><div id="workbenchModes" class="mode-tabs"><button id="modeNetwork" class="active"></button><button id="modeTimeline" hidden></button><button id="modeWiki"></button><button id="modeArena"></button></div><main id="stage"><div id="graphTools"></div></main><section hidden id="wikiPanel"><button id="wikiArena"></button><button id="wikiBack"></button></section>',{url:'http://localhost/',runScripts:'outside-only'});
   try{
     const w=dom.window,$=id=>w.document.getElementById(id),header=$('workbenchHeader'),modes=$('modeArena').parentElement;
     w.getComputedStyle=node=>node.style;const errors=[];w.addEventListener('error',e=>errors.push(e.message));
-    w.eval(fs.readFileSync('dist/arena-shell.js','utf8'));$('modeArena').click();
-    assert.equal(w.location.pathname,'/arena');assert.equal($('arenaPanel').hidden,false);assert.equal(modes.parentElement,$('arenaPanel'));
+    // jsdom 16 rewrites message.source during dispatch. Deliver a browser-shaped event to the registered listener.
+    let deliverFrameMessage;
+    const listen=w.addEventListener.bind(w);
+    w.addEventListener=(type,fn,...args)=>{if(type==='message')deliverFrameMessage=fn;return listen(type,fn,...args);};
+    const showWiki=shown=>{$('wikiPanel').hidden=!shown;w.dispatchEvent(new w.Event('atlas-wiki-visibility'));};
+    w.AtlasWiki={show:()=>showWiki(true),hide:()=>showWiki(false)};
+    $('modeWiki').onclick=w.AtlasWiki.show;
+    w.eval(fs.readFileSync('dist/arena-shell.js','utf8'));
+    $('modeWiki').click();
+    assert.equal(w.location.hash,'#wiki');assert.equal($('modeWiki').getAttribute('aria-pressed'),'true');
+    $('modeNetwork').click();
+    assert.equal($('wikiPanel').hidden,true);assert.equal(w.location.hash,'');assert.equal(modes.previousElementSibling,header);
+    $('modeArena').click();
+    assert.equal(w.location.pathname,'/arena');assert.equal($('arenaPanel').hidden,false);assert.equal(modes.previousElementSibling,header);
     assert.deepEqual(errors,[]);assert.equal($('workbenchHeader'),header);assert.equal($('modeArena').getAttribute('aria-pressed'),'true');
     const frame=$('arenaPanel').querySelector('iframe');
-    w.dispatchEvent(new w.MessageEvent('message',{origin:'http://localhost',source:frame.contentWindow,data:{arenaStock:'NASDAQ:NVDA',arenaRun:'sample-run'}}));
+    const packet={origin:w.location.origin,data:{arenaStock:'NASDAQ:NVDA',arenaRun:'sample-run'}};
+    deliverFrameMessage({...packet,source:w});
+    assert.equal(new URL(w.location.href).searchParams.get('instrument'),null);
+    deliverFrameMessage({...packet,source:frame.contentWindow});
     assert.equal(new URL(w.location.href).searchParams.get('instrument'),'NASDAQ:NVDA');assert.equal(new URL(w.location.href).searchParams.get('run'),'sample-run');
     w.history.replaceState({},'','/');w.dispatchEvent(new w.PopStateEvent('popstate'));
-    assert.equal($('arenaPanel').hidden,true);assert.equal(modes.parentElement,$('graphTools'));assert.equal($('modeNetwork').getAttribute('aria-pressed'),'true');
+    assert.equal($('arenaPanel').hidden,true);assert.equal(modes.previousElementSibling,header);assert.equal($('modeNetwork').getAttribute('aria-pressed'),'true');
     await tick(); // Let the background stock notification settle before closing its window.
   }finally{dom.window.close();}
 });

@@ -28,7 +28,7 @@ module.exports=({open,court,courtFrame,step,shown,until,getPage,seed})=>({
    random=(Math.imul(1664525,random)+1013904223)>>>0;const action=choices[(random>>>16)%choices.length];
    await step({when:`探索 ${i+1}（seed ${seed}）：${action}`,then:'所點入口可開啟並返回 Arena，沒有卡住的對話框或備援角色列',budgetMs:4500,action:async()=>{
     if(action==='news'){await page.locator('#modeNetwork').click();assert.ok(await shown(page.locator('#graph canvas')));await page.locator('#modeArena').click();}
-    else if(action==='wiki'){await page.locator('#modeWiki').click();await page.locator('#wikiArena').click();}
+    else if(action==='wiki'){await page.locator('#modeWiki').click();await page.locator('#modeArena').click();}
     else if(action==='events'){await f.locator('#openEvents').click();assert.ok(await shown(f.locator('#eventsWindow')));await f.locator('#moveEvents').press('ArrowLeft');await f.locator('#moveEvents').press('Escape');}
     else {await f.locator('[data-camera=in]').click();await f.locator('[data-camera=home]').click();await f.locator('#newsBook').click();assert.ok(await shown(f.locator('#galaxy')));await page.keyboard.press('Escape');}
    },expect:async()=>({ok:await shown(f.locator('.court[data-renderer=webgl]'))&&!await shown(f.locator('#galaxy'))&&!await shown(f.locator('#eventsWindow'))&&!await shown(f.locator('.seat .figure').first()),stock:await f.locator('#instrument').inputValue()})});

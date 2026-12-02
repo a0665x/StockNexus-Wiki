@@ -35,6 +35,7 @@
  <section id="wikiLive" class="wiki-live" role="status" aria-live="polite"></section>
  <div id="wikiResizeLive" class="wiki-resize wiki-resize-row" role="separator" tabindex="0" aria-orientation="horizontal" aria-label="調整進度區高度" aria-controls="wikiLive"></div><div id="wikiResizeChanges" class="wiki-resize wiki-resize-row" role="separator" tabindex="0" aria-orientation="horizontal" aria-label="調整版本變更高度" aria-controls="wikiVersionInfo" hidden></div><details id="wikiVersionInfo" class="wiki-insights"></details><div id="wikiCounts" class="wiki-counts"><span id="wikiTotals"></span>
   <span id="wikiGroups" class="help-heading" hidden><span id="wikiGroupLabel"></span><button type="button" class="help-trigger" aria-labelledby="wikiGroupLabel workbenchHelpWord" aria-describedby="wikiGroupHelp"></button></span>
+  <label class="wiki-check wiki-connected"><input type="checkbox" id="wikiConnectedOnly"><span data-ui="connected"></span></label>
   <span id="wikiGroupHelp" class="help-tip" role="tooltip" hidden></span><div id="wikiCountDetails"></div></div>
  <div class="wiki-graph-stage"><div id="wikiCanvas" class="wiki-canvas"></div><div id="wikiEmpty" class="wiki-empty"></div><button type="button" id="wikiTimelineLauncher" class="tool-launcher" aria-controls="wikiTimelineTool" hidden></button></div>
  <div id="wikiResizeTimeline" class="wiki-resize wiki-resize-row" role="separator" tabindex="0" aria-orientation="horizontal" aria-controls="wikiLower wikiCanvas"></div><div id="wikiLower" class="wiki-lower"><section id="wikiTimelineTool" aria-labelledby="wikiTimelineTitle"><div class="wiki-timeline-heading">
@@ -45,7 +46,6 @@
  const dialog=el('dialog',undefined,'wiki-settings');dialog.id='wikiSettings';dialog.dataset.ownI18n='true';dialog.innerHTML=`<form method="dialog"><button id="wikiSettingsClose">×</button></form><h2 id="wikiSettingsTitle"></h2><label><span id="wikiLanguageLabel"></span><select id="wikiLanguages"><option value="both"></option><option value="zh-Hant">繁體中文</option><option value="en">English</option></select></label><div class="help-heading"><label for="wikiStrategy" id="wikiStrategyLabel"></label><button type="button" class="help-trigger" aria-labelledby="wikiStrategyLabel workbenchHelpWord" aria-describedby="wikiStrategyNote"></button></div><select id="wikiStrategy"><option value="lexical"></option><option value="chronological"></option><option value="root"></option><option value="fusion"></option></select><span id="wikiStrategyNote" class="help-tip" role="tooltip" hidden></span><p id="wikiStrategyState" class="wiki-note"></p><div class="help-heading"><label for="wikiEvidenceSize" id="wikiEvidenceLabel"></label><button type="button" class="help-trigger" aria-labelledby="wikiEvidenceLabel workbenchHelpWord" aria-describedby="wikiEvidenceNote"></button></div><select id="wikiEvidenceSize"><option>5</option><option>10</option><option>15</option><option>20</option></select><span id="wikiEvidenceNote" class="help-tip" role="tooltip" hidden></span><label><input type="checkbox" id="wikiVix"><span id="wikiVixLabel"></span></label><div class="help-heading"><label for="wikiWorkers" id="wikiWorkersLabel"></label><button type="button" class="help-trigger" aria-labelledby="wikiWorkersLabel workbenchHelpWord" aria-describedby="wikiWorkersNote"></button></div><select id="wikiWorkers"><option>1</option><option>3</option><option>5</option><option>10</option></select><span id="wikiWorkersNote" class="help-tip" role="tooltip" hidden></span><div class="wiki-settings-actions"><span id="wikiApplyStatus" role="status"></span><button id="wikiApply" class="wiki-primary" hidden>Apply</button></div>`;document.body.append(dialog);
  const open=el('button','LLM Wiki');open.id='modeWiki';$('modeTimeline').after(open);
  const arenaButton=el('button','Debate Arena');arenaButton.id='modeArena';open.after(arenaButton);
- const wikiArena=el('button','Debate Arena');wikiArena.id='wikiArena';$('wikiExport').before(wikiArena);
 
 
  let data=null,info=null,graph=null,plan=null,busy=false,models=[],pollTimer=null,previewTimer=null,generation=0,request=0,previewSerial=0;
@@ -53,14 +53,16 @@
  let displayedEpoch=null,displayedKey=null,openEpoch=0,warmTimer=null,warmKey=null,warmAt=0;
  const savedViews=new Map();
  let renderedWiki=null;
- let fitPending=false,fitKey='';
+ // A stock's first visible layout can fit once more when it settles, until the reader changes the view.
+ let fitPending=false,fitInstrument='',savedViewport=null;
+ const hiddenPositions=new Map();
  let baseData=null,researchRun=null,reveal=Infinity,revealTimer=null,hoverNode=null,glow=null,classStamp='';
  let workerExpanded=false;
  let lastJobs=[],lastConfig={},lastCoverage=null,selectedDetail=null,selectedEdge=false;
  let latestPublishedVersion=0,graphLoadError=null;
  let appliedSettings=null,rootSelection=null,graphUniverse=null,graphSettings=null,detailRequest=0;
  const treeOpen=new Set();let initialized=false,restoringUI=false,viewReload=null,focusRoot=null,focusIds=null;
- const runtimeKeys=['wikiLayer','wikiScope','wikiModel','wikiOperation','wikiRange','wikiStartDate','wikiEndDate','wikiRangeStart','wikiRangeEnd','wikiVersion','wikiKind','wikiRelation','wikiBudget','wikiAssessment','wikiLanguages','wikiEvidenceSize','wikiStrategy','wikiWorkers','wikiContinuous'];
+ const runtimeKeys=['wikiLayer','wikiScope','wikiModel','wikiOperation','wikiRange','wikiStartDate','wikiEndDate','wikiRangeStart','wikiRangeEnd','wikiVersion','wikiKind','wikiRelation','wikiBudget','wikiAssessment','wikiConnectedOnly','wikiLanguages','wikiEvidenceSize','wikiStrategy','wikiWorkers','wikiContinuous'];
  const topicNames=()=>({revenue:t('營收與獲利','Revenue and earnings'),operations:t('生產與營運','Production and operations'),costs:t('成本與投資','Costs and investment'),market:t('市場與股價','Market and price'),trading:t('交易觀點','Trading views'),other:t('其他／待分類','Other / unclassified')});
  const copy=(node)=>{const fields=node.translations?.[language()];return fields?{...node,title:fields.title||node.title,summary:fields.summary||node.summary,rationale:fields.rationale||node.rationale,assessment:{...node.assessment,rationale:fields.rationale}}:node;};
  const status=(text,error=false,working=false)=>{$('wikiStatus').textContent=text;$('wikiStatus').classList.toggle('error',error);$('wikiStatus').classList.toggle('wiki-working',working);$('wikiStatus').setAttribute('aria-busy',String(working));};
@@ -68,7 +70,7 @@
  const day=d=>d.toISOString().slice(0,10),stamp=d=>Date.parse(d+'T00:00:00Z')/86400000;
  const option=(name,value)=>new Option(name,value);
  function choices(id,items){const node=$(id),old=node.value;node.replaceChildren(...items.map(([v,n])=>option(n,v)));if([...node.options].some(o=>o.value===old))node.value=old;}
- const ui={layer:['觀點層','Opinion layer'],saved:['已建立的 Wiki','Saved Wikis'],instrument:['股票識別','Instrument'],scope:['來源範圍','Evidence scope'],dates:['整理日期（UTC）','News dates (UTC)'],start:['自定義時間起始','Custom start date'],end:['自定義時間結束','Custom end date'],operation:['維護方式','Operation'],model:['L1／L2 輕量模型與思考深度','L1/L2 lightweight model and reasoning depth'],continuous:['持續檢查這個日期範圍的新證據','Watch new evidence in this fixed date range'],version:['版本','Version'],viewStart:['版本內新聞起日（UTC）','News from (UTC)'],viewEnd:['版本內新聞迄日（UTC）','News through (UTC)'],kind:['節點','Nodes'],relation:['關係','Relations'],budget:['渲染上限','Render budget'],category:['觀點分類','Classification']};
+ const ui={layer:['觀點層','Opinion layer'],saved:['已建立的 Wiki','Saved Wikis'],instrument:['股票識別','Instrument'],scope:['來源範圍','Evidence scope'],dates:['整理日期（UTC）','News dates (UTC)'],start:['自定義時間起始','Custom start date'],end:['自定義時間結束','Custom end date'],operation:['維護方式','Operation'],model:['L1／L2 輕量模型與思考深度','L1/L2 lightweight model and reasoning depth'],continuous:['持續檢查這個日期範圍的新證據','Watch new evidence in this fixed date range'],version:['版本','Version'],viewStart:['版本內新聞起日（UTC）','News from (UTC)'],viewEnd:['版本內新聞迄日（UTC）','News through (UTC)'],kind:['節點','Nodes'],relation:['關係','Relations'],budget:['渲染上限','Render budget'],category:['觀點分類','Classification'],connected:['只顯示有連線的節點','Show only connected nodes']};
  const relationLabels={
   SUPPORTS:['支持','Supports'],CONTRADICTS:['反證','Contradicts'],UPDATES:['修訂','Updates'],EXTENDS:['延伸','Extends'],
   DEPENDS_ON:['依賴','Depends on'],RELATED_TO:['相關','Related to'],TEMPORALLY_PRECEDES:['時間先於','Precedes'],
@@ -475,7 +477,7 @@
 
  function requestBody(settings=appliedSettings||draftSettings()){const [model,reasoning_effort]=$('wikiModel').value.split('|');const body={...selection(),news_db:!$('wikiSaved').value,instrument:current(),model,reasoning_effort,scope:$('wikiSaved').value?$('wikiScope').value:'global',date_range:range(),operation:$('wikiOperation').value,...settings};if(body.strategy==='root'&&body.graph_universe?.articles?.length){delete body.graph_selection;delete body.articles;delete body.graph_edges;}if(body.operation==='review')body.workers=1;return body;}
  function query(){const p=new URLSearchParams({instrument:current()});if($('wikiVersion').value)p.set('version',$('wikiVersion').value);const dates=range();if(dates){p.set('start',dates.start);p.set('end',dates.end);}return p;}
- function clearStock(){renderedWiki=null;for(const id of ['wikiKind','wikiRelation','wikiAssessment'])$(id).value='';$('wikiLayer').value='L1';displayedKey=null;displayedEpoch=null;classStamp='';appliedSettings=null;rootSelection=null;graphUniverse=null;graphSettings=null;latestPublishedVersion=0;graphLoadError=null;researchRun=null;baseData=null;clearTimeout(revealTimer);root.dispatchEvent(new CustomEvent('atlas-wiki-stock'));invalidate();request++;data=null;lastCoverage=null;lastJobs=[];lastConfig={};selectedDetail=null;detailRequest++;chart.resetRange();focusRoot=null;focusIds=null;fitKey='';treeOpen.clear();versionChoices();$('wikiViewStart').value='';$('wikiViewEnd').value='';$('wikiDetail').replaceChildren();$('wikiTotals').textContent=t('尚未載入此股票 Wiki','This stock Wiki is not loaded');$('wikiGroups').hidden=true;$('wikiCountDetails').replaceChildren();$('wikiVersionInfo').replaceChildren();chart.update({rows:[],terms:[],bounds:null,selected:''});$('wikiInsights').replaceChildren();graph?.graphData({nodes:[],links:[]});activity();}
+ function clearStock(){renderedWiki=null;hiddenPositions.clear();$('wikiConnectedOnly').checked=false;for(const id of ['wikiKind','wikiRelation','wikiAssessment'])$(id).value='';$('wikiLayer').value='L1';displayedKey=null;displayedEpoch=null;classStamp='';appliedSettings=null;rootSelection=null;graphUniverse=null;graphSettings=null;latestPublishedVersion=0;graphLoadError=null;researchRun=null;baseData=null;clearTimeout(revealTimer);root.dispatchEvent(new CustomEvent('atlas-wiki-stock'));invalidate();request++;data=null;lastCoverage=null;lastJobs=[];lastConfig={};selectedDetail=null;detailRequest++;chart.resetRange();focusRoot=null;focusIds=null;fitInstrument='';fitPending=false;savedViewport=null;treeOpen.clear();versionChoices();$('wikiViewStart').value='';$('wikiViewEnd').value='';$('wikiDetail').replaceChildren();$('wikiTotals').textContent=t('尚未載入此股票 Wiki','This stock Wiki is not loaded');$('wikiGroups').hidden=true;$('wikiCountDetails').replaceChildren();$('wikiVersionInfo').replaceChildren();chart.update({rows:[],terms:[],bounds:null,selected:''});$('wikiInsights').replaceChildren();graph?.graphData({nodes:[],links:[]});activity();}
  function restore(cfg){if(!cfg)return;$('wikiVix').checked=!!cfg.include_vix;if(cfg.model){const value=cfg.model+'|'+(cfg.reasoning_effort||'low');if([...$('wikiModel').options].some(o=>o.value===value))$('wikiModel').value=value;}$('wikiWorkers').value=String(cfg.workers||1);$('wikiLanguages').value=cfg.languages?.length===1?cfg.languages[0]:'both';$('wikiEvidenceSize').value=String([5,10,15,20].includes(cfg.evidence_size)?cfg.evidence_size:5);$('wikiStrategy').value=cfg.strategy||'lexical';$('wikiRange').value=cfg.date_range?'custom':'all';if(cfg.date_range){$('wikiStartDate').value=cfg.date_range.start;$('wikiEndDate').value=cfg.date_range.end;}sliders();if(!rootSelection?.ticker&&cfg.graph_selection?.mode!=='coverage')rootSelection=cfg.graph_selection;if(cfg.graph_universe){graphUniverse=cfg.graph_universe;graphSettings=cfg.graph_settings;}appliedSettings={...draftSettings(),...(cfg.strategy==='root'?{graph_universe:cfg.graph_universe||null,graph_settings:cfg.graph_settings||{}}: {})};strategyNote();}
  function applyState(value){
   lastJobs=[...(value.jobs||[]),...(value.classification_jobs||[])];
@@ -506,6 +508,7 @@
     if(saved?.instrument===ident){
      const pin=saved.controls?.wikiVersion;
      if(pin&&![...$('wikiVersion').options].some(o=>o.value===pin))$('wikiVersion').add(option('v'+pin,pin));
+     if(saved.viewportVersion===3&&saved.camera)savedViewport={position:saved.camera,target:saved.cameraTarget};
      restoreRuntime(saved);
     }
     activity();prepared=true;
@@ -630,8 +633,24 @@
  canvas.addEventListener('pointerup',e=>{backgroundClickAllowed=!!graphPress&&graphPress.id===e.pointerId&&graphPress.left&&!graphPress.moved;graphPress=null;},true);
  canvas.addEventListener('pointercancel',()=>{graphPress=null;backgroundClickAllowed=false;},true);
  root.addEventListener('blur',()=>{graphPress=null;backgroundClickAllowed=false;});
+ // Keep the last layout coordinates of filtered-out nodes within the same snapshot.
+ function updateGraphNodes(subset,edges,ids){
+  const previous=new Map(graph.graphData().nodes.map(n=>[n.id,n]));
+  if(renderedWiki?.base===baseData&&renderedWiki.run===researchRun){
+   for(const [id,n] of previous){
+    if(!ids.has(id)&&Number.isFinite(n.x)&&Number.isFinite(n.y)&&Number.isFinite(n.z))hiddenPositions.set(id,{x:n.x,y:n.y,z:n.z});
+   }
+  }
+  const nodes=subset.map(n=>{
+   const node=Object.assign(previous.get(n.id)||hiddenPositions.get(n.id)||{},n);
+   hiddenPositions.delete(n.id);
+   return node;
+  });
+  graph.graphData({nodes,links:edges.map(e=>({source:e.source.stable_id,target:e.target.stable_id,edge:e}))});
+ }
  function render(){
   combine();if(!data)return;classificationChoices();
+  if(renderedWiki?.base!==baseData||renderedWiki?.run!==researchRun)hiddenPositions.clear();
   const kind=$('wikiKind').value,category=$('wikiAssessment').value,relation=$('wikiRelation').value,budget=Number($('wikiBudget').value);
   const specialIds=new Set(viewpoints().filter(n=>classificationTags(n).includes(category)).flatMap(n=>data.opinion_groups?.[n.id]||[n.id]));
   const layer=$('wikiLayer').value;const priority=new Set(researchRun?.bundle.opinions.flatMap(o=>[o.revision_id,...o.evidence.map(e=>e.revision_id)])||[]);const matches=data.nodes.filter(n=>(layer==='both'||(n.layer||'L1')===layer)&&(!kind||n.kind===kind)&&(!category||(category.startsWith('__')?specialIds.has(n.id):(n.classification_terms||[]).includes(category)))&&(n.layer!=='L2'||n.reveal_index<reveal)).sort((a,b)=>(b.layer==='L2'?2:priority.has(b.id)?1:0)-(a.layer==='L2'?2:priority.has(a.id)?1:0)).slice(0,budget);
@@ -640,8 +659,14 @@
   // evidence/dependencies visible as context, within the same rendering budget.
   if(category&&!kind&&layer!=='L2')for(const e of allowed){const a=e.source.stable_id,b=e.target.stable_id;if(primary.has(a))wanted.add(b);if(primary.has(b))wanted.add(a);}
   const context=data.nodes.filter(n=>(layer==='both'||(n.layer||'L1')===layer)&&wanted.has(n.id)&&!primary.has(n.id)).slice(0,Math.max(0,budget-matches.length));
-  const subset=[...matches.map(n=>({...n,wikiContext:false})),...context.map(n=>({...n,wikiContext:true}))],ids=new Set(subset.map(n=>n.id));
-  const edges=allowed.filter(e=>ids.has(e.source.stable_id)&&ids.has(e.target.stable_id));
+  const candidates=[...matches.map(n=>({...n,wikiContext:false})),...context.map(n=>({...n,wikiContext:true}))];
+  const candidateIds=new Set(candidates.map(n=>n.id));
+  const edges=allowed.filter(e=>candidateIds.has(e.source.stable_id)&&candidateIds.has(e.target.stable_id));
+  const connectedOnly=$('wikiConnectedOnly').checked;
+  const ids=connectedOnly?new Set(edges.flatMap(e=>[e.source.stable_id,e.target.stable_id])):candidateIds;
+  const subset=connectedOnly?candidates.filter(n=>ids.has(n.id)):candidates;
+  const nextKey=[data.instrument,layer,kind,category,relation,budget,connectedOnly,$('wikiVersion').value,JSON.stringify(range())].join('|');
+  if(fitPending==='settling'&&renderedWiki?.key!==nextKey)fitPending=false;
   const readingLineage=followedViewpoint?.id===selectedDetail?.id&&followedViewpoint?.instrument===data.instrument&&followedViewpoint?.version===data.version;
   if((focusRoot&&!ids.has(focusRoot))||(selectedDetail&&(!selectedEdge?!ids.has(selectedDetail.id)&&!readingLineage:!edges.some(e=>e.id===selectedDetail.id)))){focusRoot=null;focusIds=null;selectedDetail=null;selectedEdge=false;detailRequest++;$('wikiDetail').replaceChildren();}
   if(focusIds)focusIds=new Set([...focusIds].filter(id=>ids.has(id)));
@@ -653,21 +678,29 @@
   $('wikiGroups').hidden=clusters<2;
   $('wikiGroupLabel').textContent=t(`${clusters} 個獨立群`,`${clusters} separate groups`);
   const countDetails=$('wikiCountDetails');countDetails.replaceChildren();
-  if(category&&!kind&&layer!=='L2')countDetails.append(el('small',t(`符合分類 ${matches.length} · 引用／相依背景 ${context.length}（灰色）`,`Category matches ${matches.length} · Citation/dependency context ${context.length} (gray)`)));
+  if(category&&!kind&&layer!=='L2'){
+   const visibleContext=subset.filter(n=>n.wikiContext).length,visibleMatches=subset.length-visibleContext;
+   countDetails.append(el('small',t(`符合分類 ${visibleMatches} · 引用／相依背景 ${visibleContext}（灰色）`,`Category matches ${visibleMatches} · Citation/dependency context ${visibleContext} (gray)`)));
+  }
   if(researchRun&&layer!=='L1')countDetails.append(el('strong',t('研究問題：','Research question: ')+researchRun.bundle.lens.query,'wiki-research-question'));
   if(researchRun&&layer!=='L1')countDetails.append(el('small',t('L2 與引用背景使用建立研究時的固定快照。','L2 and cited context use the fixed research snapshot.')));
   legend.id='wikiShapeLegend';countDetails.append(legend);
   const empty=$('wikiEmpty');empty.hidden=subset.length>0;empty.replaceChildren();
   if(!subset.length){const active=lastJobs.some(j=>['queued','running'].includes(j.status));let message;
-   if(layer==='L2')message=t('目前顯示 L2；請從「研究問題 · L2」建立或讀取研究。L1 整理成果位於 L1 圖層。','Viewing L2; open Research question · L2 to create or read research. L1 processing results are in the L1 layer.');
+   if(connectedOnly&&candidates.length)message=t('目前篩選範圍內沒有可見連線。取消「只顯示有連線的節點」即可查看這些節點。','No visible edges in this selection. Clear “Show only connected nodes” to see these nodes.');
+   else if(layer==='L2')message=t('目前顯示 L2；請從「研究問題 · L2」建立或讀取研究。L1 整理成果位於 L1 圖層。','Viewing L2; open Research question · L2 to create or read research. L1 processing results are in the L1 layer.');
    else if(data.nodes.length)message=t('此版本已有成果，但目前節點／分類篩選沒有符合項目。','This version has results, but none match the current node/classification filters.');
    else if($('wikiVersion').value)message=t('目前固定的歷史版本在此日期範圍沒有節點。','The pinned historical version has no nodes in this date range.');
    else if(active&&!data.version)message=t('正在整理第一段；通過驗證並保存後，節點會自動出現。','Processing the first segment; nodes appear automatically after validation and saving.');
    else message=t('此日期範圍尚無已發布節點；停止會保留已保存結果，未完成的輸出不會顯示為正式觀點。','No published nodes in this date range. Stopping retains saved results; unfinished output is not shown as published opinions.');
-   empty.append(el('p',message));if(data.nodes.length||layer==='L2'||$('wikiVersion').value){const reset=el('button',t('查看最新已發布成果','View latest published results'));reset.id='wikiEmptyShowPublished';reset.onclick=showPublished;empty.append(reset);}
+   empty.append(el('p',message));if(!(connectedOnly&&candidates.length)&&(data.nodes.length||layer==='L2'||$('wikiVersion').value)){const reset=el('button',t('查看最新已發布成果','View latest published results'));reset.id='wikiEmptyShowPublished';reset.onclick=showPublished;empty.append(reset);}
   }
   versionInfo();timeline();overview();
-  if(!subset.length){if(graph&&graph.graphData().nodes.length)graph.graphData({nodes:[],links:[]});renderedWiki=null;legend.replaceChildren();delete legend.dataset.key;return;}
+  if(!subset.length){
+   if(graph?.graphData().nodes.length)updateGraphNodes([],[],ids);
+   renderedWiki={base:baseData,run:researchRun,key:nextKey};
+   legend.replaceChildren();delete legend.dataset.key;return;
+  }
   try{
    if(!graph){
     graph=root.ForceGraph3D()($('wikiCanvas')).backgroundColor('#141617').showNavInfo(false).nodeId('id')
@@ -684,13 +717,18 @@
     graph.d3Force('compact',alpha=>{for(const n of graph.graphData().nodes){n.vx-=n.x*.025*alpha;n.vy-=n.y*.025*alpha;n.vz-=n.z*.025*alpha;}});
     new ResizeObserver(()=>{const r=$('wikiCanvas').getBoundingClientRect();if(r.width&&r.height)graph.width(r.width).height(r.height);}).observe($('wikiCanvas'));
    }
-   const nextKey=[data.instrument,$('wikiLayer').value,kind,category,relation,budget,$('wikiVersion').value,JSON.stringify(range())].join('|');
-   if(fitKey!==nextKey){fitPending=true;fitKey=nextKey;}
+   const firstGraph=fitInstrument!==data.instrument;
+   if(firstGraph){fitPending='initial';fitInstrument=data.instrument;}
    const previous=renderedWiki;
    if(!previous||previous.base!==baseData||previous.run!==researchRun||previous.reveal!==reveal||previous.key!==nextKey||previous.lang!==language()){
-    const old=new Map(graph.graphData().nodes.map(n=>[n.id,n]));graph.graphData({nodes:subset.map(n=>Object.assign(old.get(n.id)||{},n)),links:edges.map(e=>({source:e.source.stable_id,target:e.target.stable_id,edge:e}))});
+    updateGraphNodes(subset,edges,ids);
     renderedWiki={base:baseData,run:researchRun,reveal,key:nextKey,lang:language()};
    }
+   if(savedViewport){
+    fitPending=false;
+    graph.cameraPosition(savedViewport.position,savedViewport.target);
+    savedViewport=null;
+   }else if(firstGraph)scheduleFit();
    if(focusRoot&&!ids.has(focusRoot)){focusRoot=null;focusIds=null;}styleFocus();paintShapeLegend();
   }catch(e){$('wikiEmpty').hidden=false;$('wikiEmpty').textContent=t('3D 無法啟動；請從下方觀點列表閱讀。','3D unavailable; read the viewpoint list below.');}
  }
@@ -863,7 +901,10 @@
   }else link.href=a.url;link.target='_blank';link.rel='noopener noreferrer';b.replaceWith(link);});box.append(b);}
  }
  let storedUniverse,storedInstrument;
- function saveRuntime(){if(!initialized||restoringUI)return;const controls=Object.fromEntries(runtimeKeys.map(id=>[id,$(id).type==='checkbox'?$(id).checked:$(id).value]));const c=!fitPending&&graph?.cameraPosition();const value={viewportVersion:3,instrument:current(),research_run:researchRun?.id||null,controls,layout:layout.state(),root_selection:rootSelection,graph_universe:graphUniverse,graph_settings:graphSettings,root:focusRoot,selected:selectedDetail?.id||null,camera:c?{x:c.x,y:c.y,z:c.z}:null};if(value.instrument){savedViews.delete(value.instrument);savedViews.set(value.instrument,value);if(savedViews.size>4)savedViews.delete(savedViews.keys().next().value);}const {graph_universe,...compact}=value;
+ function saveRuntime(){if(!initialized||restoringUI)return;const controls=Object.fromEntries(runtimeKeys.map(id=>[id,$(id).type==='checkbox'?$(id).checked:$(id).value]));const hasCamera=graph&&fitInstrument===current()&&!fitPending;
+  const c=savedViewport?.position||(hasCamera&&graph.cameraPosition());
+  const target=savedViewport?.target||(hasCamera&&graph.controls()?.target);
+  const value={viewportVersion:3,instrument:current(),research_run:researchRun?.id||null,controls,layout:layout.state(),root_selection:rootSelection,graph_universe:graphUniverse,graph_settings:graphSettings,root:focusRoot,selected:selectedDetail?.id||null,camera:c?{x:c.x,y:c.y,z:c.z}:null,cameraTarget:target?{x:target.x,y:target.y,z:target.z}:null};if(value.instrument){savedViews.delete(value.instrument);savedViews.set(value.instrument,value);if(savedViews.size>4)savedViews.delete(savedViews.keys().next().value);}const {graph_universe,...compact}=value;
   const changed=storedUniverse!==graph_universe||storedInstrument!==value.instrument;
   try{
    if(changed)localStorage.setItem('stocknexus.wikiUniverse',JSON.stringify({instrument:value.instrument,graph_universe}));
@@ -946,17 +987,17 @@
   return String(p);
  }
  function fitVisible(settled=false){
-  if(!fitPending||panel.hidden||document.body.classList.contains('arena-open')||!graph?.graphData().nodes.length)return;
+  if(!fitPending||(!settled&&fitPending!=='initial')||panel.hidden||document.body.classList.contains('arena-open')||!graph?.graphData().nodes.length)return;
   const r=canvas.getBoundingClientRect();if(!r.width||!r.height)return;
   if(graph.width()!==r.width||graph.height()!==r.height)graph.width(r.width).height(r.height);
-  graph.scene().updateMatrixWorld(true);graph.zoomToFit(0,35);if(settled)fitPending=false;
+  graph.scene().updateMatrixWorld(true);graph.zoomToFit(0,35);fitPending=settled?false:'settling';
  }
  function scheduleFit(settled=false){
   if(!fitPending||panel.hidden||document.body.classList.contains('arena-open'))return;
-  const key=fitKey;
+  const instrument=fitInstrument;
   // ForceGraph fires engine-stop before copying layout positions into its meshes.
-  // Fit on the next frame, after that copy, and never after a different stock/filter wins.
-  requestAnimationFrame(()=>{if(key===fitKey)fitVisible(settled);});
+  // Fit on the next frame, after that copy, and never after a different stock wins.
+  requestAnimationFrame(()=>{if(instrument===fitInstrument)fitVisible(settled);});
  }
  function resumeGraph(){if(panel.hidden||document.body.classList.contains('arena-open'))return;if(fitPending)graph?.d3ReheatSimulation();graph?.resumeAnimation();scheduleFit();}
  function preload(news){
@@ -991,7 +1032,6 @@
    const meta=await cache.state(ident);if(ticket!==externalStockEpoch||current()!==ident)return;
    const saved=rememberedView(ident),ok=await load(true,saved,meta,true);
    if(ticket!==externalStockEpoch||current()!==ident)return;
-   if(saved?.camera&&saved.viewportVersion===3){fitPending=false;graph?.cameraPosition(saved.camera);}
    if(panel.hidden||document.body.classList.contains('arena-open'))graph?.pauseAnimation();
    if(!ok)throw Error(graphLoadError||t('Wiki 圖譜讀取失敗','Wiki graph could not load'));
    saveRuntime();return {instrument:ident,version:data?.version};
@@ -1008,7 +1048,7 @@
   const confirmed=()=>hooks.confirmedSearch?.()||hooks.selection('global').search||{};
   const news=confirmed();
   if(news.instrument&&data&&data.instrument!==news.instrument)clearStock();
-  panel.hidden=false;layout.refresh();hooks.visible(true);
+  panel.hidden=false;root.dispatchEvent(new Event('atlas-wiki-visibility'));layout.refresh();hooks.visible(true);
   if(!data)status(t('正在載入 Wiki 狀態…','Loading Wiki status…'),false,true);
   try{
    await root.AtlasWorkspace?.ready;if(!valid())return;
@@ -1041,7 +1081,6 @@
     else await load(changed,restored);
     if(!valid()||current()!==openingStock)return;
     if(restored?.selected){const n=data?.nodes.find(n=>n.id===restored.selected);if(n){details(n);if(n.kind!=='ArticleRevision'&&n.layer!=='L2')await openViewpoint(n);}}
-    if(restored?.camera&&restored.viewportVersion===3){fitPending=false;graph?.cameraPosition(restored.camera);}
    }
    if(!valid()||current()!==openingStock)return;
    const newsView=hooks.selection('global'),selected=newsView.graph_selection;
@@ -1057,11 +1096,11 @@
    if(info.bridge_ready&&!graphLoadError)status(unmatched?t('目前新聞股票尚無可讀取的 Wiki。','No saved Wiki matches the current News stock.'):'');
    if(!info.bridge_ready||!models.length)status(t('模型橋接或目錄尚未就緒，仍可檢視已保存的 Wiki。','Model bridge or catalog unavailable. Saved Wikis remain available.'),true);
   }catch(e){if(valid())status(e.message,true);}
-  if(valid())$('wikiBack').focus();
+
  }
- function hide(e){e?.preventDefault();saveRuntime();panel.hidden=true;openEpoch++;showPending=null;dialog.close();clearInterval(pollTimer);clearTimeout(previewTimer);invalidate();request++;graph?.pauseAnimation();hooks.visible(false);$('relationOpen').textContent=root.AtlasI18n?.t('關聯設定')||'Edge settings';open.focus();}
+ function hide(e){e?.preventDefault();saveRuntime();panel.hidden=true;root.dispatchEvent(new Event('atlas-wiki-visibility'));openEpoch++;showPending=null;dialog.close();clearInterval(pollTimer);clearTimeout(previewTimer);invalidate();request++;graph?.pauseAnimation();hooks.visible(false);$('relationOpen').textContent=root.AtlasI18n?.t('關聯設定')||'Edge settings';$('modeNetwork').focus({preventScroll:true});}
  $('wikiSaved').addEventListener('focus',()=>refreshCatalog(true));root.addEventListener('focus',()=>refreshCatalog(true));
- open.onclick=show;$('wikiBack').onclick=hide;
+ open.onclick=()=>{if(panel.hidden)return show();};$('wikiBack').onclick=hide;
  $('relationOpen').addEventListener('click',e=>{if(panel.hidden)return;e.preventDefault();e.stopImmediatePropagation();appliedSettings=appliedSettings||draftSettings();syncGraphUniverse();strategyNote();dialog.showModal();},true);
  $('wikiSaved').onchange=async()=>{clearStock();instrumentChoices('');if($('wikiSaved').value)await load(true,rememberedView(current()));else{status(t('選擇新聞 DB 後即可建立 Wiki。','Choose a news database to create a Wiki.'));schedulePreview();}saveRuntime();};
  for(const id of ['wikiInstrument','wikiScope','wikiModel','wikiOperation'])$(id).addEventListener('input',()=>{if(id==='wikiInstrument'){if($('wikiSaved').value){instrumentChoices();return;}clearStock();$('wikiScope').value='global';if(info?.instruments.some(x=>x.instrument===current())){$('wikiSaved').value=current();instrumentChoices();load(true,rememberedView(current()));return;}saveRuntime();}if(id==='wikiOperation'){$('wikiContinuous').disabled=$('wikiOperation').value==='review';if($('wikiContinuous').disabled)$('wikiContinuous').checked=false;}strategyNote();selection();schedulePreview();});
@@ -1069,7 +1108,7 @@
  $('wikiApply').onclick=async()=>{if(busy)return;busy=true;let applyError='';dirtySettings();$('wikiApply').classList.add('wiki-working');$('wikiApply').setAttribute('aria-busy','true');$('wikiApplyStatus').textContent=t('正在套用設定…','Applying settings…');try{const result=await api('apply',{...requestBody(draftSettings()),continuous:$('wikiContinuous').checked});appliedSettings=draftSettings();invalidate();dialog.close();await load();status(result.status==='noop'?t('設定已套用；選取範圍皆已處理，模型保持停止。','Settings applied; selected evidence is complete. Model remains idle.'):result.resumed?t('已停止舊工作，依新設定接續。','Old work stopped; continuing with new settings.'):t('設定已套用。','Settings applied.'));schedulePreview();}catch(e){applyError=e.message;status(e.message,true);$('wikiApplyStatus').textContent=e.message;}finally{busy=false;$('wikiApply').classList.remove('wiki-working');$('wikiApply').setAttribute('aria-busy','false');dirtySettings();if(applyError)$('wikiApplyStatus').textContent=applyError;activity();}};
  $('wikiRange').onchange=()=>{preset();dateSelectionChanged();};for(const id of ['wikiStartDate','wikiEndDate'])$(id).oninput=()=>{$('wikiRange').value='custom';sliders();dateSelectionChanged();};
  for(const id of ['wikiRangeStart','wikiRangeEnd'])$(id).oninput=()=>{$('wikiRange').value='custom';if(Number($('wikiRangeStart').value)>Number($('wikiRangeEnd').value))$(id==='wikiRangeStart'?'wikiRangeEnd':'wikiRangeStart').value=$(id).value;datesFromHandles();dateSelectionChanged();};
- for(const id of ['wikiKind','wikiRelation','wikiBudget','wikiAssessment'])$(id).onchange=render;
+ for(const id of ['wikiKind','wikiRelation','wikiBudget','wikiAssessment','wikiConnectedOnly'])$(id).onchange=render;
  async function showPublished(){researchRun=null;clearTimeout(revealTimer);$('wikiLayer').value='L1';$('wikiVersion').value='';for(const id of ['wikiKind','wikiRelation','wikiAssessment'])$(id).value='';focusRoot=null;focusIds=null;root.dispatchEvent(new CustomEvent('atlas-wiki-research-clear'));await load();saveRuntime();}
  function selectVersion(){researchRun=null;clearTimeout(revealTimer);$('wikiLayer').value='L1';render();root.dispatchEvent(new CustomEvent('atlas-wiki-research-clear'));return load();}
  for(const id of ['wikiVersion','wikiViewStart','wikiViewEnd'])$(id).onchange=()=>id==='wikiVersion'?selectVersion():load();
@@ -1099,7 +1138,7 @@
  root.addEventListener('storage',event=>{
   if(event.key==='stocknexus.documentImport'&&!panel.hidden&&$('wikiScope').value==='global')schedulePreview(true);
  });
- root.addEventListener('pagehide',saveRuntime);root.addEventListener('atlas-language',translate);preset();translate();appliedSettings=draftSettings();root.AtlasWiki={show,preload,selectInstrument,suspend:()=>graph?.pauseAnimation(),resume:resumeGraph,refresh:load,setResearch,filterTerm,selectNode:id=>{const node=data?.nodes.find(n=>n.id===id);if(!node)return;focusGalaxy(id);details(node);if(node.kind!=='ArticleRevision'&&node.layer!=='L2')return openViewpoint(node);},graph:()=>graph,l1Busy:()=>lastJobs.some(j=>['queued','running'].includes(j.status)),classification:()=>data?.taxonomy};
+ root.addEventListener('pagehide',saveRuntime);root.addEventListener('atlas-language',translate);preset();translate();appliedSettings=draftSettings();root.AtlasWiki={show,hide,preload,selectInstrument,suspend:()=>graph?.pauseAnimation(),resume:resumeGraph,refresh:load,setResearch,filterTerm,selectNode:id=>{const node=data?.nodes.find(n=>n.id===id);if(!node)return;focusGalaxy(id);details(node);if(node.kind!=='ArticleRevision'&&node.layer!=='L2')return openViewpoint(node);},graph:()=>graph,l1Busy:()=>lastJobs.some(j=>['queued','running'].includes(j.status)),classification:()=>data?.taxonomy};
  let chatRevision=0,chatFingerprint='';
  const wikiRuntime={
   state(){const scope=focusIds?[...focusIds]:selectedDetail?.id?[selectedDetail.id]:(graph?.graphData().nodes||[]).map(n=>n.id);const controls=['wikiLayer','wikiKind','wikiRelation','wikiAssessment','wikiVersion'].map(id=>({id,kind:'set',value:$(id).value,options:[...$(id).options].map(o=>({value:o.value,label:o.textContent})),disabled:$(id).disabled}));const state={surface:'wiki',layer:$('wikiLayer').value,research_run:researchRun?.id||null,research_question:researchRun?.bundle.lens.query||null,language:language(),instrument:current(),version:data?.version||0,dataset:JSON.stringify([current(),data?.version,range(),$('wikiLayer').value,researchRun?.id,data?.taxonomy?.revision_id,classStamp]),date_range:range(),scope_ids:scope,scope_kind:focusIds?'galaxy':selectedDetail?'node':'wiki',selected_node:selectedDetail,root_ids:focusRoot?[focusRoot]:[],counts:{loaded:data?.nodes.length||0,visible:graph?.graphData().nodes.length||0,scope:scope.length,edges:data?.edges.length||0},controls,busy:{wiki:lastJobs.some(j=>['queued','running'].includes(j.status))}};const fingerprint=JSON.stringify(state);if(fingerprint!==chatFingerprint){chatFingerprint=fingerprint;chatRevision++;}return {...state,revision:chatRevision};},

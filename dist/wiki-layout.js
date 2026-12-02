@@ -2,7 +2,7 @@
 (function(root){
  const defaults={left:280,right:280,bottom:260,live:150,changes:170},clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
  function init(panel,onChange){
-  const $=id=>document.getElementById(id),header=document.querySelector('body>header'),main=panel.querySelector('.wiki-canvas-area');
+  const $=id=>document.getElementById(id),header=$('workbenchModes'),main=panel.querySelector('.wiki-canvas-area');
   let values={...defaults},drag=null,queued=false;
   try{const saved=JSON.parse(localStorage.getItem('stocknexus.wikiLayout')||'null');values={...values,...saved};values.left=Number(saved?.left)||Number(localStorage.getItem('stocknexus.wikiLeftWidth'))||280;}catch{}
   for(const key of Object.keys(defaults))values[key]=Number.isFinite(values[key])?clamp(values[key],['live','changes'].includes(key)?64:key==='bottom'?140:220,['live','changes'].includes(key)?340:key==='bottom'?700:620):defaults[key];
@@ -39,7 +39,7 @@
    bar.onpointerup=e=>finish(e);bar.onpointercancel=e=>finish(e,true);bar.onlostpointercapture=e=>finish(e,true);
    bar.onkeydown=e=>{const arrows=key==='live'?['ArrowUp','ArrowDown']:['bottom','changes'].includes(key)?['ArrowDown','ArrowUp']:['ArrowLeft','ArrowRight'];if(![...arrows,'Home'].includes(e.key))return;e.preventDefault();const amount=e.key===arrows[0]?-20:20;set(key,e.key==='Home'?defaults[key]:Number(bar.getAttribute('aria-valuenow'))+(key==='right'?-amount:amount));persist();};
   }
-  const observer=new ResizeObserver(schedule);for(const n of [header,panel,main,$('wikiLive'),$('wikiCounts'),$('wikiVersionInfo'),main.querySelector('.wiki-toolbar')])observer.observe(n);
+  const observer=new ResizeObserver(schedule);for(const n of [header,$('workbenchHeader'),panel,main,$('wikiLive'),$('wikiCounts'),$('wikiVersionInfo'),main.querySelector('.wiki-toolbar')])observer.observe(n);
   root.addEventListener('resize',schedule);root.addEventListener('blur',()=>finish(null,true));refresh();
   return {refresh,state:()=>({...values}),restore(saved){if(!saved)return;for(const key of Object.keys(defaults))if(Number.isFinite(saved[key]))values[key]=clamp(saved[key],['live','changes'].includes(key)?64:key==='bottom'?140:220,['live','changes'].includes(key)?340:key==='bottom'?700:620);refresh();}};
  }

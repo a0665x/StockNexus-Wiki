@@ -334,8 +334,8 @@ function renderTimeline(){
 function applyMode(){
   if(graphFailure)viewMode='timeline';
   const timeline=viewMode==='timeline';$('timeBellEditor').open=!timeline&&AtlasUI.read('timeCurveOpen',true);layoutTimeBar();$('graph').hidden=timeline;$('glowCanvas').hidden=timeline;glowLayer?.refresh();$('timeline').hidden=!timeline;$('timelineControls').hidden=!timeline;
-  $('modeNetwork').classList.toggle('active',!timeline);$('modeTimeline').classList.toggle('active',timeline);
-  $('modeNetwork').setAttribute('aria-pressed',String(!timeline));$('modeTimeline').setAttribute('aria-pressed',String(timeline));
+  $('modeTimeline').classList.toggle('active',timeline);
+  $('modeTimeline').setAttribute('aria-pressed',String(timeline));
   $('stageHint').textContent=timeline?(AtlasI18n.language()==='en'?'Select a date cell to inspect its news. Hover to see links between cells.':'點日期格檢視該日新聞，移入格子查看跨格關聯線'):'拖曳節點牽動關聯 · 空白旋轉 · Ctrl＋左鍵拖拉平移 · 金色線跨來源';
   if(graph){if(timeline)graph.pauseAnimation();else graph.resumeAnimation();}
   syncHighlightUI();updateGraphMessage();

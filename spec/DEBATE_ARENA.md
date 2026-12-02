@@ -1,5 +1,11 @@
 # Interaction recovery — November 29, 2026
 
+## Workbench navigation and seat assignment
+
+News, LLM Wiki and Debate Arena share the same mode bar below the resizable header. Switching views preserves the mounted renderers. The News channel timeline remains available for WebGL fallback and older snapshots. Custom channel rules are managed in the News search sidebar, and the category highlight selector uses those rules in 3D.
+
+In a seat's configuration dialog, choose an agent provider, check the bridge connection, then select or enter a model. Codex and Claude Code use their host accounts. Ollama lists local completion models. The Gemini CLI adapter uses the bridge's `GEMINI_API_KEY`. The connection check reads the adapter catalog. A successful model turn also depends on model access and quota.
+
 跨專案重用角色／資產／互動時，讀 [3D 場景與角色方法](methods/scene-characters/README.md)。包含核准外觀、網格與切片的取捨、atlas／動作製作、中斷續作、遮擋與視角避坑；[來源附錄](methods/source-notes.md) 區分現行實作、舊失敗和未完成改善。本頁仍是 Arena 的業務契約。
 
 目前 follow-up 契約：[切頁鏡頭、連通落點、模型／進度與事件視窗](references/arena-viewport-controls.md)。部署與驗測以 CURRENT_STATE 最新段落為準。

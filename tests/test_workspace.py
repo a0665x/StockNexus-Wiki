@@ -20,6 +20,18 @@ class WorkspaceTests(unittest.TestCase):
         with self.assertRaises(ValueError):save(other,'wiki',{'controls':{'key':'secret'}})
         save(other,'wiki',{'controls':{'wikiModel':'fixture|low'}})
         self.assertEqual(read(other)['news'],state['news'])
+    def test_wiki_connected_filter_and_pan_target(self):
+        camera={'x':90,'y':50,'z':240}
+        target={'x':12,'y':5,'z':-9}
+        save(self.store,'wiki',{'camera':camera,'cameraTarget':target,'controls':{'wikiConnectedOnly':True}})
+        view=read(self.store)['wiki']
+        self.assertTrue(view['controls']['wikiConnectedOnly'])
+        self.assertEqual((view['camera'],view['cameraTarget']),(camera,target))
+        save(self.store,'wiki',{'camera':camera})
+        self.assertNotIn('cameraTarget',read(self.store)['wiki'])
+        with self.assertRaises(ValueError):save(self.store,'wiki',{'controls':{'wikiConnectedOnly':'false'}})
+        with self.assertRaises(ValueError):save(self.store,'wiki',{'cameraTarget':{'x':1}})
+
     def test_viewport_version_and_pending_camera_survive_partial_saves(self):
         for section in ('news','wiki'):
             save(self.store,section,{'camera':{'x':0,'y':0,'z':22}})

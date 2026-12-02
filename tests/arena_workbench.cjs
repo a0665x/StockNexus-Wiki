@@ -42,7 +42,7 @@ let server,browser;
  await court.locator('#newsBook').click();assert.match(await court.locator('#nodeDetail').innerText(),/TSLA/);assert.doesNotMatch(await court.locator('#nodeDetail').innerText(),/NVDA/);await court.locator('#closeGalaxy').click();
  await page.locator('#modeNetwork').click();assert.equal(await page.evaluate(()=>AtlasRuntime.state().search.ticker),'TSLA');
  await page.locator('#modeWiki').click();await page.waitForFunction(()=>!document.querySelector('#wikiPanel').hidden&&AtlasWiki.runtime.data().nodes.some(n=>n.title?.includes('TSLA')));
- await page.locator('#wikiArena').click();
+ await page.locator('#modeArena').click();
  console.log('PASS stock selection updates real News and Wiki content before navigating, preserving the topic per stock');
  await court.locator('#instrument').selectOption('NASDAQ:AMD');await page.waitForFunction(()=>AtlasWiki.runtime.state().instrument==='NASDAQ:AMD'&&AtlasWiki.runtime.state().counts.loaded===0);
  await court.waitForFunction(()=>document.querySelector('#sourceIndex').getAttribute('aria-busy')==='false');await court.locator('#wikiBook').click();assert.equal(await court.locator('#graphNodes button').count(),0);assert.match(await court.locator('#constellation').innerText(),/尚無/);await court.locator('#closeGalaxy').click();
