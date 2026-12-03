@@ -11,9 +11,13 @@ window.ArenaLive = (() => {
     const body=el('img');body.src='/arena-models/atelier-'+window.ArenaModels.appearance(role,appearance,seat)+'.png';body.alt='';
     person.append(body);return person;
   }
-  // Nodes and links are drawn only when the sealed hearing records them.
+  const bookGraphs=new WeakMap();
   function graph(packet,book){
-    if(packet.library?.[book]){const g=packet.library[book];return {nodes:g.nodes.map(n=>({...n,keys:new Set([n.kind==='news'?'News':'L1'])})),links:g.links};}
+    if(packet.library?.[book]){
+      if(!bookGraphs.has(packet))bookGraphs.set(packet,{});
+      const cache=bookGraphs.get(packet),g=packet.library[book];
+      return cache[book]??={nodes:g.nodes.map(n=>({...n,keys:new Set([n.layer||(n.kind==='news'?'News':'L1')])})),links:g.links};
+    }
     const nodes=new Map(),links=[];
     function add(id,label,text,keys,kind){if(!nodes.has(id))nodes.set(id,{id,label,text,keys:new Set(),kind});for(const k of keys)nodes.get(id).keys.add(k);}
     function link(a,b){if(a!==b && nodes.has(a)&&nodes.has(b)&&!links.some(l=>l[0]===a&&l[1]===b))links.push([a,b]);}
@@ -45,14 +49,16 @@ window.ArenaLive = (() => {
     return new Map([...point].map(([id,p])=>[id,{x:230+p.x/radius*205,y:120+p.y/radius*100}]));
   }
 
-  function mount({api,seatName}){
+  function mount({api,seatName,materials=()=>[],toggleMaterial}){
     let run=null,currentBook='news',pinned=null,chosen=null,seen=0,lastRun='',previewPacket=null,previewEpoch=0,previewStock='',previewLoading=false,previewError='';
     const phaseName=key=>phases[key]||({scout:'立論',challenger:'駁論',planner:'深化',lead:'總答辯'})[key]||key;
     const chat=new Map(),asking=new Set(),timers=new Map(),agreed=new Set();
-    const room=window.ArenaScene?.mount();let graphView=null,graphKey='';
+    const room=window.ArenaScene?.mount();let graphView=null,graphKey='',graphPacket=null;
     if(!room){const host=document.querySelector('.court');host.dataset.renderer='fallback';host.setAttribute('aria-busy','false');}
     window.addEventListener('pagehide',()=>{room?.dispose();graphView?.dispose();});
     const events=()=>run?.events||[];
+    let page=0;
+    const pageSize=60;
     const readEvents=book=>events().filter(e=>e.book===book);
     const eventText=e=>{
       const who=e.seat?seatName(e.seat)+' · ':'';
@@ -70,28 +76,65 @@ window.ArenaLive = (() => {
       }
     }
     function openBook(book,event=null,node=null){
-      currentBook=book;pinned=event;chosen=node;
+      currentBook=book;pinned=event;chosen=node;page=0;
+      $('bookSearch').value='';
+      $('bookScope').value=event||(!previewStock&&!run?.instrument&&run)?'hearing':'library';
       if(!$('galaxy').open)$('galaxy').showModal();
-      drawGalaxy();
+      drawGalaxy(true);
     }
-    function drawGalaxy(){
-      const packet=run?.packet||previewPacket||{sources:[],context:[]};
+    function drawGalaxy(locate=false){
+      if(!run)$('bookScope').value='library';
+      const sealed=$('bookScope').value==='hearing';
+      $('bookScope').options[1].disabled=!run;
+      const packet=(sealed?run.packet:previewPacket)||{sources:[],context:[]};
       const {nodes,links}=graph(packet,currentBook);
-      const recent=pinned||readEvents(currentBook).at(-1),keys=new Set(recent?.ids||[]);
-      const matches=n=>[...n.keys].some(k=>keys.has(k));
+      const recent=(sealed&&pinned)||readEvents(currentBook).at(-1),keys=new Set(recent?.ids||[]);
+      if(!sealed&&recent&&run?.packet){
+        const frozen=graph(run.packet,currentBook);
+        for(const n of frozen.nodes)if([...n.keys].some(k=>keys.has(k)))keys.add(n.id);
+      }
+      const matches=n=>keys.has(n.id)||[...n.keys].some(k=>keys.has(k));
       $('galaxyTitle').textContent=currentBook==='wiki'?'LLM Wiki 星圖':'新聞節點星圖';
-      $('galaxyScope').textContent=(currentBook==='wiki'?'L1 v'+(packet.wiki_version??'—'):'圖譜快照 '+(packet.graph_snapshot?.slice(0,8)||'—'))+(run?' · 本庭封存 ':' · 開庭前預覽（開庭時重新封存） ')+nodes.length+' 節點 / '+links.length+' 關聯'+(recent?' · '+eventText(recent):'');
-      if(packet.library){const g=packet.library[currentBook];$('galaxyScope').textContent=packet.instrument+' · '+(currentBook==='wiki'?'L1 v'+(packet.wiki_version??0):'本機資料')+' · '+nodes.length+' / '+g.total+' 節點 · '+links.length+' 關聯';}
-      const plot=$('constellation');const signature=JSON.stringify([packet.instrument,run?.id||null,run?packet.as_of:null,packet.wiki_version,packet.graph_snapshot,currentBook,nodes.map(n=>n.id),links]);
-      if(signature!==graphKey){graphView?.dispose();graphView=null;graphKey=signature;plot.replaceChildren();}
-      $('graphNodes')?.replaceChildren();
-      if(!nodes.length){plot.textContent=previewLoading&&!run?'讀取已保存的圖譜…':previewError&&!run?'圖譜預覽暫時無法讀取：'+previewError:'本庭尚無此類索引節點。';if(previewLoading&&!run)plot.append(el('progress'));if(previewError&&!run){const retry=el('button','重試讀取');retry.onclick=()=>preview(previewStock);plot.append(retry);}$('nodeDetail').replaceChildren();return;}
-      if(!nodes.some(n=>n.id===chosen))chosen=(nodes.find(matches)||nodes[0]).id;
-      const focus=id=>{chosen=id;drawGalaxy();[...($('graphNodes')?.children||[])].find(n=>n.dataset.node===id)?.focus({preventScroll:true});};
-      if(!graphView)graphView=window.ArenaScene?.galaxy(plot,{nodes,links},{selected:chosen,keys,onSelect:focus,scope:signature});
+      const t=text=>window.AtlasI18n?.t(text)||text;
+      const meta=packet.library?.[currentBook],counts=nodes.length+' '+t('節點')+' · '+links.length+' '+t('關聯');
+      let basis='';
+      if(meta)basis=currentBook==='news'?t('已儲存快照')+' × '+(meta.snapshot_count??0):'L1 v'+(packet.wiki_version??0)+' · L2 × '+nodes.filter(n=>n.layer==='L2').length;
+      $('galaxyScope').textContent=[packet.instrument,sealed?t('本庭封存'):t('標的資料庫'),basis,counts,recent&&eventText(recent)].filter(Boolean).join(' · ');
+      const plot=$('constellation'),signature=[packet.instrument||previewStock,sealed?run.id:'library',packet.wiki_version,packet.graph_snapshot,currentBook].join('|');
+      const contentChanged=!sealed&&graphPacket!==packet;graphPacket=packet;
+      const changed=signature!==graphKey||contentChanged;
+      if(changed){graphView?.dispose();graphView=null;graphKey=signature;plot.replaceChildren();}
+      $('graphNodes').replaceChildren();
+      const query=$('bookSearch').value.trim().toLowerCase();
+      const results=query?nodes.filter(n=>[n.label,n.text,n.id,n.kind,n.layer,n.question].some(v=>v?.toLowerCase().includes(query))):nodes;
+      if(!nodes.some(n=>n.id===chosen))chosen=(nodes.find(matches)||results[0])?.id;
+      if(locate&&chosen){const i=results.findIndex(n=>n.id===chosen);if(i>=0)page=Math.floor(i/pageSize);}
+      const pages=Math.ceil(results.length/pageSize);
+      page=Math.min(page,Math.max(0,pages-1));
+      $('bookPage').value=(pages?page+1:0)+' / '+pages+' · '+results.length;
+      $('bookPrev').disabled=!page;$('bookNext').disabled=page+1>=pages;
+      if(!nodes.length){
+        plot.textContent=!sealed&&previewLoading?t('讀取已保存的圖譜…'):!sealed&&previewError?t('圖譜預覽暫時無法讀取：')+previewError:t(sealed?'本庭尚無此類索引節點。':'此標的尚無此類材料。');
+        if(!sealed&&previewError){const retry=el('button',t('重試讀取'));retry.onclick=()=>preview(previewStock);plot.append(retry);}
+        $('nodeDetail').replaceChildren();return;
+      }
+      const focus=id=>{chosen=id;if(query&&!results.some(n=>n.id===id))$('bookSearch').value='';drawGalaxy(true);[...$('graphNodes').children].find(n=>n.dataset.node===id)?.focus({preventScroll:true});};
+      if(changed||!graphView)graphView=window.ArenaScene?.galaxy(plot,{nodes,links},{selected:chosen,keys,onSelect:focus,scope:signature});
       else graphView.select(chosen,keys);
-      for(const n of nodes){const button=el('button',[...n.keys].join('、')+' · '+n.label);button.classList.add('raw');button.type='button';button.dataset.node=n.id;button.classList.toggle('hit',matches(n));button.setAttribute('aria-pressed',String(n.id===chosen));button.onclick=()=>focus(n.id);$('graphNodes')?.append(button);}
-      if(!graphView){plot.replaceChildren();
+      for(const n of results.slice(page*pageSize,(page+1)*pageSize)){const button=el('button',[...n.keys].join('、')+' · '+n.label);button.classList.add('raw');button.type='button';button.dataset.node=n.id;button.classList.toggle('hit',matches(n));button.setAttribute('aria-pressed',String(n.id===chosen));button.onclick=()=>focus(n.id);$('graphNodes').append(button);}
+      if(!graphView&&nodes.length>300){
+        // Draw the full catalog in one canvas when WebGL is unavailable.
+        plot.replaceChildren();const canvas=el('canvas');canvas.width=920;canvas.height=480;canvas.className='book-overview';
+        const pen=canvas.getContext('2d');if(pen){
+          pen.scale(2,2);const points=layout(nodes,links);pen.strokeStyle='#405756';pen.lineWidth=.3;pen.beginPath();
+          for(const [a,b] of links){const p=points.get(a),q=points.get(b);pen.moveTo(p.x,p.y);pen.lineTo(q.x,q.y);}pen.stroke();
+          for(const n of nodes){const p=points.get(n.id);pen.fillStyle=n.layer==='L2'?'#ccb3df':'#87bdc4';pen.fillRect(p.x,p.y,.9,.9);}
+          const point=points.get(chosen);if(point){pen.fillStyle='#ffd591';pen.fillRect(point.x-2,point.y-2,4,4);}
+          canvas.onclick=e=>{const rect=canvas.getBoundingClientRect(),x=460*(e.clientX-rect.left)/rect.width,y=240*(e.clientY-rect.top)/rect.height;
+            let best=36,id;for(const [key,p] of points){const d=(x-p.x)**2+(y-p.y)**2;if(d<best){id=key;best=d;}}if(id)focus(id);};
+        }
+        plot.append(canvas);
+      }else if(!graphView){plot.replaceChildren();
       const canvas=svg('svg',{viewBox:'0 0 460 240','aria-label':$('galaxyTitle').textContent});
       const positions=layout(nodes,links);
       for(const [a,b] of links){const p=positions.get(a),q=positions.get(b);canvas.append(svg('line',{x1:p.x,y1:p.y,x2:q.x,y2:q.y}));}
@@ -103,7 +146,7 @@ window.ArenaLive = (() => {
         g.onclick=focus;g.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();focus();}};canvas.append(g);
       }
       plot.append(canvas);}
-      const n=nodes.find(n=>n.id===chosen);
+      const n=nodes.find(n=>n.id===chosen)||nodes[0];
       const related=packet.sources.filter(s=>(s.revision||s.id)===n.id);
       const excerpts=related.filter(s=>keys.has(s.id));
       const displayed=excerpts.length?excerpts:related;
@@ -113,6 +156,12 @@ window.ArenaLive = (() => {
         for(const s of displayed)$('nodeDetail').append(el('p',s.id+' · '+s.text));
       }else $('nodeDetail').append(el('p',n.text));
       $('nodeDetail').append(el('small',n.id));
+      if(meta&&!run&&toggleMaterial){
+        const checked=materials().some(p=>p.book===currentBook&&p.id===n.id);
+        const button=el('button',t(checked?'移出開庭材料':'加入開庭材料'));
+        button.setAttribute('aria-pressed',String(checked));button.disabled=!checked&&materials().length>=8;
+        button.onclick=()=>{toggleMaterial(currentBook,n.id);drawGalaxy();};$('nodeDetail').append(button);
+      }
       if(n.published_at)$('nodeDetail').append(el('small',n.published_at));
       for(const cite of n.citations||[])if(cite.quote)$('nodeDetail').append(el('blockquote',cite.quote));
       if(source?.url && (/^https?:\/\//i.test(source.url)||source.url.startsWith('/documents?'))){
@@ -157,6 +206,9 @@ window.ArenaLive = (() => {
     for(const key of ['source','observer'])$(key+'Tab').onkeydown=e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();const next=e.key==='Home'?'source':e.key==='End'?'observer':key==='source'?'observer':'source';switchTab(next);$(next+'Tab').focus();};
     switchTab('source');
     $('newsBook').onclick=()=>openBook('news');$('wikiBook').onclick=()=>openBook('wiki');
+    $('bookSearch').oninput=()=>{page=0;drawGalaxy();};
+    $('bookPrev').onclick=()=>{page--;drawGalaxy();};$('bookNext').onclick=()=>{page++;drawGalaxy();};
+    $('bookScope').onchange=()=>{pinned=null;chosen=null;page=0;$('bookSearch').value='';drawGalaxy();};
     $('closeGalaxy').onclick=()=>$('galaxy').close();
     $('galaxy').addEventListener('close',()=>{graphView?.dispose();graphView=null;graphKey='';});
     $('constellation').addEventListener('graph-unavailable',()=>{graphView?.dispose();graphView=null;window.ArenaScene.galaxy=()=>null;drawGalaxy();});
@@ -166,8 +218,9 @@ window.ArenaLive = (() => {
       const changed=(r?.id||'')!==lastRun;
       if(changed){agreed.clear();pinned=null;chosen=null;seen=0;lastRun=r?.id||'';room?.reset();}
       for(const agreement of (window.ArenaMotion?.agreements(r)||[])){if(!changed&&!agreed.has(agreement.key))room?.agree(agreement.seats);agreed.add(agreement.key);}
-      room?.packet(r?.packet||previewPacket,graph);
       run=r;
+      if(r?.instrument&&r.instrument!==previewStock)preview(r.instrument);
+      room?.packet(previewPacket,graph);
       if($('researchBrief'))$('researchBrief').hidden=!!r;
       const list=events(),log=$('eventLog'),now=r?.phase;
       const nextPhase=JSON.stringify([r?.id,r?.status,now,list.filter(e=>e.kind==='stage').map(e=>e.phase)]);
@@ -184,7 +237,7 @@ window.ArenaLive = (() => {
       }
       for(const book of ['news','wiki']){
         const recent=readEvents(book).at(-1),button=$(book+'Book');
-        button.title=recent?eventText(recent):'開啟本庭封存的來源星圖';
+        button.title=recent?eventText(recent):'標的資料庫';
 
       }
       if(!changed || start){
@@ -203,8 +256,8 @@ window.ArenaLive = (() => {
         if(!r)previewSummary();
         else {
           for(const book of ['news','wiki']){
-            const nodes=graph(r.packet,book).nodes,b=el('button',(book==='news'?'新聞節點':'LLM Wiki')+' · '+nodes.length+' 節點');
-            b.onclick=()=>openBook(book);$('sourceIndex').append(b);
+            const nodes=graph(r.packet,book).nodes,b=el('button',(book==='news'?'新聞節點':'LLM Wiki')+' · 本庭封存 · '+nodes.length+' 節點');
+            b.onclick=()=>{openBook(book);$('bookScope').value='hearing';drawGalaxy();};$('sourceIndex').append(b);
           }
           if(!list.length)log.append(el('li','這個庭次沒有逐事件紀錄。'));
         }
@@ -233,7 +286,7 @@ window.ArenaLive = (() => {
         $(book+'BookCount').textContent=g.nodes.length+' 節點 · '+g.links.length+' 關聯';
         const b=el('button',(book==='news'?'新聞節點':'LLM Wiki')+' · '+g.nodes.length+(meta?' / '+meta.total:'')+' 節點 · '+g.links.length+' 關聯');b.onclick=()=>openBook(book);box.append(b);
       }
-      box.append(el('p','顯示最近新聞與近期觀點的相鄰節點；完整資料可至 News / LLM Wiki。'),el('p','新聞關聯僅來自最新保存的快照。'));
+      box.append(el('p','書堆包含此標的的新聞、已儲存的關聯與 L1／L2。開庭時依題目選材，也可自行指定八筆。'));
       const brief=$('researchBrief');if(!brief)return;
       brief.append(el('h3','最新儲存版本'),el('small','L1 v'+(previewPacket.wiki_version??0)+' · '+new Date(previewPacket.as_of).toLocaleString()));
       const opinions=graph(previewPacket,'wiki').nodes.filter(n=>!['ArticleRevision','news','document'].includes(n.kind)).slice(0,3);
@@ -242,12 +295,12 @@ window.ArenaLive = (() => {
     }
     async function preview(stock){
       const epoch=++previewEpoch;previewPacket=null;previewStock=stock;previewError='';previewLoading=!!stock;
-      if(!run){room?.packet(null,graph);if($('galaxy').open)drawGalaxy();}
+      room?.packet(null,graph);if($('galaxy').open)drawGalaxy();
       if(!run)previewSummary();if(!stock)return;
-      try{const packet=await api('/api/arena/library?'+new URLSearchParams({instrument:stock}));if(epoch!==previewEpoch)return;if(!Array.isArray(packet.sources)||!Array.isArray(packet.context))throw Error('資料格式不完整');previewPacket=packet;previewLoading=false;if(!run){room?.packet(packet,graph);previewSummary();if($('galaxy').open)drawGalaxy();}}
-      catch(error){if(epoch!==previewEpoch)return;previewLoading=false;previewError=error.message;if(!run){previewSummary();if($('galaxy').open)drawGalaxy();}}
+      try{const packet=await api('/api/arena/library?'+new URLSearchParams({instrument:stock}));if(epoch!==previewEpoch)return;if(!Array.isArray(packet.sources)||!Array.isArray(packet.context))throw Error('資料格式不完整');previewPacket=packet;previewLoading=false;room?.packet(packet,graph);if(!run)previewSummary();if($('galaxy').open)drawGalaxy();}
+      catch(error){if(epoch!==previewEpoch)return;previewLoading=false;previewError=error.message;if(!run)previewSummary();if($('galaxy').open)drawGalaxy();}
     }
-    return {render,preview,phaseName,arrive:(id,p)=>room?.arrive(id,p),dropPoint:(x,y)=>room?.dropPoint(x,y),seats:()=>room?.seats(),positions:p=>room?.placements(p),move:(id,dx,dz)=>room?.move(id,dx,dz)};
+    return {render,preview,phaseName,arrive:(id,p)=>room?.arrive(id,p),dropPoint:(x,y)=>room?.dropPoint(x,y),seats:()=>room?.seats(),resetSeats:()=>room?.reset()};
   }
   return {figure,graph,mount};
 })();

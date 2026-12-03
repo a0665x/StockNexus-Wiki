@@ -76,12 +76,12 @@ def main():
             page.wait("AtlasWiki.runtime.state().version===2")
             page.check('new publication arrives as a patch',
                        "reads.length===2&&reads[1].kind==='delta'&&reads[1].upserts===2&&!reads[1].full&&AtlasWiki.runtime.state().counts.loaded===4")
-            page.js("$('wikiBack').click();void AtlasWiki.show()")
+            page.js("$('modeNetwork').click();void AtlasWiki.show()")
             page.wait("reads.at(-1).kind==='unchanged'")
             page.check('unchanged revisit transfers no graph body', "reads.filter(r=>r.full).length===1&&writes.length===0")
             page.js("$('wikiVersion').value='1';$('wikiVersion').dispatchEvent(new Event('change'))")
             page.wait("AtlasWiki.runtime.state().version===1&&reads.at(-1).kind==='full'")
-            page.js("$('wikiKind').value='Claim';$('wikiKind').dispatchEvent(new Event('change'));$('wikiBack').click()")
+            page.js("$('wikiKind').value='Claim';$('wikiKind').dispatchEvent(new Event('change'));$('modeNetwork').click()")
             page.js('holdGraph=true');confirm('AAPL');page.wait("reads.at(-1).stock==='NASDAQ:AAPL'")
             publish('AAPL','two')
             page.js('holdGraph=false')
@@ -92,7 +92,7 @@ def main():
                        "reads.filter(r=>r.stock==='NASDAQ:AAPL'&&r.full).length===1&&reads.some(r=>r.stock==='NASDAQ:AAPL'&&r.kind==='delta')")
             page.check('stock switch shows only the matching Wiki',
                        "AtlasWiki.runtime.state().instrument==='NASDAQ:AAPL'&&!AtlasWiki.runtime.data().nodes.some(n=>n.title.includes('TSLA'))")
-            page.js("$('wikiBack').click()");confirm('TSLA')
+            page.js("$('modeNetwork').click()");confirm('TSLA')
             page.js("void AtlasWiki.show()")
             page.wait("AtlasWiki.runtime.state().instrument==='NASDAQ:TSLA'&&AtlasWiki.runtime.state().version===1&&$('wikiKind').value==='Claim'")
             page.check('return to the first stock restores its pinned version and display filter',
@@ -100,12 +100,12 @@ def main():
             # Hold an outgoing TSLA read through an entire navigation to AAPL.
             page.js("holdGraph=true;void AtlasWiki.refresh()")
             page.wait("typeof releaseGraph==='function'")
-            page.js("$('wikiBack').click();holdGraph=false");confirm('AAPL')
+            page.js("$('modeNetwork').click();holdGraph=false");confirm('AAPL')
             page.js("void AtlasWiki.show()");page.wait("AtlasWiki.runtime.data().nodes.some(n=>n.title.includes('AAPL'))")
             page.js("releaseGraph()")
             page.check('late old-stock response cannot replace the current view',
                        "AtlasWiki.runtime.state().instrument==='NASDAQ:AAPL'&&!AtlasWiki.runtime.data().nodes.some(n=>n.title.includes('TSLA'))")
-            page.js("$('wikiBack').click()");confirm('MSFT')
+            page.js("$('modeNetwork').click()");confirm('MSFT')
             page.js("new Promise(r=>setTimeout(r,350))")
             page.check('an absent Wiki never receives a graph read or model submission',
                        "!reads.some(r=>r.stock==='NASDAQ:MSFT')&&!writes.length&&!languageErrors.length")

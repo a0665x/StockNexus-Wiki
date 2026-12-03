@@ -187,8 +187,6 @@ body{scrollbar-color:#63706b var(--panel)}::selection{background:#86d5bf;color:#
 .court.woodland:not([data-compact=true]) .seat .vacant{visibility:hidden}
 .court.woodland .seat>span:last-child{pointer-events:auto}
 .court>canvas.moving-actor{cursor:grabbing;-webkit-user-select:none;user-select:none}
-.actor-placement{border:0;padding:12px 0;margin:0}.actor-placement legend{font-size:13px}.actor-placement p{font-size:12px;color:var(--muted)}
-.actor-placement>div{display:flex;gap:8px}.actor-placement button{min-width:44px;min-height:44px}
 #sealedProfile{color:var(--muted);font-size:12px}.center{grid-template-columns:auto 1fr}
 dialog:modal{overscroll-behavior:contain}dialog::backdrop{overflow:hidden;overscroll-behavior:contain}
 @media(max-width:600px){.board-editor{padding:10px;gap:5px}.board-editor textarea{font-size:20px;min-height:80px}.board-editor>div{gap:4px}.center{grid-template-columns:1fr}.camera-hint{display:none}}
@@ -262,3 +260,8 @@ dialog:modal{overscroll-behavior:contain}dialog::backdrop{overflow:hidden;oversc
 
 #authSetup summary{cursor:pointer}#authSetup pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:8px 10px;background:var(--bg);border:1px solid var(--line);border-radius:5px}
 #binding .connection{display:grid;gap:8px}#binding .connection p{margin:0}#binding .connection button{justify-self:start}
+
+.book-controls,.book-pages{display:flex;align-items:end;gap:10px;flex-wrap:wrap;margin-block:8px}
+.book-controls label{display:grid;gap:4px;flex:1;min-width:135px;font-size:12px;color:var(--muted)}
+.book-pages{align-items:center;justify-content:center}.book-pages output{font-variant-numeric:tabular-nums}
+#constellation canvas.book-overview{display:block;width:100%;height:240px}

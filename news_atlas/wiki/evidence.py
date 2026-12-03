@@ -71,6 +71,11 @@ def bounded_groups(groups,*,max_articles=None,anchor=None):
         for i,chunk in enumerate(chunks):yield chunk,{'group':tree_index+1,'articles':len(group),'part':i+1,'parts':len(chunks)}
 
 def cached_market(news,ident,rows,horizon=3):
+    if ident.startswith('RESEARCH:'):
+        from .workspaces import inputs
+        definition=inputs(news.path.parent,ident)
+        ident=definition['stock']
+        if not ident:return {}
     store=select(news,ident.split(':',1)[1]);path=Path(str(store.path)+'.prices.sqlite3')
     result={a['revision_id']:{'ticker':ident.split(':',1)[1],'horizon':horizon,'mean_return':None,'status':'unavailable','available_sessions':0,'required_sessions':horizon,'method':'mean_forward_close_return_v1'} for a in rows}
     if not path.exists():return result

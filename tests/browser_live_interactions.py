@@ -103,7 +103,7 @@ with tempfile.TemporaryDirectory(prefix='wiki-feedback-') as tmp:
    check(str(width)+' viewport keeps Wiki within page',"document.documentElement.scrollWidth<=innerWidth+2")
    pathlib.Path('/tmp/wiki-interaction-'+str(width)+'.png').write_bytes(__import__('base64').b64decode(call('Page.captureScreenshot',{'format':'png'})['data']))
   call('Emulation.setDeviceMetricsOverride',{'width':1681,'height':1000,'deviceScaleFactor':1,'mobile':False})
-  click('wikiBack');check('News remains available after all Wiki navigation',"AtlasRuntime.state().counts.loaded===newsCount")
+  click('modeNetwork');check('News remains available after all Wiki navigation',"AtlasRuntime.state().counts.loaded===newsCount")
   check('No uncaught JavaScript errors or unexpected write actions',"probeErrors.length===0")
   report={'url':args.url,'checks':checks,'measurements':records,'workspace_writes_isolated':len(js('probeWrites')),'model_actions':0}
   pathlib.Path('/tmp/wiki-interaction-live.json').write_text(json.dumps(report,ensure_ascii=False,indent=2));print('PASS live interaction journey',json.dumps(report,ensure_ascii=False),flush=True)

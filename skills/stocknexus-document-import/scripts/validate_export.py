@@ -36,7 +36,7 @@ def check_hierarchy(rows):
                         raise ValueError(f'{item}: expected parent folder {directory!r} for {row["path"]}')
                     parent = folder.get('parent_id')
                 owner = item
-            if row['kind'] == 'section' and owner is None:
+            if row['kind'] in ('section','passage') and owner is None:
                 raise ValueError(f'{item}: section must descend from a document')
             owners[item] = owner
 

@@ -443,7 +443,11 @@ class Research:
 
     def observe_news(self,news):
         if not hasattr(news,'for_ticker'):return
-        path=news.data_root/'graph'/self.store.instrument.split(':')[1]/'news-atlas.sqlite3'
+        from .workspaces import inputs
+        definition=inputs(news.data_root,self.store.instrument)
+        ident=definition['stock'] if definition else self.store.instrument
+        if not ident:return
+        path=news.data_root/'graph'/ident.split(':')[1]/'news-atlas.sqlite3'
         if not path.exists():return
         import sqlite3
         from .store import capture

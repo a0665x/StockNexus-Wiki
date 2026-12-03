@@ -58,7 +58,7 @@ test('empty court, audition, drag to seat, cancel move, remove, keyboard setup a
   drop(seat('pro-scout'),{avatar:'planner'});assert.equal($('soul').open,true);
   assert.equal($('authSetup').open,false);assert.match($('authCommand').textContent,/codex login/);
   $('runtime').value='gemini';$('runtime').dispatchEvent(new w.Event('change'));
-  assert.equal($('authSetup').open,true);assert.match($('authHint').textContent,/GEMINI_API_KEY/);assert.match($('authLink').href,/geminicli/);
+  assert.equal($('authSetup').open,true);assert.match($('authHint').textContent,/agy models/);assert.match($('authLink').href,/antigravity/);
   $('manualModel').value='custom-id';await $('refresh').onclick();assert.equal($('manualModel').value,'custom-id');
   $('runtime').value='codex';$('runtime').dispatchEvent(new w.Event('change'));
   $('agentName').value='Aria';submit();
@@ -99,7 +99,7 @@ test('news and Wiki books show the sealed graph, a read highlights its nodes, ob
 });
 
 test('switching into the court preserves header and the original mode controls, including browser back',async()=>{
-  const dom=new JSDOM('<header id="workbenchHeader"><button id="openSearch"></button><button id="openResults"></button><button id="relationOpen"></button></header><div id="workbenchModes" class="mode-tabs"><button id="modeNetwork" class="active"></button><button id="modeTimeline" hidden></button><button id="modeWiki"></button><button id="modeArena"></button></div><main id="stage"><div id="graphTools"></div></main><section hidden id="wikiPanel"><button id="wikiArena"></button><button id="wikiBack"></button></section>',{url:'http://localhost/',runScripts:'outside-only'});
+  const dom=new JSDOM('<header id="workbenchHeader"><button id="openSearch"></button><button id="openResults"></button><button id="relationOpen"></button></header><div id="workbenchModes" class="mode-tabs"><button id="modeNetwork" class="active"></button><button id="modeTimeline" hidden></button><button id="modeWiki"></button><button id="modeArena"></button></div><main id="stage"><div id="graphTools"></div></main><section hidden id="wikiPanel"><button id="wikiArena"></button></section>',{url:'http://localhost/',runScripts:'outside-only'});
   try{
     const w=dom.window,$=id=>w.document.getElementById(id),header=$('workbenchHeader'),modes=$('modeArena').parentElement;
     w.getComputedStyle=node=>node.style;const errors=[];w.addEventListener('error',e=>errors.push(e.message));
@@ -140,7 +140,7 @@ test('Given two stock previews in flight, the later selection owns the visible g
  pending['NASDAQ:TSLA']({sources:[{id:'E1',title:'Tesla',text:'Latest selection'}],context:[]});await second;
  pending['NASDAQ:NVDA']({sources:[{id:'E1',title:'Nvidia',text:'Late previous stock'}],context:[]});await first;
  $('newsBook').click();assert.match($('nodeDetail').textContent,/Tesla/);assert.doesNotMatch($('nodeDetail').textContent,/Nvidia/);
- assert.match($('galaxyScope').textContent,/開庭前預覽/);
+ assert.match($('galaxyScope').textContent,/標的資料庫/);
  await live.preview('');assert.equal($('graphNodes').childElementCount,0);
 });
 
@@ -171,4 +171,32 @@ test('Given a delayed TSLA start response, switching to NVDA keeps the new stock
  const select=value=>{$('instrument').value=value;$('instrument').dispatchEvent(new w.Event('change'));};
  select('NASDAQ:TSLA');const second=$('gavel').onclick();select('NASDAQ:NVDA');select('NASDAQ:TSLA');$('editTopic').click();$('topic').value='Newer TSLA draft';$('boardEditor').dispatchEvent(new w.Event('submit',{cancelable:true}));resolveStart();await second;await tick();
  assert.equal($('topic').value,'Newer TSLA draft');assert.equal(JSON.parse(w.localStorage.getItem('stocknexus.arena.v1.NASDAQ:TSLA')).topic,'Newer TSLA draft');assert.equal($('instrument').disabled,false);
+});
+
+test('the stock book stays browsable during a hearing and the event reopens only its frozen evidence',async t=>{
+  const dom=new JSDOM(fs.readFileSync('dist/arena.html','utf8'),{url:'http://localhost/arena/court',runScripts:'outside-only'});
+  t.after(()=>dom.window.close());
+  const w=dom.window,$=id=>w.document.getElementById(id);
+  w.HTMLDialogElement.prototype.showModal=function(){this.open=true;};
+  w.HTMLDialogElement.prototype.close=function(){this.open=false;this.dispatchEvent(new w.Event('close'));};
+  let drawn=0;
+  w.ArenaScene={mount:()=>null,galaxy(host,data){drawn=data.nodes.length;return {dispose(){},select(){}};}};
+  w.eval(fs.readFileSync('dist/arena-live.js','utf8'));
+  const nodes=Array.from({length:171},(_,i)=>({id:'revision-'+i,label:'Opinion '+i,text:'Detail '+i,kind:i===170?'L2':'Claim',layer:i===170?'L2':'L1'}));
+  const library={instrument:'NASDAQ:NVDA',sources:[],context:[],library:{news:{nodes:[],links:[],total:0},wiki:{nodes,links:[['revision-170','revision-2']],total:171}}};
+  const picks=[];
+  const live=w.ArenaLive.mount({api:async()=>library,seatName:x=>x,materials:()=>picks,toggleMaterial:(book,id)=>picks.push({book,id})});
+  await live.preview(library.instrument);$('wikiBook').click();
+  assert.equal(drawn,171);assert.equal($('graphNodes').childElementCount,60);
+  $('bookNext').click();assert.match($('bookPage').value,/2 \/ 3/);
+  $('bookSearch').value='Opinion 170';$('bookSearch').dispatchEvent(new w.Event('input'));
+  assert.equal($('graphNodes').childElementCount,1);$('graphNodes').firstChild.click();$('nodeDetail').querySelector('button').click();
+  assert.deepEqual(picks,[{book:'wiki',id:'revision-170'}]);$('closeGalaxy').click();
+  live.render({id:'hearing',instrument:library.instrument,status:'completed',seats:{'pro-lead':{runtime:'codex',model:'fixture'}},turns:[],
+    packet:{instrument:library.instrument,sources:[],context:[{id:'revision-2',layer:'L1',statement:'Frozen claim',sources:[]}]},
+    events:[{seq:1,kind:'read',phase:'prepare',seat:'pro-scout',at:new Date().toISOString(),book:'wiki',ids:['K1']}]});
+  $('wikiBook').click();assert.equal($('bookScope').value,'library');assert.equal(drawn,171);
+  assert.equal($('nodeDetail').querySelector('button'),null);$('closeGalaxy').click();
+  $('eventLog').querySelector('button').click();assert.equal($('bookScope').value,'hearing');assert.equal(drawn,1);
+  assert.match($('nodeDetail').textContent,/Frozen claim/);
 });

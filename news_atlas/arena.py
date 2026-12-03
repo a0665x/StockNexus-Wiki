@@ -14,7 +14,7 @@ from .wiki.document_evidence import snapshot as bound_documents
 from .wiki.store import instrument
 
 
-def evidence_packet(root, stock, cutoff=None):
+def evidence_packet(root, stock, cutoff=None, *, topic="", picks=()):
     cutoff = cutoff or dt.datetime.now(dt.timezone.utc)
     packet = {
         "as_of": cutoff.isoformat(),
@@ -243,6 +243,77 @@ def evidence_packet(root, stock, cutoff=None):
                                 sources=list(dict.fromkeys(refs)),
                             )
                         )
+    if topic or picks:
+        from .arena_library import library, topic_clues
+        if not isinstance(topic, str) or len(topic) > 2000:
+            raise ValueError("Invalid hearing topic")
+        if not isinstance(picks, (list, tuple)) or len(picks) > 8:
+            raise ValueError("最多指定八筆材料")
+        books = library(root, stock, cutoff)["library"]
+        by_id = {book: {n["id"]: n for n in data["nodes"]} for book, data in books.items()}
+        selected = {"news": {}, "wiki": {}}
+        for pick in picks:
+            if not isinstance(pick, dict) or not isinstance(pick.get("book"), str) or not isinstance(pick.get("id"), str):
+                raise ValueError("Invalid material selection")
+            book, key = pick["book"], pick["id"]
+            if key not in by_id.get(book, {}):
+                raise ValueError("指定材料不在此標的資料庫")
+            selected[book][key] = by_id[book][key]
+        for book, layer, count in (("news", "News", 5), ("news", "Document", 2), ("wiki", "L1", 4), ("wiki", "L2", 3)):
+            candidates = (n for n in by_id[book].values() if n["layer"] == layer and n["kind"] != "ArticleRevision")
+            matches = topic_clues(candidates, topic, count)
+            if layer == "L2" and not matches and not any(c["layer"] == "L2" for c in packet["context"]):
+                matches = [n for n in by_id[book].values() if n["layer"] == "L2"][:1]
+            for n in matches:
+                selected[book][n["id"]] = n
+
+        def include_news(n):
+            return source(n["id"], n["label"], n["text"], n.get("url"), n.get("published_at"), n["kind"])
+
+        for n in selected["news"].values():
+            include_news(n)
+        # Give the hearing actual stored neighbours even if the latest search saved no edges.
+        news_book = books["news"]
+        edges = [i for i, pair in enumerate(news_book["links"]) if any(k in selected["news"] for k in pair)]
+        prior_pairs = {tuple(sorted(c["sources"])) for c in packet["context"] if c["layer"] == "News Graph"}
+        for i in (edges or range(len(news_book["links"])))[:4]:
+            a, b = news_book["links"][i]
+            left, right = by_id["news"][a], by_id["news"][b]
+            refs = [include_news(left), include_news(right)]
+            if all(refs) and tuple(sorted(refs)) not in prior_pairs:
+                packet["context"].append(dict(layer="News Graph", id=a+"/"+b, sources=refs,
+                    graph_snapshot=news_book["snapshots"][news_book["link_snapshot"][i]],
+                    statement=(left["label"]+" ↔ "+right["label"])[:560]))
+
+        if selected["wiki"]:
+            existing = {c["id"]: c for c in packet["context"] if c["layer"] in ("L1", "L2")}
+            with context_api.connect(path) as db:
+                def include_wiki(n):
+                    if n["id"] not in existing:
+                        parents = n.get("parents", [])
+                        if n["kind"] == "ArticleRevision":
+                            refs = [source(n["id"], n["label"], n["text"], n.get("url"), n.get("published_at"), "news")]
+                        else:
+                            refs = archived_sources(db, n.get("citations", []))
+                        for parent in parents:
+                            refs.extend(include_wiki(by_id["wiki"][parent])["sources"])
+                        item = dict(id=n["id"], title=n["label"][:240], statement=n["text"][:600], layer=n["layer"],
+                                    sources=list(dict.fromkeys(ref for ref in refs if ref)))
+                        if parents:
+                            item["parents"] = parents
+                        packet["context"].append(item)
+                        existing[n["id"]] = item
+                    return existing[n["id"]]
+                for n in selected["wiki"].values():
+                    include_wiki(n)
+                keys = json.dumps(list(existing))
+                packet["wiki_edges"] = [dict(row) for row in db.execute(
+                    """SELECT id,source,target FROM edges WHERE created_version<=?
+                       AND source IN (SELECT value FROM json_each(?))
+                       AND target IN (SELECT value FROM json_each(?)) ORDER BY id""",
+                    (packet["wiki_version"], keys, keys))]
+        packet["material_scope"] = {"catalog_counts": {book: data["total"] for book,data in books.items()},
+                                    "selected": list(picks), "method": "topic_and_selected"}
     return packet
 
 
@@ -287,7 +358,8 @@ def handle(handler):
             if not isinstance(body, dict):
                 raise ValueError("Expected object")
             if action == "start":
-                body["packet"] = evidence_packet(root, body.get("instrument", ""))
+                body["packet"] = evidence_packet(root, body.get("instrument", ""), topic=body.get("topic", ""),
+                                                 picks=body.pop("materials", []))
         suffix = ""
         if action in ("run", "events"):
             ident = urllib.parse.parse_qs(route.query).get("id", [""])[0]

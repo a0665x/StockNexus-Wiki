@@ -9,7 +9,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 from news_atlas.arena import evidence_packet, handle
-from news_atlas.arena_library import library, LIMIT
+from news_atlas.arena_library import library
 from news_atlas.documents import import_stream
 from news_atlas.graph_storage import GraphRepository
 from news_atlas.wiki.compiler import WikiService
@@ -50,13 +50,13 @@ class ArenaGatewayTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             library(self.root, 'NYSE:TSLA')
 
-    def test_library_display_budget_does_not_hide_total_or_fabricate_edges(self):
-        rows = [row(title='Report '+str(i), suffix='bulk'+str(i), day=self.day) for i in range(LIMIT+9)]
+    def test_full_library_includes_articles_beyond_the_old_display_budget(self):
+        rows = [row(title='Report '+str(i), suffix='bulk'+str(i), day=self.day) for i in range(169)]
         self.news.save('massive', 'q', rows, [])
         result = library(self.root, self.stock)['library']['news']
-        self.assertEqual(len(result['nodes']), LIMIT)
-        self.assertEqual(result['total'], LIMIT+11)
-        self.assertEqual(len({n['id'] for n in result['nodes']}), LIMIT)
+        self.assertEqual(len(result['nodes']), 171)
+        self.assertEqual(result['total'], 171)
+        self.assertEqual(len({n['id'] for n in result['nodes']}), 171)
         self.assertEqual(result['links'], [])
 
     def test_reproducible_graph_sources_and_bound_document_before_wiki(self):
@@ -81,6 +81,12 @@ class ArenaGatewayTests(unittest.TestCase):
                 "INSERT INTO snapshot_relations VALUES(?,?,?,?)",
                 ("saved", "massive", "edge-a", json.dumps(sample)),
             )
+            db.execute("INSERT INTO snapshots VALUES(?,?,?,?,?)", ("empty","search",self.day+"T12:00:00Z","{}","{}"))
+        graph = library(self.root,self.stock)['library']['news']
+        self.assertEqual(graph['snapshot_count'],2)
+        self.assertEqual(graph['links'], [tuple(sorted((a['id'],b['id'])))])
+        selected=evidence_packet(self.root,self.stock,topic="Orders")
+        self.assertTrue(any(c['layer']=='News Graph' for c in selected['context']))
         for source, stock in (("own", self.stock), ("other", "NASDAQ:AAPL")):
             document = {
                 "id": "note",
@@ -100,8 +106,8 @@ class ArenaGatewayTests(unittest.TestCase):
             "news_atlas.providers.fetch",
             side_effect=AssertionError("unexpected network read"),
         ):
-            packet = evidence_packet(self.root, self.stock)
-        self.assertEqual(packet["graph_snapshot"], "saved")
+            packet = evidence_packet(self.root, self.stock, topic="Orders")
+        self.assertEqual(packet["graph_snapshot"], "empty")
         self.assertEqual(
             len(
                 next(c for c in packet["context"] if c["layer"] == "News Graph")[
@@ -162,6 +168,13 @@ class ArenaGatewayTests(unittest.TestCase):
                     },
                 },
             )
+        wiki = library(self.root,self.stock)['library']['wiki']
+        l2 = next(n for n in wiki['nodes'] if n['layer']=='L2')
+        self.assertIn((l2['id'], 'archived-view-v1'), wiki['links'])
+        selected = evidence_packet(self.root,self.stock,topic="Earlier",picks=[{'book':'wiki','id':l2['id']}])
+        self.assertTrue(next(c for c in selected['context'] if c['id']==l2['id'])['sources'])
+        with self.assertRaises(ValueError):
+            evidence_packet(self.root,self.stock,picks=[{'book':'wiki','id':'foreign'}])
         before = store.path.read_bytes()
         packet = evidence_packet(self.root, self.stock)
         self.assertEqual(before, store.path.read_bytes())

@@ -55,6 +55,17 @@ def validate_graph(db, source, records, revisions):
             trail.add(current)
             current = parents[current]
         done.update(trail)
+        if 'members' in records[ident]:
+            for member in records[ident]['members']:
+                if member not in records or member == ident:
+                    raise ValueError('A document replacement must include every member in its batch')
+                ancestor = member
+                visited = set()
+                while ancestor != ident:
+                    if ancestor in visited or ancestor not in parents:
+                        raise ValueError('Document member has invalid ancestry')
+                    visited.add(ancestor)
+                    ancestor = parents[ancestor]
         for link in records[ident].get('links', []):
             owner, target = link.get('source',source), link['id']
             revision = link.get('revision')
@@ -112,6 +123,11 @@ def import_stream(root, collection, source, stream, dry_run, instrument=None):
         writes, revisions = [], {}
         for ident, row in records.items():
             previous, body = known.get(ident, (0,None))
+            if body and row['kind']=='passage' and 'original_sha256' in row:
+                old = json.loads(body)
+                if ({k:v for k,v in old.items() if k!='original_sha256'} ==
+                        {k:v for k,v in row.items() if k!='original_sha256'} and old.get('original_sha256')):
+                    row['original_sha256'] = old['original_sha256']
             content = encode(row)
             changed = content != body
             report['unchanged' if not changed else 'updated' if previous else 'added'] += 1
@@ -125,6 +141,8 @@ def import_stream(root, collection, source, stream, dry_run, instrument=None):
             db.executemany('INSERT INTO import_times VALUES (?,?,?,?)', ((*row[:3],stamp) for row in writes))
             if instrument:
                 db.execute('INSERT OR IGNORE INTO wiki_bindings VALUES (?,?,?)',(source,instrument,stamp))
+            tagged = {stock for row in records.values() for stock in row.get('instruments',[])}
+            db.executemany('INSERT OR IGNORE INTO wiki_bindings VALUES (?,?,?)',((source,stock,stamp) for stock in tagged))
             report['archive'] = str(archive(base,source,records))
     if instrument:
         report['instrument'] = instrument
@@ -152,6 +170,21 @@ def has_bindings(db):
     return db.execute("SELECT 1 FROM sqlite_master WHERE name='wiki_bindings'").fetchone() is not None
 
 
+def active_nodes(nodes):
+    """A generated document manifest replaces its visible tree, preserving history."""
+    index = {(n['source'],n['id']):n for n in nodes}
+    result = []
+    for node in nodes:
+        parent = node
+        visited = set()
+        while parent.get('kind')!='document' and parent.get('parent_id') and parent['id'] not in visited:
+            visited.add(parent['id'])
+            parent = index.get((node['source'],parent['parent_id']),{})
+        if 'members' not in parent or node['id'] == parent['id'] or node['id'] in parent['members']:
+            result.append(node)
+    return result
+
+
 def query(root, collection=None, source=None, ident=None, revision=None):
     if collection is None:
         entries = []
@@ -159,7 +192,9 @@ def query(root, collection=None, source=None, ident=None, revision=None):
             if not records_schema.SLUG.fullmatch(path.parent.name) or path.is_symlink() or path.parent.is_symlink():
                 continue
             with contextlib.closing(sqlite3.connect(path.resolve().as_uri()+'?mode=ro', uri=True)) as db:
-                sources = dict(db.execute('SELECT source,count(*) FROM current_nodes GROUP BY source'))
+                from collections import Counter
+                current = [dict(json.loads(body),source=owner) for owner,body in db.execute('SELECT source,body FROM current_nodes')]
+                sources = dict(Counter(n['source'] for n in active_nodes(current)))
                 bindings = {}
                 if has_bindings(db):
                     for source,stock in db.execute('SELECT source,instrument FROM wiki_bindings ORDER BY source,instrument'):
@@ -179,7 +214,7 @@ def query(root, collection=None, source=None, ident=None, revision=None):
             return {'record':json.loads(row[0]),'revision':int(revision),'source':source}
         clause, args = (' WHERE source=?',(records_schema.slug(source),)) if source is not None else ('',())
         rows = db.execute('SELECT source,id,revision,body FROM current_nodes'+clause+' ORDER BY source,id', args)
-        return {'collection':collection,'nodes':[dict(json.loads(body),source=owner,revision=rev) for owner,_,rev,body in rows]}
+        return {'collection':collection,'nodes':active_nodes([dict(json.loads(body),source=owner,revision=rev) for owner,_,rev,body in rows])}
 
 
 def handle(handler):

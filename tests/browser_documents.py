@@ -13,6 +13,7 @@ from browser_wiki_timeline import click, key
 import server
 from news_atlas.documents import query
 from news_atlas.graph_storage import GraphRepository
+from test_document_pdf import pdf_fixture
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -29,7 +30,7 @@ def main():
                 pass
 
             def do_POST(self):
-                if self.path.startswith('/api/documents/import?'):
+                if self.path.startswith(('/api/documents/import?','/api/documents/prepare?')):
                     return super().do_POST()
                 unexpected.append(self.path)
                 self.json_response(403, {'error': 'Only document import is allowed in this test'})
@@ -153,6 +154,35 @@ def main():
                 assert not unexpected, unexpected
                 assert page.js('window.languageErrors') == []
                 print('PASS heading-free, undated articles: converter -> validator -> Web upload -> explained content link', flush=True)
+
+                pdf=folder/'report.pdf'
+                pdf.write_bytes(pdf_fixture())
+                page.js("document.querySelector('[name=collection]').value='pdf_reports'")
+                assert '預覽已準備' in upload(pdf,'preview')
+                page.wait("document.querySelector('#documentPreview').open")
+                assert not (data/'graph/pdf_reports/documents.sqlite3').exists()
+                page.js("const chapter=document.querySelector('#previewChapter');chapter.selectedIndex=1;chapter.dispatchEvent(new Event('change'))")
+                page.wait("!document.querySelector('#previewEditor').hidden")
+                before=page.js("document.querySelector('#previewCount').textContent")
+                click(page,'#mergePassage')
+                assert page.js("document.querySelector('#previewCount').textContent")!=before
+                click(page,'#undoPassage')
+                assert page.js("document.querySelector('#previewCount').textContent")==before
+                page.js("document.querySelector('#passageTitle').value='Reviewed revenue passage';document.querySelector('#passageInstruments').value='NASDAQ:NVDA'")
+                click(page,'#savePassage')
+                click(page,'#closePreview')
+                click(page,'#resumeDocumentDraft')
+                page.wait("document.querySelector('#documentPreview').open")
+                assert page.js("document.querySelector('#passageTitle').value")=='Reviewed revenue passage'
+                assert 'sha256=' in page.js("document.querySelector('#passageOriginal').href")
+                click(page,'#applyPreview')
+                page.wait("!document.querySelector('#documentPreview').open")
+                saved=query(data,'pdf_reports')['nodes']
+                assert any(n['title']=='Reviewed revenue passage' for n in saved)
+                assert len([n for n in saved if n['kind']=='passage'])>=4
+                page.check('PDF import opens chapter overview',"document.querySelector('#documentGranularity').value==='sections'")
+                assert page.js('window.languageErrors')==[]
+                print('PASS PDF preview, merge, undo, metadata, draft resume and graph apply',flush=True)
         finally:
             if browser:
                 browser.close()

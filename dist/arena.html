@@ -57,7 +57,8 @@
 </div></main>
 <dialog id="eventsWindow" popover="manual" aria-labelledby="eventsTitle" class="events-window"><header><h2 id="eventsTitle">法庭事件</h2><button id="moveEvents" type="button" aria-label="移動事件視窗" aria-describedby="eventsHelp">移動</button><button id="resetEvents" type="button">重設位置</button><button id="closeEvents" type="button" aria-label="收起事件視窗">×</button></header><p id="eventsHelp">拖動「移動」按鈕，或用方向鍵移動；拖動視窗邊緣調整大小。</p><ol id="eventLog"></ol><p id="eventsAnnouncement" class="visually-hidden" role="status"></p></dialog>
 <dialog id="galaxy" aria-labelledby="galaxyTitle"><header><div><h2 id="galaxyTitle"></h2><p id="galaxyScope"></p></div><button id="closeGalaxy" aria-label="關閉索引星圖">×</button></header>
-<p class="graph-help">拖曳旋轉 · 滾輪縮放 · 選取節點查閱原文。位置僅用於閱讀，距離不代表因果。</p><div id="constellation"></div><div id="graphNodes" class="graph-nodes" aria-label="封存節點清單"></div><div id="nodeDetail" data-own-i18n="true"></div></dialog>
+<div class="book-controls"><label>材料範圍<select id="bookScope"><option value="library">標的資料庫</option><option value="hearing">本庭封存</option></select></label><label>搜尋節點<input type="search" id="bookSearch"></label></div>
+<p class="graph-help">拖曳旋轉 · 滾輪縮放 · 選取節點查閱原文。位置僅用於閱讀，距離不代表因果。</p><div id="constellation"></div><div id="graphNodes" class="graph-nodes" aria-label="節點清單"></div><div class="book-pages"><button id="bookPrev">上一頁</button><output id="bookPage"></output><button id="bookNext">下一頁</button></div><div id="nodeDetail" data-own-i18n="true"></div></dialog>
 <dialog id="soul" aria-labelledby="soulTitle"><form id="binding">
 <header><div><p id="sideName" class="kicker"></p><h2 id="soulTitle">配置代理人</h2></div><button id="dismiss" type="button" aria-label="關閉">×</button></header>
 <div class="identity"><span id="portrait"></span><p id="duty"></p></div>
@@ -72,7 +73,7 @@
 <p id="profileHint" hidden>儲存為預備區設定；已入席或封存的代理人保留原設定。</p>
 <label>角色指示（選填）<textarea id="persona" rows="2" maxlength="800" placeholder="例如：特別留意時間順序與同源轉載"></textarea></label>
 <label id="weightRow" hidden>評審權重<select id="weight"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
-<fieldset class="actor-placement"><legend>場景位置</legend><p>也可用方向鍵暫時搬移，角色隨後會續作或回到自己的位置。</p><div><button type="button" data-move="left">向左</button><button type="button" data-move="right">向右</button><button type="button" data-move="up">向前</button><button type="button" data-move="down">向後</button></div></fieldset><p id="sealedProfile" hidden>這是封存設定；修改會用於下一場討論。</p><button id="copyProfile" type="button" hidden>複製到下一場並編輯</button><footer><button type="button" id="remove">移出席位</button><button type="submit" class="primary">確認入席</button></footer>
+<p id="sealedProfile" hidden>這是封存設定；修改會用於下一場討論。</p><button id="copyProfile" type="button" hidden>複製到下一場並編輯</button><footer><button type="button" id="remove">移出席位</button><button type="submit" class="primary">確認入席</button></footer>
 </form></dialog>
 <dialog id="connections" aria-labelledby="connectionsTitle"><header><h2 id="connectionsTitle">模型連線</h2><button id="closeConnections" type="button" aria-label="關閉模型連線">×</button></header>
 <p>各席可使用不同模型；登入在橋接主機完成，再重新檢查連線。</p><div id="runtimeCards"></div>

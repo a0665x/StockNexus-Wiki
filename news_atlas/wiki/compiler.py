@@ -62,6 +62,8 @@ class WikiService:
             try:
                 with sqlite3.connect(f'file:{p}?mode=ro',uri=True) as db:
                     row=db.execute("SELECT value FROM metadata WHERE key='instrument'").fetchone()
+                    if row and json.loads(row[0]).startswith('RESEARCH:') and not db.execute("SELECT 1 FROM metadata WHERE key='research_inputs'").fetchone():
+                        continue
                 if row: result.append(WikiStore(self.root,json.loads(row[0])))
             except (sqlite3.Error,ValueError): log.warning('Wiki registry entry could not be read')
         return result
@@ -102,12 +104,12 @@ class WikiService:
             return result
 
     def bridge(self,store,job,article,context):
-        return self.bridge_request('/wiki/compile',{'job_id':job.get('call_id',job['id']),'parent_job_id':job['id'],'trace_id':job.get('trace_id'),'instrument':store.instrument,'model':job['payload']['model'],'article':{k:v for k,v in article.items() if k not in ('_covered_articles','_checkpoint')},'context':context,'operation':job['payload'].get('operation','update'),'repair':job.get('repair'),**{k:job['payload'].get(k) for k in ('reasoning_effort','languages')}},timeout=1240 if job['payload'].get('operation','update')=='update' and article.get('_group',{}).get('root_id') else 640)
+        return self.bridge_request('/wiki/compile',{'job_id':job.get('call_id',job['id']),'parent_job_id':job['id'],'trace_id':job.get('trace_id'),'instrument':self.news_instrument(store.instrument) or store.instrument,'research_inputs':self.research_inputs(store.instrument),'model':job['payload']['model'],'article':{k:v for k,v in article.items() if k not in ('_covered_articles','_checkpoint')},'context':context,'operation':job['payload'].get('operation','update'),'repair':job.get('repair'),**{k:job['payload'].get(k) for k in ('reasoning_effort','languages')}},timeout=1240 if job['payload'].get('operation','update')=='update' and article.get('_group',{}).get('root_id') else 640)
 
     def news_catalog(self):
         """Only nonempty, explicitly identified news DBs; never guess exchanges."""
         if not hasattr(self.news,'stores'):return []
-        known={s.instrument.split(':')[1]:s.instrument for s in self.stores()}
+        known={s.instrument.split(':')[1]:s.instrument for s in self.stores() if not s.instrument.startswith('RESEARCH:')}
         result=[]
         for news in self.news.stores():
             ticker=news.path.parent.name
@@ -129,6 +131,14 @@ class WikiService:
                 result.append({'instrument':ident,'ticker':ticker,'articles':count})
         return result
 
+    def research_inputs(self,ident):
+        from .workspaces import inputs
+        return inputs(self.data_root,ident)
+
+    def news_instrument(self,ident):
+        definition=self.research_inputs(ident)
+        return definition['stock'] if definition else ident
+
     def info(self):
         try: bridge=self.bridge_request('/status',timeout=2)
         except RuntimeError: bridge={'ready':False}
@@ -138,8 +148,11 @@ class WikiService:
                 version=db.execute('SELECT COALESCE(max(version),0) FROM versions').fetchone()[0]
                 total=db.execute('SELECT count(*) FROM nodes').fetchone()[0]
                 enabled=db.execute("SELECT json_extract(value,'$.enabled') FROM metadata WHERE key='config'").fetchone()
-            stocks.append({'instrument':store.instrument,'version':version,'nodes':total,'enabled':bool(enabled and enabled[0])})
-        return {'instruments':stocks,'news_databases':self.news_catalog(),'bridge_ready':bridge.get('wiki_ready',False),'default_model':bridge.get('wiki_model',''),'storage':'llm_wiki/<ticker>/wiki.sqlite3','prompt_version':PROMPT_VERSION}
+            definition=self.research_inputs(store.instrument)
+            from .workspaces import label
+            stocks.append({'inputs':definition,'label':label(definition) if definition else store.instrument,'instrument':store.instrument,'version':version,'nodes':total,'enabled':bool(enabled and enabled[0])})
+        from ..documents import query as document_catalog
+        return {'document_collections':document_catalog(self.data_root)['collections'],'instruments':stocks,'news_databases':self.news_catalog(),'bridge_ready':bridge.get('wiki_ready',False),'default_model':bridge.get('wiki_model',''),'storage':'llm_wiki/<ticker>/wiki.sqlite3','prompt_version':PROMPT_VERSION}
 
     @staticmethod
     def options(body):
@@ -165,6 +178,10 @@ class WikiService:
 
     def subscribed(self,subscriptions,dates,ident=None):
         rows=[]
+        if not subscriptions:return rows
+        if ident:
+            ident=self.news_instrument(ident)
+            if not ident:return rows
         from ..graph_storage import select
         news=select(self.news,ident.split(':',1)[1] if ident else '')
         with news.connection() as db:
@@ -183,9 +200,18 @@ class WikiService:
 
     @timed('plan')
     def plan(self,body,*,counts_only=False):
+        ident=instrument(body.get('instrument'))
+        definition=self.research_inputs(ident)
+        news_ident=(definition['stock'] if definition else ident)
+        if definition:
+            # Scope membership is stored, never trusted from stale browser graph state.
+            body={**body,'scope':'global','news_db':bool(news_ident),'articles':[],
+                  'sources':[],'search':{},'graph_edges':[]}
+            if not news_ident:body['include_vix']=False
+            for key in ('graph_selection','graph_universe'):
+                body.pop(key,None)
         model=None if counts_only else self.options(body)
         options=settings(body)
-        ident=instrument(body.get('instrument'))
         from .store import folder_name
         new_preview=counts_only and not (self.root/folder_name(ident)/'wiki.sqlite3').exists()
         include_documents = body.get('scope','loaded')=='global' and body.get('operation','update')=='update'
@@ -202,15 +228,15 @@ class WikiService:
         if body.get('news_db'):
             if body.get('scope','global')!='global':raise ValueError('新聞 DB 模式使用全局範圍')
             available={x['instrument'] for x in self.news_catalog()}
-            if ident not in available:raise ValueError('此股票沒有可用新聞 DB')
-            news=self.news.for_ticker(ident.split(':')[1])
+            if news_ident not in available:raise ValueError('此股票沒有可用新聞 DB')
+            news=self.news.for_ticker((news_ident or ident).split(':')[1])
             with news.connection() as db:
                 raw=db.execute("SELECT payload FROM articles WHERE (? IS NULL OR date(published_at) BETWEEN ? AND ?) ORDER BY published_at DESC LIMIT 10001",(None if not dates else 1,(dates or {}).get('start'),(dates or {}).get('end'))).fetchall()
             if len(raw)>10000:raise ValueError('查詢超過10000篇，請縮小日期範圍')
             articles=[json.loads(x[0]) for x in raw]
-            body={**body,'articles':articles,'sources':[],'search':{'ticker':ident.split(':')[1]}}
+            body={**body,'articles':articles,'sources':[],'search':{'ticker':(news_ident or ident).split(':')[1]}}
             if options['strategy']=='root':
-                body['graph_universe']={'ticker':ident.split(':')[1],'separate':False,'articles':[{'provider':a['source']['provider'],'id':a['id']} for a in articles]}
+                body['graph_universe']={'ticker':(news_ident or ident).split(':')[1],'separate':False,'articles':[{'provider':a['source']['provider'],'id':a['id']} for a in articles]}
         rows=body.get('articles',[])
         if not isinstance(rows,list) or len(rows)>10000: raise ValueError('最多選取10000篇')
         rows=list(map(capture,rows))
@@ -221,7 +247,7 @@ class WikiService:
             term=search.get('ticker' if p=='massive' else 'query','')
             if not isinstance(term,str) or len(term)>200: raise ValueError('無效來源查詢')
             if term.strip(): subscriptions.append({'provider':p,'term':term,'query_key':query_key(p,term,search.get('rss_region'))})
-        if search.get('ticker') and str(search['ticker']).upper()!=ident.split(':')[1]: raise ValueError('搜尋股票與Wiki股票不同，請先確認選取範圍')
+        if search.get('ticker') and str(search['ticker']).upper()!=(news_ident or ident).split(':')[1]: raise ValueError('搜尋股票與Wiki股票不同，請先確認選取範圍')
         if body.get('scope','loaded') not in ('global','loaded','focus'):
             raise ValueError('無效選取範圍')
         if options['strategy']=='root' and body.get('graph_universe'):
@@ -240,7 +266,7 @@ class WikiService:
             rows=list(latest.values())
         context_rows=[]
         if options['strategy']=='root' and documents and body.get('news_db') and not body['articles']:
-            options['graph_selection']={'ticker':ident.split(':')[1],'mode':'coverage','trees':[]}
+            options['graph_selection']={'ticker':(news_ident or ident).split(':')[1],'mode':'coverage','trees':[]}
         if options['strategy']=='root' and not (body.get('news_db') and not body['articles']):
             if not body.get('graph_settings'):options['graph_settings']=config.get('graph_settings',options['graph_settings'])
             universe=body.get('graph_universe') or config.get('graph_universe')
@@ -252,7 +278,7 @@ class WikiService:
                 preview = self._preview_forest
                 if preview and preview[:2] == (ident, dates):
                     cached = preview[2]
-                rows,context_rows,options['graph_selection']=prepare(self.news,ident,universe,options['graph_settings'],dates,cached=cached)
+                rows,context_rows,options['graph_selection']=prepare(self.news,news_ident or ident,universe,options['graph_settings'],dates,cached=cached)
                 if counts_only:
                     # Keep just the last preview. prepare revalidates the full input fingerprint.
                     self._preview_forest = (ident, dates, options['graph_selection'])
@@ -261,12 +287,12 @@ class WikiService:
                 selection=body.get('graph_selection') or config.get('graph_selection')
                 in_range=[a for a in rows if self.in_range(a,dates)]
                 empty_selection=not selection or (isinstance(selection,dict)
-                    and selection.get('ticker')==ident.split(':')[1] and selection.get('trees')==[])
+                    and selection.get('ticker')==(news_ident or ident).split(':')[1] and selection.get('trees')==[])
                 if bindings and not in_range and empty_selection:
-                    selection={'ticker':ident.split(':')[1],'mode':'coverage','trees':[]}
+                    selection={'ticker':(news_ident or ident).split(':')[1],'mode':'coverage','trees':[]}
                     raw=[]
                 else:
-                    raw=selected_graph_rows(self.news,ident,selection,dates)
+                    raw=selected_graph_rows(self.news,news_ident or ident,selection,dates)
                 options['graph_selection']=selection
                 rows=list(map(capture,raw))
         rows=list({a['revision_id']:a for a in rows if self.in_range(a,dates)}.values())
@@ -364,15 +390,16 @@ class WikiService:
 
     def scope_rows(self,store,dates=None):
         cfg=store.config();dates=cfg.get('date_range') if dates is None else dates
+        if not self.news_instrument(store.instrument):return []
         if cfg.get('strategy')=='root' and cfg.get('graph_universe'):
             from .forest import universe_rows,in_range
-            return [capture(a) for a in universe_rows(self.news,store.instrument,cfg['graph_universe']) if in_range(a,dates)]
+            return [capture(a) for a in universe_rows(self.news,self.news_instrument(store.instrument),cfg['graph_universe']) if in_range(a,dates)]
         if cfg.get('strategy')=='root' and cfg.get('include_documents') and not (cfg.get('graph_selection') or {}).get('trees'):return []
-        if cfg.get('strategy')=='root':return list(map(capture,selected_graph_rows(self.news,store.instrument,cfg.get('graph_selection'),dates)))
+        if cfg.get('strategy')=='root':return list(map(capture,selected_graph_rows(self.news,self.news_instrument(store.instrument),cfg.get('graph_selection'),dates)))
         with store.connection() as db:
             initial=[json.loads(r[0]) for r in db.execute('SELECT payload FROM articles WHERE id IN (SELECT value FROM json_each(?))',(json.dumps(cfg.get('revision_ids',[])),))]
         rows={(a['provider'],a['id']):a for a in initial if self.in_range(a,dates)}
-        fresh=map(capture,selected_graph_rows(self.news,store.instrument,cfg.get('graph_selection'),dates)) if cfg.get('strategy')=='root' else self.subscribed(cfg.get('subscriptions',[]),dates,store.instrument)
+        fresh=map(capture,selected_graph_rows(self.news,self.news_instrument(store.instrument),cfg.get('graph_selection'),dates)) if cfg.get('strategy')=='root' else self.subscribed(cfg.get('subscriptions',[]),dates,store.instrument)
         rows.update({(a['provider'],a['id']):a for a in fresh})
         return list(rows.values())
 
@@ -380,7 +407,7 @@ class WikiService:
         # Key both main files and WAL: publishes, imports and newly acquired news
         # invalidate immediately; TTL bounds changes on unusual filesystems.
         def signature():
-            news_path=(self.data_root/'graph'/store.instrument.split(':')[1]/'news-atlas.sqlite3') if hasattr(self.news,'for_ticker') else self.news.path
+            news_path=(self.data_root/'graph'/(self.news_instrument(store.instrument) or store.instrument).split(':')[1]/'news-atlas.sqlite3') if hasattr(self.news,'for_ticker') else self.news.path
             files=[store.path,news_path,*sorted((self.data_root/'graph').glob('*/documents.sqlite3'))]
             out=[]
             for path in files:
@@ -503,7 +530,7 @@ class WikiService:
         # Only memberships explicitly authorized in preview; no provider calls here.
         if cfg.get('strategy')=='root' and cfg.get('graph_universe'):
             from .forest import prepare
-            rows,context,cfg['graph_selection']=prepare(self.news,store.instrument,cfg['graph_universe'],cfg['graph_settings'],cfg.get('date_range'))
+            rows,context,cfg['graph_selection']=prepare(self.news,self.news_instrument(store.instrument),cfg['graph_universe'],cfg['graph_settings'],cfg.get('date_range'))
             store.ingest(context);cfg['graph_context_revisions']=[a['revision_id'] for a in context];cfg['revision_ids']=[a['revision_id'] for a in rows];store.configure(cfg)
         elif cfg.get('strategy')=='root':
             rows=self.scope_rows(store)

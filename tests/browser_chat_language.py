@@ -174,7 +174,7 @@ def main():
    late.wait("document.querySelector('#wikichatPage .chat-status').textContent==='Connected · Using local sign-in'")
    english(late,'late connection response uses newly selected English')
    # Hidden News Chat uses the same render contract when revealed later.
-   late.js("document.getElementById('wikiBack').click();document.getElementById('chatTab').click()")
+   late.js("document.getElementById('modeNetwork').click();document.getElementById('chatTab').click()")
    late.wait("document.querySelector('#chatPage .chat-status').textContent==='Connected · Using local sign-in'")
    late.check('News Chat scope and status also stay English',"!/[\\u3400-\\u9fff]/.test(document.querySelector('#chatPage .chat-context').textContent)")
    open_fixture(late);english(late,'returning from News preserves Wiki language')

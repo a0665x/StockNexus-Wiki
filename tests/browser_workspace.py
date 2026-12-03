@@ -63,7 +63,7 @@ def main():
      else:
       assert js(f"$('wikiModel').value==='fixture|high'&&$('wikiStartDate').value==='{start}'&&$('wikiEndDate').value==='{end}'")
       assert js("$('query').value==='TSLA, earnings'&&$('renderBudget').value==='400'&&lockedRoots.length===1")
-      js("$('wikiBack').click();AtlasWiki.show()")
+      js("$('modeNetwork').click();AtlasWiki.show()")
       wait("$('wikiModel').value==='fixture|high'")
       assert js("!!$('wikichatTab')&&AtlasWiki.runtime.data().nodes.some(n=>n.kind==='Claim')")
       assert js("JSON.parse(localStorage.getItem('stocknexus.wikiRuntime')).layout.right===300&&JSON.parse(localStorage.getItem('stocknexus.wikiRuntime')).layout.bottom===280")

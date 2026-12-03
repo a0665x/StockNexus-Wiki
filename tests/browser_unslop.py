@@ -47,10 +47,10 @@ def main():
    })()"""
    page.js(setup);page.js('AtlasWiki.show()');page.wait("$('wikiSaved').value==='NASDAQ:TSLA'&&$('wikiStart').disabled===false")
    page.check('News identity overrides remembered Wiki and stale version',"$('wikiSaved').value==='NASDAQ:TSLA'&&$('wikiInstrument').value==='NASDAQ:TSLA'&&$('wikiVersion').value===''&&fixtureWrites.length===0")
-   page.js("$('wikiBack').click();exportMeta.ticker='AAPL';exportMeta.instrument='NASDAQ:AAPL';AtlasWiki.show()")
+   page.js("$('modeNetwork').click();exportMeta.ticker='AAPL';exportMeta.instrument='NASDAQ:AAPL';AtlasWiki.show()")
    page.wait("$('wikiSaved').value==='NASDAQ:AAPL'")
    page.check('returning from another News stock aligns again without model work',"$('wikiInstrument').value==='NASDAQ:AAPL'&&fixtureWrites.length===0")
-   page.js("$('ticker').value='NASDAQ:NVDA';$('wikiBack').click();AtlasWiki.show()")
+   page.js("$('ticker').value='NASDAQ:NVDA';$('modeNetwork').click();AtlasWiki.show()")
    page.wait("!$('wikiPanel').hidden")
    page.check('unsubmitted search draft cannot change Wiki binding',"$('wikiSaved').value==='NASDAQ:AAPL'")
    page.js("$('wikiStart').click();$('wikiStart').click()")

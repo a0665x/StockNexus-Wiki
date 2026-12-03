@@ -73,10 +73,14 @@
  function initialLayout(nodes){return new Map(nodes.map((n,i)=>[n.id,{x:Math.cos(i*2.399)*Math.sqrt(i+1),y:Math.sin(i*2.399)*Math.sqrt(i+1)*.7,z:Math.sin(i*1.73)*1.8}]));}
  function* layoutSteps(nodes,links){
   const point=initialLayout(nodes);
-  for(let step=0;step<100;step++){
+  const large=nodes.length>300;
+  for(let step=0;step<(large?24:100);step++){
    const force=new Map(nodes.map(n=>[n.id,{x:0,y:0,z:0}]));
    function push(a,b,k){const p=point.get(a),q=point.get(b);if(!p||!q)return;const d=Math.max(.1,Math.hypot(p.x-q.x,p.y-q.y,p.z-q.z));for(const axis of ['x','y','z']){const f=(p[axis]-q[axis])/d*k(d);force.get(a)[axis]+=f;force.get(b)[axis]-=f;}}
-   for(let i=0;i<nodes.length;i++)for(let j=i+1;j<nodes.length;j++)push(nodes[i].id,nodes[j].id,d=>.08/(d*d));
+   // Sample repulsion for large catalogs; every saved edge still attracts its endpoints.
+   if(large){for(let i=0;i<nodes.length;i++)for(let k=1;k<=4;k++){
+    const j=(i+k*31+step*17)%nodes.length;if(i!==j)push(nodes[i].id,nodes[j].id,d=>.08/(d*d));
+   }}else for(let i=0;i<nodes.length;i++)for(let j=i+1;j<nodes.length;j++)push(nodes[i].id,nodes[j].id,d=>.08/(d*d));
    for(const [a,b] of links)push(a,b,d=>(1.6-d)*.018);
    for(const [id,p] of point)for(const axis of ['x','y','z'])p[axis]+=force.get(id)[axis]-p[axis]*.002;
    yield point;

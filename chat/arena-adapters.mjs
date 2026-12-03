@@ -1,7 +1,7 @@
 import { execFile, spawn } from 'node:child_process';
 import { promisify } from 'node:util';
 import { constants } from 'node:fs';
-import { access, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { access, mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { delimiter, join } from 'node:path';
 import { tmpdir } from 'node:os';
 
@@ -15,12 +15,30 @@ async function executable(name) {
   return null;
 }
 
+function accountEnv(claude=false) {
+  const keys=['PATH','LANG','USER','HOME','HTTPS_PROXY','HTTP_PROXY','NO_PROXY','SSL_CERT_FILE','XDG_CONFIG_HOME','XDG_DATA_HOME','XDG_RUNTIME_DIR','DBUS_SESSION_BUS_ADDRESS'];
+  if(claude)keys.push('CLAUDE_CONFIG_DIR','CLAUDE_CODE_OAUTH_TOKEN');
+  return Object.fromEntries(keys.filter(key=>process.env[key]).map(key=>[key,process.env[key]]));
+}
+
+async function googleAccess() {
+  const path=await executable('agy');
+  if(!path)return {available:false,connection:'未找到 Antigravity CLI。請在橋接主機安裝 agy。'};
+  try {
+    // List account models without starting an inference turn.
+    const {stdout}=await exec(path,['models'],{env:accountEnv(),timeout:6500,maxBuffer:65536});
+    if(stdout.trim())return {available:true,connection:'已取得 Google 帳號模型清單。'};
+  }catch{}
+  return {available:false,connection:'無法取得模型清單。請在橋接主機執行 agy 登入，再執行 agy models。'};
+}
+
 async function claudeAccess() {
   const path = await executable('claude');
   if (!path) return {available:false, connection:'請在橋接主機安裝 Claude Code'};
   try {
-    const {stdout} = await exec(path, ['auth','status','--json'], {timeout:3500, maxBuffer:32768});
-    if (JSON.parse(stdout).loggedIn === true) {
+    const {stdout} = await exec(path, ['auth','status','--json'], {env:accountEnv(true), timeout:3500, maxBuffer:32768});
+    const status=JSON.parse(stdout);
+    if (status.loggedIn === true && status.authMethod!=='api_key') {
       return {available:true, connection:'主機 Claude Code 已登入 · 模型權限於呼叫時確認'};
     }
   } catch {}
@@ -29,32 +47,27 @@ async function claudeAccess() {
 
 async function cliReply(profile, prompt, signal) {
   const claude = profile.runtime === 'claude';
-  const name = claude ? 'Claude Code' : 'Gemini CLI';
-  const path = await executable(profile.runtime);
+  const name = claude ? 'Claude Code' : 'Google Antigravity CLI';
+  const path = await executable(claude?'claude':'agy');
   if (!path) throw Error('找不到主機執行檔 '+name);
   const cwd = await mkdtemp(join(tmpdir(), 'stocknexus-arena-'));
   try {
-    const env = Object.fromEntries(Object.entries(process.env).filter(([key]) =>
-      ['PATH','LANG','USER','HTTPS_PROXY','HTTP_PROXY','NO_PROXY','SSL_CERT_FILE'].includes(key)));
+    const env=accountEnv(claude);
     let args;
     if (claude) {
-      for (const key of ['HOME','CLAUDE_CONFIG_DIR','ANTHROPIC_API_KEY','CLAUDE_CODE_OAUTH_TOKEN']) {
-        if (process.env[key]) env[key] = process.env[key];
-      }
       env.CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC='1';
       args=['-p','--model',profile.model,'--output-format','json','--tools','','--strict-mcp-config',
         '--mcp-config','{"mcpServers":{}}','--setting-sources','','--disable-slash-commands','--no-session-persistence'];
     } else {
-      if (!process.env.GEMINI_API_KEY) throw Error('橋接程序未設定 GEMINI_API_KEY');
-      env.HOME=cwd; env.GEMINI_CLI_HOME=join(cwd,'.gemini'); env.GEMINI_API_KEY=process.env.GEMINI_API_KEY;
-      env.GEMINI_CLI_SYSTEM_SETTINGS_PATH=join(cwd,'settings.json');
-      await writeFile(env.GEMINI_CLI_SYSTEM_SETTINGS_PATH, JSON.stringify({
-        security:{auth:{selectedType:'gemini-api-key'}}, hooksConfig:{enabled:false}, model:{maxSessionTurns:1},
-        admin:{mcp:{enabled:false},extensions:{enabled:false}}, telemetry:{enabled:false}
-      }));
-      const policy=join(cwd,'arena.toml');
-      await writeFile(policy,'[[rule]]\ntoolName = "*"\ndecision = "deny"\npriority = 999\n');
-      args=['--model',profile.model,'--output-format','json','--admin-policy',policy,'-p','Read stdin and return the requested JSON.'];
+      const agents=join(cwd,'.agents','agents');
+      await mkdir(agents,{recursive:true});
+      await writeFile(join(agents,'arena-reader.md'),[
+        '---','name: arena-reader','description: Read the supplied hearing packet.',
+        'mainAgent: true','subagent: false','tools: []','commandExecutionPolicy: "off"','---',
+        'Use only the supplied material and return the requested JSON.'
+      ].join('\n'));
+      args=['--agent','arena-reader','--mode','plan','--model',profile.model,'--sandbox','--disable-slash-commands',
+        '--input-format','stream-json','--output-format','stream-json'];
     }
     const raw=await new Promise((resolve,reject)=>{
       const child=spawn(path,args,{cwd,env,signal,killSignal:'SIGKILL',stdio:['pipe','pipe','ignore']});
@@ -65,21 +78,15 @@ async function cliReply(profile, prompt, signal) {
         if(size>512000)child.kill('SIGKILL');else output+=chunk;
       });
       child.on('error',reject);
-      child.stdin.on('error',()=>{});child.stdin.end(prompt);
+      child.stdin.on('error',()=>{});child.stdin.end(claude?prompt:JSON.stringify({event:'user',message:{content:prompt}})+'\n');
       child.on('close',code=>{
         if(code!==0)reject(Error(name+' 回合失敗（exit '+code+'），請檢查主機認證、模型與配額'));
         else resolve(output);
       });
     });
-    const reply=JSON.parse(raw);
-    if(reply.is_error||reply.error)throw Error(name+' 未完成回合，請檢查主機登入與配額');
-    if(claude)return {text:reply.result,usage:reply.usage||{}};
-    const models=Object.values(reply.stats?.models||{}),usage={};
-    for(const {tokens} of models){
-      if(Number.isSafeInteger(tokens?.prompt))usage.input_tokens=(usage.input_tokens||0)+tokens.prompt;
-      if(Number.isSafeInteger(tokens?.candidates))usage.output_tokens=(usage.output_tokens||0)+tokens.candidates;
-    }
-    return {text:reply.response,usage};
+    const reply=claude?JSON.parse(raw):raw.trim().split('\n').map(line=>JSON.parse(line)).findLast(e=>e.event==='result')?.result;
+    if(!reply||reply.is_error||reply.error||(!claude&&reply.status!=='SUCCESS'))throw Error(name+' 未完成回合，請檢查主機登入與配額');
+    return {text:claude?reply.result:reply.response,usage:reply.usage||{}};
   } finally {await rm(cwd,{recursive:true,force:true});}
 }
 
@@ -95,7 +102,7 @@ export function createArenaAdapters({makeWikiThread,listModels}){
           }catch{} // Older Ollama versions may not expose capabilities.
           return name;
         }));return supported.filter(Boolean);})(),
-      claudeAccess(),executable('gemini')
+      claudeAccess(),googleAccess()
     ]);
     return [
       {id:'codex',name:'Codex',available:codex.status==='fulfilled'&&codex.value.length>0,models:codex.value||[],
@@ -104,8 +111,8 @@ export function createArenaAdapters({makeWikiThread,listModels}){
         connection:'主機本地模型 · ollama serve，再以 ollama pull 下載模型'},
       {id:'claude',name:'Claude Code',models:[],manualModel:true,
         ...(claude.value||{available:false,connection:'請在主機檢查 claude auth status'})},
-      {id:'gemini',name:'Gemini CLI',available:!!gemini.value&&!!process.env.GEMINI_API_KEY,models:[],manualModel:true,
-        connection:'主機 Gemini CLI · 橋接程序需要 GEMINI_API_KEY，支援 --admin-policy 的版本'}
+      {id:'gemini',name:'Google Antigravity CLI',models:[],manualModel:true,
+        ...(gemini.value||{available:false,connection:'未找到 Antigravity CLI。請在橋接主機安裝 agy。'})}
     ];
   }
   async function turn(profile,prompt,signal){

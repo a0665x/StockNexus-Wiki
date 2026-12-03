@@ -1,3 +1,15 @@
+# Independent document workbench — December 3, 2026 (source changes)
+
+The working tree adds a persistent “3D custom documents” mode, larger shared mode controls, a bilingual global background-task readout, durable default-AI PDF preparation and explicit document-only / mixed Wiki input identities. Source DBs remain independent; existing stock Wikis are preserved. [Behavior and owners](DOCUMENT_IMPORT.md#independent-document-workbench-and-mixed-wikis--december-3-2026).
+
+130 backend tests pass, plus the new DOM event scenarios and semantic adapter fixtures. Live deployment, visual layout and full browser acceptance remain pending. The browser still showed the old release; rebuilding with `./run.sh up --non-interactive` failed at Snap’s capability check. The new isolated browser journey cannot bind a socket in this execution environment. [Reproducible verification](TESTING.md#independent-document-workbench--december-3-2026).
+
+# PDF document import — December 3, 2026 (source changes)
+
+Direct PDF preparation, bookmark/paragraph trees, editable semantic drafts, original-page links, model grouping through the Chat bridge, per-passage stock tags, manifest replacement and historical citations are implemented in the working tree. The document graph offers chapter expansion, passage filtering and reviewed cross-document topic links. [Contract and owners](DOCUMENT_IMPORT.md#pdf-preparation-and-semantic-editing--december-3-2026)
+
+The actual SALP PDF was validated and replayed in isolated storage. 52 backend tests and the semantic adapter fixture tests passed. Live inference, browser acceptance and deployment remain unverified because local sockets and Docker are restricted in this execution environment. [Checks and limitations](TESTING.md#pdf-document-workflow--december-3-2026)
+
 # Reusable visual development methods — December 1, 2026 (documentation)
 
 - Added two domain-neutral guides under [methods](methods/README.md): [3D Graph / stardust links](methods/graph-3d/README.md) and [3D scenes / assets / directional characters](methods/scene-characters/README.md). They cover implementation order, ownership, asset production, failure diagnosis, real-action BDD and timing evidence.

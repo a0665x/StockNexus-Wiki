@@ -59,7 +59,7 @@ function updateActivity(){
   $('cancelOperation').hidden=!(controller||relationActivity.busy);
   $('retryGraph').hidden=!graphFailure;$('retryGraph').disabled=graphRetryBusy;
   $('modeNetwork').disabled=graphRetryBusy;
-  $('modeNetwork').textContent=AtlasI18n.t('3D 關聯');
+  $('modeNetwork').textContent=AtlasI18n.t('3D news 關聯');
   $('modeNetwork').title=graphFailure?AtlasI18n.t('重試建立 3D；目前新聞會保留。'):'';
 }
 function updateGraphMessage(){
@@ -786,7 +786,7 @@ syncSourceColors();
     }
     return state();
   }
-  globalThis.AtlasRuntime={state,data,act,record:note};
+  globalThis.AtlasRuntime={state,data,act,record:note,activity:()=>({search:!!controller,saving,relations:!!relationActivity.busy,root_search:rootSearchBusy,ticker:exportMeta.ticker||''})};
 })();
 
 if(globalThis.AtlasPrice)priceLens=AtlasPrice.init($,{articles:()=>focusView.articles,ticker:()=>$('ticker').value.split(':').at(-1),focus:()=>({bounds:sizeBounds(),date:timeFocus.date}),onDate:date=>updateTimeCurve({date}),onChange:()=>{syncTimeFocus();if(viewMode==='timeline')renderTimeline();const n=articles.find(a=>a.id===selected);if(n)showArticle(n,false);}});

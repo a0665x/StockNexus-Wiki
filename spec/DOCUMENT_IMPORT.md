@@ -6,7 +6,7 @@ Working-tree follow-up on the same date adds optional link rationales, a blank-f
 
 ## Purpose and boundary
 
-Customers can turn their own articles, manuals, notes or folders into a versioned document graph without a stock ticker or publication date. An independent agent prepares a validated UTF-8 `records.jsonl`; the application imports and displays that export.
+Customers can upload PDFs directly or import an agent-prepared UTF-8 `records.jsonl`. Both routes preserve versioned document trees without requiring a stock ticker or publication date. The PDF workflow below was added on December 3, 2026.
 
 The document workspace at `/documents` stores each collection independently. Enter a stock such as `NASDAQ:NVDA` at import, or bind an existing source under **來源**. The graph visibility checkbox only controls display. Binding adds original passages to that stock’s global incremental L1 maintenance. Import, preview and binding require no model call. Agent-authored claims retain their attribution and pinned references in the document workspace.
 
@@ -23,7 +23,7 @@ flowchart LR
 ## User journey
 
 1. Give the agent the complete [document import skill folder](../skills/stocknexus-document-import/SKILL.md) and one file or a folder. A path is sufficient; defaults are collection `my_research` and source `manuals`.
-2. The bundled converter handles UTF-8 `.md` and `.txt`, preserving folder and heading ancestry. PDF, Word, HTML, CSV and OCR need external extraction into the same record contract. The web form accepts JSONL, not these raw formats. The agent must report unreadable or skipped files.
+2. The bundled converter handles UTF-8 `.md` and `.txt`, preserving folder and heading ancestry. The web form also accepts one or more PDFs through the preparation workflow below. Word, HTML, CSV and scanned PDFs requiring OCR need external extraction into the same record contract. The agent must report unreadable or skipped files.
 3. Validate the final export with the bundled validator. For updates or references to existing records, also preview against the actual target collection.
 4. Open **Import research documents** on the homepage or go to `/documents`. Select `records.jsonl`. The form uses Traditional Chinese. The second button below the file picker previews the changes. The first imports the file and opens the graph.
 5. Select a collection and one or more sources. Browse the hierarchy or click a graph node for original text, location and citations. Use the layer filter for documents, L1 or L2. A revision-pinned citation opens the saved historical text even after its target changes.
@@ -60,7 +60,7 @@ Click a node to read its link reasons and follow targets. The page labels the la
 Storage is `<data-root>/graph/<collection>/documents.sqlite3`, with normalized import archives at `<data-root>/graph/<collection>/imports/<source>/<sha256>.jsonl`. It is separate from stock `news-atlas.sqlite3` and `llm_wiki/<ticker>/wiki.sqlite3`.
 
 - Identity is collection + source + stable node ID. Identical content is unchanged; changed content appends a revision. Older revisions remain readable. Omitting a node from a later batch does not delete it.
-- Kinds: `folder`, `document`, `section`, `note`, `claim`. Parent IDs describe containment within a source. Explicit links are `cites`, `supports`, `contradicts`, `updates`, `related`; cross-source links stay within the collection.
+- Kinds: `folder`, `document`, `section`, `passage`, `note`, `claim`. Parent IDs describe containment within a source. Explicit links are `cites`, `supports`, `contradicts`, `updates`, `related`; cross-source links stay within the collection.
 - Claims require `L1` or `L2` and at least one citation pinned to a revision; L2 also requires a research question. These checks establish structural validity, not factual correctness.
 - Unknown dates remain absent/null. Paths are relative locators, not filesystem upload destinations. Original files stay with the user; JSONL stores the extracted content and locations.
 - Missing parents, cycles, conflicting duplicate IDs, invalid paths and unresolved link revisions are rejected. Preview makes no persistent document writes. Accepted revisions are committed in one SQLite transaction.
@@ -88,3 +88,43 @@ Python 3.10+ and the standard library are sufficient for this backend. Frontend 
 The acceptance scenario is: a user previews a valid export without writing, imports it, reads its hierarchy/graph, retries without duplicates, updates a source, follows an old revision citation, filters sources/layers and reloads without losing persisted data. Invalid input must leave accepted records intact.
 
 Run `python3 -m unittest discover -s tests -p test_document_import.py -v` for conversion, validation and storage boundaries. Run `/usr/bin/python3 tests/browser_documents.py` for the real HTTP/Chromium journey using temporary data. The latter needs Chromium and the existing `websocket-client` test dependency. It does not start a Wiki worker or use production data. See [TESTING](TESTING.md) for the actual results and unverified cases.
+
+
+## PDF preparation and semantic editing — December 3, 2026
+
+The form accepts multiple PDF files or one JSONL export. PDF upload first opens a draft. Apply publishes the complete edited batch in the existing SQLite transaction. JSONL preview retains its previous behavior.
+
+- Poppler extracts page blocks and bookmarks. Typography supplies heading candidates when bookmarks are absent. Paragraph records contain exact extracted text and character spans with PDF page and block numbers. A document node and its section nodes organize the tree and have `evidence=false`.
+- The preview provides chapter selection, original PDF links, title/topic/instrument editing, split at the text cursor, merge with the following passage, undo, publication date and reporting-period fields. IndexedDB saves the draft per collection/source for reopening. Download exports the current JSONL.
+- AI semantic grouping uses the existing signed-in Chat bridge and a selected catalog model. Processing runs within each chapter in bounded batches. The model returns group boundaries, descriptive titles, topics and instrument tags. The host requires ordered complete coverage and reconstructs original text and spans. Source prose never comes from the model response. Completed batches persist for stop/retry. Titles and company assignments need user review.
+- Pages with sparse text or invalid glyph mappings are listed for checking against the original. The parser does not perform OCR or recover numeric values from chart images. A page with broken chart fonts can still contain readable body text.
+- The graph opens at chapter granularity after PDF import. Users can expand a chapter, select passage granularity, and search company identifiers, topics or text. Matching topic tags suggest passages in other documents. A user can inspect them and save an explained `related` link. Existing `supports`, `contradicts`, `cites` and `updates` links retain their semantics.
+
+Original PDF bytes are stored by SHA-256 at `graph/<collection>/originals/<sha256>.pdf` during preparation. A draft therefore saves its source file before publishing any graph nodes. Retried uploads reuse the file. JSONL exports contain its digest and locations, while transferring the original PDF to another installation remains a separate file operation. Original reads use the allowed same-origin guard and PDF page anchors.
+
+A generated document's `members` manifest lists its active section and passage IDs. A replacement includes all listed members and valid ancestry. Omitted historical members remain in the revision store and become hidden from current graph and L1 inputs. Explicit pinned citations still resolve. Ordinary legacy imports without a manifest retain their previous additive behavior. Stable unchanged paragraphs retain their revision and original PDF provenance across file revisions when their content and locations match.
+
+Passages may carry `instruments` and `topics`. Explicit instrument tags create the corresponding source bindings on apply, and L1 filters tagged passages by stock. An explicit empty instrument list excludes a passage from stock L1. Legacy untagged records follow the existing whole-source binding. Root document dates and author/report-period metadata accompany passage evidence. L1 reports logical passages and independent document count separately. Container nodes with `evidence=false` contribute no duplicate primary text.
+
+New record fields are `original_sha256`, `members`, `author`, `reporting_period`, `instruments`, `topics`, `evidence` and `extraction`. Locator adds `page_end` and `spans`, where each span records positive page/block numbers and a Unicode code-point start/end range in the exact stored text. Existing record fields remain valid.
+
+Runtime owners are [PDF extraction](../news_atlas/document_pdf.py), [processing endpoints](../news_atlas/document_processing.py), [draft editor](../dist/document-preview.js), [semantic model adapter](../chat/document-segmentation.mjs), [document storage](../news_atlas/documents.py) and [L1 evidence](../news_atlas/wiki/document_evidence.py). Docker installs `poppler-utils`; direct Python execution requires that OS package. The backend and Chat bridge must both load the updated source to use semantic grouping.
+
+API additions are `POST /api/documents/prepare`, `POST /api/documents/segment`, `POST /api/documents/cancel`, `GET /api/documents/models`, and `GET /api/documents/original`. The served OpenAPI contract describes upload limits and payloads. The existing import endpoint publishes the draft.
+
+Verification uses [PDF regression tests](../tests/test_document_pdf.py), [semantic bridge tests](../tests/document-segmentation.test.mjs), and the extended [browser journey](../tests/browser_documents.py). Current execution evidence and environmental blockers are recorded in TESTING.
+
+
+## Independent document workbench and mixed Wikis — December 3, 2026
+
+The shared mode bar exposes News graph, custom document graph, Wiki and Arena. The custom document iframe remains mounted on view changes; hiding it pauses only its renderer. Its upload/draft controls are removed from the News sidebar. Mode targets are approximately 1.2 times their previous size. The global header lists active News search/edge/save operations, Wiki and L2 jobs across stores, document preparation, Arena hearings and Chat replies. Compact rows rotate vertically; hover/focus and reduced-motion preferences stop automatic rotation. Read failures are distinguished from an empty queue. UI task state uses bilingual status codes, not translated source content.
+
+PDF upload defaults to server-side semantic jobs. Preview-only still makes no model call. `DocumentJobs` persists the draft and progress under `data/private/document-jobs.sqlite3`, queues distinct files within the same collection/source, rejects overlapping active drafts and runs a serial worker. Each successful batch checkpoints exact original passages and regenerated manifests. Polling with `since` returns a compact unchanged response instead of retransmitting full PDFs. Closing a preview or switching views never cancels the worker. Service startup marks previously running work interrupted; the user can resume it without replaying completed groups. Queued work remains queued. Cancellation discards late model output; archived jobs remain stored but leave the active list. Import remains explicit. A locally edited draft is not overwritten by an older server checkpoint when reopened.
+
+Wiki inputs are an optional real stock and one explicit document collection, which can contain multiple documents/sources. Their ordered definition is immutable and hashes to `RESEARCH:<20 uppercase hex>`. Research Wikis use `llm_wiki/research_<hash>/wiki.sqlite3` and store `research_inputs` metadata. The same selection resolves the same Wiki; a different combination has separate nodes, versions, jobs and coverage. Existing stock-only paths are unchanged. Selection does not call a model or physically merge databases. The UI displays stock/collection labels rather than requiring a synthetic ticker from users.
+
+Explicit collection selection includes current evidence from all its sources regardless of inferred stock tags, with pinned historical citations still available. It never implicitly includes another collection. Legacy stock-only bindings retain per-passage stock filtering. A mixed Wiki reads the selected stock's real News database and selected documents; a document-only Wiki never creates a News/price DB for the internal research identifier. Model prompts receive the actual research definition and preserve author/company/period scope. Arena receives only the real stock when switching from a mixed Wiki. The selected document/mixed Wiki survives ordinary view switches.
+
+New endpoints are `GET/POST /api/documents/jobs`, `POST /api/documents/job-cancel`, `POST /api/documents/job-archive`, `GET /api/tasks` and `POST /api/wiki/workspace`. All share the existing local same-origin access rules. There is no public upload endpoint or new credential mechanism.
+
+Owners: [background document jobs](../news_atlas/document_jobs.py), [task summaries](../news_atlas/background_tasks.py), [Wiki input identities](../news_atlas/wiki/workspaces.py), [document shell](../dist/document-shell.js), [task readout](../dist/background-tasks.js), [document language controls](../dist/documents-i18n.js), [research regression tests](../tests/test_research_workspaces.py), [job recovery tests](../tests/test_document_jobs.py), [DOM event tests](../tests/research_workbench_dom.cjs), and [integrated browser journey](../tests/browser_research_workbench.py).

@@ -56,7 +56,7 @@ with tempfile.TemporaryDirectory(prefix='wiki-feedback-') as tmp:
    measure('wikiSettingsClose',"!document.getElementById('wikiSettings').open")
    measure('researchOpen',"!document.getElementById('researchPanel').hidden")
    measure('researchBack',"document.getElementById('researchPanel').hidden")
-   measure('wikiBack',"document.getElementById('wikiPanel').hidden")
+   measure('modeNetwork',"document.getElementById('wikiPanel').hidden")
    measure('modeWiki',"!document.getElementById('wikiPanel').hidden")
   report={'url':args.url,'measurements':records,'max_feedback_ms':max(r['feedback_ms'] for r in records),'model_actions':0,'markdown_reads':js('markdownReads'),'workspace_writes_isolated':len(js('probeWrites'))}
   pathlib.Path('/tmp/wiki-live-feedback.json').write_text(json.dumps(report,ensure_ascii=False,indent=2));print('PASS live browser',json.dumps(report,ensure_ascii=False),flush=True)

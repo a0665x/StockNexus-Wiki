@@ -57,7 +57,9 @@ Read stocknexus-document-import/SKILL.md and process <path to an article or fold
 
 The agent returns a validated `records.jsonl` with article sections and links grounded in the text. Missing titles fall back to the filename stem. Unknown dates can be omitted.
 
-Open **Import research documents** on the homepage and select your JSONL file. The upload form currently uses Traditional Chinese. Of the two buttons below the file picker, the second previews how many records will be added or updated. After reviewing the counts, use the first button to import the file and open the graph.
+Open the **3D custom documents** tab to manage named collections independently of stocks. Upload one or more PDFs to start AI semantic grouping in the background; **Preview only** extracts the original text without calling a model. Keep reading News, Wiki or Arena while processing continues. Review titles, passage boundaries, stock tags and original PDF page links before importing the graph. JSONL exports remain supported.
+
+In **LLM Wiki**, choose an optional **Stock DB** and an optional **Custom document DB**. Stock only reuses its existing Wiki; documents only creates an independent research Wiki; both create a separate mixed Wiki. Each combination has a stable identity, versions and incremental progress. Source databases stay separate. The top-right task list includes News graph work, document preparation, Wiki/L2, Arena and Chat; compact progress rotates vertically and follows the interface language. Document jobs checkpoint each semantic batch on the server. After a server interruption, open the document jobs list and resume or archive the draft.
 
 Each collection has its own graph of articles, sections and citations, stored separately from the stock Wiki. [Try a sample JSONL](skills/stocknexus-document-import/examples/manual.jsonl) · [Import guide](spec/DOCUMENT_IMPORT.md)
 

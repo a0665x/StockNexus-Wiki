@@ -179,18 +179,21 @@ test('runtime contracts route the selected model, sandbox options, credentials, 
   process.env.PATH=dir+':'+beforePath;process.env.GEMINI_API_KEY='arena-fixture';
   const script=(name)=>`#!${process.execPath}
 const fs=require('node:fs'),assert=require('node:assert/strict'),args=process.argv.slice(2);
+assert.equal(process.env.GEMINI_API_KEY,undefined);
+if(args[0]==='models'){console.log('demo');process.exit(0);}
 if(args[0]==='auth'){assert.equal(args[1],'status');console.log(JSON.stringify({loggedIn:true}));process.exit(0);}
-assert.equal(args[args.indexOf('--model')+1],'demo');assert.equal(fs.readFileSync(0,'utf8'),'packet');
+assert.equal(args[args.indexOf('--model')+1],'demo');const input=fs.readFileSync(0,'utf8');
 if('${name}'==='claude'){
+  assert.equal(input,'packet');
   assert.equal(args[args.indexOf('--tools')+1],'');assert.ok(args.includes('--strict-mcp-config'));
   assert.equal(process.env.GEMINI_API_KEY,undefined);console.log(JSON.stringify({result:'reply',usage:{input_tokens:8}}));
 }else{
-  assert.equal(process.env.GEMINI_API_KEY,'arena-fixture');
-  assert.equal(JSON.parse(fs.readFileSync(process.env.GEMINI_CLI_SYSTEM_SETTINGS_PATH)).admin.mcp.enabled,false);
-  assert.ok(fs.readFileSync(args[args.indexOf('--admin-policy')+1],'utf8').includes('decision = "deny"'));
-  console.log(JSON.stringify({response:'reply',stats:{models:{demo:{tokens:{prompt:8,candidates:4}}}}}));
+  assert.equal(JSON.parse(input).message.content,'packet');
+  assert.equal(args[args.indexOf('--agent')+1],'arena-reader');
+  assert.ok(fs.readFileSync('.agents/agents/arena-reader.md','utf8').includes('tools: []'));
+  console.log(JSON.stringify({event:'result',result:{status:'SUCCESS',response:'reply',usage:{input_tokens:8,output_tokens:4}}}));
 }`;
-  for(const name of ['gemini','claude'])await writeFile(join(dir,name),script(name),{mode:0o700});
+  for(const name of ['agy','claude'])await writeFile(join(dir,name),script(name),{mode:0o700});
   const signal=new AbortController().signal;
   globalThis.fetch=async(url,opts)=>{
     if(url.endsWith('/api/tags'))return {ok:true,json:async()=>({models:[{name:'demo'}]})};

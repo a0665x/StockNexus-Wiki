@@ -7,7 +7,7 @@ import sqlite3
 from pathlib import Path
 from urllib.parse import urlencode
 
-from ..documents import DB_NAME, folder, has_bindings, records_schema
+from ..documents import DB_NAME, folder, has_bindings, records_schema, active_nodes
 from .store import digest, encode
 
 PART_SIZE = 4000
@@ -27,16 +27,21 @@ selected(source,id,revision) AS (
 SELECT v.source,v.id,v.revision,v.body,t.imported_at,b.bound_at
 FROM selected JOIN versions v USING(source,id,revision) JOIN bound b USING(source)
 LEFT JOIN import_times t USING(source,id,revision)
-WHERE json_extract(v.body,'$.kind') IN ('section','document','note')
+WHERE json_extract(v.body,'$.kind') IN ('section','document','passage','note')
+  AND coalesce(json_extract(v.body,'$.evidence'),1) != 0
   AND length(trim(json_extract(v.body,'$.text')))>0
 ORDER BY v.source,v.id,v.revision
 """
 
 
 def snapshot(root, instrument):
+    from .workspaces import inputs
+    definition = inputs(root, instrument)
     rows, sources = [], []
     for path in sorted((Path(root)/'graph').glob('*/'+DB_NAME)):
         collection = path.parent.name
+        if definition and collection != definition['collection']:
+            continue
         if not records_schema.SLUG.fullmatch(collection) or path.parent.is_symlink() or path.is_symlink():
             continue
         path = folder(root,collection)/DB_NAME
@@ -47,26 +52,54 @@ def snapshot(root, instrument):
                 signatures.append((st.st_ino,st.st_mtime_ns,st.st_size))
             except FileNotFoundError:
                 signatures.append(None)
-        parts,bindings=_source_snapshot(path,collection,instrument,tuple(signatures))
+        parts,bindings=_source_snapshot(path,collection,instrument,tuple(signatures),bool(definition))
         rows.extend(parts)
         sources.extend(bindings)
     return rows,sources
 
 
 @lru_cache(maxsize=8)
-def _source_snapshot(path,collection,instrument,signature):
+def _source_snapshot(path,collection,instrument,signature,explicit=False):
     # Both SQLite files participate in the cache key, including for an empty binding.
     rows=[]
     with contextlib.closing(sqlite3.connect(path.as_uri()+'?mode=ro',uri=True)) as db:
-        if not has_bindings(db):
+        if not explicit and not has_bindings(db):
             return (),()
-        sources=[dict(collection=collection,source=source,records=count) for source,count in db.execute(
-            'SELECT b.source,count(DISTINCT v.id) FROM wiki_bindings b JOIN versions v USING(source) '
-            'WHERE b.instrument=? GROUP BY b.source',(instrument,))]
+        if explicit:
+            # Explicit collection selection includes every source regardless of stock tags.
+            sources=[dict(collection=collection,source=source,records=count) for source,count in
+                     db.execute('SELECT source,count(*) FROM current_nodes GROUP BY source')]
+            query=ORIGINALS.replace('SELECT source,bound_at FROM wiki_bindings WHERE instrument=?',
+                "SELECT DISTINCT source,'' AS bound_at FROM current_nodes")
+            args=()
+        else:
+            sources=[dict(collection=collection,source=source,records=count) for source,count in db.execute(
+                'SELECT b.source,count(DISTINCT v.id) FROM wiki_bindings b JOIN versions v USING(source) '
+                'WHERE b.instrument=? GROUP BY b.source',(instrument,))]
+            query,args=ORIGINALS,(instrument,)
         if not sources:
             return (),()
-        for source,ident,rev,body,imported,bound in db.execute(ORIGINALS,(instrument,)):
+        current = [dict(json.loads(body),source=source,revision=revision) for source,revision,body in
+                   db.execute('SELECT source,revision,body FROM current_nodes')]
+        active = active_nodes(current)
+        allowed = {(n['source'],n['id'],n['revision']) for n in active}
+        allowed.update((link.get('source',n['source']),link['id'],link['revision'])
+                       for n in active if n['kind']=='claim' for link in n.get('links',[])
+                       if link['type']=='cites' and 'revision' in link)
+        index = {(n['source'],n['id']):n for n in current}
+        for source,ident,rev,body,imported,bound in db.execute(query,args):
             record = json.loads(body)
+            if (source,ident,rev) not in allowed:
+                continue
+            if not explicit and 'instruments' in record and instrument not in record['instruments']:
+                continue
+            ancestor = record
+            visited = set()
+            while ancestor.get('kind')!='document' and ancestor.get('parent_id') and ancestor['id'] not in visited:
+                visited.add(ancestor['id'])
+                ancestor = index.get((source,ancestor['parent_id']),{})
+            document_id = ancestor.get('id',ident)
+            published = record.get('published_at') or ancestor.get('published_at')
             url = '/documents?'+urlencode(dict(collection=collection,source=source,id=ident,revision=rev))
             stable = digest([collection,source,ident])
             text = record['text']
@@ -74,11 +107,14 @@ def _source_snapshot(path,collection,instrument,signature):
                 segment = text[offset:offset+PART_SIZE]
                 if not segment.strip():
                     continue
-                fingerprint = digest([collection,source,ident,rev,offset,segment,record['title']])
+                identity_parts = [collection,source,ident,rev,offset,segment,record['title']]
+                if 'members' in ancestor:
+                    identity_parts.extend([published,ancestor.get('author'),ancestor.get('reporting_period')])
+                fingerprint = digest(identity_parts)
                 doc = dict(collection=collection,source=source,id=ident,revision=rev,offset=offset,
                            kind=record['kind'],locator=record.get('locator',{}),imported_at=imported,
-                           available_at=max(imported or bound,bound))
-                published = record.get('published_at')
+                           available_at=max(imported or bound,bound),document_id=document_id,
+                           author=ancestor.get('author'),reporting_period=ancestor.get('reporting_period'))
                 rows.append(dict(id=stable,provider='document',title=record['title'],summary=segment,
                                  document=doc,url=url,content_hash=fingerprint,revision_id='article-'+fingerprint,
                                  published_at=published+'T00:00:00Z' if published else None))
@@ -109,7 +145,8 @@ def workload(store, rows, sources, *, details=True):
                             source=first['document']['source'],done=complete,
                             outcomes=outcomes,opinions=sorted({n for _,result in reviewed for n in result['opinions']}),
                             versions=sorted({v for v,_ in reviewed})))
-    result=dict(total=total,done=done,pending=total-done,sources=sources)
+    independent = {(r['document']['collection'],r['document']['source'],r['document'].get('document_id',r['id'])) for r in rows}
+    result=dict(total=total,done=done,pending=total-done,sources=sources,documents=len(independent))
     if details:
         result['passages']=items
     return result

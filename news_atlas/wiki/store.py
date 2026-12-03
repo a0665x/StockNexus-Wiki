@@ -47,7 +47,7 @@ def capture(row):
     return out
 
 def folder_name(ident):
-    return instrument(ident).split(':',1)[1]
+    return ('research_' if ident.startswith('RESEARCH:') else '')+instrument(ident).split(':',1)[1]
 
 
 def migrate_legacy(data):

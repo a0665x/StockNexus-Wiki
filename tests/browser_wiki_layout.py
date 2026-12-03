@@ -124,7 +124,7 @@ def main():
             time.sleep(.5)
             if scenario=='retry':
                 check('initial graph failure stays explicit',"!AtlasWiki.graph()&&$('wikiStatus').textContent==='Temporary graph 503'")
-                js("$('wikiBack').click();AtlasWiki.show()")
+                js("$('modeNetwork').click();AtlasWiki.show()")
                 check('re-entering retries failed graph without starting work',"!!AtlasWiki.graph()&&wikiCalls.filter(c=>c.url.includes('/graph?')).length===2&&wikiCalls.every(c=>!c.url.endsWith('/plan'))")
             if scenario=='restore':
                 check('restored filters render cached data without second graph fetch',"$('wikiKind').value==='Claim'&&$('wikiBudget').value==='1600'&&fixtureWikiRenderer.graphData().nodes.length===1&&fixtureWikiRenderer.graphData().nodes[0].kind==='Claim'&&wikiCalls.filter(c=>c.url.includes('/graph?')).length===1")
@@ -142,7 +142,7 @@ def main():
             js("deferPlan=false;planRelease()")
             time.sleep(.35)
             check('one click queues missing evidence and classifications',"wikiCalls.filter(c=>c.url.endsWith('/jobs')).length===1&&wikiCalls.find(c=>c.url.endsWith('/jobs')).body.classify_missing===true")
-            js("window.beforeReturn=wikiCalls.filter(c=>c.url.includes('/graph?')).length;window.returnGraph=AtlasWiki.graph();$('wikiBack').click();AtlasWiki.show()")
+            js("window.beforeReturn=wikiCalls.filter(c=>c.url.includes('/graph?')).length;window.returnGraph=AtlasWiki.graph();$('modeNetwork').click();AtlasWiki.show()")
             time.sleep(.35)
             check('returning reuses mounted graph without recomputing plan',"AtlasWiki.graph()===returnGraph&&wikiCalls.filter(c=>c.url.includes('/graph?')).length===beforeReturn&&wikiCalls.filter(c=>c.url.endsWith('/plan')).length===1")
             check('idle action never pretends to be processing',"!$('wikiStart').classList.contains('wiki-working')&&$('wikiStart').getAttribute('aria-busy')==='false'")
@@ -184,7 +184,7 @@ def main():
             drag_element('wikiResizeRight',-70,0)
             check('right divider adjusts width',"$('wikiSide').getBoundingClientRect().width>paneBefore.right+50")
             check('resizing preserves graph and selected galaxy',"fixtureWikiRenderer.graphData().nodes.every((n,i)=>n===refNodes[i])&&AtlasWiki.runtime.state().root_ids[0]==='a'")
-            js("window.savedLayout=localStorage.getItem('stocknexus.wikiLayout');$('wikiBack').click();AtlasWiki.show()")
+            js("window.savedLayout=localStorage.getItem('stocknexus.wikiLayout');$('modeNetwork').click();AtlasWiki.show()")
             time.sleep(.3)
             check('pane dimensions survive surface switch',"localStorage.getItem('stocknexus.wikiLayout')===savedLayout&&JSON.parse(localStorage.getItem('stocknexus.wikiRuntime')).layout.right>280")
             js("fixtureWikiRenderer.controls().staticMoving=true;fixtureWikiRenderer.cameraPosition({x:0,y:0,z:600});window.dragCamera=fixtureWikiRenderer.camera().position.toArray()")

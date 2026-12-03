@@ -30,6 +30,7 @@
   }
   let collections = [], nodes = [], graph, selected, reading = 0, loadTicket = 0;
   let catalogTicket = 0, catalogSignature;
+  let focusedDocumentNodes = null;
   function notifyWiki(){
     try{localStorage.setItem('stocknexus.documentImport',String(Date.now()));}catch{/* Storage may be disabled. */}
   }
@@ -92,6 +93,21 @@
     panel.append(make('p', [current.path,node.locator?.heading,node.locator?.page && 'p. '+node.locator.page,
       node.locator?.line && 'L'+node.locator.line].filter(Boolean).join(' · ')),
       make('p',node.published_at || '日期未知'));
+    const digest=node.original_sha256 || current.original_sha256;
+    if(digest){
+      const original=make('a','開啟原 PDF · p. '+(node.locator?.page||1));
+      original.href='/api/documents/original?'+new URLSearchParams({collection:picker.value,sha256:digest})+'#page='+(node.locator?.page||1);
+      original.target='_blank';original.rel='noopener';panel.append(original);
+    }
+    if(node.instruments?.length)panel.append(make('p',node.instruments.join('、')));
+    if(node.topics?.length)panel.append(make('p',node.topics.join('、')));
+    if(!historical&&nodes.some(child=>child.source===node.source&&child.parent_id===node.id)){
+      const expand=make('button','展開此章節與段落');expand.onclick=()=>{
+        focusedDocumentNodes=new Set([key(node)]);let changed=true;
+        while(changed){changed=false;for(const child of nodes)if(focusedDocumentNodes.has(nodeKey(child.source,child.parent_id))&&!focusedDocumentNodes.has(key(child))){focusedDocumentNodes.add(key(child));changed=true;}}
+        byId('documentGranularity').value='all';byId('documentSearch').value='';byId('documentOverview').hidden=false;render();
+      };panel.append(expand);
+    }
     if (node.question) panel.append(make('p',node.question));
     if (node.text) {
       const body=make('pre',node.text);
@@ -117,11 +133,45 @@
       panel.append(button);
       if (link.rationale) panel.append(make('p', '關聯依據：' + link.rationale));
     }
+    if(node.kind==='passage'&&node.topics?.length&&!historical){
+      const rootOf=record=>{
+        let current=record;
+        while(current.parent_id&&index.has(nodeKey(current.source,current.parent_id)))current=index.get(nodeKey(current.source,current.parent_id));
+        return key(current);
+      };
+      const root=rootOf(node);
+      const candidates=nodes.filter(other=>other.kind==='passage'&&rootOf(other)!==root&&
+        other.topics?.some(topic=>node.topics.includes(topic))&&
+        !(node.links||[]).some(link=>link.id===other.id&&(link.source||node.source)===other.source)).slice(0,8);
+      if(candidates.length)panel.append(make('h3','其他文件的相同議題'));
+      for(const other of candidates){
+        const topics=other.topics.filter(topic=>node.topics.includes(topic));
+        const view=make('button',other.title);view.onclick=()=>show(other);panel.append(view);
+        panel.append(make('p','共同議題 · '+topics.join('、')));
+        const connect=make('button','建立議題關聯');connect.onclick=async()=>{
+          connect.disabled=true;
+          const {source,revision,...record}=node;
+          record.links=[...(record.links||[]),{type:'related',source:other.source,id:other.id,
+            rationale:'兩段原文的共同議題標記為 '+topics.join('、')+'。來源頁碼分別為 '+(node.locator?.page||'未知')+' 與 '+(other.locator?.page||'未知')+'。'}];
+          try{
+            const response=await fetch('/api/documents/import?'+new URLSearchParams({collection:picker.value,source,mode:'apply'}),
+              {method:'POST',headers:{'Content-Type':'application/x-ndjson'},body:JSON.stringify(record)});
+            const result=await response.json();if(!response.ok)throw Error(result.error);
+            await refresh(true);const updated=nodes.find(item=>key(item)===key(node));if(updated)show(updated);notifyWiki();
+          }catch(error){connect.disabled=false;panel.append(make('p',error.message));}
+        };panel.append(connect);
+      }
+    }
   }
   function render() {
     const enabled = new Set([...choices.querySelectorAll('input:checked')].map(el => el.value));
     const layer = byId('layers').value;
-    const visible = nodes.filter(n => enabled.has(n.source) && (!layer || (layer==='documents'?!n.layer:n.layer===layer)));
+    const granularity=byId('documentGranularity')?.value || 'all';
+    const search=(byId('documentSearch')?.value || '').trim().toLowerCase();
+    const visible = nodes.filter(n => enabled.has(n.source) && (!layer || (layer==='documents'?!n.layer:n.layer===layer))
+      && (!focusedDocumentNodes||focusedDocumentNodes.has(key(n)))
+      && (granularity==='all'||(granularity==='sections'?n.kind!=='passage':n.kind==='passage'))
+      && (!search||[n.title,n.text,...(n.topics||[]),...(n.instruments||[])].join(' ').toLowerCase().includes(search)));
     const ids = new Set(visible.map(key)), children = new Map(), edges = [];
     if (!ids.has(selected)) clearDetails();
     for (const n of visible) {
@@ -159,7 +209,7 @@
     const sources=Object.keys(collections.find(c=>c.id===picker.value)?.sources || {});
     listChoices(new Set(launcher ? [] : requested ?? sources));
     if (launcher) return;
-    clearDetails(); nodes=[]; render();
+    clearDetails(); nodes=[]; focusedDocumentNodes=null; if(byId('documentOverview'))byId('documentOverview').hidden=true; render();
     if (!picker.value) return;
     const result = await read({collection:picker.value});
     if(ticket!==loadTicket) return;
@@ -193,6 +243,15 @@
   if (!launcher) {
     const form = byId('importDocuments');
     const status = byId('importStatus');
+    window.AtlasDocumentImport=async(records,collection,source)=>{
+      const query=new URLSearchParams({collection,source,mode:'apply',...(stock()?{instrument:stock()}:{})});
+      const response=await fetch('/api/documents/import?'+query,{method:'POST',headers:{'Content-Type':'application/x-ndjson'},body:records.map(row=>JSON.stringify(row)).join('\n')});
+      const result=await response.json();if(!response.ok)throw Error(result.error);
+      notifyWiki();status.textContent='已匯入 · 新增 '+result.added+' · 更新 '+result.updated+' · 未變更 '+result.unchanged;
+      if(records.some(row=>row.kind==='passage'))byId('documentGranularity').value='sections';
+      await refresh(true,{collection,source});
+      history.replaceState(null,'','/documents?'+new URLSearchParams({collection,source,...(stock()?{instrument:stock()}:{})}));
+    };
     form.onsubmit = async event => {
       event.preventDefault();
       if (form.ariaBusy === 'true') return;
@@ -206,6 +265,13 @@
       buttons.forEach(button => { button.disabled = true; });
       status.textContent = mode === 'preview' ? '預覽中…' : '匯入中…';
       try {
+        const files=[...form.elements.records.files];
+        if(files.some(item=>item.name.toLowerCase().endsWith('.pdf'))){
+          if(files.some(item=>!item.name.toLowerCase().endsWith('.pdf')))throw Error('請將 PDF 與 JSONL 分批匯入。');
+          await window.AtlasDocumentPreview.prepare(files,collection,source,status,mode!=='preview');
+          return;
+        }
+        if(files.length>1)throw Error('JSONL 請每次選擇一個檔案。');
         const query = new URLSearchParams({collection, source, mode,...(stock()?{instrument:stock()}:{})});
         const response = await fetch('/api/documents/import?' + query, {
           method:'POST', headers:{'Content-Type':'application/x-ndjson'}, body:file
@@ -232,6 +298,9 @@
       }
     };
     byId('layers').onchange=render;
+    byId('documentGranularity').onchange=render;
+    byId('documentSearch').oninput=render;
+    byId('documentOverview').onclick=()=>{focusedDocumentNodes=null;byId('documentOverview').hidden=true;render();};
     byId('refreshDocuments').onclick=()=>refresh(true).catch(fail);
     const canvas=byId('docGraph');
     try {
@@ -243,6 +312,12 @@
       new ResizeObserver(resize).observe(canvas); resize();
     } catch { graph=null; }
   }
+  window.addEventListener('message',event=>{
+    if(event.origin!==location.origin||event.source!==window.parent||!event.data?.documentSurface)return;
+    const state=event.data.documentSurface;
+    window.AtlasI18n?.setLanguage(state.language,{persist:false});
+    if(state.visible){graph?.resumeAnimation();refresh().catch(fail);}else graph?.pauseAnimation();
+  });
   refresh().catch(fail);
   if (launcher) {
     window.addEventListener('pageshow',()=>refresh().catch(fail));

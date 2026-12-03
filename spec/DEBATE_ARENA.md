@@ -4,7 +4,7 @@
 
 News, LLM Wiki and Debate Arena share the same mode bar below the resizable header. Switching views preserves the mounted renderers. The News channel timeline remains available for WebGL fallback and older snapshots. Custom channel rules are managed in the News search sidebar, and the category highlight selector uses those rules in 3D.
 
-In a seat's configuration dialog, choose an agent provider, check the bridge connection, then select or enter a model. Codex and Claude Code use their host accounts. Ollama lists local completion models. The Gemini CLI adapter uses the bridge's `GEMINI_API_KEY`. The connection check reads the adapter catalog. A successful model turn also depends on model access and quota.
+In a seat's configuration dialog, choose an agent provider, check the bridge connection, then select or enter a model. Codex and Claude Code use their host accounts. Ollama lists local completion models. Google seats use the bridge user's Antigravity CLI account session. The connection check reads the adapter catalog. A successful model turn also depends on model access and quota.
 
 跨專案重用角色／資產／互動時，讀 [3D 場景與角色方法](methods/scene-characters/README.md)。包含核准外觀、網格與切片的取捨、atlas／動作製作、中斷續作、遮擋與視角避坑；[來源附錄](methods/source-notes.md) 區分現行實作、舊失敗和未完成改善。本頁仍是 Arena 的業務契約。
 
@@ -77,7 +77,7 @@ protocol 3 允許左右各一位，使用在席角色兼任空缺的立論、駁
 | Codex | 使用專案現有 Codex SDK 與主機登入。從橋接目錄選模型。 | 可讀到模型目錄。實際登入狀態及模型配額仍以模型回應為準。 |
 | Claude Code | 主機 `claude auth login` 或主機 API 憑證，透過 `claude auth status` 查核。席位填寫該帳號可用的模型或別名。 | 讀取 CLI 的登入狀態，只將可用與否傳回瀏覽器。個別模型權限在呼叫時確認。 |
 | Ollama | 在橋接主機啟動 Ollama、下載模型，清單讀自本機 `127.0.0.1:11434/api/tags`。 | 必須能讀到已安裝模型，推論走 `/api/chat`。 |
-| Gemini CLI | 主機安裝支援 `--admin-policy` 的 CLI，橋接程序環境須有 `GEMINI_API_KEY`，席位填模型 ID。 | 檢查 CLI 與主機金鑰是否存在。每回合使用暫存環境、停用 hooks、MCP、extensions，套用拒絕工具的 admin policy。瀏覽器 OAuth 是後續項目。[Gemini policy engine](https://geminicli.com/docs/reference/policy-engine/) |
+| Google Antigravity CLI（席位 ID 仍為 `gemini`） | 在橋接主機以同一使用者執行 `agy` 登入 Google，使用 `agy models` 顯示的模型 ID。 | 連線檢查列出帳號模型。每回合在暫存工作區啟動無工具的讀取角色，從標準輸入接收封存材料。 |
 
 首次安裝沿用專案的 `./run.sh chat setup`。既有 Docker 安裝在方便中斷作業時執行 `./run.sh up` 載入更新；該流程也會依模組版本更新主機橋接。入口為 `/arena`。草稿可在橋接離線時編輯。不同席位選相同 runtime 時共用該主機已授權的帳號，角色指示與每次呼叫的上下文獨立。目前支援單一受信任工作台；多人部署的帳號與庭次隔離列在階段 3。
 
@@ -156,7 +156,7 @@ Modern Web Guidance was installed from the official GoogleChrome repository into
 
 ### Follow-up checks
 
-- Evidence remains the existing bounded packet (recent news, a few saved edges and L1/L2 records). Larger topic/date selection and full-graph exploration belong to phase 2; do not present the preview as the whole database.
+- Hearing packets include recent context, matches from the instrument-wide catalog, their verified citations, and up to eight draft selections. Event links always open the frozen packet.
 - Independent agents avoid furniture but do not reserve shared aisles. Busy simultaneous teams may pass one another; add collision-aware waiting only if it obscures work in real sessions.
 - Actual multi-provider login, quota, model quality and a paid hearing remain unverified by fixture tests. Verify those with an intentionally configured short hearing.
 - Mobile uses tap-to-seat as the reliable alternative to desktop drag. Safari and Firefox and physical touch hardware still need device testing. Software Chromium rendering validates behavior, not Jetson hardware FPS or power usage.
@@ -174,13 +174,13 @@ The user's correction requires one research journey across Arena, News and LLM W
 - Direct entry uses the explicit stock, otherwise the saved Arena stock, NVDA if available, then a stock in the real local catalog. A stock-specific editable question is created without inventing research findings. Existing drafts remain per stock.
 - Selecting a stock immediately clears the old background graph and loads cached News plus the saved Wiki. News reads an inclusive 365-day window, with no provider search. Wiki uses its version-aware cache and can load while hidden. Both owners reject stale responses. Empty Wiki means empty opinions, not the previous stock. Failures leave an explicit retry control.
 - The shared workbench language preference reaches the iframe immediately, including already-open controls. Original news, model statements, user questions and quotations stay verbatim. Textarea placeholders are translated without modifying values.
-- `GET /api/arena/library?instrument=...` is read-only and independent of the bridge. Each archive displays at most 160 real nodes, total stored node count, version/snapshot provenance, and real edges whose endpoints are present. News edges come only from the latest saved snapshot; no edge is invented to fill an empty graph. Wiki includes recent opinions and their stored neighbours. The response reports zero provider/model calls. Full graphs remain available in News / LLM Wiki.
+- `GET /api/arena/library?instrument=...` returns all stored article identities, bound document passages, the union of saved news snapshot pairs, the published L1 graph and completed local L2 claims linked to their pinned L1 revisions. The book opens this catalog even during replay. The graph draws the full catalog while the searchable node list pages by 60. Hearing events open the separately frozen packet.
 - Loading, genuinely empty and failed reads have different states. Opening a book shows a modal 3D inspector, a native node list, original content, quotations and source links. The selected hearing continues to display its **sealed packet**, separate from the broader current library.
 - History is filtered by stock, a recent completed/running discussion is discoverable below the board, and `/arena?instrument=...&run=...` reopens a specific hearing across reloads.
 
 ### Models and whiteboard
 
-The visible Model connections control explains all four runtimes, host setup and availability. Each seat can choose a different runtime/model. Quick setup fills only empty debate seats and one reviewer; it never starts inference. Local Ollama does not require authentication; cloud models require Ollama sign-in. Claude Code uses host `claude auth login`; Codex reuses host login. The current Gemini adapter specifically requires host `GEMINI_API_KEY` and does not reuse CLI browser OAuth. Credentials never enter the UI. Ollama models with explicit non-completion capabilities (for example embeddings) are excluded; older servers without capabilities preserve compatibility. Claude/Gemini manual model access and quota are validated on use.
+The visible Model connections control explains all four runtimes, host setup and availability. Each seat can choose a different runtime/model. Quick setup fills only empty debate seats and one reviewer; it never starts inference. Local Ollama does not require authentication; cloud models require Ollama sign-in. Claude Code uses host `claude auth login`; Codex reuses host login. Google uses the Antigravity CLI account session and reads available models with `agy models`.
 
 The board edits through a labeled textarea and renders its unchanged text in a real handwritten typeface after blur or Ctrl/Command+Enter. Clicking the text resumes editing; drafts survive stock switches. LXGW WenKai TC Regular is self-hosted as WOFF2, with `font-display: swap` and the upstream OFL license. Source: Google Fonts commit `590eaaa6aa9447b4b7165d7768511a3ace35af5a`; full CJK coverage costs approximately 4.9 MB. No font/CDN request leaves the application at runtime.
 
@@ -195,7 +195,7 @@ The second authorized run (`ed8ebfda-70f5-462a-b697-4ad9c1b2ec14`) used Codex `g
 - Physical Jetson FPS/power, touch hardware, Safari and Firefox remain unmeasured. Chromium verifies functionality and rendering budgets. Stationary geometry is batched by material, graph nodes are instanced, and the idle/hidden scene stops rendering.
 - Actor routes avoid furniture, but simultaneous actors do not reserve shared aisles. Directional sprite sheets may improve turning; the existing eight-pose gait remains procedural.
 - Claude/Gemini authentication and real inference have not been performed on this host; they currently report unavailable. A successful Codex hearing does not prove cross-provider quality or quota.
-- The library is an explicit bounded view, not a full graph export. Topic/date-specific browsing, source paging and broader evidence selection remain useful follow-ups.
+- Topic matching uses title and text terms. A user can pin older or differently worded material in the draft before opening the hearing.
 - The sample has one reviewer. Judge diversity, calibration, shared-source/model bias and semantic relevance of technically valid quotations still need research evaluation.
 
 See [current BDD and production evidence](TESTING.md#galaxy-forum-follow-up-acceptance).

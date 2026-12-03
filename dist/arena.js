@@ -15,7 +15,7 @@
     ['codex','Codex','在橋接主機執行 codex login。'],
     ['claude','Claude Code','在橋接主機執行 claude auth login。'],
     ['ollama','Ollama','在橋接主機執行 ollama serve，再下載模型。'],
-    ['gemini','Gemini CLI','在橋接主機配置 GEMINI_API_KEY 與 Gemini CLI。']
+    ['gemini','Google Antigravity CLI','未找到 Antigravity CLI。請在橋接主機安裝 agy。']
   ].map(([id,name,connection])=>({id,name,connection,available:false,manualModel:['claude','gemini'].includes(id),models:[]}));
   const slots = ['pro','con'].flatMap(side=>Object.keys(roles).slice(0,4).map(role=>side+'-'+role))
     .concat(['judge-1','judge-2','judge-3']);
@@ -25,7 +25,10 @@
   const rawEl=(tag,text)=>{const n=el(tag,text);n.className='raw';return n;};
   const option = (value,label) => { const n=el('option',label); n.value=value; return n; };
   const portrait = window.ArenaLive.figure;
-  const live = window.ArenaLive.mount({api,seatName});
+  const live = window.ArenaLive.mount({api,seatName,materials:()=>draft.materials||[],toggleMaterial(book,id){
+    const old=draft.materials||[],picked=old.some(p=>p.book===book&&p.id===id);
+    draft.materials=picked?old.filter(p=>p.book!==book||p.id!==id):[...old,{book,id}];markChanged();
+  }});
   const read = (key,def) => { try {return JSON.parse(localStorage.getItem(key)) ?? def;} catch {return def;} };
   const write = (key,data) => { try {localStorage.setItem(key,JSON.stringify(data));} catch { $('notice').textContent='瀏覽器無法儲存本機草稿。';} };
   const prefix='stocknexus.arena.v1.';
@@ -34,7 +37,7 @@
     codex:{kind:'ChatGPT 帳號登入',hint:'在執行橋接服務的主機上，從專案目錄執行下列指令，在瀏覽器完成帳號授權後回來檢查連線。',command:'npx --no-install codex login',missing:'目前無法取得 Codex 模型清單。請檢查橋接主機上的登入狀態。',ready:'已取得 Codex 模型清單。',link:'Codex 登入文件 ↗',url:'https://developers.openai.com/codex/auth/'},
     claude:{kind:'Claude 帳號登入',hint:'在橋接主機以執行服務的使用者登入 Claude Code，依終端機提示完成瀏覽器授權。',command:'claude auth login',ready:'已偵測到 Claude Code 登入狀態。請填入要指派的模型 ID。',link:'Claude Code 登入文件 ↗',url:'https://code.claude.com/docs/en/authentication'},
     ollama:{kind:'本機模型服務',hint:'在橋接主機啟動 Ollama，再於另一個終端機下載模型。下列指令以 llama3.2 為例。',command:'ollama serve\nollama pull llama3.2',missing:'目前找不到可用的本機模型。請檢查 Ollama 服務及已下載的模型。',ready:'已找到可用的本機模型。',link:'Ollama 連線文件 ↗',url:'https://docs.ollama.com/api/authentication'},
-    gemini:{kind:'Gemini 主機 API key',hint:'在橋接主機安裝 Gemini CLI，將 GEMINI_API_KEY 設為橋接程序的環境變數，再重新啟動橋接。此來源目前支援 API key。',command:'./run.sh chat stop\n./run.sh chat start',missing:'尚未同時偵測到 Gemini CLI 與 GEMINI_API_KEY。',ready:'已偵測到 Gemini CLI 和主機金鑰。模型權限於開庭時確認。',link:'Gemini CLI 認證文件 ↗',url:'https://geminicli.com/docs/get-started/authentication/'}
+    gemini:{kind:'Google 帳號登入',hint:'在橋接主機執行 agy，以瀏覽器登入 Google 帳號。回到終端執行 agy models，將可用的模型 ID 填入席位。',command:'agy\nagy models',ready:'已取得 Google 帳號模型清單。',link:'Antigravity 登入文件 ↗',url:'https://antigravity.google/docs/install?tab=cli'}
   };
   let stock=new URLSearchParams(location.search).get('instrument')||'';
   let profiles=read(prefix+'profiles',[]), draft, selected=null, editing=null, adapters=fallback;
@@ -51,7 +54,7 @@
     $('topic').value=draft.topic;
     paintBoard();
     selected=null;
-    drawPalette(); drawSeats();live.positions?.(draft.positions||{});live.preview(stock);
+    drawPalette(); drawSeats();live.resetSeats?.();live.preview(stock);
   }
   function remember() {write(prefix+stock,draft);}
   function markChanged() {delete draft.requestId; remember();}
@@ -173,7 +176,7 @@
     for(const input of $('binding').querySelectorAll('input,select,textarea'))input.disabled=!editable(seat);
     $('binding').querySelector('[type=submit]').disabled=!editable(seat);
     $('sealedProfile').hidden=editable(seat);$('copyProfile').hidden=!observed?.seats?.[seat];
-    $('remove').hidden=!seat||!editable(seat)||!currentSeats()[seat];$('profileHint').hidden=!!seat;$('binding').querySelector('.actor-placement').hidden=!seat;$('binding').querySelector('[type=submit]').textContent=seat?'確認入席':'儲存代理人';$('soul').showModal();
+    $('remove').hidden=!seat||!editable(seat)||!currentSeats()[seat];$('profileHint').hidden=!!seat;$('binding').querySelector('[type=submit]').textContent=seat?'確認入席':'儲存代理人';$('soul').showModal();
   }
   async function checkAdapters() {
     const buttons=[$('refresh'),$('recheckConnections')];
@@ -353,7 +356,6 @@
   court.addEventListener('arena-select-seat',e=>{const seat=e.detail.seat,p=currentSeats()[seat];if(p){document.querySelector('[data-seat="'+seat+'"]').focus({preventScroll:true});openSeat(seat,p);}});
   court.addEventListener('arena-position',()=>{$('notice').textContent='角色已放下，正在返回原任務或自己的位置。';});
   court.addEventListener('arena-move-result',e=>$('notice').textContent=e.detail.ok?'角色已放下，正在返回原任務或自己的位置。':'這裡太靠近家具或其他角色，請換個方向。');
-  for(const b of document.querySelectorAll('[data-move]'))b.onclick=()=>{const d={left:[-.5,0],right:[.5,0],up:[0,-.5],down:[0,.5]}[b.dataset.move];live.move?.(editing.seat,...d);};
   $('copyProfile').onclick=async()=>{const seat=editing.seat;if(!observed?.seats?.[seat])return;const p={...observed.seats[seat]};$('soul').close();await view('');openSeat(seat,p);};
   $('instrument').onchange=()=>selectStock($('instrument').value);
   $('openConnections').onclick=()=>{$('connections').showModal();drawConnections();};
@@ -383,7 +385,15 @@
     drop(target,p=>admit(target.dataset.dropZone,p));
     if(target.tagName==='BUTTON')target.onclick=()=>admit(target.dataset.dropZone,selected);
   }
-  drop(court,(p,e)=>{const point=live.dropPoint?.(e.clientX,e.clientY);if(!point)return;admit(point.z < -4.5&&Math.abs(point.x)<6?'judge':point.x<0?'pro':'con',p,point);});
+  drop(court,(p,e)=>{
+    const point=live.dropPoint?.(e.clientX,e.clientY),rect=court.getBoundingClientRect();
+    const left=point?point.x<0:e.clientX<rect.left+rect.width/2;
+    const zone=p.avatar==='judge'?'judge':left?'pro':'con';
+    if(p.from?.startsWith(zone+'-')&&currentSeats()[p.from]){
+      live.arrive?.(p.from,point);return;
+    }
+    admit(zone,p,point);
+  });
   court.addEventListener('arena-transfer',e=>{const {seat,zone}=e.detail,p=currentSeats()[seat];if(p)admit(zone,{...p,from:seat});});
   $('reuseRun').onclick=async()=>{if(!observed)return;const clone={topic:observed.topic,seats:JSON.parse(JSON.stringify(observed.seats))};await view('');draft=clone;markChanged();$('topic').value=draft.topic;paintBoard();drawSeats();$('notice').textContent='已複製成本機草稿。可換席、提回預備區或修改模型；原庭次保持封存。';};
   $('draftMode').onclick=()=>{ $('history').value='';view(''); };
@@ -396,7 +406,7 @@
     try{
       if(reviewing()){const requestId=reviewDraft.requestId||crypto.randomUUID();reviewDraft.requestId=requestId;write(prefix+'review.'+observed.id,reviewDraft);const r=await api('/api/arena/review',{id:observed.id,requestId,seats:reviewDraft.seats});if(stillHere()&&observed?.id===scope.run)await view(r.id);else history().catch(()=>{});return;}
       const requestId=draft.requestId||crypto.randomUUID();draft.requestId=requestId;remember();
-      const r=await api('/api/arena/start',{id:requestId,protocol:3,instrument:stock,seats:draft.seats,topic:draft.topic});
+      const r=await api('/api/arena/start',{id:requestId,protocol:3,instrument:stock,seats:draft.seats,topic:draft.topic,materials:draft.materials||[]});
       const sameRequest=scope.draft.requestId===requestId,stored=read(prefix+scope.stock,null);
       if(stored?.requestId===requestId){delete stored.requestId;write(prefix+scope.stock,stored);}
       if(sameRequest)delete scope.draft.requestId;

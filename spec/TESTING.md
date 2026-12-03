@@ -844,3 +844,24 @@ Root 連結以完整已載入新聞集合核對成員，不以 graph.graphData �
 
 ## DB context 情境邊界（2026-11-14）
 Given DB 有資料而畫面未載入，When 查新聞／L1／L2，Then 直接讀持久資料且不啟動模型。`test_context_api` 驗證分頁、end exclusive、未知股票不建庫、交易所不混用、related 證據、無行情不偽造零報酬、行情 ticker 隔離、非法日期／owner 拒絕、L1 精確引用且不寫入、L2 owner 隔離與固定 snapshot、缺 taxonomy 不初始化。Chat tool 的 session 與股票切換由 `chat-database.test.mjs` 驗證。正式行情覆蓋、付費模型答覆品質不由 fixture 測試證明。
+
+
+## PDF document workflow — December 3, 2026
+
+- `PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=tests:. python3 -m unittest -q test_document_import test_document_pdf test_l1_documents_bdd.DocumentScenarios.test_new_interview_revises_prior_opinion_with_zero_news_and_pinned_quote test_l1_documents_bdd.DocumentScenarios.test_parallel_root_freezes_versions_and_reimports_only_changed_sections test_l1_documents_bdd.DocumentScenarios.test_claim_uses_only_pinned_bound_original_and_never_leaks_to_another_stock test_server` passed 52 tests.
+- `node --test tests/document-segmentation.test.mjs` passed. Fixtures cover structured grouping, cancellation during model lookup, invalid requests and rejection of tool use. Live model quality is pending.
+- The actual 167-page SALP PDF produced 53 sections, 1,044 original paragraph records and 62 page warnings for chart/font extraction. All 1,098 records passed schema validation, imported into temporary SQLite, and reimported unchanged. These are pre-semantic counts. Source text and generated records were kept outside the repository.
+- JavaScript syntax checks passed. The full HTTP L1 test could not create a socket (`Operation not permitted`). Browser execution also hit the environment's socket restrictions. The extended browser journey is ready for a runtime that permits local HTTP and Chromium.
+- Deployment remains unverified. The execution environment cannot connect to localhost port 8765, and Snap Docker fails its required capability check. No live-server update is claimed.
+- The CodeGraph CLI is unavailable in this execution environment. New owners and test entrypoints are linked from DOCUMENT_IMPORT.
+
+
+## Independent document workbench — December 3, 2026
+
+- **130 backend tests passed** with `PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=tests:. python3 -m unittest -q test_document_jobs test_research_workspaces test_document_pdf test_document_import test_server test_wiki test_wiki_forest test_wiki_view_sync test_wiki_http test_research test_l1_documents_bdd.DocumentScenarios.test_new_interview_revises_prior_opinion_with_zero_news_and_pinned_quote test_l1_documents_bdd.DocumentScenarios.test_parallel_root_freezes_versions_and_reimports_only_changed_sections test_l1_documents_bdd.DocumentScenarios.test_claim_uses_only_pinned_bound_original_and_never_leaks_to_another_stock`. The first broad invocation used nonexistent `test_wiki_research`; that invocation failed at import and is not counted as a passing suite. The corrected module is `test_research`.
+- The final targeted document/workspace run passed **10 tests**, adding distinct-file queuing within one collection/source and verifying compact unchanged polling.
+- **3 DOM event scenarios passed** with Node 24 and jsdom: `node tests/research_workbench_dom.cjs`. They execute shipped event handlers and mocked external API boundaries, covering stock/document selection, mixed identity, preserved selection on reopen, persistent iframe, multi-task aggregation, vertical rotation/hover, unchanged DOM focus targets and Chinese/English status. They do not establish visual layout or real browser acceptance. Existing `l1_range_bdd.cjs` and `l1_document_reader_bdd.cjs` also passed.
+- **4 semantic adapter fixtures passed** with `node tests/document-segmentation.test.mjs`, including cancellation arriving before admission. JS syntax, Python compilation and `git diff --check` passed. OpenAPI generation succeeded.
+- `PYTHONPATH=tests:. python3 tests/browser_research_workbench.py` is the real HTTP/SQLite/Chromium journey for default AI PDF upload → switch to saved Wiki → document-only Wiki → mixed Wiki → English → reviewed import. It failed before browser startup because creating its localhost socket raises `PermissionError: Operation not permitted`. It has not passed here. The older PDF browser editor test still exercises preview-only uploads without inference.
+- Browser inspection of `http://127.0.0.1:8765/#wiki` showed the old three-button release. `./run.sh up --non-interactive` again failed with `snap-confine` / missing permitted capability `cap_dac_override`. No updated live UI, real model output or visual acceptance is claimed. Both web and Chat bridge processes need the updated code.
+- The CodeGraph CLI remains unavailable; ownership and entrypoints are recorded in DOCUMENT_IMPORT instead.

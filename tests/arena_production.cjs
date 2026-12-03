@@ -20,7 +20,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  await court.waitForFunction(()=>document.querySelector('#syncStatus').textContent.includes('已同步'),null,{timeout:90000});
  console.log('SYNC',JSON.stringify(await page.evaluate(()=>({news:AtlasRuntime.state().counts,wiki:AtlasWiki.runtime.state().counts,version:AtlasWiki.runtime.state().version}))));
  for(const book of ['news','wiki']){
-  await court.locator('#'+book+'Book').click();assert.equal(await court.locator('#graphNodes button').count(),library.library[book].nodes.length);
+  await court.locator('#'+book+'Book').click();assert.equal(await court.locator('#graphNodes button').count(),Math.min(60,library.library[book].nodes.length));
   const first=library.library[book].nodes[0];await court.locator('#graphNodes button').first().click();
   await court.waitForFunction(()=>document.querySelector('#constellation').getAttribute('aria-busy')==='false',null,{timeout:60000});
   assert.ok((await court.locator('#nodeDetail').innerText()).includes(first.label));await court.locator('#closeGalaxy').click();
@@ -35,7 +35,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  await court.evaluate(()=>document.fonts.ready);await page.screenshot({path:'/tmp/arena-v2-real-library.png'});
  await court.locator('#history').selectOption(run);await court.waitForFunction(()=>document.querySelector('#record').textContent.includes('已結束'));
  await page.waitForURL(u=>u.searchParams.get('run')===run,{timeout:30000});assert.equal(new URL(page.url()).searchParams.get('run'),run);assert.equal(await court.locator('.seat .occupant').count(),Object.keys(recorded.seats).length);
- assert.ok((await court.locator('#record').innerText()).includes(turns+' 回合完成'));await court.locator('#newsBook').click();assert.match(await court.locator('#galaxyScope').innerText(),/本庭封存/);await court.locator('#closeGalaxy').click();
+ assert.ok((await court.locator('#record').innerText()).includes(turns+' 回合完成'));await court.locator('#newsBook').click();assert.match(await court.locator('#galaxyScope').innerText(),/標的資料庫/);await court.locator('#bookScope').selectOption('hearing');assert.match(await court.locator('#galaxyScope').innerText(),/本庭封存/);await court.locator('#closeGalaxy').click();
  await court.locator('.court').scrollIntoViewIfNeeded();await court.waitForFunction(n=>ArenaDiagnostics().renderer==='webgl'&&ArenaDiagnostics().actors.filter(a=>a.model).length===n,Object.keys(recorded.seats).length,{timeout:60000});
  const modelState=await court.evaluate(()=>ArenaDiagnostics());assert.equal(modelState.scene,'deep-sky-atelier');assert.equal(modelState.floor,'continuous-glass');assert.equal(modelState.sceneLines,0);assert.ok(modelState.actors.filter(a=>a.model).every(a=>a.model.representation==='directional-slices'));assert.ok(modelState.triangles<80000);assert.equal(new Set(modelState.actors.filter(a=>a.model).map(a=>a.model.form)).size,6);console.log('MODELS',JSON.stringify({scene:modelState.scene,actors:modelState.actors.filter(a=>a.model).length,triangles:modelState.triangles,drawCalls:modelState.drawCalls}));
  assert.equal(await court.locator('#roundSummary details').count(),4);assert.ok(await court.locator('#hearingStatus').isVisible());

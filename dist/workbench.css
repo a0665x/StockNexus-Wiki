@@ -245,8 +245,6 @@ dialog.wiki-comparison{box-sizing:border-box;width:min(920px,calc(100% - 48px));
  .comparison-submit{flex-wrap:wrap}
 }
 
-#wikiBack{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 12px;font-size:16px;font-weight:600;color:var(--text);border:1px solid var(--line);border-radius:6px}
-#wikiBack:is(:hover,:focus-visible){border-color:var(--accent);color:var(--accent)}
 #wikiSelectedCoverage{display:grid;gap:12px;padding:10px;border:1px solid var(--line);border-radius:6px;font-size:13px;font-variant-numeric:tabular-nums}
 #wikiSelectedCoverage:empty{display:none}
 .wiki-range-row{display:grid;gap:4px;min-width:0}
@@ -262,11 +260,50 @@ dialog.wiki-comparison{box-sizing:border-box;width:min(920px,calc(100% - 48px));
 #arenaPanel{position:fixed;inset:var(--workbench-header-height) 0 0;z-index:22;background:var(--bg)}
 #arenaPanel[hidden]{display:none}
 #arenaPanel iframe{width:100%;height:100%;border:0;display:block}
-#workbenchModes{position:relative;z-index:61;display:flex;align-items:center;gap:4px;box-sizing:border-box;height:var(--workbench-modes-height);padding:0 12px 0 calc(var(--left-width,280px) + 24px);background:var(--bg);border-bottom:1px solid var(--line)}
+#workbenchModes{position:relative;z-index:61;display:flex;align-items:center;gap:4px;box-sizing:border-box;height:var(--workbench-modes-height);justify-content:center;padding:0 8px;background:var(--bg);border-bottom:1px solid var(--line)}
 :root{--workbench-modes-height:44px}
 #workbenchModes button{white-space:nowrap;font-size:12px}
-#workbenchModes button[aria-pressed=true]{background:var(--raised);border-color:var(--line);color:var(--text)}
+
 #workbenchModes button[hidden]{display:none}
 #workbenchModes~.layout{height:calc(100dvh - var(--workbench-header-height) - var(--workbench-modes-height))}
 @media(max-width:800px){#workbenchModes{padding-inline:8px}}
 body.arena-open #newsFloatingTools,body.arena-open #wikiPanel{visibility:hidden}
+#modeNetwork{--icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.65' stroke-linecap='round' stroke-linejoin='round'><circle cx='5' cy='14' r='2.3'/><circle cx='12' cy='5' r='2'/><circle cx='20' cy='11' r='2'/><circle cx='14' cy='20' r='2'/><path d='m6.4 12.1 4.3-5.4m3-.6 4.6 3.4m.7 3.3-3.7 5.4m-3-.1-5.4-3.2'/></svg>");--tint:113 208 190;}
+#modeWiki{--icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.65' stroke-linecap='round' stroke-linejoin='round'><path d='M6 3h7m-5 0v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3m-6 12h9m-2-5 5-3 3 2v5'/><path d='M21 17c0 0-1.6 1.8-1.6 2.6a1.6 1.6 0 0 0 3.2 0C22.6 18.8 21 17 21 17Z'/></svg>");--tint:139 185 235;}
+#modeArena{--icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.65' stroke-linecap='round' stroke-linejoin='round'><circle cx='6' cy='6' r='2'/><circle cx='18' cy='6' r='2'/><path d='M2.5 12a3.5 3.5 0 0 1 7 0m5 0a3.5 3.5 0 0 1 7 0M2 13h8l-1 7H4zm12 0h8l-2 7h-5z'/></svg>");--tint:190 162 225;}
+#researchOpen{--icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.65' stroke-linecap='round' stroke-linejoin='round'><path d='M3 5h10v4M3 5v14h7m-4-9h4'/><circle cx='15' cy='13' r='4'/><path d='m18 16 4 5'/></svg>");--tint:233 188 117;}
+#relationOpen{--icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.65' stroke-linecap='round' stroke-linejoin='round'><path d='m9.7 3 .6-1h3.4l.6 2 2 .9 1.9-.6 2 2.9-1.4 1.7.3 2.2 1.5 1.4-1.1 3.3-2.2.2-1.6 1.5-.4 2.1H9.1l-.7-2.1-1.9-1-2.1.4-1.6-3 1.4-1.6v-2.2L2.8 8.8l1.8-2.9 2 .5 2-1z'/><circle cx='12' cy='11.8' r='3'/></svg>");}
+#workbenchModes button,.wiki-header #researchOpen,#workbenchHeader #relationOpen{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+#workbenchModes button[hidden]{display:none}
+#workbenchModes button::before,#researchOpen::before,#relationOpen::before{content:"";width:1.1em;height:1.1em;flex:none;background:currentColor;mask:var(--icon) center/contain no-repeat}
+#workbenchModes button,.wiki-panel .wiki-header #researchOpen{box-sizing:border-box;height:34px;min-height:34px;padding:0 12px;border:1px solid rgb(var(--tint)/.35);border-radius:6px;font-size:12px;font-weight:600;color:rgb(var(--tint));background:linear-gradient(145deg,rgb(var(--tint)/.14),rgb(var(--tint)/.045)),var(--panel)}
+#workbenchModes button[aria-pressed=true],#workbenchModes button:hover,.wiki-panel .wiki-header #researchOpen:hover{border-color:rgb(var(--tint)/.85);background:linear-gradient(145deg,rgb(var(--tint)/.27),rgb(var(--tint)/.09)),var(--panel)}
+@media(max-width:440px){#workbenchModes button,.wiki-panel .wiki-header #researchOpen{padding-inline:7px;gap:4px}}
+
+/* Research workbench modes and global activity. */
+:root{--workbench-modes-height:54px}
+#workbenchModes button{height:41px;min-height:41px;padding:0 14px;font-size:14px;gap:7px}
+#workbenchModes button::before{width:18px;height:18px}
+#modeDocuments{--tint:232 192 128;--icon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7'><path d='M6 2h9l4 4v16H6zM14 2v6h5M9 12h7M9 16h7'/><path d='M3 6v13'/></svg>")}
+#documentsPanel{position:fixed;inset:calc(var(--workbench-header-height) + var(--workbench-modes-height)) 0 0;z-index:23;background:var(--bg)}
+#documentsPanel[hidden]{display:none}
+#documentsPanel iframe{width:100%;height:100%;border:0;display:block}
+body.documents-open #newsFloatingTools,body.documents-open #wikiPanel{visibility:hidden}
+#backgroundTasks{position:relative;flex:0 1 320px;min-width:120px;font-size:12px;color:var(--muted);margin-left:auto}
+#backgroundTasks summary{list-style:none;display:flex;align-items:center;gap:8px;cursor:pointer;padding:5px 7px;border:1px solid var(--line);border-radius:7px}
+#backgroundTasks summary::-webkit-details-marker{display:none}
+.task-badge{display:grid;place-items:center;flex:none;width:24px;height:24px;border:1px solid var(--line);border-radius:50%;color:var(--accent,#71d0be);position:relative}
+.task-badge.is-running::after{content:"";position:absolute;inset:-2px;border:2px solid transparent;border-top-color:#71d0be;border-radius:50%;animation:task-spin 1s linear infinite}
+.task-viewport{height:24px;min-width:0;overflow:hidden;flex:1}
+.task-rail{display:block;transition:transform .4s ease}
+.task-ticker-row{height:24px;line-height:24px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.task-list{position:absolute;top:100%;right:0;z-index:100;width:min(440px,calc(100vw - 24px));max-height:60vh;overflow:auto;box-sizing:border-box;margin:6px 0;padding:12px 12px 12px 30px;background:var(--panel);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 30px #0006;list-style:disc}
+.task-list li{padding:4px 0}
+.task-list button{width:100%;text-align:start;white-space:normal;font-size:12px;line-height:1.5;background:transparent;color:var(--text);border:0}
+@keyframes task-spin{to{transform:rotate(360deg)}}
+@media(max-width:700px){#workbenchModes{justify-content:flex-start;overflow-x:auto}#backgroundTasks{flex-basis:170px;min-width:85px}#workbenchModes button{flex:none}#workbenchHeader h1{min-width:90px}}
+@media(prefers-reduced-motion:reduce){.task-badge.is-running::after{animation:none}.task-rail{transition:none}}
+
+#workbenchHeader[data-stacked] #backgroundTasks{grid-column:3;grid-row:2;min-width:0;width:100%;margin:0}
+#workbenchHeader .task-list button{white-space:normal;height:auto;min-height:32px}
+#workbenchHeader[data-stacked] .task-list{position:fixed;top:var(--workbench-header-height);right:8px}

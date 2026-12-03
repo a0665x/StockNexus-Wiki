@@ -1,6 +1,7 @@
 /* Interface translation only. Original news, evidence and JSON are never translated. */
 (function(root){
   const dictionary={
+'3D news 關聯':'3D news graph','3D 客製化文件':'3D custom documents',
 '調整頁首高度':'Resize header height','拖曳調整頁首高度，雙擊還原':'Drag to resize the header. Double-click to reset.',
 '搜尋完成後自動儲存圖譜快照':'Automatically save snapshot after search',
 '上一頁':'Previous page','下一頁':'Next page','頁碼':'Page number',
@@ -54,7 +55,7 @@
     '標題規則最少共同詞數':'Minimum shared terms for title rule',
     '優先連接有證據的孤立點':'Prioritize isolated nodes with qualifying evidence',
 
-"關聯設定":"\u2699 Edge settings",
+"關聯設定":"Edge settings",
 "連線如何成立？":"What makes an edge?",
 "只重算已載入新聞的連線，不重新抓新聞；沒有連線的孤立節點始終保留。":"Rebuilds edges from loaded news without fetching. Isolated news nodes always remain.",
 "目前使用可解釋文字規則。沒有 embedding；產業分類不參與加權，時間大小焦點也不改變 edge。":"Uses explainable text rules. No embeddings or industry weighting. The node-size date focus does not change edges.",

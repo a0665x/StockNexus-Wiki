@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>文件知識庫 · StockNexus Wiki</title><link rel="stylesheet" href="/documents.css"><link rel="stylesheet" href="/workbench.css?v=20261120-unslop"><link rel="stylesheet" href="/workbench-help.css"></head>
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>文件知識庫 · StockNexus Wiki</title><link rel="stylesheet" href="/documents.css?v=20261203-research"><link rel="stylesheet" href="/workbench.css?v=20261203-research"><link rel="stylesheet" href="/workbench-help.css"></head>
 <body class="documents-workbench"><header><a href="/">← StockNexus Wiki</a><h1>文件知識庫</h1><select id="documentCollection" aria-label="知識庫"></select></header>
 <main><aside>
 <form id="importDocuments">
@@ -7,12 +7,23 @@
   <label>來源 ID<input name="source" value="manuals" pattern="[a-z0-9][a-z0-9_\-]{0,63}" maxlength="64" required></label>
   <label>納入股票 L1（選填）<input id="documentInstrument" name="instrument" placeholder="NASDAQ:NVDA" autocapitalize="characters" spellcheck="false"></label>
   <small>留白可單獨保存文件。指定股票後，這個來源的原文會列入該股票的全局增量更新。</small>
-  <label>JSONL 檔案<input type="file" name="records" accept=".jsonl,.ndjson,application/x-ndjson" required></label>
-  <button type="submit" value="apply">匯入並開啟圖譜</button>
+  <label>PDF 或 JSONL<input type="file" name="records" accept=".pdf,application/pdf,.jsonl,.ndjson,application/x-ndjson" multiple required></label>
+  <button type="submit" value="apply">上傳並用 AI 整理</button>
   <button type="submit" value="preview">只預覽</button>
-  <p id="importStatus" role="status"></p>
+  <p id="importStatus" role="status"></p><button type="button" id="resumeDocumentDraft" hidden>繼續拆分草稿</button>
 </form>
-<h2>來源</h2><button id="refreshDocuments">重新讀取 DB</button><div id="documentChoices"></div><label for="layers">顯示層級</label><select id="layers"><option value="">全部節點</option><option value="documents">文件與章節</option><option>L1</option><option>L2</option></select><h2>文件目錄</h2><div id="outline"></div></aside>
+<h2>背景文件工作</h2><div id="documentJobs" data-own-i18n="true"></div><h2>來源</h2><button id="refreshDocuments">重新讀取 DB</button><div id="documentChoices"></div><label for="layers">顯示層級</label><select id="layers"><option value="">全部節點</option><option value="documents">文件與章節</option><option>L1</option><option>L2</option></select><label>顯示粒度<select id="documentGranularity"><option value="all">全部節點</option><option value="sections">文件與章節</option><option value="passages">語意段落</option></select></label>
+<label>公司／議題／文字<input id="documentSearch" type="search" placeholder="NASDAQ:NVDA、NAND…"></label><button id="documentOverview" type="button" hidden>返回全部文件</button><h2>文件目錄</h2><div id="outline" class="raw"></div></aside>
 <section class="canvas"><div id="docGraph"></div><output id="counts" aria-live="polite"></output><div class="graph-help-control"><span class="visually-hidden" id="layoutHelpName">文件圖譜布局</span><button type="button" class="help-trigger" aria-labelledby="layoutHelpName workbenchHelpWord" aria-describedby="layoutNote"></button></div><span id="layoutNote" class="help-tip" role="tooltip" hidden>連線表示章節隸屬或內容關係；遠近由布局決定，並非相似度或時間。</span></section>
-<aside id="details"><h2>節點詳情</h2><p>點選目錄或圖上的節點。</p></aside></main>
-<script src="/3d-force-graph.min.js"></script><script src="/documents.js"></script><script src="/workbench-help.js"></script></body></html>
+<aside id="details" class="raw"><h2>節點詳情</h2><p>點選目錄或圖上的節點。</p></aside></main>
+<dialog id="documentPreview" aria-labelledby="previewHeading">
+<div class="preview-header"><h2 id="previewHeading">文件拆分預覽</h2><button id="closePreview" type="button">收起並繼續背景工作</button></div>
+<p id="previewCount"></p>
+<div class="preview-toolbar"><label>AI 模型<select id="documentModel"><option value="">載入模型…</option></select></label><button id="semanticPassages" type="button" disabled>AI 整理全部章節</button><button id="stopDocumentProcessing" type="button" hidden>停止</button><button id="undoPassage" type="button">復原修改</button></div>
+<div id="documentProcessArt" class="document-process-art" aria-hidden="true" hidden><span></span><i></i><i></i><i></i></div><p id="modelStatus" role="status"></p><p id="previewStatus" role="status" aria-live="polite"></p>
+<div class="preview-layout"><section><label>文件／章節<select id="previewChapter" class="raw"></select></label><label>文件發布日期<input id="previewDate" type="date"></label><label>報告期間<input id="previewPeriod" placeholder="例如 Q3 2026"></label><div id="previewPassages" class="raw"></div></section>
+<section><p id="previewEmpty">選擇含有原文段落的章節。</p><div id="previewEditor"><label>段落標題<input id="passageTitle"></label><label>議題（逗號分隔）<input id="passageTopics"></label><label>納入股票 L1（完整代號，逗號分隔）<input id="passageInstruments" placeholder="NASDAQ:NVDA"></label><small>儲存空白公司標記可將此段落排除於股票 L1。</small><button type="button" id="savePassage">儲存標題與標記</button><p id="passageMethod"></p><a id="passageOriginal" target="_blank" rel="noopener">開啟原 PDF 頁面 ↗</a><label>原文（點選文字位置後可拆分）<textarea id="passageText" readonly rows="14"></textarea></label><div class="preview-toolbar"><button type="button" id="splitPassage">在游標處拆分</button><button type="button" id="mergePassage">與下一段合併</button></div></div></section></div>
+<details id="previewWarningDetails" hidden><summary>需要核對的原文頁面</summary><div id="previewWarnings"></div></details>
+<div class="preview-footer"><button type="button" id="downloadPreview">下載 JSONL</button><button type="button" id="applyPreview">確認匯入圖譜</button></div>
+</dialog>
+<script src="/i18n.js?v=20261203-research"></script><script src="/documents-i18n.js?v=20261203-research"></script><script src="/3d-force-graph.min.js"></script><script src="/documents.js?v=20261203-research"></script><script src="/document-preview.js?v=20261203-research"></script><script src="/workbench-help.js"></script></body></html>

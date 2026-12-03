@@ -4,6 +4,8 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PORT=8765 \
     NEWS_ATLAS_DB=/app/data/news-atlas.sqlite3
 WORKDIR /app
+RUN apt-get update && apt-get install -y --no-install-recommends poppler-utils \
+    && rm -rf /var/lib/apt/lists/*
 RUN groupadd --gid 1000 atlas && useradd --uid 1000 --gid atlas --no-create-home atlas \
     && mkdir /app/data && chown atlas:atlas /app/data
 COPY server.py ./

@@ -1,0 +1,71 @@
+/* One global task readout. View changes never own or cancel server jobs. */
+(() => {
+  const header=document.getElementById('workbenchHeader');if(!header)return;
+  const t=(zh,en)=>window.AtlasI18n.language()==='en'?en:zh;
+  const box=document.createElement('details');box.id='backgroundTasks';box.dataset.ownI18n='true';
+  const summary=document.createElement('summary'), badge=document.createElement('span'), viewport=document.createElement('span'), rail=document.createElement('span');
+  badge.className='task-badge';viewport.className='task-viewport';rail.className='task-rail';viewport.append(rail);summary.append(badge,viewport);
+  const list=document.createElement('ul');list.className='task-list';
+  box.append(summary,list);header.insertBefore(box,document.getElementById('language'));
+  let remote=[],arena=[],local=new Map(),unavailable=[],index=0,items=[],paused=false,polling=false,painted='';
+  const active=new Set(['queued','running','preparing','debating','judging','reviewing','observing','stopping']);
+  const names=()=>({chat:t('對話回覆','Chat reply'),saving:t('儲存圖譜','Saving graph'),news:t('搜尋新聞','Fetching news'),graph:t('生成關聯圖譜','Building graph'),wiki:'LLM Wiki',research:t('Wiki 研究','Wiki research'),documents:t('整理文件','Preparing documents'),arena:'Debate Arena'});
+  const states=()=>({queued:t('排隊中','Queued'),running:t('進行中','Running'),failed:t('失敗，可重試','Failed · retry available'),interrupted:t('已中斷，可續作','Interrupted · resumable'),stopping:t('停止中','Stopping')});
+  function line(item){return [names()[item.kind]||item.kind,item.label,states()[item.status]||states().running,item.total?`${item.done||0}/${item.total}`:''].filter(Boolean).join(' · ');}
+  function open(item){
+    if(item.kind==='chat'){document.getElementById(item.view==='wiki'?'modeWiki':'modeNetwork').click();const ready=item.view==='wiki'?window.AtlasWiki.show():Promise.resolve();ready.then(()=>document.getElementById(item.view==='wiki'?'wikichatTab':'chatTab')?.click());}
+    else if(item.kind==='documents'){if(item.id.startsWith('documents:'))window.AtlasDocuments?.openJob(item.id.slice(10));else window.AtlasDocuments?.show();}
+    else if(item.kind==='arena')document.getElementById('modeArena').click();
+    else if(item.instrument){
+      document.getElementById('modeWiki').click();
+      window.AtlasWiki.show().then(()=>window.AtlasWiki.selectInstrument(item.instrument));
+    }else document.getElementById('modeNetwork').click();
+  }
+  function draw(){
+    items=[...remote,...arena,...local.values()];
+    const runtime=window.AtlasRuntime?.activity?.();
+    if(runtime?.search)items.push({id:'news',kind:'news',label:runtime.ticker,status:'running'});
+    if(runtime?.relations||runtime?.root_search)items.push({id:'graph',kind:'graph',label:runtime.ticker,status:'running'});
+    if(runtime?.saving)items.push({id:'saving',kind:'saving',label:runtime.ticker,status:'running'});
+    const signature=JSON.stringify([window.AtlasI18n.language(),items,unavailable]);
+    if(signature===painted)return;painted=signature;
+    const running=items.filter(x=>active.has(x.status)).length;
+    badge.textContent=running?String(running):items.length?'!':'✓';badge.classList.toggle('is-running',running>0);
+    summary.setAttribute('aria-label',t(`背景工作 ${running} 項執行中，展開查看`,`Background tasks: ${running} running. Expand to inspect`));
+    rail.replaceChildren();list.replaceChildren();
+    for(const item of items){
+      const row=document.createElement('span');row.className='task-ticker-row';row.textContent='• '+line(item);rail.append(row);
+      const li=document.createElement('li'),button=document.createElement('button');button.type='button';button.textContent=line(item);button.title=item.detail||'';
+      button.onclick=()=>{box.open=false;open(item);};li.append(button);list.append(li);
+    }
+    if(!items.length){const row=document.createElement('span');row.className='task-ticker-row';row.textContent=unavailable.length?t('部分工作狀態暫時無法讀取','Some task statuses are unavailable'):t('目前沒有背景工作','No background tasks');rail.append(row);const li=document.createElement('li');li.textContent=row.textContent;list.append(li);}
+    if(unavailable.length&&items.length){const li=document.createElement('li');li.textContent=t('狀態暫時無法更新：','Status temporarily unavailable: ')+unavailable.join(', ');list.append(li);}
+    index%=Math.max(items.length,1);rail.style.transform=`translateY(${-index*24}px)`;
+  }
+  async function poll(){
+    if(polling)return;polling=true;
+    const read=async url=>{const response=await fetch(url,{signal:AbortSignal.timeout(8000)});if(!response.ok)throw Error(response.status);return response.json();};
+    const results=await Promise.allSettled([read('/api/tasks'),read('/api/arena/runs')]);
+    unavailable=[];
+    if(results[0].status==='fulfilled')remote=results[0].value.tasks;else unavailable.push(t('Wiki／文件','Wiki / documents'));
+    if(results[1].status==='fulfilled'){
+      const value=results[1].value;
+      arena=(Array.isArray(value)?value:value.runs||[]).filter(r=>active.has(r.status)).map(r=>({id:'arena:'+r.id,kind:'arena',status:r.status,label:r.topic||r.instrument}));
+    }else unavailable.push('Arena');
+    polling=false;draw();
+  }
+  window.AtlasBackgroundTasks={set(task){local.set(task.id,task);draw();},remove(id){local.delete(id);draw();},refresh:poll};
+  window.addEventListener('message',event=>{
+    const frame=document.querySelector('#documentsPanel iframe');
+    if(event.origin!==location.origin||event.source!==frame?.contentWindow)return;
+    if(event.data?.documentTasksChanged){poll();return;}
+    if(!event.data?.documentTask)return;
+    const task=event.data.documentTask;
+    if(task.remove)local.delete(task.id);else local.set(task.id,{...task,kind:'documents'});draw();
+  });
+  for(const type of ['mouseenter','focusin'])box.addEventListener(type,()=>paused=true);
+  for(const type of ['mouseleave','focusout'])box.addEventListener(type,()=>paused=false);
+  window.addEventListener('atlas-language',draw);
+  setInterval(()=>{if(!paused&&!box.open&&items.length>1&&!matchMedia('(prefers-reduced-motion: reduce)').matches){index=(index+1)%items.length;rail.style.transform=`translateY(${-index*24}px)`;}},3500);
+  setInterval(draw,2500);setInterval(poll,6000);poll();draw();
+})();

@@ -6,9 +6,10 @@ import re
 
 SLUG = re.compile(r'[a-z0-9][a-z0-9_-]{0,63}')
 NODE = re.compile(r'[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}')
-KINDS = {'folder', 'document', 'section', 'note', 'claim'}
+KINDS = {'folder', 'document', 'section', 'passage', 'note', 'claim'}
 RELATIONS = {'cites', 'supports', 'contradicts', 'updates', 'related'}
-FIELDS = {'id', 'kind', 'title', 'parent_id', 'path', 'locator', 'text', 'published_at', 'links', 'layer', 'question'}
+FIELDS = {'id', 'kind', 'title', 'parent_id', 'path', 'locator', 'text', 'published_at', 'links', 'layer', 'question',
+          'original_sha256', 'members', 'author', 'reporting_period', 'instruments', 'topics', 'evidence', 'extraction'}
 
 
 def slug(name):
@@ -46,13 +47,47 @@ def validate(row, source):
             raise ValueError('path must be relative to the original document folder')
     if 'locator' in row:
         loc = row['locator']
-        if not isinstance(loc, dict) or not loc or set(loc) - {'page','heading','line'}:
-            raise ValueError('Use page, heading or line in locator')
+        if not isinstance(loc, dict) or not loc or set(loc) - {'page','page_end','heading','line','spans'}:
+            raise ValueError('Use page, page_end, heading, line or spans in locator')
         for key, value in loc.items():
-            if key == 'heading':
+            if key == 'spans':
+                if not isinstance(value, list) or len(value) > 10000:
+                    raise ValueError('Invalid source spans')
+                for span in value:
+                    if (not isinstance(span, dict) or set(span) != {'page','block','start','end'}
+                            or any(type(v) is not int for v in span.values())
+                            or span['page'] < 1 or span['block'] < 1
+                            or not 0 <= span['start'] < span['end'] <= len(row.get('text',''))):
+                        raise ValueError('Invalid source span range')
+            elif key == 'heading':
                 string(value, key, 500)
             elif type(value) is not int or value < 1:
                 raise ValueError('page/line must be positive integers')
+        if loc.get('page_end',loc.get('page',1)) < loc.get('page',1):
+            raise ValueError('Invalid page range')
+    if 'original_sha256' in row and (row['kind'] not in ('document','section','passage','note') or not isinstance(row['original_sha256'],str)
+                                    or not re.fullmatch(r'[a-f0-9]{64}',row['original_sha256'])):
+        raise ValueError('Invalid original PDF digest')
+    if 'members' in row:
+        if row['kind'] != 'document' or not isinstance(row['members'],list):
+            raise ValueError('Document members must be unique node IDs')
+        for member in row['members']:
+            node_id(member)
+        if len(set(row['members'])) != len(row['members']):
+            raise ValueError('Document members must be unique node IDs')
+    for field in ('author','reporting_period','extraction'):
+        if field in row:
+            string(row[field],field,2000)
+    for field in ('instruments','topics'):
+        if field in row:
+            if not isinstance(row[field],list) or len(row[field]) > 32:
+                raise ValueError('Invalid '+field)
+            for item in row[field]:
+                string(item,field,100)
+                if field == 'instruments' and not re.fullmatch(r'[A-Z][A-Z0-9_-]{1,15}:[A-Z0-9][A-Z0-9.\-]{0,19}',item):
+                    raise ValueError('Use an exchange-qualified instrument such as NASDAQ:NVDA')
+    if 'evidence' in row and type(row['evidence']) is not bool:
+        raise ValueError('evidence must be boolean')
     if row.get('published_at') is not None:
         date = string(row['published_at'], 'published_at', 10)
         if not re.fullmatch(r'\d{4}-\d{2}-\d{2}', date):

@@ -1,4 +1,5 @@
 import {streamArena} from './arena-stream.mjs';
+import {createDocumentSegmenter} from './document-segmentation.mjs';
 import http from 'node:http';
 import {createArena} from './arena.mjs';
 import {createArenaAdapters} from './arena-adapters.mjs';
@@ -35,6 +36,7 @@ export function createService({makeThread,makeWikiThread,wikiModel=WIKI_DEFAULT_
  const arena=createArena({directory:historyPath?join(dirname(historyPath),'arena'):null,adapters:createArenaAdapters({makeWikiThread,listModels})});
  const history=createHistory(historyPath);
  const sessions=new Map();
+ const documents=createDocumentSegmenter(makeWikiThread,listModels);
  const pending=new Map();
  function compact(state){const {scope_ids,visible_ids,...rest}=state;return {...rest,scope_sample:(scope_ids||[]).slice(0,10),note:'Use read_news/read_wiki for paginated data and read_research for the DB-backed L2 snapshot with exact L1 citations and temporal coverage; ID samples are not the full scope.'};}
  function cancel(s){s.controller?.abort();for(const [id,p] of pending){if(p.session===s){clearTimeout(p.timer);p.reject(fail('Turn stopped'));pending.delete(id);}}s.queue=[];}
@@ -61,6 +63,8 @@ export function createService({makeThread,makeWikiThread,wikiModel=WIKI_DEFAULT_
   if(path==='/status'&&req.method==='GET')return send(res,200,{ready:true,wiki_ready:!!makeWikiThread,wiki_worker_limit:WIKI_WORKER_LIMIT,wiki_model:wikiModel});
   if(req.method!=='POST')throw fail('Not found',404);
   const b=await body(req);
+  if(path==='/documents/segment')return send(res,200,await documents.run(b));
+  if(path==='/documents/cancel'){documents.cancel(b.job_id);return send(res,200,{cancelled:true});}
   if(path==='/wiki/compile')return send(res,200,await wiki.run(b));
   if(path==='/wiki/progress')return send(res,200,wiki.progress(b.job_id));
   if(path==='/wiki/cancel'){wiki.cancel(b.job_id);return send(res,200,{cancelled:true});}
@@ -182,7 +186,7 @@ export function createService({makeThread,makeWikiThread,wikiModel=WIKI_DEFAULT_
   }catch(e){emit(s.controller.signal.aborted?{type:'done',cancelled:true}:{type:'error',message:/401|unauthorized|auth|login|refresh token/i.test(e.message)?'登入已失效，請在主機執行 codex login 後重試。':/429|quota|limit/i.test(e.message)?'已達用量限制，請稍後重試。':'回覆失敗：'+e.message.slice(0,600)});}
   finally{try{history.update(s.owner,s.conversation,{threadId:s.thread?.id||record.threadId});}finally{clearTimeout(timer);clearInterval(beat);cancel(s);s.busy=false;res.end();}}
  }catch(e){if(!res.headersSent)send(res,e.status||500,{error:e.message,...(e.wiki_code?{code:e.wiki_code,sdk_stage:e.wiki_stage}:{})});else res.end();}});
- server.shutdown=()=>{arena.close();wiki.close();for(const s of sessions.values())cancel(s);server.close();};
+ server.shutdown=()=>{documents.close();arena.close();wiki.close();for(const s of sessions.values())cancel(s);server.close();};
  return server;
 }
 async function main(){

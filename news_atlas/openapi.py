@@ -136,6 +136,30 @@ def specification():
     operation('/api/documents/bind','post','bind_document_source','將既有文件來源納入股票 L1','Documents',
               parameters=[{'in':'query','name':k,'required':True,'schema':string()} for k in ('collection','source','instrument')],
               description='Idempotently bind an existing source to global incremental L1 maintenance.',writes=True)
+    operation('/api/documents/prepare','post','prepare_document_pdf','解析 PDF 並預覽章節與原文段落','Documents',
+              parameters=[{'in':'query','name':k,'required':True,'schema':string()} for k in ('collection','filename')],
+              description='Upload one PDF up to 32 MiB. Saves a content-addressed original and returns editable records, page locations and extraction warnings. Does not publish graph nodes or run a model.',writes=True)
+    paths['/api/documents/prepare']['post']['requestBody']={'required':True,'content':{'application/pdf':{'schema':{'type':'string','format':'binary'}}}}
+    operation('/api/documents/original','get','read_original_pdf','讀取保存的原始 PDF','Documents',
+              parameters=[{'in':'query','name':k,'required':True,'schema':string()} for k in ('collection','sha256')],
+              description='Returns an immutable PDF from the requested collection. Browser page anchors select the original page.')
+    paths['/api/documents/original']['get']['responses']['200']['content']={'application/pdf':{'schema':{'type':'string','format':'binary'}}}
+    operation('/api/documents/models','get','document_semantic_models','取得語意拆分模型','Documents',description='Uses the signed-in local Chat bridge model catalog.')
+    operation('/api/documents/segment','post','segment_document_passages','以 AI 整理同章節的語意段落','Documents',
+              request={'type':'object'},description='Model call for up to 100 consecutive passages / 50000 characters. Validates complete ordered coverage and retains exact source text and spans. Returns proposed titles, topics and stock tags. Does not publish graph nodes.',writes=True)
+    operation('/api/documents/cancel','post','cancel_document_segmentation','停止語意整理呼叫','Documents',
+              request=obj({'job_id':string()},['job_id']),writes=True)
+    operation('/api/documents/jobs','get','list_document_jobs','背景文件工作與可續作草稿','Documents',
+              parameters=[{'name':k,'in':'query','schema':string()} for k in ('id','since')],description='Lists compact job summaries, or returns the complete checkpoint draft for one id. Originals and partial semantic progress survive view switches and restarts.')
+    operation('/api/documents/jobs','post','start_document_job','開始或接續背景語意整理','Documents',
+              request={'type':'object'},writes=True,code='202',description='Submit records, collection, source and optional model. Uses the signed-in default model when omitted. Resume an interrupted/failed/cancelled job with job_id. Does not publish the graph.')
+    for action in ('cancel','archive'):
+        operation('/api/documents/job-'+action,'post','document_job_'+action,action+' background document job','Documents',
+                  request=obj({'id':string()},['id']),writes=True,code='202')
+    operation('/api/tasks','get','background_tasks','跨資料庫背景工作狀態','Documents',description='Active Wiki/research work and document jobs needing attention. News graph tasks are local to the open browser; Arena uses /api/arena/runs.')
+    operation('/api/wiki/workspace','post','resolve_research_workspace','開啟純文件或混合 Wiki','Wiki',
+              request=obj({'stock':{'type':['string','null']},'collection':string()},['collection']),writes=True,
+              description='Resolves immutable stock + collection inputs to a stable research Wiki. No model call or source database merge. Blank stock creates a document-only Wiki. Stock-only Wikis keep existing paths.')
     upload['requestBody']={'required':True,'content':{'application/x-ndjson':{'schema':{'type':'string'}}}}
     upload['responses'].update({str(code):{'description':message} for code,message in
                                [(403,'Origin is not allowed'),(413,'Upload exceeds 32 MiB'),(415,'Expected application/x-ndjson'),(503,'Storage unavailable')]})
