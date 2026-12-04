@@ -347,17 +347,28 @@ class Projects(SemanticProjects):
 
     def research_preview(self, ident, body):
         from .wiki.research import Research
-        return Research(self.wiki_store(ident)).prepare(body)[1]
+        with self.lock:
+            self.require_current_l1(ident)
+            return Research(self.wiki_store(ident)).prepare(body)[1]
+
+    def require_current_l1(self, ident):
+        """Guard the published input, under the same lock as job creation."""
+        state = self.state(ident)
+        published = state.get('published')
+        if not published:
+            raise ValueError('Update this Project to build L1 before asking a research question')
+        head = state.get('semantic_published')
+        if head and published.get('semantic_generation') != head['generation']:
+            raise ValueError('L1 is outdated; rebuild L1 from the completed document graph before starting L2')
+        if any((state.get(key) or {}).get('status') in ('queued','running')
+               for key in ('semantic_job','job')):
+            raise ValueError('Wait for the Project update or cancel it before starting research')
 
     def ask(self, ident, body):
         from .wiki.research import Research
         self.wiki.options(body)
         with self.lock:
-            state = self.state(ident)
-            if not state.get('published'):
-                raise ValueError('Update this Project to build L1 before asking a research question')
-            if state.get('job') and state['job']['status'] in ('queued','running'):
-                raise ValueError('Wait for the Project update or cancel it before starting research')
+            self.require_current_l1(ident)
             return Research(self.wiki_store(ident)).query(body)
 
     def research_read(self, ident, kind, value=None):

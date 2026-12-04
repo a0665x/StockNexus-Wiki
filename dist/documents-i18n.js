@@ -2,6 +2,9 @@
 (() => {
   if(new URLSearchParams(location.search).has('embedded'))document.body.classList.add('documents-embedded');
   AtlasI18n.extend({
+    'AI 語意服務未連線，請啟動或更新本機 Chat bridge。原文預覽仍可使用。':'AI semantic service is unavailable. Start or update the local Chat bridge. Source preview remains available.',
+    'AI 暫時無法使用':'AI unavailable',
+    '收起預覽':'Close preview',
     '納入既有股票 L1（選填）':'Include in existing stock L1 (optional)',
     '預設只保存到文件集合。一起研究請到 Wiki 選擇「股票＋文件」建立獨立混合 Wiki。只有在此填寫股票或按來源綁定，才會納入既有股票 L1；公司標記不會自動綁定。':'Imports stay in the document collection by default. In Wiki, choose a stock and documents for a separate mixed Wiki. Only an explicit stock entry or source binding includes this source in existing stock L1; company tags do not bind it.',
     '沒有發布日期就保留「日期未知」。匯入時間不代表發布日期；圖上的連線與距離也不代表時間先後。':'Missing publication dates stay unknown. Import time is not publication time; graph edges and distances do not imply chronology.',

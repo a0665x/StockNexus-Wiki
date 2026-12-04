@@ -30,6 +30,16 @@
 | 庭次進度、重連、閱讀位置或語言更新 | `dist/arena-updates.js` | `watch` 持有連線、revision 與待呈現影格；`apply` 套用資料、`reconcile` 重用未變 DOM。[arena.js](../../dist/arena.js) 管理目前庭次與輪詢降級，[arena-live.js](../../dist/arena-live.js) 呈現階段和事件。 | [arena_ui.cjs](../../tests/arena_ui.cjs)、[arena_latency.cjs](../../tests/arena_latency.cjs) |
 | 串流送達、遠端取消、觀察視窗關閉 | `chat/arena-stream.mjs` | `streamArena/delta` 只負責傳輸；[chat/arena.mjs](../../chat/arena.mjs) 的 `createArena` 持有庭次與儲存後通知。入口在 [chat/service.mjs](../../chat/service.mjs)，HTTP／Unix socket 代理在 [news_atlas/arena.py](../../news_atlas/arena.py)。 | [arena.test.mjs](../../tests/arena.test.mjs)、[test_arena_stream.py](../../tests/test_arena_stream.py) |
 
+## Project／文件接續修復定位
+
+| 問題 | 精確查詢 | 狀態與不變量 | 驗證 |
+| --- | --- | --- | --- |
+| 新文件圖完成後舊 L1 仍能開 L2 | `news_atlas/projects.py` | `require_current_l1` 在 `research_preview`／`ask` 的同一 `Projects.lock` 內比對 `semantic_published.generation` 與 `published.semantic_generation`；歷史閱讀不受這個寫入防線阻擋。 | [HTTP](../../tests/test_projects_http.py)、[語意工作](../../tests/test_project_semantics.py)、[瀏覽器](../../tests/browser_projects.py) |
+| 關聯設定未變卻顯示待套用／L1 狀態誤導 | `dist/projects.js` | `render` 比較欄位值；無文件圖、未建 L1、過期 L1 分開。不要以 JSON 鍵順序判定設定差異。 | [瀏覽器等待／畫面紀錄](../../design/unified-wiki-fixes-20261204/project-report.json) |
+| 一個壞 PDF 讓好檔預覽消失 | `dist/document-preview.js` | `prepare` 逐檔收集；`retryFile` 只重試指定檔並檢查 monitor／draft identity；IndexedDB 保存失敗 File，成功匯入後仍保留未完成檔。原件上傳與正式圖譜發布是不同步驟。 | [文件瀏覽器](../../tests/browser_documents.py)、[修復證據](../../design/unified-wiki-fixes-20261204/README.md) |
+
+以上是既有介面的修復；統一 Wiki 元件與新來源選擇的待辦仍見 [計畫](../references/unified-wiki-source-plan.md)。
+
 ## 可直接使用的查詢
 
 在 repo 根目錄執行；CLI 與 MCP 使用同一個既有索引。

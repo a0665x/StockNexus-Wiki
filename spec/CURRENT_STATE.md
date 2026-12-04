@@ -1,3 +1,9 @@
+# Wiki freshness and PDF recovery — December 4, 2026 (local fixes; not deployed)
+
+- Continued Dot's [handoff](references/unified-wiki-source-plan.md): Project new L2 now requires the current complete document-graph generation to match L1. The check and enqueue share a lock; preview and direct HTTP writes both reject stale L1 or active source updates. Existing results remain readable. UI states distinguish missing document graph, missing L1 and stale L1; relation settings compare values rather than object-key order.
+- Legacy PDF preview retains successful files when another file fails. Retry/replacement addresses only that file; importing successful records keeps failed files in a resumable browser draft. Empty drafts cannot start AI or import. Partial extraction never automatically submits AI.
+- Validation and measured browser waits are recorded in [the correction report](../design/unified-wiki-fixes-20261204/README.md). This does **not** complete the unified Wiki interface: source selection, per-file exclusions, upload integration and compatibility routing remain in [TODO](TODO.md). No production model calls, DB migration or deployment were performed for this correction batch.
+
 # Project shared workbench — December 4, 2026 (deployed; native workbench and storage checks passed)
 
 - The user confirmed document-only Projects, host-computer folders, and separate document-graph / L1 / L2 starts. The 13 UI corrections now use the native shared three-column workbench: open/create radio, host folder picker, existing DB choices, per-file status/colors, live 3D trees, reader/Chat and one global language control. [Current contract](references/project-workbench-revision.md).

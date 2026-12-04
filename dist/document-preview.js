@@ -14,6 +14,8 @@
   const task=value=>{if(window.parent!==window)window.parent.postMessage({documentTask:value},location.origin);};
   const storageKey = () => form.elements.collection.value+'/'+form.elements.source.value;
   let draftKey = '';
+  const fileErrors=make('section');fileErrors.id='previewFileErrors';fileErrors.dataset.ownI18n='true';fileErrors.setAttribute('aria-live','polite');
+  element('previewWarningDetails').before(fileErrors);
   const database = new Promise((resolve,reject) => {
     const request=indexedDB.open('stocknexus-document-drafts',1);
     request.onupgradeneeded=()=>request.result.createObjectStore('drafts');
@@ -73,8 +75,9 @@
   }
   function render() {
     element('applyPreview').disabled=running||!draft;
-    element('downloadPreview').disabled=!draft;
+    element('downloadPreview').disabled=!draft?.records.length;
     if(!draft)return;
+    renderFileErrors();
     const chapters=element('previewChapter'), old=chapters.value;
     chapters.replaceChildren();
     const index=new Map(draft.records.map(row=>[row.id,row]));
@@ -107,15 +110,51 @@
       element('mergePassage').disabled=running||passages.at(-1)?.id===row.id;
     }
     element('undoPassage').disabled=running||!history.length;
-    element('semanticPassages').disabled=running;
-    for(const id of ['splitPassage','savePassage','applyPreview','previewChapter','documentModel','previewDate','previewPeriod','passageTitle','passageTopics','passageInstruments'])element(id).disabled=running;
+    element('semanticPassages').disabled=running||!draft.records.length||!element('documentModel').value;
+    for(const id of ['splitPassage','savePassage','applyPreview','previewChapter','documentModel','previewDate','previewPeriod','passageTitle','passageTopics','passageInstruments'])element(id).disabled=running||!draft.records.length;
+    element('applyPreview').disabled=running||!draft.records.length;
     element('stopDocumentProcessing').hidden=!running;
     element('closePreview').disabled=false;
+    element('closePreview').textContent=running?t('收起並繼續背景工作','Hide and keep processing'):t('收起預覽','Close preview');
     element('previewStatus').classList.toggle('document-working',running);
     element('documentProcessArt').hidden=!running;
     const warningList=element('previewWarnings');warningList.replaceChildren();
     for(const warning of draft.warnings||[])warningList.append(make('p',warning.filename+' · p. '+warning.page+' · '+warning.reason));
     element('previewWarningDetails').hidden=!(draft.warnings||[]).length;
+  }
+  function renderFileErrors(){
+    fileErrors.replaceChildren();
+    for(const failure of draft?.failures||[]){
+      const row=make('div'),message=make('p',failure.file.name+' · '+t('無法解析；請確認 PDF 未損壞或加密。','Could not extract this PDF. Check for corruption or encryption.')+' '+failure.error);
+      const retry=make('button',t('重試此檔','Retry this file'));retry.type='button';retry.disabled=running;
+      retry.onclick=()=>retryFile(failure);
+      const replace=make('label',t('改選修正後的檔案','Choose a corrected file')),input=make('input');input.type='file';input.accept='.pdf,application/pdf';input.disabled=running;
+      input.onchange=()=>{if(input.files.length)retryFile(failure,input.files[0]);};replace.append(input);
+      row.append(message,retry,replace);fileErrors.append(row);
+    }
+    fileErrors.hidden=!fileErrors.childElementCount;
+  }
+  async function extract(file,collection){
+    const response=await fetch('/api/documents/prepare?'+new URLSearchParams({collection,filename:file.name}),{
+      method:'POST',headers:{'Content-Type':'application/pdf'},body:file});
+    const result=await response.json();if(!response.ok)throw Error(result.error||response.status);
+    return result;
+  }
+  function addExtracted(target,result,file){
+    const ids=new Set(target.records.map(row=>row.id));
+    if(result.records.some(row=>ids.has(row.id)))throw Error(t('本批次已有相同文件，請移除重複選擇或更換檔名。','This document is already in the batch. Remove the duplicate or use a different filename.'));
+    target.records.push(...result.records);
+    target.warnings.push(...(result.warnings||[]).map(item=>({...item,filename:file.name})));
+  }
+  async function retryFile(failure,file=failure.file){
+    if(running||!draft)return;
+    const target=draft,version=++monitor,hadFocus=fileErrors.contains(document.activeElement),failureIndex=draft.failures.indexOf(failure);running=true;render();
+    try{
+      const result=await extract(file,target.collection);if(version!==monitor||draft!==target)return;
+      addExtracted(target,result,file);target.failures=target.failures.filter(item=>item!==failure);
+      notify(()=>t('檔案已重新解析；請核對後匯入。尚未啟動 AI。','File extracted again. Review before importing; AI has not started.'));
+    }catch(error){if(version===monitor){failure.file=file;failure.error=error.message;}}
+    finally{if(version===monitor&&draft===target){running=false;render();if(hadFocus&&dialog.open&&[document.body,dialog].includes(document.activeElement))(fileErrors.children[failureIndex]?.querySelector('button')||element('previewChapter')).focus();try{await persist();}catch{notify(t('草稿儲存失敗，請下載 JSONL 備份。','Draft could not be saved. Download JSONL as a backup.'));}}}
   }
   function split() {
     const row=draft.records.find(item=>item.id===selected), field=element('passageText');
@@ -159,7 +198,8 @@
         const value=await jobRequest('jobs?'+new URLSearchParams({id,since}));
         if(ticket!==monitor)return;
         if(!value.unchanged){
-          draft={...value.draft,jobId:id};draftKey=draft.collection+'/'+draft.source;
+          const failures=draft?.collection===value.draft.collection&&draft.source===value.draft.source?draft.failures:[];
+          draft={...value.draft,failures:failures||[],jobId:id};draftKey=draft.collection+'/'+draft.source;
           since=value.updated_at;members();render();
           try{await persist();}catch{element('modelStatus').textContent=t('瀏覽器無法保存草稿，背景進度仍保存在伺服器。','Browser draft storage is unavailable. Background checkpoints remain on the server.');}
         }
@@ -176,6 +216,7 @@
   }
   async function semantic() {
     if(running)return;
+    if(!draft?.records.length||!element('documentModel').value){notify(()=>t('AI 模型尚未就緒；預覽與手動匯入仍可使用。','AI model is not ready; preview and manual import remain available.'));return;}
     running=true;snapshot();render();
     try{
       members();
@@ -211,7 +252,7 @@
       for(const model of result.models||[])select.add(new Option(model.name||model.id,model.id));
       if([...select.options].some(option=>option.value===result.default_model))select.value=result.default_model;
       if(draft)render();
-    }catch(error){element('modelStatus').textContent=error.message;}
+    }catch(error){element('documentModel').replaceChildren(new Option(t('AI 暫時無法使用','AI unavailable'),''));element('modelStatus').textContent=error.message;if(draft)render();}
   }
   element('previewChapter').onchange=()=>{selected=null;render();};
   element('splitPassage').onclick=split;element('mergePassage').onclick=merge;
@@ -243,7 +284,10 @@
     try{
       members();await window.AtlasDocumentImport(draft.records,draft.collection,draft.source);
       if(draft.jobId)await jobRequest('job-archive',{id:draft.jobId});
-      await persist(true);refreshJobs();dialog.close();element('resumeDocumentDraft').hidden=true;
+      const pending=draft.failures?.length;
+      if(pending){draft={collection:draft.collection,source:draft.source,records:[],warnings:[],failures:draft.failures};history=[];selected=null;await persist();}
+      else await persist(true);
+      refreshJobs();dialog.close();element('resumeDocumentDraft').hidden=!pending;
     }catch(error){notify(error.message);}finally{running=false;render();}
   };
   element('resumeDocumentDraft').onclick=async()=>{
@@ -253,21 +297,20 @@
   };
   window.AtlasDocumentPreview={
     async prepare(files,collection,source,status,auto=true) {
-      ++monitor;running=false;job=null;
-      const records=[],warnings=[];draftKey=collection+'/'+source;
+      const version=++monitor;running=true;job=null;
+      const batch={records:[],warnings:[],failures:[],collection,source};
       const taskId='pdf-upload:'+collection+'/'+source;
       task({id:taskId,status:'running',label:collection+' / '+source});
       try{
       for(let i=0;i<files.length;i++){
         task({id:taskId,status:'running',label:files[i].name,done:i,total:files.length});
         status.textContent='解析 PDF '+(i+1)+' / '+files.length+' · '+files[i].name;
-        const response=await fetch('/api/documents/prepare?'+new URLSearchParams({collection,filename:files[i].name}),{
-          method:'POST',headers:{'Content-Type':'application/pdf'},body:files[i]});
-        const result=await response.json();if(!response.ok)throw Error(result.error);
-        records.push(...result.records);warnings.push(...result.warnings.map(item=>({...item,filename:files[i].name})));
+        try{const result=await extract(files[i],collection);if(version!==monitor)return;addExtracted(batch,result,files[i]);}
+        catch(error){if(version!==monitor)return;batch.failures.push({file:files[i],error:error.message});}
       }
-      if(new Set(records.map(row=>row.id)).size!==records.length)throw Error('本批次有重複檔名，請分開來源匯入。');
-      draft={records,warnings,collection,source};history=[];selected=null;
+      if(version!==monitor)return;
+      draft=batch;draftKey=collection+'/'+source;history=[];selected=null;running=false;
+      notify(()=>batch.failures.length?t('好檔已保留；請重試或更換下方失敗檔。尚未啟動 AI。','Good files retained. Retry or replace the failed files below. AI has not started.'):t('預覽已準備，尚未啟動 AI。','Preview ready. AI has not started.'));
       render();
       dialog.showModal();
       try{
@@ -276,9 +319,9 @@
       }catch{
         notify('草稿儲存失敗，請下載 JSONL 備份。');
       }
-      status.textContent=t('PDF 已解析，預設使用 AI 在背景整理語意節點。','PDF extracted. AI is organizing semantic nodes in the background.');
-      if(auto)await semantic();else status.textContent=t('預覽已準備，尚未啟動 AI。','Preview ready. AI has not started.');
-      }finally{task({id:taskId,remove:true});}
+      status.textContent=batch.failures.length?t('部分檔案解析失敗，好檔已保留；請在預覽內重試。尚未啟動 AI。','Some files failed. Successful previews are retained; retry failed files in the preview. AI has not started.'):t('預覽已準備，尚未啟動 AI。','Preview ready. AI has not started.');
+      if(auto&&!batch.failures.length)await semantic();
+      }finally{if(version===monitor)running=false;task({id:taskId,remove:true});}
     }
   };
   window.addEventListener('message',event=>{
@@ -286,7 +329,7 @@
     history=[];dialog.showModal();follow(event.data.documentJob);
   });
   loadModels();refreshJobs();setInterval(refreshJobs,6000);
-  window.addEventListener('atlas-language',()=>{if(typeof statusMessage==='function')notify(statusMessage);jobsSignature='';refreshJobs();});
+  window.addEventListener('atlas-language',()=>{if(typeof statusMessage==='function')notify(statusMessage);renderFileErrors();jobsSignature='';refreshJobs();});
   database.then(db=>{
     const request=db.transaction('drafts').objectStore('drafts').count();
     request.onsuccess=()=>{element('resumeDocumentDraft').hidden=!request.result;};

@@ -21,6 +21,10 @@ from test_wiki import proposal
 from test_research import fusion
 from test_server import row
 
+WAIT_LOG=[]
+
+def view(page):
+    return page.js("Object.fromEntries(['activeProject','projectStatus','updateScope','projectError'].map(id=>[id,document.getElementById(id)?.textContent||'']))")
 
 def fill(page, selector, value):
     click(page,selector)
@@ -31,10 +35,13 @@ def fill(page, selector, value):
 
 
 def wait(page, expression, seconds=45):
-    deadline=time.monotonic()+seconds
+    started=time.monotonic();deadline=started+seconds
     while time.monotonic()<deadline:
-        if page.js(expression):return
+        if page.js(expression):
+            WAIT_LOG.append({'expected':expression,'status':'passed','wait_ms':round((time.monotonic()-started)*1000),'view':view(page)})
+            return
         time.sleep(.15)
+    WAIT_LOG.append({'expected':expression,'status':'failed','wait_ms':round((time.monotonic()-started)*1000),'view':view(page)})
     raise AssertionError(expression+'\n'+str(page.js('document.body.innerText')))
 
 
@@ -45,7 +52,7 @@ def main():
     def checkpoint(page,name):
         steps.append({'scenario':name,'status':'passed','elapsed_seconds':round(time.monotonic()-started,3)})
         (output/f'{len(steps):02}-{name}.png').write_bytes(base64.b64decode(page.call('Page.captureScreenshot',{'format':'png'})['data']))
-        (output/'report.json').write_text(json.dumps({'boundary':'real HTTP/SQLite/Chromium, fixture external models','steps':steps},indent=2))
+        (output/'report.json').write_text(json.dumps({'boundary':'real HTTP/SQLite/Chromium, fixture external models','steps':steps,'waits':WAIT_LOG},ensure_ascii=False,indent=2))
         print('PASS '+name,flush=True)
     with tempfile.TemporaryDirectory(prefix='project-bdd-') as tmp:
         root=Path(tmp);source=root/'linked';source.mkdir()
@@ -101,15 +108,24 @@ def main():
                 ident=projects.list()[0]['id'];stock_before=wiki.store('NASDAQ:TSLA').graph()
                 assert page.js("document.querySelector('#projectFiles').children.length===7 && !document.querySelector('#projectFileSection').hidden")
                 checkpoint(page,'native-shell-radio-folder-picker-seven-pdfs-no-ai')
+                click(page,'#modeWiki');wait(page,"document.querySelector('#updateScope').textContent.includes('尚無完成的文件圖') && document.querySelector('#updateButton').disabled")
+                assert not calls and not semantic_calls
+                click(page,'#modeDocuments');wait(page,"document.querySelector('#updateButton').textContent==='開始處理文件圖'")
                 click(page,'#relationOpen');wait(page,"document.querySelector('#projectWorkers').options.length===8")
                 click(page,'#closeProjectSettings');click(page,'#updateButton')
                 wait(page,"document.querySelector('#projectStatus').textContent==='顯示已完成文件圖。'")
                 assert not calls and len(semantic_calls)>=7
+                assert '關聯設定待套用' not in page.js("document.querySelector('#updateScope').textContent")
+                click(page,'#relationOpen');click(page,'#crossDocument');click(page,'#closeProjectSettings')
+                wait(page,"document.querySelector('#updateScope').textContent.includes('關聯設定待套用')")
+                click(page,'#relationOpen');click(page,'#crossDocument');click(page,'#closeProjectSettings')
+                wait(page,"!document.querySelector('#updateScope').textContent.includes('關聯設定待套用')")
                 assert page.js("document.querySelector('#projectGraph canvas') && document.querySelector('#projectNodes').children.length>7")
                 click(page,'.project-node-list summary');click(page,'#projectNodes button')
                 wait(page,"document.querySelector('#projectReaders').textContent.includes('開啟原件')")
                 checkpoint(page,'parallel-document-trees-sources-and-shared-chat')
                 click(page,'#modeWiki');wait(page,"document.querySelector('#updateButton').textContent==='開始整理 L1'")
+                assert '文件圖可用' in page.js("document.querySelector('#updateScope').textContent")
                 assert not calls
                 click(page,'#updateButton');wait(page,"document.querySelector('#projectStatus').textContent==='顯示上次完成的 Wiki。'")
                 assert len(calls)>=7
@@ -124,6 +140,12 @@ def main():
                 assert wiki.store('NASDAQ:TSLA').graph()==stock_before and len(semantic_calls)==previous
                 choose(page,'#graphSource','document');choose(page,'#graphSource','all')
                 checkpoint(page,'latest-news-mixed-graph-restores-scope-without-stock-writes')
+                click(page,'#modeWiki');choose(page,'#wikiProjectLayer','l2')
+                wait(page,"document.querySelector('#askProject').disabled && document.querySelector('#updateScope').textContent.includes('L1 已過期')")
+                click(page,'#researchRuns button')
+                wait(page,"document.querySelector('#projectResearchResult h3')?.textContent==='overview'")
+                checkpoint(page,'stale-l1-blocks-new-l2-and-explains-next-step')
+                click(page,'#modeDocuments')
                 (source/'added.txt').write_text('Capital spending increases with production demand.')
                 (source/'report-0.pdf').unlink()
                 wait(page,"document.querySelector('#updateScope').textContent.includes('新增 1') && document.querySelector('#updateScope').textContent.includes('待移除 1')")
@@ -154,6 +176,7 @@ def main():
                 assert not page.js('window.languageErrors'),page.js('window.languageErrors')
                 checkpoint(page,'reopen-restores-sources-global-language-responsive')
         except Exception:
+            (output/'report.json').write_text(json.dumps({'boundary':'real HTTP/SQLite/Chromium, fixture external models','status':'failed','steps':steps,'waits':WAIT_LOG},ensure_ascii=False,indent=2))
             if browser:
                 (output/'failure.png').write_bytes(base64.b64decode(page.call('Page.captureScreenshot',{'format':'png'})['data']))
             raise

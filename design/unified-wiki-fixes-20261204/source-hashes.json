@@ -1,0 +1,12 @@
+{
+  "base": "1e11af5",
+  "working_tree_sha256": {
+    "dist/document-preview.js": "280f4cc39218b7390b74151d748eb53dedfa6295669d18928205c7b20bf07902",
+    "dist/projects.js": "1d43157d0f3ee7fcc4824542681ea9dd97b4f00f1f9350291075fc2db080511b",
+    "dist/documents-i18n.js": "fc3295043d01f8f7e118b74a0a5408e03a7b1b0e75c593226667fd338b060efb",
+    "dist/documents.css": "b2476195654b27daf926b726bfd3ba9435da1f513e63979f8f929d0aae6b143a",
+    "news_atlas/projects.py": "7c8660ab745c5ac75a24158e8ea78d6841f80f9790b171b97ea009bf8b442966",
+    "tests/browser_projects.py": "8ad4dac251b99e6b9ac81e480bfef74c8ce72e0251b1b9aa17cb59b8e7d3b3c2",
+    "tests/browser_documents.py": "a00641d809f0bf0287f5db2efcf9eb5792a8b918cb43aba4bf6aace32eb72bc3"
+  }
+}

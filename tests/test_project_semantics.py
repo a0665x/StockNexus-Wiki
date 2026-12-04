@@ -49,6 +49,36 @@ class SemanticProjects(unittest.TestCase):
         self.assertTrue(self.projects.get(self.ident)['published'])
         self.assertEqual(len(self.l1),1)
 
+    def test_new_l2_rejects_stale_l1_but_preserves_previous_publication(self):
+        self.projects.semantic_start(self.ident,{'model':'fixture'})
+        self.projects.semantic_process(self.ident)
+        self.projects.wiki_start(self.ident,{'model':'fixture'})
+        self.projects.process(self.ident)
+        previous=self.projects.graph(self.ident)
+        self.projects.upload(self.ident,'report.txt',b'Factory investment changed after the previous research snapshot.')
+        self.projects.semantic_start(self.ident,{'model':'fixture'})
+        self.projects.semantic_process(self.ident)
+        self.assertTrue(self.projects.get(self.ident)['wiki_stale'])
+        with self.assertRaisesRegex(ValueError, 'L1.*outdated'):
+            self.projects.ask(self.ident,{'model':'fixture','query':'What changed?','scope_mode':'project'})
+        self.assertEqual(self.projects.graph(self.ident),previous)
+
+    def test_pending_document_job_blocks_l2_until_cancelled_without_replacing_l1(self):
+        body={'model':'fixture','query':'What changed?','scope_mode':'project'}
+        self.projects.semantic_start(self.ident,{'model':'fixture'})
+        self.projects.semantic_process(self.ident)
+        self.projects.wiki_start(self.ident,{'model':'fixture'})
+        self.projects.process(self.ident)
+        previous=self.projects.graph(self.ident)
+        self.projects.upload(self.ident,'next.txt',b'Additional source for the next document graph.')
+        self.projects.semantic_start(self.ident,{'model':'fixture'})
+        for action in (self.projects.research_preview,self.projects.ask):
+            with self.assertRaisesRegex(ValueError,'Wait for the Project update'):
+                action(self.ident,body)
+        self.projects.semantic_cancel(self.ident)
+        self.assertEqual(self.projects.graph(self.ident),previous)
+        self.assertEqual(self.projects.ask(self.ident,body)['status'],'queued')
+
     def test_parallel_files_stream_before_publication_and_resume_failed_file(self):
         import threading
         self.projects.upload(self.ident,'second.txt',b'Factory investment supports additional production.')

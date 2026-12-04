@@ -1,3 +1,11 @@
+# Wiki freshness / PDF recovery — December 4, 2026
+
+- `PYTHONPATH=.:tests python3 -m unittest test_projects_http test_project_semantics test_projects -q`: **25 pass**, including direct HTTP stale-L1 rejection, rebuilt-L1 recovery and active-document-job cancellation.
+- `PYTHONPATH=.:tests python3 -m unittest test_document_pdf test_document_jobs test_document_import -q`: **18 pass**. Expected failure fixtures log errors; tests use isolated data.
+- `NODE_PATH=/tmp/arena-browser-tools/node_modules node tests/projects_dom.cjs`: **pass**, existing selection-race/radio-draft/language checks.
+- `PYTHONPATH=/tmp/stocknexus-bdd-deps:.:tests PROJECT_BDD_OUTPUT=/tmp/unified-wiki-project-final python3 tests/browser_projects.py`: **8 checkpoints pass**; reports each wait's expectation, duration and visible state. No production inference.
+- `PYTHONPATH=/tmp/stocknexus-bdd-deps:.:tests DOCUMENT_BDD_OUTPUT=/tmp/unified-wiki-document-final python3 tests/browser_documents.py`: **pass**, including five timed recovery steps, cross-tab language, 390px layout and keyboard focus after retry. Evidence, commands and limits: [correction report](../design/unified-wiki-fixes-20261204/README.md). The unified-interface 13-scenario plan remains partially pending; this report does not supersede that distinction.
+
 # Project research pools — December 4, 2026
 
 [Project BDD](references/project-research-pools.md#6-bdd-驗收與證據) maps 24 Given/When/Then cases into 12 service scenarios, 2 HTTP boundary scenarios, a DOM race test and four full browser journeys plus main-workbench integration. Existing document/stock regressions remain enabled. External model calls use deterministic fixtures; production PDFs are not mutated by tests.

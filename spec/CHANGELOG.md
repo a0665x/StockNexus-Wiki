@@ -1,3 +1,9 @@
+## 2026-12-04 — Project L2 freshness and partial PDF recovery
+
+- Reject new L2 requests against stale L1 or active document-graph updates at the Project API, while keeping saved research readable. Show the actual next step and compare relation settings by field values.
+- Preserve successful PDF previews, retain failed files after importing successes, and support isolated retry/replacement. Add real browser interaction and wait/state evidence; bump changed frontend asset versions.
+- [Correction evidence and remaining scope](../design/unified-wiki-fixes-20261204/README.md). Unified Wiki source selection remains planned; this batch is not deployed.
+
 ## 2026-12-04 — Project research pools implementation
 
 - Added stable Project creation/reuse, linked-folder synchronization, one-time folder upload, content deduplication, pending counts and explicit AI updates. Added multi-company news references, private-state publication, cancellation/restart safeguards, whole-project/window-background L2 and stale-result notices.

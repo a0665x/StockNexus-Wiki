@@ -1,0 +1,66 @@
+{
+  "status": "passed",
+  "boundary": "real HTTP/SQLite/Chromium; model writes rejected",
+  "events": [
+    {
+      "scenario": "mixed-pdf-preview",
+      "status": "passed",
+      "wait_ms": 287,
+      "expected": "Good document retained, bad filename and recovery controls visible; no AI or publication",
+      "view": {
+        "status": "部分檔案解析失敗，好檔已保留；請在預覽內重試。尚未啟動 AI。",
+        "preview": true,
+        "count": "1 份文件 · 2 章節 · 4 段落",
+        "errors": "broken.pdf · 無法解析；請確認 PDF 未損壞或加密。 Invalid PDF file重試此檔改選修正後的檔案"
+      }
+    },
+    {
+      "scenario": "retry-failed-pdf-only",
+      "status": "passed",
+      "wait_ms": 188,
+      "expected": "Exactly one request for broken.pdf; good draft unchanged",
+      "view": {
+        "status": "部分檔案解析失敗，好檔已保留；請在預覽內重試。尚未啟動 AI。",
+        "preview": true,
+        "count": "1 份文件 · 2 章節 · 4 段落",
+        "errors": "broken.pdf · 無法解析；請確認 PDF 未損壞或加密。 Invalid PDF file重試此檔改選修正後的檔案"
+      }
+    },
+    {
+      "scenario": "mobile-english-keyboard-retry",
+      "status": "passed",
+      "wait_ms": 113,
+      "expected": "390px dialog without horizontal overflow; Enter retries only failed PDF",
+      "view": {
+        "status": "部分檔案解析失敗，好檔已保留；請在預覽內重試。尚未啟動 AI。",
+        "preview": true,
+        "count": "1 documents · 2 sections · 4 passages",
+        "errors": "broken.pdf · Could not extract this PDF. Check for corruption or encryption. Invalid PDF fileRetry this fileChoose a corrected file"
+      }
+    },
+    {
+      "scenario": "good-files-import-failed-files-retained",
+      "status": "passed",
+      "wait_ms": 1158,
+      "expected": "Good content published; only failed file remains in draft, empty AI/import disabled",
+      "view": {
+        "status": "已匯入 · 新增 7 · 更新 0 · 未變更 0",
+        "preview": true,
+        "count": "0 份文件 · 0 章節 · 0 段落",
+        "errors": "broken.pdf · 無法解析；請確認 PDF 未損壞或加密。 Invalid PDF file重試此檔改選修正後的檔案"
+      }
+    },
+    {
+      "scenario": "corrected-file-replacement",
+      "status": "passed",
+      "wait_ms": 155,
+      "expected": "Only replacement parsed; error clears, preview and explicit import restored, no AI",
+      "view": {
+        "status": "已匯入 · 新增 7 · 更新 0 · 未變更 0",
+        "preview": true,
+        "count": "1 份文件 · 2 章節 · 4 段落",
+        "errors": ""
+      }
+    }
+  ]
+}

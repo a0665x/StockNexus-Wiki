@@ -60,6 +60,30 @@ class ProjectHTTP(unittest.TestCase):
         self.assertEqual(self.projects.get(p['id'])['files'],[])
         self.assertEqual(self.calls,[])
 
+    def test_stale_l1_cannot_start_l2_through_http(self):
+        _,p=self.request('create',{'name':'Freshness','mode':'upload'})
+        ident=p['id']
+        self.request('upload?project='+ident+'&path=report.txt',b'Original exact evidence')
+        self.request('update',{'project':ident,'model':'fixture'})
+        self.projects.semantic_process(ident)
+        self.request('wiki-start',{'project':ident,'model':'fixture'})
+        self.projects.process(ident)
+        before=self.projects.graph(ident)
+        self.request('upload?project='+ident+'&path=report.txt',b'Changed exact evidence')
+        self.request('update',{'project':ident,'model':'fixture'})
+        self.projects.semantic_process(ident)
+        for action in ('research-preview','research'):
+            status,result=self.request(action,{'project':ident,'model':'fixture','query':'overview','scope_mode':'project'})
+            self.assertEqual(status,400,result)
+            self.assertIn('L1 is outdated',result['error'])
+        self.assertEqual(self.projects.graph(ident),before)
+        with self.projects.wiki_store(ident).connection() as db:
+            self.assertEqual(db.execute('SELECT COUNT(*) FROM research_jobs').fetchone()[0],0)
+        self.request('wiki-start',{'project':ident,'model':'fixture'})
+        self.projects.process(ident)
+        status,result=self.request('research',{'project':ident,'model':'fixture','query':'overview','scope_mode':'project'})
+        self.assertEqual(status,200,result)
+
     def test_frozen_input_and_original_citations_survive_replacement(self):
         _,p=self.request('create',{'name':'Pool','mode':'upload'})
         ident=p['id']

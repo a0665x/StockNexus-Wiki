@@ -11,6 +11,9 @@
 #documentJobs>div{display:flex;gap:4px;border-bottom:1px solid #343a3b;padding-bottom:6px}
 #documentJobs button{font-size:12px;overflow-wrap:anywhere;text-align:left}
 #documentPreview{max-height:calc(100dvh - 24px)}
+#previewFileErrors{margin-block:16px;overflow-wrap:anywhere}
+#previewFileErrors>div{border-top:1px solid #49616a;padding-block:10px}
+#previewFileErrors input{display:block;max-width:100%;margin-top:6px}
 @keyframes document-spin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.document-working::before{animation:none}}
 
