@@ -1,0 +1,8 @@
+{
+  "checkpoint": "select 10 then continue",
+  "wait_ms": 365,
+  "selected": "10",
+  "submitted_workers": 1,
+  "submitted_vix": true,
+  "status": "排入尚未完成的工作"
+}

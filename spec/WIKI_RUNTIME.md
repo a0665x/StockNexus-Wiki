@@ -1,5 +1,9 @@
 # LLM Wiki 執行與維護
 
+## 2026-12-04：繼續整理使用目前 workers 設定
+
+Start／Continue 以當前 draft 提交，成功才更新已保存基準；選單變更本身不啟動工作。活動工作用 Apply 驗證後重排剩餘樹，已完成成果保留。完整 archive 可提供最多 50,000 筆背景引用，本次日期內目標仍限 10,000；完整 coverage 支援 1／3／5／10 並行樹；舊 clicked-root 選多 worker 明確拒絕，不默默降為一個。VIX 設定已移除，新 UI 請求固定 false，歷史資料與相容 API 保留。跨 worker 共用 store、引用與 exact-proposition 去重已驗證；沒有收尾的完整語意同步。[根因、限制與驗測](references/bugfix-20261204-wiki-worker-settings.md)。
+
 L1 now compares each new batch with existing viewpoints before creating another topic. Quote support, operating impact, revision and branching have distinct meanings in the reader. [Viewpoint lineage, optional VIX evidence and grouped BDD scenarios](references/l1-opinion-lineage.md)
 
 全局增量維護另列綁定文件的原文段落。即使所選日期的待辦新聞為零，也能比對、補強或修訂既有觀點。文件引用鎖定原文版本與位置。[文件來源與版本契約](DOCUMENT_IMPORT.md)

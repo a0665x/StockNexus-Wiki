@@ -150,6 +150,20 @@ class WorkbenchTests(unittest.TestCase):
         self.assertEqual(self.service.coverage(self.store)['scope_done'],12)
         self.assertEqual(next(j['status'] for j in self.store.jobs() if j['id']==old),'cancelled')
 
+    def test_legacy_clicked_tree_cannot_silently_accept_parallel_workers(self):
+        rows=[row(suffix='legacy')]
+        self.service.news.save('massive','legacy',rows,[])
+        selection={'ticker':'TSLA','trees':[{'root_id':rows[0]['id'],'title':'Legacy root',
+            'articles':[{'id':rows[0]['id'],'provider':'massive'}]}]}
+        body=dict(instrument='NASDAQ:TSLA',model='fixture',strategy='root',graph_selection=selection)
+        plan=self.service.plan(body);old=self.service.start({'plan_id':plan['plan_id']})['job_id']
+        self.service.bridge_request=lambda *args,**kwargs:{}
+        with self.assertRaisesRegex(ValueError,'完整新聞圖譜'):
+            self.service.apply({**body,'workers':10})
+        self.assertEqual(self.store.jobs()[0]['id'],old)
+        self.assertEqual(self.store.jobs()[0]['status'],'queued')
+        self.assertEqual(self.store.config()['workers'],1)
+
     def test_active_apply_switches_lexical_twenty_to_exact_clicked_galaxy(self):
         import threading
         from news_atlas.search import query_key

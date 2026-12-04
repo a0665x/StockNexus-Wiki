@@ -1,5 +1,7 @@
 # StockNexus-Wiki — 專案入口
 
+Wiki 選 workers 後繼續整理、VIX 選項退場及跨樹同步邊界：[設定提交與並行修復](references/bugfix-20261204-wiki-worker-settings.md)。先比對可見 draft、實際 plan 與 frozen job；完整語意收尾複核尚未實作。
+
 Wiki 切頁久等、繼續整理鎖住、全局背景讀取提示：[讀取延遲根因、就緒狀態與基準](references/bugfix-20261204-wiki-read-latency.md)。
 
 待實作修改見 [Spec 待辦清單](TODO.md)；統一 Wiki 入口、來源及文件上傳的交接請讀 [修改計畫與 13 條 BDD](references/unified-wiki-source-plan.md)。

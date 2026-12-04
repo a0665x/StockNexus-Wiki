@@ -1,0 +1,28 @@
+test_catalog_reads_only_metadata_and_preserves_latest_fifty (test_snapshot_catalog.SnapshotCatalogTests.test_catalog_reads_only_metadata_and_preserves_latest_fifty) ... FAIL
+
+======================================================================
+FAIL: test_catalog_reads_only_metadata_and_preserves_latest_fifty (test_snapshot_catalog.SnapshotCatalogTests.test_catalog_reads_only_metadata_and_preserves_latest_fifty)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/a0665x/Desktop/AI_AGX_WS/StockNexus-Wiki/tests/test_snapshot_catalog.py", line 24, in test_catalog_reads_only_metadata_and_preserves_latest_fifty
+    rows=store.list_snapshots()
+  File "/home/a0665x/Desktop/AI_AGX_WS/StockNexus-Wiki/news_atlas/storage.py", line 171, in list_snapshots
+    return [{'id':r['id'],'name':r['name'],'created_at':r['created_at'],'sources':json.loads(r['view_json'])['sources']} for r in rows]
+                                                                                  ~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/home/a0665x/miniconda3/lib/python3.13/unittest/mock.py", line 1167, in __call__
+    return self._mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/a0665x/miniconda3/lib/python3.13/unittest/mock.py", line 1171, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/a0665x/miniconda3/lib/python3.13/unittest/mock.py", line 1232, in _execute_mock_call
+    result = effect(*args, **kwargs)
+  File "/home/a0665x/Desktop/AI_AGX_WS/StockNexus-Wiki/tests/test_snapshot_catalog.py", line 21, in metadata_only
+    self.assertLess(len(value),100,'Catalog decoded an entire saved view')
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 104066 not less than 100 : Catalog decoded an entire saved view
+
+----------------------------------------------------------------------
+Ran 1 test in 0.189s
+
+FAILED (failures=1)

@@ -19,6 +19,8 @@ def main():
     window.workerJob={id:'fixture',status:'running',done:3,usage:{},payload:{workers:3,strategy:'root',revisions:Array(10).fill('a'),model:'gpt-6.1-sol',graph_selection:{mode:'coverage',trees:workerTrees},workers_state:Object.fromEntries(workerTrees.map((tree,i)=>[i+1,{status:'running',stage:'compiling',sdk_stage:i===1?'awaiting_model':'answer_event',sdk_quiet_minutes:0,model:'gpt-6.1-sol',root_id:tree.root_id,tree:i+1,total_trees:3,parts:4,completed_parts:i,targets:3,context_articles:4}]))}};
     window.workerWrites=[];const prior=window.fetch;window.fetch=async(url,options)=>{
      if(!url.startsWith('/api/wiki/'))return prior(url,options);
+     // Range counts uses POST for a large read-only selection body, not a model write.
+     if(url==='/api/wiki/range-counts')return {ok:true,json:async()=>({selected:9000,pending:7620,reused:1380,trees:{total:1170,done:15,pending:1155}})};
      if(options?.method&&options.method!=='GET'){workerWrites.push({url,body:JSON.parse(options.body)});return {ok:true,json:async()=>({status:'saved'})};}
      let data={};const cfg={workers:3,strategy:'root',model:'gpt-6.1-sol',reasoning_effort:'medium',languages:['zh-Hant','en'],graph_selection:workerJob.payload.graph_selection};
      const coverage={scope_total:9000,scope_done:1380,scope_pending:7620,trees:{total:1170,done:15,pending:1155}};

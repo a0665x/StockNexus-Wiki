@@ -88,6 +88,63 @@ class ParallelTests(unittest.TestCase):
         self.assertEqual(job['status'],'completed',job['error'])
         self.assertEqual(job['done'],5)
 
+    def test_simultaneous_workers_merge_identical_opinions_and_keep_each_source(self):
+        barrier=threading.Barrier(3)
+        def runner(store,job,article,context):
+            self.assertFalse(context)  # All three started before another publication.
+            barrier.wait(timeout=5)
+            p=proposal(article)
+            p['nodes'][0].update(title='Shared operating claim',summary='Same proposition from independent sources.')
+            return {'proposal':p,'usage':{}}
+        self.service.runner=runner;self.start()
+        self.service.process(self.store)
+        job=self.store.jobs()[0]
+        self.assertEqual(job['status'],'completed',job['error'])
+        graph=self.store.graph()
+        opinions=[n for n in graph['nodes'] if n['kind']=='Claim']
+        self.assertEqual(len(opinions),1)
+        edges=[e for e in graph['edges'] if e['relation_type']=='SUPPORTS']
+        self.assertEqual({e['source']['stable_id'] for e in edges},{a['revision_id'] for a in self.rows})
+        self.assertEqual({e['target']['stable_id'] for e in edges},{opinions[0]['id']})
+
+    def test_later_segment_recalls_another_workers_tree_and_adds_a_cited_link(self):
+        barrier=threading.Barrier(3);published=threading.Event();recalled=[]
+        original_publish=self.store.publish
+        def publish(job,article,*args):
+            result=original_publish(job,article,*args)
+            if article['_group']['root_id']=='0':published.set()
+            return result
+        self.store.publish=publish
+        def runner(store,job,article,context):
+            group=article['_group'];root=group['root_id']
+            if group['part']==1:barrier.wait(timeout=5)
+            if root=='0':
+                p=proposal(article);p['nodes'][0]['title']='Unique topic shared evidence'
+                return {'proposal':p,'usage':{}}
+            if root=='1' and group['part']==1:
+                self.assertTrue(published.wait(5))
+            if root=='1' and group['part']==2:
+                old=next(n for n in context if n['kind']=='Claim')
+                recalled.append(old['id'])
+                # The current tree's quote can support an opinion from another
+                # tree, without importing that tree's sources into this segment.
+                cite={'revision_id':article['revision_id'],'field':'title','quote':article['title']}
+                return {'proposal':{'nodes':[],'relations':[{'source':article['revision_id'],
+                    'target':old['id'],'type':'SUPPORTS','rationale':'Shared operating evidence.',
+                    'citations':[cite]}]},'usage':{}}
+            return {'proposal':{'nodes':[],'relations':[]},'usage':{}}
+        self.service.runner=runner;self.start((1,13,1))
+        self.service.process(self.store)
+        job=self.store.jobs()[0]
+        self.assertEqual(job['status'],'completed',job['error'])
+        self.assertEqual(len(recalled),1)
+        graph=self.store.graph()
+        linked={e['source']['stable_id'] for e in graph['edges']
+                if e['relation_type']=='SUPPORTS' and e['target']['stable_id']==recalled[0]}
+        self.assertIn(self.rows[0]['revision_id'],linked)
+        self.assertTrue(linked & {a['revision_id'] for a in self.rows[1:14]})
+        self.assertEqual(len(job['payload']['graph_selection']['trees']),3)
+
     def test_cancel_all_lanes_rejects_late_publication(self):
         entered=threading.Barrier(4);release=threading.Event()
         def runner(*args):

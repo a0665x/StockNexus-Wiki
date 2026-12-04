@@ -1,0 +1,15 @@
+test_legacy_clicked_tree_cannot_silently_accept_parallel_workers (test_wiki_workbench.WorkbenchTests.test_legacy_clicked_tree_cannot_silently_accept_parallel_workers) ... FAIL
+
+======================================================================
+FAIL: test_legacy_clicked_tree_cannot_silently_accept_parallel_workers (test_wiki_workbench.WorkbenchTests.test_legacy_clicked_tree_cannot_silently_accept_parallel_workers)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/a0665x/Desktop/AI_AGX_WS/StockNexus-Wiki/tests/test_wiki_workbench.py", line 161, in test_legacy_clicked_tree_cannot_silently_accept_parallel_workers
+    with self.assertRaisesRegex(ValueError,'完整新聞圖譜'):
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+----------------------------------------------------------------------
+Ran 1 test in 0.577s
+
+FAILED (failures=1)

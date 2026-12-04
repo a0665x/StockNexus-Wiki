@@ -1,0 +1,14 @@
+DIAGNOSTICS {'errors': [], 'reads': [], 'status': '讀取逾時，請重新開啟 Wiki 重試；背景整理仍會繼續。', 'global': '✓部分工作狀態暫時無法讀取部分工作狀態暫時無法讀取'}
+Traceback (most recent call last):
+  File "/tmp/wiki-workers-live.py", line 21, in <module>
+    page.wait("!!$('wikiModel').value&&!$('wikiStart').disabled")
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/a0665x/Desktop/AI_AGX_WS/StockNexus-Wiki/tests/browser_chat_language.py", line 36, in wait
+    raise AssertionError(expression+'\n'+str(self.js("document.querySelector('#wikichatPage')?.innerText")))
+AssertionError: !!$('wikiModel').value&&!$('wikiStart').disabled
+Codex 預設模型
+新對話
+停止
+歷史對話
+Wiki · L1 · v0 · 0 個節點
+開啟 Chat 後連線。

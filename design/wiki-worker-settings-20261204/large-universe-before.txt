@@ -1,0 +1,26 @@
+test_large_news_universe_keeps_selected_date_work_bounded (test_wiki_forest.ForestTests.test_large_news_universe_keeps_selected_date_work_bounded) ... ERROR
+
+======================================================================
+ERROR: test_large_news_universe_keeps_selected_date_work_bounded (test_wiki_forest.ForestTests.test_large_news_universe_keeps_selected_date_work_bounded)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/a0665x/Desktop/AI_AGX_WS/StockNexus-Wiki/tests/test_wiki_forest.py", line 48, in test_large_news_universe_keeps_selected_date_work_bounded
+    plan=self.service.plan(body)
+  File "/home/a0665x/Desktop/AI_AGX_WS/StockNexus-Wiki/news_atlas/wiki/trace.py", line 97, in wrapped
+    result=fn(owner,*args,**kwargs)
+  File "/home/a0665x/Desktop/AI_AGX_WS/StockNexus-Wiki/news_atlas/wiki/compiler.py", line 281, in plan
+    rows,context_rows,options['graph_selection']=prepare(self.news,news_ident or ident,universe,options['graph_settings'],dates,cached=cached)
+                                                 ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/a0665x/Desktop/AI_AGX_WS/StockNexus-Wiki/news_atlas/wiki/forest.py", line 44, in prepare
+    result=_prepare(news,ident,universe,graph_settings,dates,cached=cached)
+  File "/home/a0665x/Desktop/AI_AGX_WS/StockNexus-Wiki/news_atlas/wiki/forest.py", line 49, in _prepare
+    raw=universe_rows(news,ident,universe);store=select(news,ident.split(':')[1])
+  File "/home/a0665x/Desktop/AI_AGX_WS/StockNexus-Wiki/news_atlas/wiki/forest.py", line 19, in universe_rows
+    if not isinstance(refs,list) or not 1<=len(refs)<=10000 or not isinstance(separate,bool):raise ValueError('完整新聞範圍需包含 1–10000 篇')
+                                                                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: 完整新聞範圍需包含 1–10000 篇
+
+----------------------------------------------------------------------
+Ran 1 test in 2.084s
+
+FAILED (errors=1)

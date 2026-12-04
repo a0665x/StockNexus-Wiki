@@ -13,10 +13,13 @@ from .evidence import bounded_groups
 from .workbench import news_day
 
 PROVIDERS=('google','yahoo','massive')
+# The full archive supplies context; the date-selected inference scope remains
+# capped separately. A larger archive must not prevent a small incremental run.
+MAX_UNIVERSE_ARTICLES=50_000
 def universe_rows(news,ident,universe):
     if not isinstance(universe,dict) or set(universe)-{'ticker','articles','separate'} or str(universe.get('ticker','')).upper()!=ident.split(':')[1]:raise ValueError('請先載入同一股票的新聞圖譜')
     refs=universe.get('articles');separate=universe.get('separate',False)
-    if not isinstance(refs,list) or not 1<=len(refs)<=10000 or not isinstance(separate,bool):raise ValueError('完整新聞範圍需包含 1–10000 篇')
+    if not isinstance(refs,list) or not 1<=len(refs)<=MAX_UNIVERSE_ARTICLES or not isinstance(separate,bool):raise ValueError(f'完整新聞圖譜需包含 1–{MAX_UNIVERSE_ARTICLES} 篇；本次整理日期範圍仍限 10000 篇')
     wanted=set()
     for a in refs:
         if not isinstance(a,dict) or set(a)!={'id','provider'} or a['provider'] not in PROVIDERS or not isinstance(a['id'],str) or not 1<=len(a['id'])<=100:raise ValueError('無效新聞圖譜成員')
@@ -51,6 +54,7 @@ def _prepare(news,ident,universe,graph_settings,dates,*,cached=None):
     from ..graph_cache import VERSION
     fingerprint=digest(['forest-v1',VERSION,ident,raw,channels,graph_settings,dates,universe.get('separate',False)])
     rows=[capture(a) for a in raw];targets=[a for a in rows if in_range(a,dates)]
+    if len(targets)>10000:raise ValueError('範圍超過10000篇，請縮小日期範圍')
     if cached and cached.get('fingerprint')==fingerprint and cached.get('target_revisions')==[a['revision_id'] for a in targets]:
         context_keys={(a['provider'],a['id']) for tree in cached['trees'] for a in tree['articles']}
         return targets,[a for a in rows if (a['provider'],a['id']) in context_keys],cached

@@ -1,0 +1,40 @@
+{
+  "stock": "NASDAQ:NVDA",
+  "workers": [
+    "1",
+    "3",
+    "5",
+    "10"
+  ],
+  "selected": "1",
+  "apply_label": "套用設定",
+  "vix_present": false,
+  "status": "工作狀態已確認；圖譜正在背景同步，可先操作。",
+  "errors": [],
+  "blocked": [
+    {
+      "path": "/api/workspace",
+      "method": "POST"
+    },
+    {
+      "path": "/api/workspace",
+      "method": "POST"
+    }
+  ],
+  "entry_to_controls_ms": 10124,
+  "warm_news_to_wiki_ms": 3712,
+  "range_reads": [
+    {
+      "path": "/api/wiki/range-counts",
+      "status": 400,
+      "error": "完整新聞範圍需包含 1–10000 篇",
+      "universe_articles": 12101
+    },
+    {
+      "path": "/api/wiki/range-counts",
+      "status": 400,
+      "error": "完整新聞範圍需包含 1–10000 篇",
+      "universe_articles": 12101
+    }
+  ]
+}

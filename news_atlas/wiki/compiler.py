@@ -295,6 +295,10 @@ class WikiService:
                     raw=selected_graph_rows(self.news,news_ident or ident,selection,dates)
                 options['graph_selection']=selection
                 rows=list(map(capture,raw))
+            if options['workers']>1 and options['graph_selection'].get('mode')!='coverage':
+                # Legacy clicked-root jobs use the serial dispatcher. Never accept
+                # a parallel setting that that dispatcher would silently ignore.
+                raise ValueError('並行 worker 需要完整新聞圖譜覆蓋；請先載入同一股票的新聞圖譜再套用設定')
         rows=list({a['revision_id']:a for a in rows if self.in_range(a,dates)}.values())
         if len(rows)>10000:raise ValueError('範圍超過10000篇，請縮小日期範圍')
         unseen=store.known(rows) if store else rows

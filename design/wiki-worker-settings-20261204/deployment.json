@@ -1,0 +1,68 @@
+{
+  "verified_date": "2026-12-05",
+  "container": {
+    "id": "098dba07e574959c881d587bb9badaae405255090310bec456280be4ba9aa15a",
+    "image": "sha256:7317ffeb1dc6c477a6951acec234f7776d5fc0ce3596c717264fcf2cce0ecc07",
+    "health": "healthy"
+  },
+  "assets": {
+    "wiki-view.js": {
+      "sha256": "61a5583d27a7060dd6483be27e231dcc80958492d8426f463a372e0522f7bc95",
+      "matches_source": true
+    },
+    "wiki-cache.js": {
+      "sha256": "beae45706d5537199a332b3b2af07f7a0e85092f3e8a5600713b2be577058f37",
+      "matches_source": true
+    },
+    "background-tasks.js": {
+      "sha256": "90ec336b8d83b4c80259ac26561a020d00fb00014af878a378cdf3f8a257a884",
+      "matches_source": true
+    },
+    "projects.js": {
+      "sha256": "1d43157d0f3ee7fcc4824542681ea9dd97b4f00f1f9350291075fc2db080511b",
+      "matches_source": true
+    },
+    "document-preview.js": {
+      "sha256": "280f4cc39218b7390b74151d748eb53dedfa6295669d18928205c7b20bf07902",
+      "matches_source": true
+    }
+  },
+  "live_graph_get": [
+    {
+      "checkpoint": "first_after_deploy",
+      "ms": 3748.34,
+      "bytes": 17292880,
+      "kind": "full"
+    },
+    {
+      "checkpoint": "unchanged_revisit",
+      "ms": 22.69,
+      "bytes": 204,
+      "kind": "unchanged"
+    }
+  ],
+  "active_tasks_after": [],
+  "paid_inference_started": false,
+  "database_preservation": {
+    "count": 44,
+    "changed_tables": {},
+    "excluded": "graph_view_revision cache clock",
+    "backup_method": "SQLite backup API; source mode=ro",
+    "final_rollout_checked": true
+  },
+  "backend_hashes": {
+    "news_atlas/wiki/compiler.py": {
+      "sha256": "0f04a3b2787b79f0d54281fe47daddb01a4c70ee1659f3ea9b60c45e198ca79d",
+      "matches_source": true
+    },
+    "news_atlas/wiki/forest.py": {
+      "sha256": "bc7b8242155b9449591e8e0aa297cbab321cbb1100dcbcb557e91a329fe311c7",
+      "matches_source": true
+    },
+    "news_atlas/storage.py": {
+      "sha256": "ebe01ad2e450eb70af0e0406c37922cff7c34a6367aa7a5d20f5f3267ae322a3",
+      "matches_source": true
+    }
+  },
+  "live_graph_get_note": "Measured on initial rollout in this change; same view-sync implementation. Cold new forest preparation has a separate recorded timeout."
+}

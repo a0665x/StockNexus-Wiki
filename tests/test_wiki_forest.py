@@ -38,6 +38,23 @@ class ForestTests(unittest.TestCase):
         p=self.service.plan(body);self.assertEqual(p['selected'],810)
         trees=p['graph_selection']['trees'];self.assertEqual(len(trees),810)
         self.assertEqual(len({a['id'] for tree in trees for a in tree['articles']}),810)
+
+    def test_large_news_universe_keeps_selected_date_work_bounded(self):
+        rows=[row(title='Archive report '+str(i),suffix=str(i),day='2025-01-02') for i in range(10000)]
+        rows.append(row(title='Current operating report',suffix='current',day='2026-11-04'))
+        body=self.body(rows,{'start':'2026-11-01','end':'2026-11-30'})
+        body['graph_settings']['relation_settings']['title']=False
+        body['workers']=10
+        plan=self.service.plan(body)
+        self.assertEqual(plan['graph_selection']['universe_articles'],10001)
+        self.assertEqual((plan['selected'],plan['pending']),(1,1))
+        self.assertEqual(plan['workers'],10)
+        self.service.start({'plan_id':plan['plan_id']});self.service.process(self.store)
+        self.assertEqual(self.store.jobs()[0]['done'],1)
+        self.assertEqual(len(self.calls),1,'Worker limit must not duplicate a single eligible tree')
+        # Enlarging context must not silently enlarge the selected inference budget.
+        with self.assertRaisesRegex(ValueError,'範圍超過10000篇'):
+            self.service.plan({**body,'date_range':None})
     def test_preview_counts_pending_trees_from_in_range_targets(self):
         rows=[row(title=title,suffix=str(i),day='2026-11-02') for i,title in enumerate([
             'Tesla factory earnings today','Tesla factory earnings growth','Isolated court ruling'])]
@@ -153,6 +170,39 @@ class ForestTests(unittest.TestCase):
         self.assertEqual(len(self.calls),1)
         self.assertEqual(self.store.config()['graph_selection']['mode'],'coverage')
         self.assertEqual(self.service.coverage(self.store)['scope_done'],3)
+
+    def test_continue_at_ten_workers_keeps_completed_tree_and_runs_ten_pending_trees_together(self):
+        import threading
+        # Eleven independent news trees; first finish one with the old single worker.
+        rows=[row(title='Independent report '+str(i),suffix=str(i)) for i in range(11)]
+        body=self.body(rows);body['graph_settings']['relation_settings']['title']=False
+        plan=self.service.plan({**body,'workers':1})
+        old=self.service.start({'plan_id':plan['plan_id']})['job_id']
+        self.service.process(self.store,max_groups=1)
+        self.assertEqual(len(self.calls),1)
+        completed=self.calls[0]['revision_id']
+        self.assertEqual(self.store.jobs()[0]['status'],'queued')
+        self.service.bridge_request=lambda *a,**kw:{}
+        resumed=self.service.apply({**body,'workers':10,'include_vix':False})
+        self.assertTrue(resumed['resumed'])
+        self.assertEqual(self.store.config()['workers'],10)
+        barrier=threading.Barrier(10);seen=[];guard=threading.Lock()
+        def runner(store,job,article,context):
+            with guard:seen.append((article['revision_id'],job['call_id']))
+            barrier.wait(timeout=10)  # Fails if the scheduler still has one lane.
+            return {'proposal':proposal(article),'usage':{}}
+        self.service.runner=runner
+        self.service.process(self.store)
+        jobs={job['id']:job for job in self.store.jobs()};job=jobs[resumed['job_id']]
+        self.assertEqual(jobs[old]['status'],'cancelled')
+        self.assertEqual(job['status'],'completed',job['error'])
+        self.assertEqual(job['done'],10)
+        self.assertEqual(len({call for _,call in seen}),10)
+        self.assertNotIn(completed,{revision for revision,_ in seen})
+        self.assertEqual(len(job['payload']['workers_state']),10)
+        self.assertEqual(self.service.coverage(self.store)['scope_done'],11)
+        with self.store.connection() as db:
+            self.assertEqual(db.execute('SELECT count(*) FROM extractions').fetchone()[0],11)
 
     def test_fair_scheduler_yields_only_after_all_tree_segments_publish(self):
         rows=[row(title='Tesla factory production earnings '+str(i),suffix=str(i)) for i in range(15)]

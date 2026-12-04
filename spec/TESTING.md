@@ -1,3 +1,7 @@
+# Wiki workers 設定驗收 — December 5, 2026
+
+150 個 Python tests（45 snapshot／storage／workflow／merge + 65 排程／設定／引用／快取 + 3 響應性 + 37 core／HTTP／root budget／混合文件）、3 個 Node 測試檔通過。實際 Chromium 六個新流程記錄等待、畫面與提交 payload；既有 11 workers、7 readiness、10 cache/navigation 檢查通過。先以舊 JS 重現選 10 卻送 1，再驗證真實 1→10 排程 barrier、已完成覆蓋保留、跨樹引用、並行去重及 legacy API 明確拒絕。命令與限制見 [報告](../design/wiki-worker-settings-20261204/README.md)。正式 served hashes 與 44 DB 保存通過；初次只讀 UI 已確認控制項與 VIX 移除，但後續大圖壓測的完整圖／控制項讀取逾時，端到端性能未驗收。未啟動正式模型整理。
+
 # Wiki read latency acceptance — December 4, 2026
 
 115 related Python tests pass, plus `node --test tests/wiki-cache.test.mjs`, 10 existing navigation checks, and 7 new actual-click checkpoints with wait/DOM/request logs. Regression tests include job-only cache invalidation, same-row edits, rollback, old DB migration, forged-trigger rejection and merge deduplication. [Commands, timing, screenshots and sandbox/runtime boundaries](../design/wiki-read-latency-20261204/README.md). Production was not restarted and no paid model was called. Initial full graph payload remains unchanged.

@@ -1,3 +1,14 @@
+# Wiki workers 設定 — December 5, 2026（已部署，正式模型未啟動）
+
+- 修正 Continue 使用舊 appliedSettings：現在按下時提交可見草稿，成功才保存基準。活動工作明確 Apply 後用新數量重排剩餘樹，已完成來源保留。舊 clicked-root API 若選多 worker，明確要求完整 coverage，不靜默走單線。
+- 正式只讀驗證另找到 12,101 篇 NVDA 完整圖被舊 10,000 上限拒絕；現分離背景圖 50,000 與日期內整理 10,000 上限，新增大圖／小工作測試。
+- 正式啟動同時發現大型快照目錄排序完整 view JSON 耗盡容器暫存；改為只讀 sources metadata 與時間索引，45 個 storage／snapshot／merge 測試通過。
+- VIX 選項已移除；新 UI 請求固定 false，歷史資料保留。共享 store、並行命題去重及引用別樹已驗證；**收尾的完整語意同步尚未實作**。詳見 [修復契約](references/bugfix-20261204-wiki-worker-settings.md)。
+- 150 個 Python cases、3 個 Node 檔、既有 workers／readiness／cache 瀏覽器檢查及 6 個新增實際操作 checkpoints 通過。10 個模型替身在同一 barrier 同時執行，先前完成的樹不重跑；正式模型速度與語意品質另計。
+- 確認全局沒有 active task 後執行 `./run.sh up --non-interactive --tailscale off`。單一 healthy container；5 個 served frontend hashes 等於 checkout。44 個 primary DB 已備份，部署前後所有既有資料表邏輯摘要相同（新 cache clock 除外）。[驗測、畫面與部署紀錄](../design/wiki-worker-settings-20261204/README.md)。
+- 正式大型新參考範圍的 read-only range-counts 曾超過 90 秒，負載下控制項再讀亦逾時；此端到端性能尚未驗收，已列 [TODO](TODO.md)。壓測後確認無推論工作，重啟同一映像清除只讀壓測請求。
+- 本次也部署下方先前尚未部署的讀取優化與 Project/PDF 修復；下方段落保留當時歷史狀態。NVDA 正式 full graph GET 約 3,748 ms／17.3 MB，緊接的 unchanged GET 約 23 ms／204 bytes；不是整頁操作延遲，首次頁面啟動仍需另行調校。
+
 # Wiki read latency — December 4, 2026 (tested locally; not deployed)
 
 - Current controls no longer wait for the complete graph; fresh job/config and model readiness remain required. The existing top header now lists Wiki reads and elapsed seconds. Job polling continues during graph loading; late graph replies cannot restore obsolete job state.

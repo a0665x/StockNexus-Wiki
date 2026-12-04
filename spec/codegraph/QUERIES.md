@@ -76,3 +76,16 @@ codegraph explore 'dist/arena-performance.js tests/arena_performance.test.cjs' -
 | unchanged 回應仍要幾秒 | `news_atlas/wiki/view_sync.py` | `graph_epoch` 是 SQLite snapshot 內 clock；真知識增刪改才失效，rollback／工作心跳不失效。LRU 最多 12 manifests。 | [同步測試](../../tests/test_wiki_view_sync.py)、[同快照基準](../../tests/benchmark_wiki_reads.py) |
 | 加 clock 後合併遭拒／偽造 trigger | `scripts/merge_data.py` | `tables` 只允許精確內建 SQL，忽略本機 clock 內容，未知 triggers/views 仍拒絕。 | [合併／偽造測試](../../tests/test_merge_data.py) |
 | 頂部缺讀取階段或切頁留下轉圈 | `dist/background-tasks.js` | Wiki `api` 以 request id 註冊、finally 移除；模型工作仍由 server ledger 提供。 | [測試與截圖](../../design/wiki-read-latency-20261204/README.md) |
+
+## Wiki workers 設定與跨樹知識
+
+| 問題 | 精確查詢 | 契約與驗證 |
+| --- | --- | --- |
+| UI 選 10、實際仍是 1 | `dist/wiki-view.js` | `draftSettings/requestBody` 使用可見草稿；`appliedSettings` 只是比較基準。`tests/browser_wiki_settings.py` 實際操作、HTTP 值、工作 payload、失敗重試及等待紀錄。 |
+| 改 workers 後如何接續 | `news_atlas/wiki/compiler.py` | `plan` 先驗證完整 coverage，`apply` 才取消／重排，`start` 保存設定。`tests/test_wiki_forest.py` 驗證 1→10 並行且不重算已完成樹；`test_wiki_workbench.py` 測 legacy 拒絕不取消原工作。 |
+| 完整圖超過一萬篇就不能續跑 | `news_atlas/wiki/forest.py` | `universe_rows` 背景引用上限 50,000；`_prepare` 日期內目標仍限 10,000。`test_large_news_universe_keeps_selected_date_work_bounded` 與正式只讀 range-counts 驗證。 |
+| worker 是否共用觀點／跨樹連結 | `news_atlas/wiki/store.py` | `prepare_segment/context` 召回已發布候選，`publish` 交易中驗引用／CAS；再查 `opinions.py consolidate`。`tests/test_wiki_parallel.py` 測同步去重、後續分段引用別樹。不存在最終語意同步輪次。 |
+
+[完整修復契約](../references/bugfix-20261204-wiki-worker-settings.md) · [等待／畫面證據](../../design/wiki-worker-settings-20261204/README.md)。
+
+快照目錄在大型場景出現 temp-disk full：先查 `news_atlas/storage.py list_snapshots`，只投影 sources，排序走 `snapshots_created_idx`；`tests/test_snapshot_catalog.py` 防止重新載入／排序整份 view JSON。

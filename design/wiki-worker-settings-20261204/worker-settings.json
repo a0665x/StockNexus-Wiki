@@ -1,0 +1,64 @@
+[
+  {
+    "checkpoint": "select 10, close and reopen: draft retained, no job started",
+    "wait_ms": 3377,
+    "selected": "10",
+    "status": "",
+    "settings_status": "可按「套用設定」保存，或關閉後按「開始／繼續整理」直接使用目前設定。",
+    "dialog_open": true,
+    "start_disabled": false,
+    "vix_visible": false
+  },
+  {
+    "checkpoint": "continue uses 10 workers and retires legacy VIX",
+    "wait_ms": 509,
+    "selected": "10",
+    "status": "工作已排入佇列，可隨時停止。",
+    "settings_status": "",
+    "dialog_open": false,
+    "start_disabled": true,
+    "vix_visible": false,
+    "submitted_workers": 10,
+    "submitted_vix": false
+  },
+  {
+    "checkpoint": "apply 3 replaces active job and retains saved coverage",
+    "wait_ms": 704,
+    "selected": "3",
+    "status": "已停止舊工作，依新設定接續。",
+    "settings_status": "",
+    "dialog_open": false,
+    "start_disabled": true,
+    "vix_visible": false
+  },
+  {
+    "checkpoint": "stop releases controls",
+    "wait_ms": 157,
+    "selected": "3",
+    "status": "整理與持續監看已停止，已發布版本可繼續檢視。",
+    "settings_status": "",
+    "dialog_open": false,
+    "start_disabled": false,
+    "vix_visible": false
+  },
+  {
+    "checkpoint": "failed submission preserves 5 workers and enables retry",
+    "wait_ms": 130,
+    "selected": "5",
+    "status": "Fixture temporary plan failure",
+    "settings_status": "可按「套用設定」保存，或關閉後按「開始／繼續整理」直接使用目前設定。",
+    "dialog_open": false,
+    "start_disabled": false,
+    "vix_visible": false
+  },
+  {
+    "checkpoint": "retry submits 5 workers once",
+    "wait_ms": 601,
+    "selected": "5",
+    "status": "工作已排入佇列，可隨時停止。",
+    "settings_status": "",
+    "dialog_open": false,
+    "start_disabled": true,
+    "vix_visible": false
+  }
+]

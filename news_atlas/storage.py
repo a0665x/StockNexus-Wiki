@@ -59,6 +59,7 @@ class Store:
                 CREATE TABLE IF NOT EXISTS snapshots (
                     id TEXT PRIMARY KEY, name TEXT NOT NULL, created_at TEXT NOT NULL,
                     search_json TEXT NOT NULL, view_json TEXT NOT NULL);
+                CREATE INDEX IF NOT EXISTS snapshots_created_idx ON snapshots(created_at DESC);
                 CREATE TABLE IF NOT EXISTS snapshot_articles (
                     snapshot_id TEXT NOT NULL, provider TEXT NOT NULL, article_id TEXT NOT NULL, payload TEXT NOT NULL,
                     PRIMARY KEY(snapshot_id,provider,article_id));
@@ -167,8 +168,10 @@ class Store:
 
     def list_snapshots(self):
         with self.connection() as db:
-            rows=db.execute('SELECT id,name,created_at,view_json FROM snapshots ORDER BY created_at DESC LIMIT 50').fetchall()
-        return [{'id':r['id'],'name':r['name'],'created_at':r['created_at'],'sources':json.loads(r['view_json'])['sources']} for r in rows]
+            # Saved views can contain megabytes of 3D/layout state. The catalog
+            # needs only sources; sorting full bodies can exhaust Docker's /tmp.
+            rows=db.execute("SELECT id,name,created_at,json_extract(view_json,'$.sources') AS sources FROM snapshots ORDER BY created_at DESC LIMIT 50").fetchall()
+        return [{'id':r['id'],'name':r['name'],'created_at':r['created_at'],'sources':json.loads(r['sources'])} for r in rows]
 
     def load_snapshot(self, ident):
         with self.connection() as db:

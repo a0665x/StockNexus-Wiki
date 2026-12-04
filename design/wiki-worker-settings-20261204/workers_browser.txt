@@ -1,0 +1,11 @@
+primary coverage counts completed trees; article coverage remains visible True
+real pointer expands three progress rows True
+bars use saved segments, not tree ordinals True
+isolated tree failure leaves siblings active True
+disclosure survives refresh True
+worker labels and units translate True
+worker root link reads exact frozen membership without writes True
+settings offer 1 3 5 10 and restore selected concurrency True
+concurrency change produces actionable settings True
+mobile has no horizontal page overflow True
+no JS errors or accidental model submissions True
