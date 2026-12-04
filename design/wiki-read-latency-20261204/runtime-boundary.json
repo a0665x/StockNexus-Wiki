@@ -1,0 +1,27 @@
+{
+  "checked_at": "2026-12-04T15:42:52.540340+00:00",
+  "deployed_this_batch": false,
+  "reason": "Preserved existing NVDA queued work; no container/bridge restart or production inference.",
+  "work": [
+    {
+      "kind": "wiki",
+      "instrument": "NASDAQ:NVDA",
+      "status": "running"
+    },
+    {
+      "kind": "research",
+      "instrument": "NASDAQ:NVDA",
+      "status": "queued"
+    }
+  ],
+  "assets": {
+    "wiki-view.js": {
+      "served_sha256": "44fc1a5cf4501083adbce8171e416070f31953e1bd2c3515d482f5035520178c",
+      "checkout_sha256": "691af9e968d1b51ee25844d01927cd58454bfa45d88ad1821e2dc45d906cadf6"
+    },
+    "background-tasks.js": {
+      "served_sha256": "70c30ffb732c9c08efbfedbfb32da169e788ac59ee9b482f30cd134a3e68a823",
+      "checkout_sha256": "90ec336b8d83b4c80259ac26561a020d00fb00014af878a378cdf3f8a257a884"
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "dist/wiki-view.js": "691af9e968d1b51ee25844d01927cd58454bfa45d88ad1821e2dc45d906cadf6",
+  "dist/background-tasks.js": "90ec336b8d83b4c80259ac26561a020d00fb00014af878a378cdf3f8a257a884",
+  "dist/index.html": "2a3fd66e0171e7d12f8cc2ef1032b4276ff370a5108a8589f1adf396ff808b3f",
+  "news_atlas/wiki/view_sync.py": "255030b1bd3b0a3754c096a30861b0fcf595f9a325dc1ad30bdfa555ac6fa998",
+  "news_atlas/wiki/store.py": "1b0dea16d4567c366aa156b421c5406371ba44eb66fa0a3ca2c49738efbb9c02",
+  "news_atlas/wiki/classifier.py": "3d58043705365f1757ae538220149733f53fb1d8eb0c477a6056958afc9ff7bc",
+  "scripts/merge_data.py": "b594656aac1770dc6764dc3be1b189ffc6c6294c60710254341520e616e9d0a2",
+  "tests/browser_wiki_readiness.py": "8309fcfbfe813e396e629e2f00fc3b889eafa21231c04194131d0beff414f3f3",
+  "tests/benchmark_wiki_reads.py": "b64639174b3f9bf9ec5d0776ee151b59ed4ef338bdfb705855b6addfa3d18064",
+  "tests/test_wiki_view_sync.py": "ff8fe87a537147c67016631977f9c73e0b11e25fbddfb1709146bc29445b7776",
+  "tests/test_merge_data.py": "1774a3c390c6154a0164b4932817c530b06c8464b1d39b4e8baa7ca641e9760d",
+  "tests/browser_wiki_cache.py": "18ee494485efeef264ba08021ef13bba78365169a93af0b3c873077c81516db7"
+}

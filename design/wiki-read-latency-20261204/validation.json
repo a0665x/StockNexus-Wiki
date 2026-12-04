@@ -1,0 +1,25 @@
+{
+  "backend": {
+    "passed": 115,
+    "commands": [
+      "PYTHONPATH=tests:. python -m unittest -q test_wiki_view_sync test_wiki test_wiki_http test_wiki_workbench test_research test_merge_data",
+      "PYTHONPATH=tests:. python -m unittest -q test_wiki_responsiveness test_wiki_classifier test_wiki_taxonomy_view test_wiki_taxonomy_upgrade"
+    ],
+    "notes": "100 in core suite; 14 of additional 15 passed in sandbox; remaining real HTTP case passed with localhost permission. Existing ResourceWarnings from legacy tests are not hidden."
+  },
+  "browser": {
+    "new_checkpoints": 7,
+    "cache_checkpoints": 10,
+    "model": "isolated fixture; no production inference"
+  },
+  "node": {
+    "command": "node --test tests/wiki-cache.test.mjs",
+    "passed": true
+  },
+  "syntax": [
+    "node --check dist/wiki-view.js",
+    "node --check dist/background-tasks.js"
+  ],
+  "baseline": "d6a667f",
+  "deployment": "not deployed; active/queued NVDA work preserved"
+}

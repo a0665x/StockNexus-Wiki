@@ -80,13 +80,16 @@ def groups(graph):
 def enrich(db,graph,cutoff=None):
     tax=taxonomy(db,cutoff);known=assignments(db,tax['revision_id'],cutoff)
     members=groups(graph);labels={n['id']:set() for n in graph['nodes']}
+    roots_by_node={ident:[] for ident in labels}
     for root,ids in members.items():
         own={x['term_id'] for x in known.get(root,{}).get('assignments',[])}
-        for i in ids:labels[i].update(own)
+        for i in ids:
+            labels[i].update(own)
+            roots_by_node[i].append(root)
     for n in graph['nodes']:
         own=known.get(n['id']);labels[n['id']].update(x['term_id'] for x in (own or {}).get('assignments',[]))
         n['classification_taxonomy_revision']=(own or {}).get('taxonomy_revision');n['unassessed_term_ids']=(own or {}).get('unassessed_term_ids',[])
-        n.update(layer='L1',classification_terms=sorted(labels[n['id']]),classification_status=(own or {}).get('status','pending'),opinion_roots=[r for r,ids in members.items() if n['id'] in ids])
+        n.update(layer='L1',classification_terms=sorted(labels[n['id']]),classification_status=(own or {}).get('status','pending'),opinion_roots=roots_by_node[n['id']])
     graph['taxonomy']={**tax,'terms':[{**t,'color':COLORS[int(digest(t['id'])[:8],16)%len(COLORS)],'opinion_ids':[r for r in members if t['id'] in labels[r]],'node_ids':[i for i in labels if t['id'] in labels[i]]} for t in tax['terms']]}
     graph['opinion_groups']=members
     from .workbench import news_day

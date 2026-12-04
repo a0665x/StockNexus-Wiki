@@ -1,0 +1,15 @@
+graph_compute_ms {"google": 0.18, "yahoo": 0.06, "massive": 1.03, "combined": 0.12}
+confirmed stock prefetched once in News despite a different draft True
+warm v1 is visible while fresh status is held True
+new publication arrives as a patch True
+unchanged revisit transfers no graph body True
+graph_compute_ms {"google": 0.12, "yahoo": 0.06, "massive": 0.26, "combined": 0.09}
+in-flight prefetch is shared and an intervening publication is caught True
+stock switch shows only the matching Wiki True
+graph_compute_ms {"google": 0.09, "yahoo": 0.06, "massive": 0.29, "combined": 0.09}
+return to the first stock restores its pinned version and display filter True
+graph_compute_ms {"google": 0.09, "yahoo": 0.05, "massive": 0.28, "combined": 0.09}
+late old-stock response cannot replace the current view True
+graph_compute_ms {"google": 0.12, "yahoo": 0.06, "massive": 0.29, "combined": 0.1}
+an absent Wiki never receives a graph read or model submission True
+opening News without a matching Wiki leaves the prior graph out of view True

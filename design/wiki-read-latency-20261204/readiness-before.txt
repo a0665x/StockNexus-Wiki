@@ -1,0 +1,10 @@
+graph_compute_ms {"google": 0.18, "yahoo": 0.06, "massive": 1.04, "combined": 0.11}
+{"checkpoint": "fresh controls while graph held", "wait_ms": 1976, "ui": {"enabled": false, "label": "繼續整理", "global": "✓部分工作狀態暫時無法讀取部分工作狀態暫時無法讀取", "status": "正在載入 Wiki 狀態…", "nodes": 2}}
+Traceback (most recent call last):
+  File "/home/a0665x/Desktop/AI_AGX_WS/StockNexus-Wiki/tests/browser_wiki_readiness.py", line 92, in <module>
+    if __name__=='__main__': main()
+                             ~~~~^^
+  File "/home/a0665x/Desktop/AI_AGX_WS/StockNexus-Wiki/tests/browser_wiki_readiness.py", line 83, in main
+    assert observation['enabled'], 'Continue is locked by an unrelated graph read'
+           ~~~~~~~~~~~^^^^^^^^^^^
+AssertionError: Continue is locked by an unrelated graph read

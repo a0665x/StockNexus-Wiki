@@ -13,12 +13,40 @@ ROW_KEYS = {'nodes':'id', 'edges':'revision_id', 'opinion_index':'id', 'versions
 MAP_FIELDS = ('histories','opinion_groups')
 
 
+def view_revision_triggers():
+    """Exact local definitions, also checked by the untrusted-DB importer."""
+    result = {}
+    for table in ('versions','nodes','edges','articles','research_objects'):
+        for event in ('INSERT','UPDATE','DELETE'):
+            condition = ''
+            if table == 'research_objects':
+                refs = ('OLD','NEW') if event == 'UPDATE' else ('OLD',) if event == 'DELETE' else ('NEW',)
+                condition = ' WHEN ' + ' OR '.join(f"({ref}.owner='' AND {ref}.kind IN ('taxonomy','classification'))" for ref in refs)
+            name = f'graph_view_{table}_{event.lower()}'
+            result[name] = f'''CREATE TRIGGER {name}
+                AFTER {event} ON {table}{condition} BEGIN
+                UPDATE graph_view_revision SET token=lower(hex(randomblob(16))) WHERE id=1; END'''
+    return result
+
+
+def migrate_view_revision(db):
+    """Job/config writes do not invalidate knowledge; corrections/imports do."""
+    if db.execute("SELECT 1 FROM sqlite_master WHERE name='graph_view_revision'").fetchone():
+        return
+    if not db.in_transaction:
+        db.execute('BEGIN IMMEDIATE')
+    # Another connection may have completed the migration while acquiring the lock.
+    if db.execute("SELECT 1 FROM sqlite_master WHERE name='graph_view_revision'").fetchone():
+        return
+    db.execute('CREATE TABLE graph_view_revision (id INTEGER PRIMARY KEY CHECK(id=1), token TEXT NOT NULL)')
+    db.execute('INSERT INTO graph_view_revision VALUES (1,lower(hex(randomblob(16))))')
+    for sql in view_revision_triggers().values():
+        db.execute(sql)
+
+
 def graph_epoch(db, store):
-    """Published revisions and derived classifications have independent identities."""
-    photo = db.execute('''SELECT (SELECT COALESCE(max(version),0) FROM versions),
-        (SELECT count(*) FROM nodes),(SELECT count(*) FROM edges),(SELECT count(*) FROM articles),
-        count(*), COALESCE(max(rowid),0) FROM research_objects
-        WHERE owner='' AND kind IN ('taxonomy','classification')''').fetchone()
+    """O(1) saved-knowledge identity from the same SQLite read snapshot."""
+    photo = db.execute('SELECT token FROM graph_view_revision WHERE id=1').fetchone()
     stat = store.path.stat()
     return digest([stat.st_dev, stat.st_ino, *photo])
 
@@ -79,6 +107,13 @@ class GraphViews:
         with store.connection() as db:
             db.execute('BEGIN')
             epoch = graph_epoch(db,store)
+            if old and old[1] == epoch:
+                with self.lock:
+                    self.entries[(scope,since)] = (stamp if stamp==disk_stamp(store) else None, epoch, old[2])
+                    self.entries.move_to_end((scope,since))
+                    while len(self.entries)>12:
+                        self.entries.popitem(last=False)
+                return {'kind':'unchanged','instrument':store.instrument,'token':since,'epoch':epoch}
             graph = store.graph(**options, connection=db, include_activity=False)
         hashes = manifest(graph)
         # Normal JSON sorting loses array order. Include ordered keys in the snapshot identity.

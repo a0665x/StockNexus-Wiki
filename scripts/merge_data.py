@@ -38,9 +38,14 @@ def connect(path, readonly=False):
     return db
 
 def tables(db):
-    if db.execute("SELECT 1 FROM sqlite_master WHERE type IN ('trigger','view')").fetchone():
-        raise ValueError('Database contains unsupported triggers/views')
-    return {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'")}
+    from news_atlas.wiki.view_sync import view_revision_triggers
+    known=view_revision_triggers()
+    normalize=lambda sql:' '.join((sql or '').split())
+    for kind,name,sql in db.execute("SELECT type,name,sql FROM sqlite_master WHERE type IN ('trigger','view')"):
+        if kind!='trigger' or name not in known or normalize(sql)!=normalize(known[name]):
+            raise ValueError('Database contains unsupported triggers/views')
+    # The clock is local cache bookkeeping, never imported knowledge or a conflict.
+    return {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'")} - {'graph_view_revision'}
 
 def schema(db,table):
     return [dict(r) for r in db.execute('PRAGMA table_info('+ident(table)+')')]

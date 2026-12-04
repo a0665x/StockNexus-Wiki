@@ -49,7 +49,7 @@ def main():
                 const originalFetch=fetch;
                 window.fetch=async(url,options)=>{
                  const path=String(url);if(!path.startsWith('/api/wiki/'))return originalFetch(url,options);
-                 if(options?.method==='POST')writes.push(path);
+                 if(options?.method==='POST'&&!path.endsWith('/range-counts'))writes.push(path); // range-counts is read-only
                  if(path.includes('/jobs?')&&holdState)await new Promise(r=>window.releaseState=r);
                  const r=await originalFetch(url,options);
                  if(path.includes('/graph?')){

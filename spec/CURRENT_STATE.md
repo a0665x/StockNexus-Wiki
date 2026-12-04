@@ -1,3 +1,10 @@
+# Wiki read latency — December 4, 2026 (tested locally; not deployed)
+
+- Current controls no longer wait for the complete graph; fresh job/config and model readiness remain required. The existing top header now lists Wiki reads and elapsed seconds. Job polling continues during graph loading; late graph replies cannot restore obsolete job state.
+- SQLite transaction-local graph revisions avoid full reconstruction on unrelated job progress, including safe in-place correction/import invalidation. Reverse membership lookup reduces cold enrichment work. Same NVDA snapshot: 2,640.85 → 2.10 ms for a job-only changed revisit, 2,873.56 → 2,144.36 ms cold assembly, identical content hashes and unchanged payload.
+- 115 Python cases, Node cache suite, 10 cache/navigation checkpoints and 7 physical-click checkpoints pass. [Evidence and limitations](../design/wiki-read-latency-20261204/README.md) · [root cause / contract](references/bugfix-20261204-wiki-read-latency.md). Source DBs were read-only; fixture models only.
+- Production NVDA Wiki is running and research queued; this batch did not restart, cancel or spend on production inference. Served JS still differs from checkout. Deploy after preserving/finishing that work, and measure the actual page separately; neither this batch nor the prior Project/PDF corrections below is claimed live.
+
 # Wiki freshness and PDF recovery — December 4, 2026 (local fixes; not deployed)
 
 - Continued Dot's [handoff](references/unified-wiki-source-plan.md): Project new L2 now requires the current complete document-graph generation to match L1. The check and enqueue share a lock; preview and direct HTTP writes both reject stale L1 or active source updates. Existing results remain readable. UI states distinguish missing document graph, missing L1 and stale L1; relation settings compare values rather than object-key order.

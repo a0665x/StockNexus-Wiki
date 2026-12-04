@@ -1,5 +1,7 @@
 # StockNexus-Wiki — 專案入口
 
+Wiki 切頁久等、繼續整理鎖住、全局背景讀取提示：[讀取延遲根因、就緒狀態與基準](references/bugfix-20261204-wiki-read-latency.md)。
+
 待實作修改見 [Spec 待辦清單](TODO.md)；統一 Wiki 入口、來源及文件上傳的交接請讀 [修改計畫與 13 條 BDD](references/unified-wiki-source-plan.md)。
 
 最新 Project 介面方向以使用者 13 點修正為準：[共用 3D 工作台、PDF workers、即時語意樹與 BDD 修訂](references/project-workbench-revision.md)。已實作原生三欄工作台與分階段處理；本次驗測／部署證據見 CURRENT_STATE，使用者視覺驗收另計。

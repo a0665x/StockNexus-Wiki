@@ -38,6 +38,15 @@ class MergeDataTests(unittest.TestCase):
         before=self.count(target.path,'research_objects');run(self.a,self.b)
         self.assertEqual(self.count(target.path,'research_objects'),before)
 
+    def test_forged_cache_trigger_is_rejected_before_import(self):
+        source=self.wiki(self.sa,[row(suffix='source')])
+        with source.connection() as db:
+            db.execute('DROP TRIGGER graph_view_nodes_insert')
+            db.execute("CREATE TRIGGER graph_view_nodes_insert AFTER INSERT ON nodes BEGIN DELETE FROM nodes; END")
+        with self.assertRaisesRegex(ValueError,'unsupported triggers/views'):
+            run(self.a,self.b)
+        self.assertFalse((self.b/'llm_wiki/TSLA/wiki.sqlite3').exists())
+
     def test_news_union_conflicts_and_idempotency(self):
         shared=row(suffix='same');changed={**shared,'title':'Incoming conflicting title'}
         self.sa.save('massive','query',[changed,row(suffix='source')],[])

@@ -67,3 +67,12 @@ codegraph explore 'dist/arena-performance.js tests/arena_performance.test.cjs' -
 只跑與改動相關的測試；完整指令、fixture／正式資料區分及最近結果見 [TESTING](../TESTING.md)，本次互動根因與表示方式限制見 [切頁／拖曳／畫質／俯視契約](../references/arena-interaction-recovery.md)，先前效能證據見 [延遲報告](../../design/arena-cosmos-v4/latency/README.md)。測試 helper `arena_latency.cjs` 由 `ARENA_LATENCY_ONLY=1 node tests/arena_browser.cjs` 執行，不是獨立啟動腳本。
 
 `.codegraph/` 是本機產物，不隨 Git 提交；`codegraph.json` 保留既有排除範圍。換 checkout 時先檢查有沒有可用索引。此頁保存查詢與程式／測試入口，不保存圖的原始 payload、節點數或會過時的索引狀態；每次以 live status 和目前原始碼為準。
+
+## Wiki 讀取延遲與全局工作
+
+| 問題 | 精確查詢 | 所有權與不變量 | 驗證 |
+| --- | --- | --- | --- |
+| 圖還在讀就不能繼續整理 | `dist/wiki-view.js` | `stateReadyFor` 必須是當前股票最新工作狀態；`load` 的 graph 完成不能覆蓋更新的 job metadata。 | [實際滑鼠 BDD](../../tests/browser_wiki_readiness.py) |
+| unchanged 回應仍要幾秒 | `news_atlas/wiki/view_sync.py` | `graph_epoch` 是 SQLite snapshot 內 clock；真知識增刪改才失效，rollback／工作心跳不失效。LRU 最多 12 manifests。 | [同步測試](../../tests/test_wiki_view_sync.py)、[同快照基準](../../tests/benchmark_wiki_reads.py) |
+| 加 clock 後合併遭拒／偽造 trigger | `scripts/merge_data.py` | `tables` 只允許精確內建 SQL，忽略本機 clock 內容，未知 triggers/views 仍拒絕。 | [合併／偽造測試](../../tests/test_merge_data.py) |
+| 頂部缺讀取階段或切頁留下轉圈 | `dist/background-tasks.js` | Wiki `api` 以 request id 註冊、finally 移除；模型工作仍由 server ledger 提供。 | [測試與截圖](../../design/wiki-read-latency-20261204/README.md) |

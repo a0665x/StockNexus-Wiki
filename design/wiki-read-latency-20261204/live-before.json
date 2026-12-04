@@ -1,0 +1,82 @@
+[
+  {
+    "instrument": "NASDAQ:NVDA",
+    "endpoint": "jobs",
+    "read_ms": 1283,
+    "parse_ms": 17,
+    "bytes": 501684,
+    "kind": null,
+    "nodes": 0,
+    "active_jobs": 1
+  },
+  {
+    "instrument": "NASDAQ:NVDA",
+    "endpoint": "graph",
+    "read_ms": 5406,
+    "parse_ms": 205,
+    "bytes": 17268305,
+    "kind": "full",
+    "nodes": 2400,
+    "active_jobs": 0
+  },
+  {
+    "instrument": "NASDAQ:NVDA",
+    "endpoint": "jobs",
+    "read_ms": 988,
+    "parse_ms": 35,
+    "bytes": 501684,
+    "kind": null,
+    "nodes": 0,
+    "active_jobs": 1
+  },
+  {
+    "instrument": "NASDAQ:NVDA",
+    "endpoint": "graph",
+    "read_ms": 4887,
+    "parse_ms": 1,
+    "bytes": 204,
+    "kind": "unchanged",
+    "nodes": 0,
+    "active_jobs": 0
+  },
+  {
+    "instrument": "NASDAQ:TSLA",
+    "endpoint": "jobs",
+    "read_ms": 400,
+    "parse_ms": 5,
+    "bytes": 346165,
+    "kind": null,
+    "nodes": 0,
+    "active_jobs": 0
+  },
+  {
+    "instrument": "NASDAQ:TSLA",
+    "endpoint": "graph",
+    "read_ms": 2428,
+    "parse_ms": 148,
+    "bytes": 11693948,
+    "kind": "full",
+    "nodes": 2400,
+    "active_jobs": 0
+  },
+  {
+    "instrument": "NASDAQ:TSLA",
+    "endpoint": "jobs",
+    "read_ms": 1014,
+    "parse_ms": 18,
+    "bytes": 346165,
+    "kind": null,
+    "nodes": 0,
+    "active_jobs": 0
+  },
+  {
+    "instrument": "NASDAQ:TSLA",
+    "endpoint": "graph",
+    "read_ms": 2205,
+    "parse_ms": 1,
+    "bytes": 204,
+    "kind": "unchanged",
+    "nodes": 0,
+    "active_jobs": 0
+  }
+]

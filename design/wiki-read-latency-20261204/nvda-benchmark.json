@@ -1,0 +1,22 @@
+{
+  "instrument": "NASDAQ:NVDA",
+  "boundary": "read-only source; all writes on a temporary SQLite backup",
+  "baseline_ref": "d6a667f",
+  "before": {
+    "cold_ms": 2873.56,
+    "heartbeat_revisit_ms": 2640.85,
+    "revisit_kind": "unchanged",
+    "nodes": 2400,
+    "graph_bytes": 16801390,
+    "content_hash": "210ece95d97e3379a93483113ae7631696eb7bcf1c892d1f5036bea25a8db7f4"
+  },
+  "after": {
+    "cold_ms": 2144.36,
+    "heartbeat_revisit_ms": 2.1,
+    "revisit_kind": "unchanged",
+    "nodes": 2400,
+    "graph_bytes": 16801390,
+    "content_hash": "210ece95d97e3379a93483113ae7631696eb7bcf1c892d1f5036bea25a8db7f4"
+  },
+  "identical_knowledge": true
+}

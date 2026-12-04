@@ -1,3 +1,7 @@
+# Wiki read latency acceptance — December 4, 2026
+
+115 related Python tests pass, plus `node --test tests/wiki-cache.test.mjs`, 10 existing navigation checks, and 7 new actual-click checkpoints with wait/DOM/request logs. Regression tests include job-only cache invalidation, same-row edits, rollback, old DB migration, forged-trigger rejection and merge deduplication. [Commands, timing, screenshots and sandbox/runtime boundaries](../design/wiki-read-latency-20261204/README.md). Production was not restarted and no paid model was called. Initial full graph payload remains unchanged.
+
 # Wiki freshness / PDF recovery — December 4, 2026
 
 - `PYTHONPATH=.:tests python3 -m unittest test_projects_http test_project_semantics test_projects -q`: **25 pass**, including direct HTTP stale-L1 rejection, rebuilt-L1 recovery and active-document-job cancellation.

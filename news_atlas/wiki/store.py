@@ -98,6 +98,8 @@ class WikiStore:
                 row=db.execute("SELECT value FROM metadata WHERE key='instrument'").fetchone()
                 if row:
                     if json.loads(row[0])!=self.instrument:raise ValueError('Wiki資料庫股票識別不符')
+                    from .view_sync import migrate_view_revision
+                    migrate_view_revision(db)
                     return
             db.execute('PRAGMA journal_mode=WAL')
             db.executescript('''
@@ -129,6 +131,8 @@ class WikiStore:
             db.execute('INSERT OR IGNORE INTO metadata VALUES (?,?)',('instrument',encode(ident)))
             actual=json.loads(db.execute("SELECT value FROM metadata WHERE key='instrument'").fetchone()[0])
             if actual!=ident: raise ValueError('Wiki資料庫股票識別不符')
+            from .view_sync import migrate_view_revision
+            migrate_view_revision(db)
 
     @contextlib.contextmanager
     def connection(self):

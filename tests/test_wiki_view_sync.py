@@ -43,6 +43,20 @@ class ViewSyncTests(unittest.TestCase):
         self.assertEqual(changed['kind'],'delta');self.assertEqual(changed['set']['taxonomy']['revision_id'],'changed')
         self.assertNotEqual(base['epoch'],changed['epoch'])
 
+    def test_job_progress_does_not_rebuild_graph_but_in_place_knowledge_edits_do(self):
+        self.publish('Evidence','one');base=self.request(self.path)[1]
+        with self.store.connection() as db:
+            db.execute("UPDATE jobs SET updated_at=updated_at||' ',done=done+1")
+        with patch.object(WikiStore,'graph',side_effect=AssertionError('job heartbeat rebuilt knowledge')):
+            same=self.request(self.path+'&since='+base['token'])[1]
+        self.assertEqual(same.get('kind'),'unchanged',same)
+        with self.store.connection() as db:
+            db.execute("UPDATE nodes SET payload=json_set(payload,'$.title','Corrected title') WHERE kind='Claim'")
+        changed=self.request(self.path+'&since='+base['token'])[1]
+        self.assertEqual(changed['kind'],'delta')
+        self.assertNotEqual(changed['epoch'],base['epoch'])
+        self.assertIn('Corrected title',[n['title'] for n in changed['rows']['nodes']['upsert']])
+
     def test_compact_status_reuses_configuration_and_retains_current_frozen_worker_tree(self):
         self.publish('First evidence','one');cfg=self.store.config();cfg['enabled']=False;self.store.configure(cfg)
         with self.store.connection() as db:
@@ -62,6 +76,23 @@ class ViewSyncTests(unittest.TestCase):
         same=self.request(path+'&config_token='+first['config_token'])[1];self.assertNotIn('config',same)
         self.assertEqual(same['instrument'],self.store.instrument)
         self.assertIn('coverage',same)
+
+    def test_clock_migrates_old_database_and_rollback_keeps_cached_view_valid(self):
+        from news_atlas.wiki.view_sync import view_revision_triggers
+        self.publish('Evidence','migration')
+        before=self.store.graph()
+        with self.store.connection() as db:
+            for name in view_revision_triggers():db.execute('DROP TRIGGER '+name)
+            db.execute('DROP TABLE graph_view_revision')
+        migrated=WikiStore(self.store.folder.parent,self.store.instrument)
+        self.assertEqual(migrated.graph(),before)
+        base=self.request(self.path)[1]
+        with migrated.connection() as db:
+            db.execute("UPDATE nodes SET payload=json_set(payload,'$.title','Never published')")
+            db.rollback()
+        with patch.object(WikiStore,'graph',side_effect=AssertionError('rebuilt rolled-back change')):
+            same=self.request(self.path+'&since='+base['token'])[1]
+        self.assertEqual(same['kind'],'unchanged')
 
     def test_evicted_token_and_restarted_service_supply_a_complete_snapshot(self):
         from news_atlas.wiki.view_sync import GraphViews
