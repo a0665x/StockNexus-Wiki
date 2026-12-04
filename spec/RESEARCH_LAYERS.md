@@ -1,5 +1,7 @@
 # 雙層研究 Wiki 契約與 BDD 邊界
 
+文件／混合 Wiki 的資料隔離、未知發布日期與限時 L2 排除說明，依 [2026-12-04 範圍與時間契約](references/document-scope-and-time.md)。匯入時間不得替代發布日期；來源公司標記不會自動授權股票維護。
+
 For the current L1 backfill packet format, partial classification, L2 reading and the distinction between a published graph and ongoing work, see the [November 20 acceptance record](references/wiki-cache-classifier-20261120.md).
 
 狀態：第一版垂直流程已接入；驗證與限制見本文末段。

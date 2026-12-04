@@ -194,6 +194,7 @@
   "沒有可比歷史敘事基線，不推斷敘事轉強": "No comparable historical narrative baseline; strengthening narrative is not inferred.",
   "僅引用已取得的標題與摘要；新聞來源取得可能不完整": "Only acquired titles and summaries are cited; news coverage may be incomplete.",
   "既有觀點採相容包裝，成立條件及展望未知": "Legacy opinions use compatibility wrappers; conditions and horizons are unknown.",
+  "部分觀點的來源發布日期未知，未納入本次時間範圍；可切回 L1 的全部日期閱讀，匯入時間不代表發布日期。": "Some opinions have sources with unknown publication dates and are excluded from this time window. Read them in L1 with All dates; import time is not publication time.",
   "分類採模型標籤；未分類仍可由全文召回，新增術語尚未評估時沿用原版本標籤": "Classification uses model labels; unlabeled opinions remain retrievable by text. Existing labels are retained until new terms are assessed.",
   "沒有符合硬條件的 L1；未放寬篩選": "No L1 matches the hard constraints; filters were not relaxed."
 },uiOriginals=new WeakMap();

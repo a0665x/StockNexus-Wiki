@@ -1,0 +1,30 @@
+{
+  "boundary": "real HTTP/SQLite/Chromium, fixture external models",
+  "steps": [
+    {
+      "scenario": "create-seven-pdfs-update-l1-and-project-l2",
+      "status": "passed",
+      "elapsed_seconds": 7.895
+    },
+    {
+      "scenario": "mixed-company-sources-filter-without-mutation",
+      "status": "passed",
+      "elapsed_seconds": 9.801
+    },
+    {
+      "scenario": "incremental-changes-and-next-batch-survive-view-switch",
+      "status": "passed",
+      "elapsed_seconds": 18.415
+    },
+    {
+      "scenario": "cancel-switch-project-retry-and-responsive-english",
+      "status": "passed",
+      "elapsed_seconds": 25.995
+    },
+    {
+      "scenario": "main-workbench-wiki-keeps-project-context",
+      "status": "passed",
+      "elapsed_seconds": 26.942
+    }
+  ]
+}

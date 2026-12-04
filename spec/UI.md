@@ -1,5 +1,7 @@
 # 前端互動與狀態
 
+Project 的最新要求為共用此工作台而非內嵌另一套網站；[13 點修訂契約](references/project-workbench-revision.md) 明定左右面板、唯一語言、PDF workers、即時語意樹與主 Wiki／Chat。此修訂已實作；原生主頁的瀏覽器驗測見 CURRENT_STATE。
+
 將圖形效果帶到其他領域時，先讀 [3D Graph 通用方法](methods/graph-3d/README.md)：資料與 renderer 隔離、星塵光效、同幀投影、相機生命週期與實際操作驗收。本頁繼續維持本專案的具體 UI 契約。
 
 The [Wiki timeline and comparison reader](references/wiki-timeline-workbench.md) defines chart filtering, pan, zoom, docking, window state and responsive controls.
@@ -159,3 +161,7 @@ Wiki 全頁從全局 header 實際底部開始，頂部語言／設定保持可�
 介面語言統一由 `AtlasI18n` 讀寫 `graphnews.language`。選單、程式切換與同來源同 profile 的 storage 通知共用 `atlas-language` 路徑，News／Wiki runtime 都回報目前值。storage 處理讀取儲存區的最新值，不採用排隊事件的舊值，也不再次寫回；重新載入仍沿用該瀏覽器偏好。不同 host／port／profile 的隔離是預期行為，不能與主機 workspace 跨 profile 恢復混為一談。
 
 Chat 自行翻譯完整 UI 模板，晚到的連線／情境／串流更新依呈現當下的語言處理。Wiki 的生成保存語系及原始引用不受 UI 語言修改。生命週期檢查及失敗證據見 [語系事故紀錄](references/lesson-20261106-language-runtime.md)。
+
+## Native Project workbench — 2026-12-04
+
+The 13 browser corrections supersede the nested Project iframe. `document-shell.js` mounts the shared three-column Project fragment; the global language and relationship dialog entry remain unique. Per-file status/colors belong left, incremental 3D trees center, source/semantic evidence and Project-scoped Chat right. Open/create radio controls mutually exclusive forms. Top Wiki preserves Project context and separately starts L1/L2. [Implemented contract and BDD](references/project-workbench-revision.md).

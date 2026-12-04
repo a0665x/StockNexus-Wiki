@@ -1,0 +1,10 @@
+{
+  "container": "/news-atlas-atlas-1",
+  "image": "sha256:192f6fd064e5ac2af770e70d083fc31c986a190a466b43ba80dc2033db2aabbf",
+  "health": "healthy",
+  "protected_databases_unchanged": 14,
+  "original_and_mirror_hashes_matched": 7,
+  "prior_failed_job_preserved": true,
+  "paid_inference_started": false,
+  "url": "http://127.0.0.1:8765/#documents"
+}

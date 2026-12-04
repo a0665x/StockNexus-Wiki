@@ -1,0 +1,24 @@
+{
+  "projects.html": true,
+  "projects.js": true,
+  "projects.css": true,
+  "document-shell.js": true,
+  "wiki-view.js": true,
+  "chat-panel.js": true,
+  "i18n.js": true,
+  "index.html": true,
+  "runtime_errors": [],
+  "blocked_writes": [
+    {
+      "url": "/api/workspace",
+      "method": "POST"
+    }
+  ],
+  "native_workbench": true,
+  "files": 7,
+  "workers_auto_max": 7,
+  "host_picker": true,
+  "wiki_same_project": true,
+  "global_language": true,
+  "paid_model_calls": 0
+}

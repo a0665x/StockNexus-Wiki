@@ -156,7 +156,44 @@ def specification():
     for action in ('cancel','archive'):
         operation('/api/documents/job-'+action,'post','document_job_'+action,action+' background document job','Documents',
                   request=obj({'id':string()},['id']),writes=True,code='202')
-    operation('/api/tasks','get','background_tasks','跨資料庫背景工作狀態','Documents',description='Active Wiki/research work and document jobs needing attention. News graph tasks are local to the open browser; Arena uses /api/arena/runs.')
+    project_id={'type':'string','pattern':'^[A-F0-9]{20}$'}
+    project_fields={'project':project_id,'name':string(100),'model':string(100),'reasoning_effort':string(),
+                    'news_sources':{'type':'array','items':string(100),'maxItems':20},'path':string(4096),
+                    'workers':{'oneOf':[{'const':'auto'},{'type':'integer','minimum':1}]},'cross_document':{'type':'boolean'},'candidate_limit':{'type':'integer','minimum':0,'maximum':5},'colors':{'type':'object','additionalProperties':{'type':'string','pattern':'^#[0-9a-fA-F]{6}$'}},
+                    'query':string(2000),'scope_mode':{'enum':['project','window'],'default':'project'},
+                    'include_background':{'type':'boolean','default':False},
+                    'lookback_days':{'type':'integer','minimum':1,'maximum':3660}}
+    for action,keys in [('catalog',[]),('status',['project']),('graph',['project']),('documents',['project']),('progress',['project']),('folders',['path']),('semantic',['project','draft','generation','after']),
+                        ('research',['project','kind','id']),('article',['project','id']),('original',['project','hash','name'])]:
+        parameters=[{'name':k,'in':'query','required':k not in ('name','id','draft','generation','after','path') or action=='article',
+                     'schema':project_id if k=='project' else {'enum':['runs','run','job']} if k=='kind' else string()} for k in keys]
+        operation('/api/projects/'+action,'get','read_project_'+action,'Project '+action,'Projects',parameters=parameters,
+                  description='Allowed local host required. Reads the selected Project only. Research id is required for kind=run or job. Originals retain the cited content hash; reads never start AI.')
+    paths['/api/projects/original']['get']['responses']['200']['content']={media:{'schema':{'type':'string','format':'binary'}} for media in ('application/pdf','text/plain')}
+    operation('/api/projects/create','post','create_project','建立 Project','Projects',writes=True,
+              request=obj({'name':string(100),'mode':{'enum':['host','linked','upload'],'default':'linked'},'folder':string(4096),'folder_grant':string(48),'news_sources':project_fields['news_sources'],
+                           'request_id':{'type':'string','pattern':'^[A-Za-z0-9_-]{8,100}$'}},['name']),
+              description='Supply matching Origin and Host. The UI creates host Projects using a grant from choose-folder. A duplicate host folder is rejected; open the existing Project. linked/upload remain legacy API modes. request_id deduplicates retries, including upload-mode creation. No AI.')
+    for action,required,optional in [('configure',['project'],['name','news_sources','colors']),('choose-folder',['path'],[]),('wiki-start',['project','model'],['reasoning_effort']),('wiki-cancel',['project'],[]),('scan',['project'],[]),
+                                    ('remove',['project','path'],[]),('update',['project','model'],['workers','cross_document','candidate_limit']),
+                                    ('cancel',['project'],[]),('research-preview',['project','query'],['scope_mode','include_background','lookback_days']),
+                                    ('research',['project','query','model'],['scope_mode','include_background','lookback_days','reasoning_effort']),
+                                    ('research-cancel',['project'],[])]:
+        operation('/api/projects/'+action,'post','write_project_'+action.replace('-','_'),'Project '+action,'Projects',
+                  request=obj({k:project_fields[k] for k in required+optional},required),writes=action!='research-preview',
+                  network=action in ('update','wiki-start','research'),
+                  description='Supply matching Origin and Host. JSON maximum 200000 bytes. update builds document semantics only; wiki-start explicitly builds L1 from the last completed semantic graph; research explicitly runs L2. workers=auto counts pending files; shared inference capacity queues excess work. choose-folder grants a host folder without inference. Updates freeze source membership and content; existing complete results remain visible until publication. configure selects existing news sources without fetching news or changing stock stores. scan only synchronizes files; remove only applies to upload-mode Projects.')
+    operation('/api/projects/upload','post','upload_project_file','上傳 Project 原件','Projects',writes=True,
+              parameters=[{'name':k,'in':'query','required':True,'schema':project_fields[k]} for k in ('project','path')],
+              description='Matching Origin and Host required. One raw file, 1 byte to 64 MiB, relative path only, upload-mode Projects only. Copies and counts changes; does not start AI.')
+    paths['/api/projects/upload']['post']['requestBody']={'required':True,'content':{'application/octet-stream':{'schema':{'type':'string','format':'binary'}}}}
+    for path,methods in paths.items():
+        if path.startswith('/api/projects/'):
+            for op in methods.values():
+                op['responses'].update({'403':{'description':'Local origin is not allowed'},'503':{'description':'Storage or service unavailable'}})
+                op['responses'].pop('404',None)
+                op['responses'].pop('415',None)
+    operation('/api/tasks','get','background_tasks','跨資料庫背景工作狀態','Documents',description='Active Wiki/research work, Project jobs and document jobs needing attention. News graph tasks are local to the open browser; Arena uses /api/arena/runs.')
     operation('/api/wiki/workspace','post','resolve_research_workspace','開啟純文件或混合 Wiki','Wiki',
               request=obj({'stock':{'type':['string','null']},'collection':string()},['collection']),writes=True,
               description='Resolves immutable stock + collection inputs to a stable research Wiki. No model call or source database merge. Blank stock creates a document-only Wiki. Stock-only Wikis keep existing paths.')

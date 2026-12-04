@@ -1,0 +1,66 @@
+{
+  "http": {
+    "/": 200,
+    "/documents": 200,
+    "/document-shell.js": 200,
+    "/documents.js": 200,
+    "/documents-i18n.js": 200,
+    "/wiki-view.js": 200,
+    "/research-view.js": 200,
+    "/api/capabilities": 200
+  },
+  "assets": {
+    "dist/index.html": {
+      "sha256": "02e9646bac79a38719eafce832feaf9bfbdcbebfab262bf89b9a53aa73f74811",
+      "matches": true
+    },
+    "dist/documents.html": {
+      "sha256": "d4e2275abdf3d1edbe7b1ce13fdc647bb7e1e18e2d508274235a66ea016490a4",
+      "matches": true
+    },
+    "dist/document-shell.js": {
+      "sha256": "da95b9e6befac264a5cfe5162c94f3614d43ce1a7f81759a45b2502a1b907196",
+      "matches": true
+    },
+    "dist/documents.js": {
+      "sha256": "d3d1427840e45e73f88529191cb0a574cfe8d6445e946ccd8831677f1ad7afee",
+      "matches": true
+    },
+    "dist/documents-i18n.js": {
+      "sha256": "6ccc9617e758c37212ed0e0e9304e99926eb53f6ba21d8d098109fb92b628486",
+      "matches": true
+    },
+    "dist/wiki-view.js": {
+      "sha256": "193c85253d0dbff8a0537fa212821c3c7f144cb9e2be885c0d6b5d22857cc01f",
+      "matches": true
+    },
+    "dist/research-view.js": {
+      "sha256": "f4d19fe37dfd2ee82c01cea96f4ab0bfe965d8d5d29190cc7bfe38b0bcf3a37b",
+      "matches": true
+    }
+  },
+  "backend": {
+    "news_atlas/documents.py": {
+      "sha256": "a1f0e134742980d9326822f301ab1363e528cff079489cba7249ab2baa06a9db",
+      "matches": true
+    },
+    "news_atlas/wiki/document_evidence.py": {
+      "sha256": "abb82fb2c5c2d10727e3cebe9ef84d3d32c1cf888ee8aff4f294b6ae4d304c59",
+      "matches": true
+    },
+    "news_atlas/wiki/research.py": {
+      "sha256": "3a5274c0889c50a376171c071c488fa5624e2a304044efe045827dfed302a181",
+      "matches": true
+    },
+    "news_atlas/workspace.py": {
+      "sha256": "30a649b34df663d3fae59107ff64b5ca656b6fc6e756a75a404bcf78f15410f6",
+      "matches": true
+    }
+  },
+  "running": true,
+  "health": "healthy",
+  "image": "sha256:b29ad3ddda34e5dc3d18d0e86834579af39a08d80866b7c9505f7015cfc5a34c",
+  "containers": [
+    "bc8a4ddaa27b"
+  ]
+}

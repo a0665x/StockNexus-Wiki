@@ -2,6 +2,8 @@
 
 Entry: [PROJECT_MAP](PROJECT_MAP.md). Source baseline: `llm_wiki` at `228f6a7`, checked on 2026-11-20 (Asia/Taipei). Current runtime and verification evidence belong in [CURRENT_STATE](CURRENT_STATE.md) and [TESTING](TESTING.md).
 
+Current scope/time contract (December 4): [separate source stores, mixed research, unknown dates and misuse BDD](references/document-scope-and-time.md). This supersedes the December 3 behavior in which company tags implicitly created stock bindings. Existing saved bindings are retained; no migration or background reprocessing is triggered by this source change.
+
 Working-tree follow-up on the same date adds optional link rationales, a blank-filename label fallback and the missing-metadata/content-link acceptance cases below. These changes are not yet committed or deployed.
 
 ## Purpose and boundary
@@ -104,7 +106,7 @@ Original PDF bytes are stored by SHA-256 at `graph/<collection>/originals/<sha25
 
 A generated document's `members` manifest lists its active section and passage IDs. A replacement includes all listed members and valid ancestry. Omitted historical members remain in the revision store and become hidden from current graph and L1 inputs. Explicit pinned citations still resolve. Ordinary legacy imports without a manifest retain their previous additive behavior. Stable unchanged paragraphs retain their revision and original PDF provenance across file revisions when their content and locations match.
 
-Passages may carry `instruments` and `topics`. Explicit instrument tags create the corresponding source bindings on apply, and L1 filters tagged passages by stock. An explicit empty instrument list excludes a passage from stock L1. Legacy untagged records follow the existing whole-source binding. Root document dates and author/report-period metadata accompany passage evidence. L1 reports logical passages and independent document count separately. Container nodes with `evidence=false` contribute no duplicate primary text.
+Passages may carry `instruments` and `topics`. These tags never create stock bindings on import. Only an explicit import `instrument` or source-bind action authorizes existing stock L1 to read that source; within that binding, L1 filters tagged passages by stock. An explicit empty instrument list excludes a passage from stock L1. Legacy untagged records follow an existing whole-source binding. Explicit collection Wikis still include all selected original passages regardless of company tags. Root document dates and author/report-period metadata accompany passage evidence. L1 counts logical passages, unknown publication dates and independent documents separately. Container nodes with `evidence=false` contribute no duplicate primary text.
 
 New record fields are `original_sha256`, `members`, `author`, `reporting_period`, `instruments`, `topics`, `evidence` and `extraction`. Locator adds `page_end` and `spans`, where each span records positive page/block numbers and a Unicode code-point start/end range in the exact stored text. Existing record fields remain valid.
 

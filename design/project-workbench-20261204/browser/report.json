@@ -1,0 +1,40 @@
+{
+  "boundary": "real HTTP/SQLite/Chromium, fixture external models",
+  "steps": [
+    {
+      "scenario": "native-shell-radio-folder-picker-seven-pdfs-no-ai",
+      "status": "passed",
+      "elapsed_seconds": 5.218
+    },
+    {
+      "scenario": "parallel-document-trees-sources-and-shared-chat",
+      "status": "passed",
+      "elapsed_seconds": 6.835
+    },
+    {
+      "scenario": "explicit-top-wiki-l1-then-l2-isolated-to-project",
+      "status": "passed",
+      "elapsed_seconds": 9.738
+    },
+    {
+      "scenario": "latest-news-mixed-graph-restores-scope-without-stock-writes",
+      "status": "passed",
+      "elapsed_seconds": 13.052
+    },
+    {
+      "scenario": "incremental-changes-frozen-snapshot-and-next-batch",
+      "status": "passed",
+      "elapsed_seconds": 23.168
+    },
+    {
+      "scenario": "cancel-late-result-preserves-completed-graph-and-retry",
+      "status": "passed",
+      "elapsed_seconds": 30.668
+    },
+    {
+      "scenario": "reopen-restores-sources-global-language-responsive",
+      "status": "passed",
+      "elapsed_seconds": 31.379
+    }
+  ]
+}

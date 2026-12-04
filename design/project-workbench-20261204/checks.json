@@ -1,0 +1,18 @@
+{
+  "backend_regression": {
+    "passed": 158
+  },
+  "project_final_targeted": {
+    "passed": 23,
+    "overlaps_regression": true
+  },
+  "node_regression": {
+    "passed": 33
+  },
+  "project_dom_journeys": 1,
+  "project_browser_checkpoints": 7,
+  "legacy_browser_checkpoints": 5,
+  "spec_markdown_files_checked": 65,
+  "external_models": "deterministic fixtures",
+  "production_paid_inference": false
+}

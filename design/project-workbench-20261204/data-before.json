@@ -1,0 +1,16 @@
+{
+  "data/graph/GOOGL/news-atlas.sqlite3": "4f8d4a02e6bed101118da7fabbbe3ffd4a50f64987c31d37aba31207b05cc923",
+  "data/graph/GOOGL/news-atlas.sqlite3.graphs.sqlite3": "9e77a38540bba308ed0d7164b463e47483d4ea7c896229f5a7a15d78cab9839b",
+  "data/graph/GOOGL/news-atlas.sqlite3.pairs.sqlite3": "0c5b360d6a7183d4e04bbd4f013c20bff1e93d253d10254491ee0c9bbfb75ad1",
+  "data/graph/GOOGL/news-atlas.sqlite3.prices.sqlite3": "699d32e63adb066aade2b1026fd76188370274fda86c19014eb221195dcf3eb1",
+  "data/graph/META/news-atlas.sqlite3": "8395681871a56454dc155de70b1c64d8de3616b25a5962658ca8341162b3bcaa",
+  "data/graph/NVDA/news-atlas.sqlite3": "42e30b8cb5db4f1110d327afa251fe4a036dbec79d8b7f65d07d5ed406063ce5",
+  "data/graph/NVDA/news-atlas.sqlite3.graphs.sqlite3": "0a2d0c916f9dfff4eaa11647544eb6da674cb0548cbbb37de52401dcdf8ddfcf",
+  "data/graph/NVDA/news-atlas.sqlite3.pairs.sqlite3": "c95bd768291853f2351f4ae27156855bff91e78781bc9d2f4733dac43f321812",
+  "data/graph/NVDA/news-atlas.sqlite3.prices.sqlite3": "241295f3ef41f8fad322baf6977b37ecd010cb1fb5fb55bbd9d9ba0a95428f07",
+  "data/graph/_unassigned/news-atlas.sqlite3": "6d9f5193db45fb3dd0f320965987395bd8c1d6374c2a1780e377a03b8d4ec01f",
+  "data/graph/my_research/documents.sqlite3": "98cff60d33096ec9f5d99cf667f5ba4ae116a5ef7f42e861c24ead92ac008f6e",
+  "data/llm_wiki/GOOGL/wiki.sqlite3": "d06576ba8d9ad8e10a7121a12e123ae532aa6dc0d92c1b79db2d5ccd98de65a1",
+  "data/llm_wiki/NVDA/wiki.sqlite3": "0c97b9e5ba817f0ea94b0bc83a1f4b96cf4f3ea10f7d9fdd9f0914981952bf9f",
+  "data/llm_wiki/research_E4EA57DD483975B746A5/wiki.sqlite3": "283571a95a5ccac3d70863c0a0218f2b8327f92822d58cc7546fd61afbc3cd3d"
+}

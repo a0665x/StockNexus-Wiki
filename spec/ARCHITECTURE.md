@@ -25,7 +25,7 @@ flowchart LR
 
 ## 後端
 
-The independent document path is customer file/folder → external agent export → JSONL preview/import → collection SQLite → `/documents` outline and graph. It shares the HTTP server and graph renderer, but does not enter the stock News → Wiki compiler/research pipeline. See [DOCUMENT_IMPORT](DOCUMENT_IMPORT.md) for ownership, revisions and testing.
+Documents enter through PDF preparation or JSONL import and retain their own collection SQLite, originals and revisions. They can feed a separate document-only Wiki, a separate stock-plus-collection Wiki, or an existing stock L1 through an explicit source binding. Source databases are never physically merged. Company tags alone do not establish bindings. See [DOCUMENT_IMPORT](DOCUMENT_IMPORT.md) and [document scope/time BDD](references/document-scope-and-time.md) for the input identities, unknown dates and misuse boundaries.
 
 | 檔案 | 職責／關鍵入口 |
 | --- | --- |
@@ -83,3 +83,7 @@ The independent document path is customer file/folder → external agent export 
 - `scripts/merge_data.py` 保留運行中服務的既有 SQLite 檔案，以寫入鎖與原地交易匯入；新庫排他發布。Wiki status 重新發現目錄，前端定期刷新選項。完整邊界見 [DATA_MERGE](DATA_MERGE.md)。
 
 目前功能總表見 [CURRENT_STATE](CURRENT_STATE.md)，公式／完成條件見 [CALCULATION_METHODS](CALCULATION_METHODS.md)。
+
+## Project semantic pipeline revision
+
+`project_host.py` + `chat/project-folders.mjs` browse/grant/scan folders on the service host through the private bridge. `project_semantics.py` owns per-file semantic jobs, original-text grouping, quotation-validated relations, durable graph events and atomic publication. `chat/project-semantic.mjs` supplies tool-free structured proposals and shared inference admission. `project_compile.py` consumes a frozen complete semantic generation only when `wiki-start` is requested. Public routes remain in `project_http.py`; the native workbench is `projects.html/js/css` and `document-shell.js`. [Contract](references/project-workbench-revision.md).

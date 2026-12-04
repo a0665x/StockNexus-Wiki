@@ -14,12 +14,19 @@ services:
       NEWS_ATLAS_WIKI_ORIGINS: ${NEWS_ATLAS_WIKI_ORIGINS:-}
       NEWS_ATLAS_RESEARCH: ${NEWS_ATLAS_RESEARCH:-1}
       NEWS_ATLAS_CACHE_ONLY: ${NEWS_ATLAS_CACHE_ONLY:-0}
+      NEWS_ATLAS_PROJECT_ROOTS: ${ATLAS_PROJECT_SOURCE_DIR:-}
     ports:
       - "${ATLAS_BIND:-127.0.0.1}:8765:8765"
     volumes:
       - type: bind
         source: ${ATLAS_DATA_DIR:-./data}
         target: /app/data
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${ATLAS_PROJECT_SOURCE_DIR:-./data}
+        target: ${ATLAS_PROJECT_SOURCE_DIR:-/project-source}
+        read_only: true
         bind:
           create_host_path: false
     read_only: true

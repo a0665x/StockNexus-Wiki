@@ -2,6 +2,11 @@
 (() => {
   if(new URLSearchParams(location.search).has('embedded'))document.body.classList.add('documents-embedded');
   AtlasI18n.extend({
+    '納入既有股票 L1（選填）':'Include in existing stock L1 (optional)',
+    '預設只保存到文件集合。一起研究請到 Wiki 選擇「股票＋文件」建立獨立混合 Wiki。只有在此填寫股票或按來源綁定，才會納入既有股票 L1；公司標記不會自動綁定。':'Imports stay in the document collection by default. In Wiki, choose a stock and documents for a separate mixed Wiki. Only an explicit stock entry or source binding includes this source in existing stock L1; company tags do not bind it.',
+    '沒有發布日期就保留「日期未知」。匯入時間不代表發布日期；圖上的連線與距離也不代表時間先後。':'Missing publication dates stay unknown. Import time is not publication time; graph edges and distances do not imply chronology.',
+    '公司標記（完整代號，逗號分隔）':'Company tags (full symbols, comma separated)',
+    '公司標記只描述段落，不會自動綁定股票。空白標記排除股票 L1；明確選擇整個文件集合的 Wiki 仍會讀取。':'Company tags describe passages without binding stocks. An empty list excludes stock L1; a Wiki explicitly selecting the collection still reads it.',
     '文件知識庫':'Document library','匯入研究文件':'Import research documents','知識庫 ID':'Collection ID','來源 ID':'Source ID',
     '納入股票 L1（選填）':'Include in stock L1 (optional)',
     '留白可單獨保存文件。指定股票後，這個來源的原文會列入該股票的全局增量更新。':'Leave blank for an independent document collection. An optional stock binding includes this source in that stock’s incremental updates.',

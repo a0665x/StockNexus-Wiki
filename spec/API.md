@@ -86,3 +86,21 @@ Swagger 首頁列出下列可串接的操作。整條 HTTP 流程的隔離驗收
 ## 2026-11-20 Chat conversation history
 
 `POST /api/chat/session` accepts optional `owner` (browser history capability) and `surface` (`news` or `wiki`), returning a session token and owner capability. `POST /api/chat/history` with the session bearer returns conversation summaries for that owner/surface. `POST /api/chat/conversation` accepts `{action: "open" | "delete", id}`; open returns stored messages, delete removes the application record. Both validate ownership and reject active-conversation conflicts. SDK thread IDs and tool tokens are not public fields. `reset` starts a fresh conversation while preserving earlier history. Turn streams additionally emit `{type: "conversation", id}` for browser restoration. Existing origin/identity checks remain mandatory. See [history contract](references/unslop-20261120.md).
+
+
+## Project research pools — December 4, 2026
+
+All `/api/projects` operations require the existing allowed same-origin/local-host policy. GET does not start models. `project` is the stable server-generated identity; client-provided `files`, news rows or extra target fields cannot retarget a frozen update.
+
+- GET `catalog`, `status?project=…`, `graph`, `documents`, `article`, `original`, `research?kind=runs|run|job`: catalog, current state, graphs, fixed citations and research results.
+- POST `create`: `name`, `mode=linked|upload`, optional `folder`, and a creation `request_id` for retry deduplication. Linked folders must be inside configured roots.
+- POST `configure`: `project`, optional `name`, `news_sources`. Missing company sources are explicit gaps; no implicit fetch or stock binding.
+- POST `scan`: synchronize the allowed linked folder; no model. POST `upload?project=…&path=…` copies one file, at most 64 MiB. POST `remove` stages removal from an uploaded pool. Relative paths cannot escape the Project.
+- POST `update`: `project`, explicit `model`. Freezes current source content, reuses active work on duplicate submission, and publishes only a complete result. POST `cancel` rejects later publication.
+- POST `research-preview`, `research`: `project`, `query`, `scope_mode=project|window`, optional `lookback_days` and `include_background`; research additionally requires `model`. POST `research-cancel` retains previous results.
+
+[Source ownership, time policy and BDD](references/project-research-pools.md). Source folder scanning continues with the page closed. News fetching remains a separate existing News operation. The Project UI does not expose internal generations as selectable versions.
+
+## Native Project workbench revision — 2026-12-04
+
+`GET /api/projects/folders` browses host folders; `POST choose-folder` grants the selected folder; `create` accepts `mode=host`, `folder_grant`, name and actual `news_sources`. Duplicate folders are opened from the catalog, not implicitly reconfigured by create. `GET semantic` reads complete or explicitly requested draft graphs with generation/cursor deltas; `GET progress` reports current shared model slots. `POST update` now starts only document semantics (`workers`, `cross_document`, `candidate_limit`); `wiki-start` and `wiki-cancel` manage explicit L1; research remains separate L2. `configure.colors` is display-only and allowed while processing. [Contract](references/project-workbench-revision.md).

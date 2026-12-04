@@ -82,6 +82,8 @@ class PDFTests(unittest.TestCase):
         for row in self.rows:
             if row['kind']=='passage':row['instruments']=['NASDAQ:NVDA' if row in passages else 'NASDAQ:AMD']
         self.apply(self.rows)
+        documents.bind_source(self.root,'research','reports','NASDAQ:NVDA')
+        documents.bind_source(self.root,'research','reports','NASDAQ:AMD')
         merged=merge_passages(passages)
         removed={r['id'] for r in passages}
         replacement=[r for r in self.rows if r['id'] not in removed]+[merged]

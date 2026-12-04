@@ -47,21 +47,15 @@ test('two selectors resolve independent document and mixed Wikis and preserve th
     assert.equal($('wikiScope').disabled,false);
     assert.deepEqual(calls.filter(c=>c.action==='workspace').map(c=>c.body),[{stock:'',collection:'research'},{stock:'NASDAQ:NVDA',collection:'research'}]);
     assert.ok(calls.every(c=>!['plan','configure'].includes(c.action)),'selection alone cannot start inference');
+    let opened=null;w.AtlasDocuments={openProject:(id,layer)=>{opened={id,layer};}};w.AtlasProjectCatalog=[{id:'A'.repeat(20),name:'Project A'}];w.dispatchEvent(new w.Event('atlas-project-catalog'));change('wikiSaved','PROJECT:'+'A'.repeat(20));assert.deepEqual(opened,{id:'A'.repeat(20),layer:'wiki'});assert.equal($('wikiSaved').value,'NASDAQ:NVDA','Project handoff cannot rewrite stock workspace state');
   }finally{w.close();}
 });
 
-test('document mode keeps its iframe alive and mode selection follows navigation',()=>{
-  const w=new JSDOM('<header id="workbenchHeader"></header><div id="workbenchModes"><button id="modeNetwork"></button><button id="modeDocuments"></button><button id="modeWiki"></button><button id="modeArena"></button></div><section id="wikiPanel" hidden></section>',{url:'http://fixture.local/',runScripts:'outside-only'}).window;
-  const $=id=>w.document.getElementById(id),calls=[];
-  Object.assign(w,{ResizeObserver:class{observe(){}},AtlasI18n:{language:()=> 'en'},AtlasWikiContext:{visible:v=>calls.push(v)},AtlasArenaShell:{leave(){}},AtlasWiki:{hide(){$('wikiPanel').hidden=true;}}});
-  try{
-    w.eval(read('document-shell.js'));$('modeDocuments').click();
-    const frame=$('documentsPanel').querySelector('iframe');
-    assert.equal(w.location.hash,'#documents');assert.equal($('modeDocuments').getAttribute('aria-pressed'),'true');
-    $('modeWiki').click();assert.equal($('documentsPanel').hidden,true);
-    $('modeDocuments').click();assert.equal($('documentsPanel').querySelector('iframe'),frame);
-    assert.equal(frame.getAttribute('src'),'/documents?embedded=1');assert.deepEqual(calls,[true,false,true]);
-  }finally{w.close();}
+test('native Project shell shares global modes and keeps the same mounted workbench',async()=>{
+ const w=new JSDOM('<div id="workbenchModes"><button id="modeNetwork"></button><button id="modeDocuments"></button><button id="modeWiki"></button><button id="modeArena"></button></div><section id="wikiPanel" hidden></section>',{url:'http://fixture.local/',runScripts:'outside-only'}).window;
+ const $=id=>w.document.getElementById(id),shows=[];
+ Object.assign(w,{ResizeObserver:class{observe(){}},AtlasProjects:{context:()=>({id:'A'}),show:async mode=>shows.push(mode),hide(){}},AtlasWiki:{hide(){$('wikiPanel').hidden=true;}},fetch:async()=>({ok:true,json:async()=>({projects:[]})})});
+ try{w.eval(read('document-shell.js'));$('modeDocuments').click();await tick();assert.equal($('documentsPanel').querySelector('iframe'),null);assert.equal($('modeDocuments').getAttribute('aria-pressed'),'true');$('modeWiki').click();await tick();assert.deepEqual(shows,['documents','wiki']);assert.equal($('modeWiki').getAttribute('aria-pressed'),'true');assert.equal($('documentsPanel').hidden,false);$('modeNetwork').click();assert.equal($('documentsPanel').hidden,true);}finally{w.close();}
 });
 
 test('global tasks collect all stores, rotate vertically, pause on hover and translate status',async()=>{

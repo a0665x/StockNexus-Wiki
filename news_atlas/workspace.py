@@ -17,6 +17,11 @@ def read(store):
         candidates=[]
         for p in (getattr(store,'data_root',store.path.parent)/'llm_wiki').glob('*/wiki.sqlite3'):
             with sqlite3.connect(p.resolve().as_uri()+'?mode=ro',uri=True) as db:
+                # Another request may still be initializing this Wiki. Inspect
+                # schema and data in one snapshot; incomplete stores are not choices.
+                db.execute('BEGIN')
+                tables={r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+                if not {'metadata','jobs'}<=tables:continue
                 ident=db.execute("SELECT value FROM metadata WHERE key='instrument'").fetchone()
                 latest=db.execute('SELECT max(updated_at) FROM jobs').fetchone()[0]
                 if ident and latest:candidates.append((latest,json.loads(ident[0])))

@@ -1,5 +1,11 @@
 # StockNexus-Wiki — 專案入口
 
+最新 Project 介面方向以使用者 13 點修正為準：[共用 3D 工作台、PDF workers、即時語意樹與 BDD 修訂](references/project-workbench-revision.md)。已實作原生三欄工作台與分階段處理；本次驗測／部署證據見 CURRENT_STATE，使用者視覺驗收另計。
+
+Project 資料夾研究池、Tesla／SpaceX 多來源、增量更新與 L1／L2：[Project 設計與 BDD 規格](references/project-research-pools.md)。2026-12-04 已開發並通過隔離驗測；自動偵測、按更新才執行 AI。實際部署以 CURRENT_STATE 為準。
+
+文件沒有日期、與 NVDA 新聞共同研究、資料庫隔離及防誤操作：[文件範圍／時間契約與 BDD](references/document-scope-and-time.md)。2026-12-04 修正 AI 標記自動綁定、混合選擇失敗時誤指向股票，以及建庫／切頁狀態問題；實測與部署邊界見 CURRENT_STATE。
+
 跨專案可重用的方法：[開發方法目錄](methods/README.md)，分為 [星塵 3D Graph](methods/graph-3d/README.md) 與 [3D 場景／角色／切片動畫](methods/scene-characters/README.md)。核心是與業務無關的架構、製作流程、踩坑與 BDD；[原專案來源附錄](methods/source-notes.md) 才包含本庫程式及歷史證據。
 
 一般使用者連續點擊／切換／拖放與逐步等待紀錄：[Arena 使用者旅程 BDD](references/arena-user-journeys.md)。包含可重播 seed、HTML／JSON／截圖報告、真實 HTTP／SQLite／SSE 和外部模型 fixture 的邊界；最新結果見 CURRENT_STATE。

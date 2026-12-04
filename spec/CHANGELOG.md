@@ -1,3 +1,21 @@
+## 2026-12-04 — Project research pools implementation
+
+- Added stable Project creation/reuse, linked-folder synchronization, one-time folder upload, content deduplication, pending counts and explicit AI updates. Added multi-company news references, private-state publication, cancellation/restart safeguards, whole-project/window-background L2 and stale-result notices.
+- Added Project UI and shared custom-document/Wiki navigation, preserving legacy collections. Added 12 service BDD groups, 2 HTTP boundary groups, a DOM race test and five real-browser checkpoints. [Implementation and evidence](../design/project-research-20261204/README.md).
+- Deployed with a read-only linked folder; the real 7-PDF Project is synchronized and awaiting explicit Update. Verified unchanged logical contents of 14 existing DBs, matching served source and a healthy runtime. Project operations are documented in generated OpenAPI. No real model analysis was started.
+
+## 2026-12-04 — Project research-pool design and BDD specification
+
+- Recorded the user-selected scope: design first, automatic folder change detection, and manual AI update. Specified stable Project ownership, recursive source copies, shared news references, Project L1/L2, current-result publication and 24 BDD scenarios with four browser journeys. [Design and current limitations](references/project-research-pools.md).
+- Documentation only. Read-only inventory found 7 PDFs in the requested folder; no copy, analysis, migration or deployment. Project acceptance is not yet implemented or executed.
+
+## 2026-12-04 — Document scope, unknown dates and misuse BDD
+
+- Separate company tags from explicit stock L1 binding, keep source links from opting users into bindings, and reject research-Wiki IDs as stock targets. Retain existing bindings and independent source databases.
+- Prevent a failed mixed selection from falling back to the stock Wiki; handle partially initialized Wikis during workspace autosave and correct mode selection after leaving documents.
+- Show unknown publication-date counts, clarify whole-collection versus stock input, and disclose L2 exclusions without substituting import time. Document the combined research view and immutable input identities.
+- Passed 89 backend tests, 9 DOM scenarios, 4 semantic adapter fixtures and five real-browser checkpoints. [Commands and boundaries](TESTING.md#document-scope-and-time-bdd--december-4-2026) · [design and BDD](references/document-scope-and-time.md) · [captures](../design/document-scope-20261204/README.md). Subsequently deployed with user-requested `./run.sh up`; one healthy container, Chat running, and served-source checks pass with the existing data mount retained.
+
 ## 2026-12-01 — Two reusable visual development methods
 
 - Added portable [Graph](methods/graph-3d/README.md) and [scene/character](methods/scene-characters/README.md) guides: data/render boundaries, stardust glow, asset and sprite production, direction/depth, task-preserving drag, lifecycle, performance diagnosis and real-action BDD.
@@ -625,3 +643,7 @@ GraphRepository 以每次請求 ticker 路由搜尋、關聯快取、股價、�
 ## 2026-11-11 研究面向與問題目錄
 
 依問題文字建立多面向瀏覽標籤；目錄納入已完成但未另保存的結果，支持問題搜尋、歷史去重及點選讀取。共用圖與 L2 節點顯示所屬問題。舊資料只讀補足標籤，不重新推論。第一版規則與限制見 RESEARCH_LAYERS。
+
+## 2026-12-04 — Native Project workbench
+
+Implemented the user's 13 browser corrections: shared header/language, open/create radio, host folder picker, existing news DB checkboxes, per-file progress/colors, live 3D semantic trees, source reader and Project Chat. Document semantics now starts independently from L1/L2, with shared model slots, durable progress, resumable validated batches and exact dual-endpoint citations. [Revision](references/project-workbench-revision.md) · [evidence](../design/project-workbench-20261204/README.md).

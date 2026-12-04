@@ -7,7 +7,8 @@
   const choices = byId('documentChoices');
   const params = new URLSearchParams(location.search);
   const stockField = byId('documentInstrument');
-  if (stockField) stockField.value=params.get('instrument') || '';
+  // A link from News suggests a symbol; navigation never opts into L1 maintenance.
+  if (stockField && params.get('instrument')) stockField.placeholder=params.get('instrument');
   const stock=()=>stockField?.value.trim().toUpperCase() || '';
   const importLink=document.querySelector('a[href="/documents#importDocuments"]');
   function updateImportLink(){

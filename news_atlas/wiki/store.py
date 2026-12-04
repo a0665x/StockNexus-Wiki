@@ -74,9 +74,9 @@ class RevisionConflict(ValueError):
 
 
 class WikiStore:
-    def __init__(self, root, ident, fixture=False):
+    def __init__(self, root, ident, fixture=False, *, folder=None):
         self.instrument=instrument(ident)
-        self.folder=Path(root)/folder_name(ident)
+        self.folder=Path(folder) if folder is not None else Path(root)/folder_name(ident)
         self.folder.mkdir(parents=True,exist_ok=True)
         self.path=self.folder/'wiki.sqlite3'
         self.fixture=fixture

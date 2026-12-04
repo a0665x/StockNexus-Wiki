@@ -19,7 +19,7 @@
   }
  }
 
- function mount({runtime,detail,prefix='',title='新聞詳情'}){if(!runtime||!detail)return null;
+ function mount({runtime,detail,prefix='',title='新聞詳情',surface=null,project=null}){if(!runtime||!detail)return null;
  const make=(tag,text,cls)=>{const n=document.createElement(tag);if(text)n.textContent=text;if(cls)n.className=cls;return n;};
  const tr=text=>AtlasI18n.t(text),format=(text,values)=>AtlasI18n.format(text,values);
  const tabs=make('div',null,'detail-tabs');tabs.dataset.ownI18n='';tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','右側內容');
@@ -82,7 +82,7 @@
  function showError(error){const source=String(error.message||error);if(source==='Session expired; start a new chat.')setStatus('對話連線已失效，請重新開啟 Chat。');else if(source.startsWith('回覆失敗：'))setStatus('回覆失敗：{detail}',{detail:source.slice(5)});else if(/^Chat 連線失敗 \(\d+\)$/.test(source))setStatus('Chat 連線失敗 ({code})',{code:source.match(/\d+/)[0]});else setStatus(source==='已停止回覆。'?'已停止回覆':source);}
  function renderContext(state=runtime.state()){
   const wiki=state.surface==='wiki';
-  const text=wiki?format('Wiki {instrument} · v{version} · {count} 個節點',{instrument:state.instrument+' · '+(state.layer||'L1'),version:state.version,count:state.counts.scope})+
+  const text=state.project?('Project · '+(state.project_name||state.project)+' · '+state.layer+' · '+state.counts.scope+(state.draft?' · '+words('建構中','Draft'):'')):wiki?format('Wiki {instrument} · v{version} · {count} 個節點',{instrument:state.instrument+' · '+(state.layer||'L1'),version:state.version,count:state.counts.scope})+
    (state.selected_node?'\n'+(state.selected_node.layer||'L1')+' · '+state.selected_node.title:'')+(state.research_question?'\n'+state.research_question:''):
    format('目前範圍：{scope} · {count} 篇 · {view}',{scope:tr(state.scope_kind==='category'?'分類':state.scope_kind==='roots_and_relations'?'Roots 與關聯':state.scope_kind==='article'?'選定新聞':'目前結果'),count:state.counts.scope,view:tr(state.view_mode==='network'?'3D':'時間軸')});
   selection.textContent=text;
@@ -96,7 +96,7 @@
  newsTab.onclick=()=>setTab(false);chatTab.onclick=()=>setTab(true);tabs.onkeydown=e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();setTab(!visible);(visible?chatTab:newsTab).focus();}};setTab(false);
  async function request(path,payload){const r=await fetch('/api/chat/'+path,{method:'POST',headers:{'Content-Type':'application/json',...(session?{Authorization:'Bearer '+session}:{})},body:JSON.stringify(payload)});if(!r.ok){let b={};try{b=await r.json();}catch{}if(r.status===401){session=null;lastData=null;}throw Error(b.error||'Chat 連線失敗 ('+r.status+')');}return r;}
  async function connect(){if(session)return;if(connecting)return connecting;connecting=(async()=>{
-  const create=async()=>{const result=await(await request('session',{owner:localRead(ownerKey)||undefined,surface:prefix?'wiki':'news'})).json();if(result.owner)localWrite(ownerKey,result.owner);return result;};
+  const create=async()=>{const result=await(await request('session',{owner:localRead(ownerKey)||undefined,surface:surface||(prefix?'wiki':'news'),project})).json();if(result.owner)localWrite(ownerKey,result.owner);return result;};
   const result=await (navigator.locks?navigator.locks.request(ownerKey,create):create());session=result.token;setStatus('已連線 · 使用本機登入');lastData=null;
   await refreshHistory();const active=localRead(activeKey);if(active&&historyRows.some(x=>x.id===active))await switchConversation(active);
  })();try{await connecting;}finally{connecting=null;}}
@@ -104,7 +104,7 @@
  async function sync(){if(!session||syncing)return;syncing=true;try{
   let p=payload(),result=await(await request('sync',p)).json();if(p.graph)lastData=p.context.dataset;
   let commands=result.commands;
-  while(commands?.length){const next=[];for(const cmd of commands){let ack={id:cmd.commandId};try{if(stopping)throw Error('已停止操作');let value;if(cmd.kind==='read_database'){const {resource,...params}=cmd.params||{};if(!['catalog','news','related','prices','l1','l2','graph'].includes(resource))throw Error('Unknown database resource');const response=await fetch('/api/context/'+resource+'?'+new URLSearchParams(params),{signal:AbortSignal.timeout(18000)});value=await response.json();if(!response.ok)throw Error(value.error||'Database read failed');}else value=await runtime.act(cmd);if(['read_research','read_database'].includes(cmd.kind))ack.result=value;}catch(e){ack.error=e.message;}p=payload(ack);result=await(await request('sync',p)).json();if(p.graph)lastData=p.context.dataset;next.push(...result.commands);}commands=next;}
+  while(commands?.length){const next=[];for(const cmd of commands){let ack={id:cmd.commandId};try{if(stopping)throw Error('已停止操作');let value;if(cmd.kind==='read_database'&&runtime.state().project){value=await runtime.act(cmd);}else if(cmd.kind==='read_database'){const {resource,...params}=cmd.params||{};if(!['catalog','news','related','prices','l1','l2','graph'].includes(resource))throw Error('Unknown database resource');const response=await fetch('/api/context/'+resource+'?'+new URLSearchParams(params),{signal:AbortSignal.timeout(18000)});value=await response.json();if(!response.ok)throw Error(value.error||'Database read failed');}else value=await runtime.act(cmd);if(['read_research','read_database'].includes(cmd.kind))ack.result=value;}catch(e){ack.error=e.message;}p=payload(ack);result=await(await request('sync',p)).json();if(p.graph)lastData=p.context.dataset;next.push(...result.commands);}commands=next;}
  }catch(e){showError(e);}finally{syncing=false;}}
  timer=setInterval(()=>{if(visible||busy)sync();},700);
  function message(text,role){const node=make('div',null,'chat-message raw '+role),content=make('div');renderMarkdown(content,text);node.append(content);messages.append(node);messages.scrollTop=messages.scrollHeight;return node;}
@@ -121,6 +121,7 @@
  fresh.onclick=async()=>{if(busy||changingConversation)return;try{await connect();await request('reset',{});conversation=null;localWrite(activeKey,null);messages.replaceChildren();renderHistory();sourceLinks=[];setStatus('已開始新對話');}catch(e){showError(e);}};
  function refreshLanguage(){renderHistory();model.setAttribute('aria-label',AtlasI18n.language()==='en'?'Chat model':'對話模型');defaultOption.textContent=AtlasI18n.language()==='en'?'Codex default':'Codex 預設模型';for(const table of messages.querySelectorAll('.chat-table-scroll'))table.setAttribute('aria-label',AtlasI18n.language()==='en'?'Response table':'回覆表格');newsTab.textContent=tr(title);tabs.setAttribute('aria-label',tr('右側內容'));renderStatus();renderContext();for(const link of sourceLinks)link.textContent=tr('來源原文 ↗');fresh.textContent=AtlasI18n.t('新對話');stop.textContent=AtlasI18n.t('停止');send.setAttribute('aria-label',AtlasI18n.t('傳送'));send.title=AtlasI18n.t('傳送');input.placeholder=AtlasI18n.t(prefix?'分析目前觀點、引用與關聯…':'整理我選取的新聞，或幫我調整畫面…');input.setAttribute('aria-label',AtlasI18n.t(prefix?'向 Wiki 助理提問':'向新聞助理提問'));}
  globalThis.addEventListener('atlas-language',refreshLanguage);refreshLanguage();
+api.setVisible=value=>setTab(!!value);
 return api;
  }
  globalThis.AtlasChatPanel={mount};

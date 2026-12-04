@@ -116,3 +116,14 @@ Docker 的 port 檢查依實際 `ATLAS_BIND` 位址執行（預設 127.0.0.1）�
 ## 啟動後追加 USB 資料
 
 `up` 在服務成功啟動後印出 `merge_data.sh --from ../incoming/data --to <實際資料路徑>` 及 `--dry-run` 範例。可另開終端執行，不需重啟 Web UI；先暫停目標股票 Wiki 工作／維護。Wiki 目錄會自動刷新。股票分庫、衝突保留與逐庫交易限制見 [DATA_MERGE](DATA_MERGE.md)。
+
+
+## Project folder synchronization
+
+Set `ATLAS_PROJECT_SOURCE_DIR` in `.env` to one existing absolute host folder before `./run.sh up`. Compose mounts it read-only at the same path and supplies the allowed root to the server. The main data mount remains writable and unchanged. Without this setting, Projects support one-time uploads but do not expose arbitrary host directories. Direct Python startup can set `NEWS_ATLAS_PROJECT_ROOTS` (path-separated roots).
+
+The Project worker polls every 2 seconds, waits at least 2 seconds for file stability, and copies immutable originals plus relative-path mirrors. Scanning never starts AI. Explicit Update and L2 research requests authorize their respective jobs; interrupted running jobs require manual retry. [Project contract](references/project-research-pools.md).
+
+## Host Project folders
+
+New native Project folders are selected on the computer running the Chat bridge. `python3 -m news_atlas.project_host` runs on that host and copies into the existing shared data directory; host Python/Poppler and the private bridge must be available. The picker exposes ordinary folders below home, `/media`, `/mnt`; application data, hidden folders and symlinks are excluded. Existing `ATLAS_PROJECT_SOURCE_DIR` mounts remain valid for earlier linked Projects. A missing host or source marks it unavailable and retains the complete result; scanning never starts a model.

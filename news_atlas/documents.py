@@ -99,10 +99,16 @@ def import_records(root, collection, source, input_path, dry_run, instrument=Non
         return import_stream(root, collection, source, stream, dry_run, instrument)
 
 
+def validate_stock_binding(instrument):
+    from .wiki.store import instrument as validate_instrument
+    validate_instrument(instrument)
+    if instrument.startswith(('RESEARCH:','PROJECT:')):
+        raise ValueError('請使用股票代號綁定來源；文件或混合 Wiki 請從 Wiki 選擇資料組合。')
+
+
 def import_stream(root, collection, source, stream, dry_run, instrument=None):
     if instrument is not None:
-        from .wiki.store import instrument as validate_instrument
-        validate_instrument(instrument)
+        validate_stock_binding(instrument)
     records_schema.slug(source)
     base = folder(root, collection)
     records, duplicates = records_schema.read_records(stream, source)
@@ -141,8 +147,8 @@ def import_stream(root, collection, source, stream, dry_run, instrument=None):
             db.executemany('INSERT INTO import_times VALUES (?,?,?,?)', ((*row[:3],stamp) for row in writes))
             if instrument:
                 db.execute('INSERT OR IGNORE INTO wiki_bindings VALUES (?,?,?)',(source,instrument,stamp))
-            tagged = {stock for row in records.values() for stock in row.get('instruments',[])}
-            db.executemany('INSERT OR IGNORE INTO wiki_bindings VALUES (?,?,?)',((source,stock,stamp) for stock in tagged))
+            # Model-generated company tags describe evidence; they never authorize
+            # an existing stock's background maintenance to consume a new source.
             report['archive'] = str(archive(base,source,records))
     if instrument:
         report['instrument'] = instrument
@@ -150,8 +156,7 @@ def import_stream(root, collection, source, stream, dry_run, instrument=None):
 
 
 def bind_source(root, collection, source, instrument):
-    from .wiki.store import instrument as validate_instrument
-    validate_instrument(instrument)
+    validate_stock_binding(instrument)
     records_schema.slug(source)
     path = folder(root, collection)/DB_NAME
     if not path.is_file():

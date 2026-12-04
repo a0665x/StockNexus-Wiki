@@ -9,10 +9,11 @@
   box.append(summary,list);header.insertBefore(box,document.getElementById('language'));
   let remote=[],arena=[],local=new Map(),unavailable=[],index=0,items=[],paused=false,polling=false,painted='';
   const active=new Set(['queued','running','preparing','debating','judging','reviewing','observing','stopping']);
-  const names=()=>({chat:t('對話回覆','Chat reply'),saving:t('儲存圖譜','Saving graph'),news:t('搜尋新聞','Fetching news'),graph:t('生成關聯圖譜','Building graph'),wiki:'LLM Wiki',research:t('Wiki 研究','Wiki research'),documents:t('整理文件','Preparing documents'),arena:'Debate Arena'});
+  const names=()=>({project:t('Project 研究','Project research'),chat:t('對話回覆','Chat reply'),saving:t('儲存圖譜','Saving graph'),news:t('搜尋新聞','Fetching news'),graph:t('生成關聯圖譜','Building graph'),wiki:'LLM Wiki',research:t('Wiki 研究','Wiki research'),documents:t('整理文件','Preparing documents'),arena:'Debate Arena'});
   const states=()=>({queued:t('排隊中','Queued'),running:t('進行中','Running'),failed:t('失敗，可重試','Failed · retry available'),interrupted:t('已中斷，可續作','Interrupted · resumable'),stopping:t('停止中','Stopping')});
   function line(item){return [names()[item.kind]||item.kind,item.label,states()[item.status]||states().running,item.total?`${item.done||0}/${item.total}`:''].filter(Boolean).join(' · ');}
   function open(item){
+    if(item.kind==='project'){window.AtlasDocuments?.openProject(item.project);return;}
     if(item.kind==='chat'){document.getElementById(item.view==='wiki'?'modeWiki':'modeNetwork').click();const ready=item.view==='wiki'?window.AtlasWiki.show():Promise.resolve();ready.then(()=>document.getElementById(item.view==='wiki'?'wikichatTab':'chatTab')?.click());}
     else if(item.kind==='documents'){if(item.id.startsWith('documents:'))window.AtlasDocuments?.openJob(item.id.slice(10));else window.AtlasDocuments?.show();}
     else if(item.kind==='arena')document.getElementById('modeArena').click();

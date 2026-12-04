@@ -130,10 +130,11 @@ def workload(store, rows, sources, *, details=True):
                 'SELECT revision,version,result FROM document_reviews WHERE revision IN (SELECT value FROM json_each(?))',
                 (encode([r['revision_id'] for r in rows]),))}
     items = []
-    total = done = 0
+    total = done = undated = 0
     for _,parts in itertools.groupby(rows,key=lambda a:a['url']):
         parts = list(parts)
         first = parts[0]
+        undated+=not first.get('published_at')
         reviewed = [receipts[a['revision_id']] for a in parts if a['revision_id'] in receipts]
         total+=1
         complete=len(reviewed)==len(parts)
@@ -146,7 +147,7 @@ def workload(store, rows, sources, *, details=True):
                             outcomes=outcomes,opinions=sorted({n for _,result in reviewed for n in result['opinions']}),
                             versions=sorted({v for v,_ in reviewed})))
     independent = {(r['document']['collection'],r['document']['source'],r['document'].get('document_id',r['id'])) for r in rows}
-    result=dict(total=total,done=done,pending=total-done,sources=sources,documents=len(independent))
+    result=dict(total=total,done=done,pending=total-done,undated=undated,sources=sources,documents=len(independent))
     if details:
         result['passages']=items
     return result

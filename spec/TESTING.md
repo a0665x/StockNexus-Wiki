@@ -1,3 +1,19 @@
+# Project research pools — December 4, 2026
+
+[Project BDD](references/project-research-pools.md#6-bdd-驗收與證據) maps 24 Given/When/Then cases into 12 service scenarios, 2 HTTP boundary scenarios, a DOM race test and four full browser journeys plus main-workbench integration. Existing document/stock regressions remain enabled. External model calls use deterministic fixtures; production PDFs are not mutated by tests.
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=tests:. python3 -m unittest -q test_projects test_projects_http test_document_import test_document_pdf test_document_jobs test_research_workspaces test_l1_documents_bdd test_research test_wiki test_workspace
+PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=tests:. python3 -m unittest -q test_api test_context_api
+NODE_PATH=/tmp/stocknexus-document-bdd/node_modules node tests/projects_dom.cjs
+NODE_PATH=/tmp/stocknexus-document-bdd/node_modules node tests/research_workbench_dom.cjs
+NODE_PATH=/tmp/stocknexus-document-bdd/node_modules node tests/document_scope_dom.cjs
+PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=tests:. PROJECT_BDD_OUTPUT=/tmp/stocknexus-project-bdd/release python3 tests/browser_projects.py
+PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=tests:. DOCUMENT_BDD_OUTPUT=/tmp/stocknexus-project-bdd/legacy-final python3 tests/browser_research_workbench.py
+```
+
+Backend: 122 distinct relevant tests (103 core regressions + 19 API/schema/context checks). DOM: 7 scenario groups. Chromium: 5 Project checkpoints and 5 legacy document checkpoints. Requires Poppler, Chromium, Python websocket-client and Node with jsdom; the DOM dependency was installed outside the repository. [Results, screenshots, deployment and limitations](../design/project-research-20261204/README.md). Documentation validation: `python3 spec/scripts/verify_docs.py`; formatting: `git diff --check`.
+
 # Reusable visual methods — December 1, 2026
 
 Documentation and portable examples only. `node spec/methods/examples/verify.mjs` passes **10 checks** covering renderer mutation isolation, required-node budgets, malformed endpoints, parallel edges, clip projection, latest-request publication, camera-relative direction, atlas padding, animation timing and frame-rate-independent turning. The examples have no renderer, navigation, server or model dependency; this result does not establish browser, GPU or aesthetic acceptance.
@@ -865,3 +881,37 @@ Given DB 有資料而畫面未載入，When 查新聞／L1／L2，Then 直接讀
 - `PYTHONPATH=tests:. python3 tests/browser_research_workbench.py` is the real HTTP/SQLite/Chromium journey for default AI PDF upload → switch to saved Wiki → document-only Wiki → mixed Wiki → English → reviewed import. It failed before browser startup because creating its localhost socket raises `PermissionError: Operation not permitted`. It has not passed here. The older PDF browser editor test still exercises preview-only uploads without inference.
 - Browser inspection of `http://127.0.0.1:8765/#wiki` showed the old three-button release. `./run.sh up --non-interactive` again failed with `snap-confine` / missing permitted capability `cap_dac_override`. No updated live UI, real model output or visual acceptance is claimed. Both web and Chat bridge processes need the updated code.
 - The CodeGraph CLI remains unavailable; ownership and entrypoints are recorded in DOCUMENT_IMPORT instead.
+
+## Document scope and time BDD — December 4, 2026
+
+Contract: [separate stores, mixed Wikis and unknown dates](references/document-scope-and-time.md). Tests use temporary databases and deterministic external model fixtures. No production writes or paid inference. Local sockets/Chromium were allowed for the integration runs; December 3's environment failure is not the current result.
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=tests:. python3 -m unittest -q test_document_import test_document_pdf test_document_jobs test_research_workspaces test_l1_documents_bdd test_research test_wiki
+PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=tests:. python3 -m unittest -q test_workspace
+node tests/document_scope_dom.cjs
+node tests/research_workbench_dom.cjs
+node tests/l1_range_bdd.cjs
+node tests/l1_document_reader_bdd.cjs
+node tests/document-segmentation.test.mjs
+PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=tests:. DOCUMENT_BDD_OUTPUT=/tmp/document-scope-bdd python3 tests/browser_research_workbench.py
+python3 spec/scripts/verify_docs.py
+git diff --check
+```
+
+- Python runs passed **81 + 8 tests**. Failure-path logs from intentional model rejection/cancellation fixtures are expected; the suites passed.
+- With Node **24.22.3** and jsdom **31.0.1**, the four DOM commands passed **3 + 3 + 1 + 2 scenarios**. jsdom was installed under `/tmp/stocknexus-document-bdd`; `NODE_PATH=/tmp/stocknexus-document-bdd/node_modules` was supplied for these runs, without changing repository dependencies. Semantic adapter fixtures passed **4 cases**.
+- The real browser journey passed all **5 checkpoints**. It uses actual mouse/keyboard inputs, real HTTP and SQLite, and controlled model adapters. It verifies no implicit binding, background continuation, undated nodes, mixed original sources, stock-Wiki preservation, view restoration, bilingual notes and selected-mode state. [Final report and captures](../design/document-scope-20261204/README.md).
+- Red → green regressions were observed for AI tags auto-binding sources, research IDs accepted as stocks, failed mixed selections enabling the stock Start action, missing unknown-date disclosure, incomplete Wiki initialization breaking workspace autosave, and stale document-mode selection. Delayed selection replies, frozen revisions, duplicate starts, historical reads and explicit bindings are covered at public interfaces.
+- The first newly runnable browser attempt exposed a test bug: an `onsubmit` function cannot be returned by value as a boolean through Chrome. The wait now explicitly checks `typeof ... === 'function'`. A later run exposed the real autosave/schema race; its independent regression and subsequent full browser run pass.
+- Syntax and local-link checks pass. The existing CodeGraph CLI/index remains absent. A subsequent user-requested `./run.sh up` deployed the changed source: one healthy container, Chat running, 7 matching frontend files, 4 matching backend files and 8 successful HTTP checks; [deployment evidence](../design/document-scope-20261204/deployment.json). Live model semantic validation is not claimed. These scenarios cover the recorded misuse paths, not arbitrary future operations or all browser engines.
+
+## Native Project workbench — December 4, 2026
+
+The 13 UI corrections and three user-confirmed boundaries are implemented. [BDD mapping, commands and deployment evidence](../design/project-workbench-20261204/README.md) · [contract](references/project-workbench-revision.md).
+
+- Broad Python regression: 158 tests passed. Final Project tests: 23 passed, overlapping the broad suite with two additional checks.
+- Node bridge/Chat/semantic/workbench regression: 33 passed; separate `projects_dom.cjs` passed delayed selection/radio/source/language/color handling.
+- `browser_projects.py`: 7 checkpoints through the actual main-page native workbench; `browser_research_workbench.py`: 5 legacy compatibility checkpoints using a direct legacy tab. Both use deterministic model fixtures, not production inference.
+- Public test entrypoints: `test_project_semantics`, `test_project_folders`, `test_projects`, `test_projects_http`; Node `project-semantic.test.mjs`, `chat-project.test.mjs`. Invalid quotes, cancellation, restart, repairs, source isolation and shared model capacity are checked independently of screenshots.
+- The standalone legacy route is intentionally retained; the native Project UI no longer exposes an Advanced link or source-mode selector.

@@ -131,6 +131,9 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(data)
 
     def do_GET(self):
+        if urllib.parse.urlsplit(self.path).path in ('/api/projects',) or self.path.startswith('/api/projects/'):
+            from news_atlas.project_http import handle
+            return handle(self)
         if self.path.startswith('/api/arena/'):
             from news_atlas.arena import handle
             return handle(self)
@@ -196,6 +199,9 @@ class Handler(BaseHTTPRequestHandler):
         files['/workbench-help.css'] = ('dist/workbench-help.css', 'text/css; charset=utf-8')
         files['/wiki-cache.js'] = ('dist/wiki-cache.js', 'text/javascript; charset=utf-8')
         files.update({
+            '/projects': ('dist/projects.html','text/html; charset=utf-8'),
+            '/projects.js': ('dist/projects.js','text/javascript; charset=utf-8'),
+            '/projects.css': ('dist/projects.css','text/css; charset=utf-8'),
             '/documents': ('dist/documents.html','text/html; charset=utf-8'),
             '/documents.js': ('dist/documents.js','text/javascript; charset=utf-8'),
             '/document-preview.js': ('dist/document-preview.js','text/javascript; charset=utf-8'),
@@ -283,6 +289,9 @@ class Handler(BaseHTTPRequestHandler):
         self.json_response(200 if removed else 404, {'channels':self.store.list_channels()} if removed else {'error':'自訂 channel 不存在'})
 
     def do_POST(self):
+        if self.path.startswith('/api/projects/'):
+            from news_atlas.project_http import handle
+            return handle(self)
         if urllib.parse.urlsplit(self.path).path in ('/api/documents/jobs','/api/documents/job-cancel','/api/documents/job-archive'):
             from news_atlas.document_jobs import handle
             handle(self);return
@@ -430,6 +439,8 @@ if __name__ == '__main__':
         server.store = store
         from news_atlas.wiki.compiler import WikiService
         server.wiki = WikiService(store)
+        from news_atlas.projects import Projects
+        server.projects = Projects(store.data_root,wiki=server.wiki)
         from news_atlas.document_jobs import DocumentJobs
         server.document_jobs = DocumentJobs(store.path.parent)
         port = server.server_port
@@ -440,6 +451,7 @@ if __name__ == '__main__':
     except KeyboardInterrupt:
         pass
     finally:
+        if hasattr(server,'projects'): server.projects.close()
         if hasattr(server,'document_jobs'): server.document_jobs.close()
         if hasattr(server,'wiki'): server.wiki.close()
         server.server_close()

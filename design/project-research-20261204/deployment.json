@@ -1,0 +1,172 @@
+{
+  "checked_at": "2026-12-04T05:54:01.797270+00:00",
+  "image": "sha256:72303b157b48ccd6c6c55b8a3c42990bee0bf7891c7b892e85ad628bf02f0750",
+  "container": "d1a2863aeaf770b1150ca957e15097eeb2ac930927af877e041fba8f31ebbde1",
+  "health": "healthy",
+  "mounts": [
+    {
+      "Type": "bind",
+      "Source": "/home/nvidia/Desktop/AI_WS/stocknexus-wiki/data",
+      "Destination": "/app/data",
+      "RW": true
+    },
+    {
+      "Type": "bind",
+      "Source": "/home/nvidia/Downloads/stock_update_deck",
+      "Destination": "/home/nvidia/Downloads/stock_update_deck",
+      "RW": false
+    }
+  ],
+  "frontend_sha256": {
+    "dist/projects.html": "c511a361450e628769910e703638b9069fd138b9b717a3553775fb81342731fd",
+    "dist/projects.js": "e7bad2d807c7cb0b428f609ffe49f3bc17e5773dd40c96305fb738303e76d4c1",
+    "dist/projects.css": "00ba8e85f6a54f4be09edfe7af8a747c17933384697de40bc2ca8696b0105f92",
+    "dist/document-shell.js": "8457e39f808cacdba18ceab4faf20d111617bd24483ff6e415d2b83aa222a1b4",
+    "dist/background-tasks.js": "70c30ffb732c9c08efbfedbfb32da169e788ac59ee9b482f30cd134a3e68a823",
+    "dist/index.html": "abe884b7b913c69759bdb2ee92234aebfce5953a08f15fa9a24d7a9d3ea3e896"
+  },
+  "backend_sha256": {
+    "server.py": "852c33b5dc1690df7db31609c83de7eb601a89623726bd9465b451ad54e76f10",
+    "news_atlas/projects.py": "27053c28b9027b3608feab5921c18223e6709b0074b91b8e0e8822e58126c829",
+    "news_atlas/project_files.py": "8a2342a133514e35a4554336f70cd3b3f51468f21ade7f12ac51f41b593c792a",
+    "news_atlas/project_compile.py": "81c0aa4ec513c0ecb9a000916693686cea7813a69181877b2d4c4b25e0ce1494",
+    "news_atlas/project_http.py": "5536a1c4934463400f18055e38c493b0e40373e5c170f57b7bf7cb26a21e9ba3",
+    "news_atlas/wiki/store.py": "98b856b795082291cb56b8f4ff01ed938840ae6b9963bcf30f5ce9f40f617e4f",
+    "news_atlas/wiki/research.py": "48e9ad67ed32f6be8e258898fde6d54fb8fe609970831e6626400990ff392ebc",
+    "news_atlas/openapi.py": "c5510a9599fd55a2528bfe5e306956297abb85a83d7f3258ab2ad91e69e9f891"
+  },
+  "logical_digest_method": "sha256 of UTF-8 sqlite3 iterdump statements concatenated without separators, read-only connection with BEGIN",
+  "protected_databases": {
+    "data/graph/GOOGL/news-atlas.sqlite3": {
+      "before": "4f8d4a02e6bed101118da7fabbbe3ffd4a50f64987c31d37aba31207b05cc923",
+      "after": "4f8d4a02e6bed101118da7fabbbe3ffd4a50f64987c31d37aba31207b05cc923",
+      "unchanged": true
+    },
+    "data/graph/GOOGL/news-atlas.sqlite3.graphs.sqlite3": {
+      "before": "9e77a38540bba308ed0d7164b463e47483d4ea7c896229f5a7a15d78cab9839b",
+      "after": "9e77a38540bba308ed0d7164b463e47483d4ea7c896229f5a7a15d78cab9839b",
+      "unchanged": true
+    },
+    "data/graph/GOOGL/news-atlas.sqlite3.pairs.sqlite3": {
+      "before": "0c5b360d6a7183d4e04bbd4f013c20bff1e93d253d10254491ee0c9bbfb75ad1",
+      "after": "0c5b360d6a7183d4e04bbd4f013c20bff1e93d253d10254491ee0c9bbfb75ad1",
+      "unchanged": true
+    },
+    "data/graph/GOOGL/news-atlas.sqlite3.prices.sqlite3": {
+      "before": "699d32e63adb066aade2b1026fd76188370274fda86c19014eb221195dcf3eb1",
+      "after": "699d32e63adb066aade2b1026fd76188370274fda86c19014eb221195dcf3eb1",
+      "unchanged": true
+    },
+    "data/graph/META/news-atlas.sqlite3": {
+      "before": "8395681871a56454dc155de70b1c64d8de3616b25a5962658ca8341162b3bcaa",
+      "after": "8395681871a56454dc155de70b1c64d8de3616b25a5962658ca8341162b3bcaa",
+      "unchanged": true
+    },
+    "data/graph/NVDA/news-atlas.sqlite3": {
+      "before": "b99ae100d16db183bacd87f1edcb887c038eaf67be635a7c9dc5aed9fe80990a",
+      "after": "b99ae100d16db183bacd87f1edcb887c038eaf67be635a7c9dc5aed9fe80990a",
+      "unchanged": true
+    },
+    "data/graph/NVDA/news-atlas.sqlite3.graphs.sqlite3": {
+      "before": "8bae52d046770277571a9b1e69d64bb06f0f5be80c69bce46c97b022ce83ffe1",
+      "after": "8bae52d046770277571a9b1e69d64bb06f0f5be80c69bce46c97b022ce83ffe1",
+      "unchanged": true
+    },
+    "data/graph/NVDA/news-atlas.sqlite3.pairs.sqlite3": {
+      "before": "d8145fb59e2b5511bd3ab11a8984c3234d03c4968f05b137c00defbd67ead673",
+      "after": "d8145fb59e2b5511bd3ab11a8984c3234d03c4968f05b137c00defbd67ead673",
+      "unchanged": true
+    },
+    "data/graph/NVDA/news-atlas.sqlite3.prices.sqlite3": {
+      "before": "1a175484c77ae1eedf90532f0e1a8df0e276940cb2a0906b4f6a870d03480559",
+      "after": "1a175484c77ae1eedf90532f0e1a8df0e276940cb2a0906b4f6a870d03480559",
+      "unchanged": true
+    },
+    "data/graph/_unassigned/news-atlas.sqlite3": {
+      "before": "6d9f5193db45fb3dd0f320965987395bd8c1d6374c2a1780e377a03b8d4ec01f",
+      "after": "6d9f5193db45fb3dd0f320965987395bd8c1d6374c2a1780e377a03b8d4ec01f",
+      "unchanged": true
+    },
+    "data/graph/my_research/documents.sqlite3": {
+      "before": "98cff60d33096ec9f5d99cf667f5ba4ae116a5ef7f42e861c24ead92ac008f6e",
+      "after": "98cff60d33096ec9f5d99cf667f5ba4ae116a5ef7f42e861c24ead92ac008f6e",
+      "unchanged": true
+    },
+    "data/llm_wiki/GOOGL/wiki.sqlite3": {
+      "before": "d06576ba8d9ad8e10a7121a12e123ae532aa6dc0d92c1b79db2d5ccd98de65a1",
+      "after": "d06576ba8d9ad8e10a7121a12e123ae532aa6dc0d92c1b79db2d5ccd98de65a1",
+      "unchanged": true
+    },
+    "data/llm_wiki/NVDA/wiki.sqlite3": {
+      "before": "dbf85f0a04478b7aeb8b7d2c4b3a674de7bada69b1bd1c6a2c7942eeb65d9432",
+      "after": "dbf85f0a04478b7aeb8b7d2c4b3a674de7bada69b1bd1c6a2c7942eeb65d9432",
+      "unchanged": true
+    },
+    "data/llm_wiki/research_E4EA57DD483975B746A5/wiki.sqlite3": {
+      "before": "800d4452c7adeae0d55088e526f74664dd02e045db16e7e600e59d3f62d3260d",
+      "after": "800d4452c7adeae0d55088e526f74664dd02e045db16e7e600e59d3f62d3260d",
+      "unchanged": true
+    }
+  },
+  "project": {
+    "id": "42BE699BB8B64833A944",
+    "name": "stock_update_deck",
+    "directory": "/home/nvidia/Desktop/AI_WS/stocknexus-wiki/data/projects/stock_update_deck--42be699b",
+    "source": "/home/nvidia/Downloads/stock_update_deck",
+    "copied_files": 7,
+    "bytes": 33401269,
+    "pending": {
+      "added": 7,
+      "modified": 0,
+      "removed": 0,
+      "total": 7,
+      "news": 0,
+      "scope_changed": false
+    },
+    "scan_status": "ready",
+    "job": null,
+    "published": null,
+    "news_sources": []
+  },
+  "source_files_unchanged_during_initial_sync": true,
+  "source_copy_hashes": {
+    "SALP-Letter-5-Q3-2026.pdf": {
+      "sha256": "00fef4840732813661e740fde964464666e43e71d4a3ce334834f20b75f2312b",
+      "bytes": 10844490,
+      "source_copy_equal": true
+    },
+    "SpaceX-Q2-2026-Earnings_Transcript-FINAL.pdf": {
+      "sha256": "226801d4638121fe0e612e0e19daa7f3dc9b220bad9b24cca2db20181b49159f",
+      "bytes": 3847284,
+      "source_copy_equal": true
+    },
+    "SpaceX-Third-Quarter-2026-Webcast-Transcript.pdf": {
+      "sha256": "fd21463b4a4c1ec6d206658f98c37440ed18fc55214c3a5b2c80f142b6ef1083",
+      "bytes": 3679408,
+      "source_copy_equal": true
+    },
+    "TSLA-Q3-2026-Update.pdf": {
+      "sha256": "1e9ed2f3288c7f22343900a28e76c678063d60b237a15d3e5957619051288f19",
+      "bytes": 6711488,
+      "source_copy_equal": true
+    },
+    "sec.gov_Archives_edgar_data_1318605_000110465926129146_tm267596d13_defa14a.htm.pdf": {
+      "sha256": "52eef3507e716f15917225c57760c7b8815f9dde88b03939c7bb84b5772d8969",
+      "bytes": 2736853,
+      "source_copy_equal": true
+    },
+    "spcx-20260930.pdf": {
+      "sha256": "056f53ab14b01b75392643ed46eb9d433131ab9231726e1ade8249b85f88248c",
+      "bytes": 3293031,
+      "source_copy_equal": true
+    },
+    "tsla-20260930.pdf": {
+      "sha256": "d5730eba171ab8e218040e147b519716fd44f0e4df97711fc4120487978532e2",
+      "bytes": 2288715,
+      "source_copy_equal": true
+    }
+  },
+  "model_catalog_available": true,
+  "model_calls_submitted": 0,
+  "project_openapi_operations": 17
+}

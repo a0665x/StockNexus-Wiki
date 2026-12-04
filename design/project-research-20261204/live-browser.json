@@ -1,0 +1,11 @@
+{
+  "status": "passed",
+  "url": "http://127.0.0.1:8765/projects?project=42BE699BB8B64833A944",
+  "files": 7,
+  "pending": 7,
+  "published": false,
+  "model_selection_available": true,
+  "javascript_errors": [],
+  "write_attempts": [],
+  "horizontal_overflow": false
+}

@@ -23,6 +23,7 @@ StockNexus-Wiki
   ./run.sh up --data-dir /mnt/disk/news-atlas-data
 Docker: fixed project news-atlas, fixed host/container port 8765.
 Settings: .env / ATLAS_BIND, ATLAS_DATA_DIR, ATLAS_UID, ATLAS_GID.
+Optional Project folder: ATLAS_PROJECT_SOURCE_DIR (read-only; AI requires Update).
 
 Chat first-time setup (run from the repository folder):
   cd /path/to/StockNexus-Wiki

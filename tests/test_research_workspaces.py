@@ -1,6 +1,7 @@
 """User-selected document-only and mixed Wikis remain isolated and incremental."""
 import io
 import json
+import datetime as dt
 from pathlib import Path
 import tempfile
 from types import SimpleNamespace
@@ -13,6 +14,7 @@ from news_atlas.wiki.compiler import WikiService
 from news_atlas.wiki.document_evidence import snapshot
 from news_atlas.wiki.evidence import cached_market
 from news_atlas.wiki.workspaces import resolve, inputs
+from news_atlas.wiki.research import Research
 from test_server import row
 from test_wiki import proposal
 
@@ -71,6 +73,27 @@ class ResearchWorkspaces(unittest.TestCase):
         self.assertEqual(store.jobs()[0]['status'],'completed')
         self.assertTrue(all(a['document']['collection']=='research' for _,a in self.calls))
 
+    def test_ai_stock_tags_do_not_authorize_stock_maintenance(self):
+        # Given AI-tagged, undated text, preview and repeated import only save documents.
+        tagged={**self.report,'instruments':['NASDAQ:NVDA','NASDAQ:AMD']}
+        documents.import_stream(self.root,'research','reports',io.StringIO(json.dumps(tagged)),True)
+        self.upload('research',tagged)
+        self.assertEqual(self.upload('research',tagged)['unchanged'],1)
+        catalog=documents.query(self.root)['collections']
+        self.assertFalse(next(c for c in catalog if c['id']=='research').get('bindings'))
+        self.assertEqual(snapshot(self.root,'NASDAQ:NVDA'),([],[]))
+        self.assertEqual(snapshot(self.root,'NASDAQ:AMD'),([],[]))
+        self.assertEqual(self.calls,[])
+        # When the user explicitly binds one source, only that stock can read it.
+        documents.bind_source(self.root,'research','reports','NASDAQ:NVDA')
+        documents.bind_source(self.root,'research','reports','NASDAQ:NVDA')
+        rows,_=snapshot(self.root,'NASDAQ:NVDA')
+        self.assertEqual(len(rows),1)
+        self.assertIsNone(rows[0]['published_at'])
+        self.assertTrue(rows[0]['document']['available_at'])
+        self.assertEqual(snapshot(self.root,'NASDAQ:AMD'),([],[]))
+        self.assertEqual(self.stock.graph()['version'],0)
+
     def test_mixed_workspace_pins_exact_inputs_without_contaminating_stock_wiki(self):
         only=resolve(self.service,{'collection':'research'})['instrument']
         mixed=resolve(self.service,{'stock':'NASDAQ:NVDA','collection':'research'})['instrument']
@@ -87,6 +110,72 @@ class ResearchWorkspaces(unittest.TestCase):
         self.assertFalse(any(j['status']=='queued' for j in store.jobs()))
         self.assertEqual(self.plan(mixed)['documents']['pending'],0)
         self.assertEqual({r['document']['collection'] for r in snapshot(self.root,mixed)[0]},{'research'})
+
+    def test_research_workspace_cannot_be_used_as_a_stock_binding(self):
+        ident=resolve(self.service,{'collection':'research'})['instrument']
+        before=documents.query(self.root)
+        with self.assertRaises(ValueError):
+            documents.bind_source(self.root,'research','reports',ident)
+        with self.assertRaises(ValueError):
+            documents.import_stream(self.root,'research','reports',io.StringIO(json.dumps(self.report)),False,ident)
+        self.assertEqual(documents.query(self.root),before)
+        self.assertEqual(self.calls,[])
+
+    def test_undated_evidence_is_readable_without_becoming_recent_news(self):
+        # Given a document with no publication date, compiling creates knowledge now,
+        # without inventing a publication/event date or changing the stock News DB.
+        before=dt.datetime.now(dt.timezone.utc).isoformat()
+        ident=resolve(self.service,{'collection':'research'})['instrument']
+        _,_,store=self.run_plan(ident)
+        graph=store.graph()
+        source=next(n for n in graph['nodes'] if n['kind']=='ArticleRevision')
+        self.assertIsNone(source['published_at'])
+        self.assertTrue(source['document']['imported_at'])
+        self.assertTrue(source['document']['available_at'])
+        self.assertTrue(source['available_at'])
+        self.assertEqual(store.graph(as_of=before)['nodes'],[])
+        self.assertTrue(all(e['event_time'] is None for e in graph['edges']))
+        self.assertEqual(self.service.coverage(store)['documents']['undated'],1)
+        # When asking a time-windowed L2 question, exclude undated opinions explicitly.
+        research=Research(store)
+        queued=research.query({'query':'風險','model':'fixture'})
+        calls=len(self.calls)
+        research.process(self.service)
+        job=research.read('job',queued['job_id'])
+        self.assertEqual(job['status'],'completed',job.get('error'))
+        result=research.read('run',job['payload']['run_id'])
+        self.assertEqual(result['bundle']['opinions'],[])
+        self.assertEqual(result['bundle']['manifest']['excluded']['unknown_date'],1)
+        self.assertTrue(any('發布日期未知' in gap for gap in result['bundle']['gaps']))
+        self.assertEqual(len(self.calls),calls,'empty dated evidence must not call a model')
+        self.assertEqual(self.stock.graph()['version'],0)
+
+    def test_switching_inputs_and_retrying_cannot_retarget_a_frozen_job(self):
+        # Given the user selected NVDA + research, stale browser payloads cannot
+        # substitute another collection, news item or stock after that selection.
+        ident=resolve(self.service,{'stock':'NASDAQ:NVDA','collection':'research'})['instrument']
+        catalog=self.service.news_catalog()
+        plan=self.plan(ident,collection='other',stock='NASDAQ:AMD',
+                       articles=[row('google',title='Unselected AMD evidence',suffix='wrong')])
+        old=documents.query(self.root,'research','reports','macro',1)
+        self.upload('research',{**self.report,'text':'Revised financing evidence.'})
+        other=resolve(self.service,{'collection':'other'})['instrument']
+        first=self.service.start({'plan_id':plan['plan_id']})
+        with self.assertRaisesRegex(ValueError,'預覽已失效'):
+            self.service.start({'plan_id':plan['plan_id']})
+        store=self.service.store(ident)
+        self.assertEqual([j['id'] for j in store.jobs()],[first['job_id']])
+        self.service.process(store)
+        self.assertEqual(store.jobs()[0]['status'],'completed',store.jobs()[0]['error'])
+        seen=[article for owner,article in self.calls if owner==ident]
+        self.assertEqual({a['document']['collection'] for a in seen if a.get('document')},{'research'})
+        self.assertEqual([a['document']['revision'] for a in seen if a.get('document')],[1])
+        self.assertFalse(any('Unselected' in a['title'] or 'separate' in a['summary'] for a in seen))
+        self.assertEqual(self.plan(ident)['documents']['pending'],1)
+        self.assertEqual(documents.query(self.root,'research','reports','macro',1),old)
+        self.assertEqual(self.service.store(other).graph()['nodes'],[])
+        self.assertEqual(self.stock.graph()['nodes'],[])
+        self.assertEqual(self.service.news_catalog(),catalog)
 
     def test_task_list_includes_jobs_outside_current_view_and_uses_human_label(self):
         ident=resolve(self.service,{'collection':'research'})['instrument']

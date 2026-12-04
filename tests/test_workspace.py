@@ -1,4 +1,4 @@
-import json,tempfile,unittest
+import json,tempfile,unittest,sqlite3
 from pathlib import Path
 from news_atlas.storage import Store
 from news_atlas.workspace import read,save
@@ -10,6 +10,20 @@ import test_wiki
 class WorkspaceTests(unittest.TestCase):
     def setUp(self):
         self.tmp=tempfile.TemporaryDirectory();self.addCleanup(self.tmp.cleanup);self.store=Store(Path(self.tmp.name)/'news.sqlite3')
+    def test_new_wiki_initialization_cannot_break_workspace_autosave(self):
+        # A separate request is still creating a document Wiki while the reader
+        # changes views. The incomplete store cannot become the restored choice.
+        candidate=Path(self.tmp.name)/'llm_wiki/research_ABC/wiki.sqlite3'
+        candidate.parent.mkdir(parents=True)
+        with sqlite3.connect(candidate) as db:
+            db.execute('CREATE TABLE metadata (key TEXT PRIMARY KEY,value TEXT)')
+            db.execute('INSERT INTO metadata VALUES (?,?)',('instrument',json.dumps('RESEARCH:ABC')))
+        self.assertNotIn('wiki',read(self.store))
+        save(self.store,'news',{'draft':{'ticker':'NASDAQ:NVDA'}})
+        save(self.store,'wiki',{'instrument':'NASDAQ:NVDA','controls':{}})
+        state=read(self.store)
+        self.assertEqual(state['wiki']['instrument'],'NASDAQ:NVDA')
+        self.assertEqual(state['news']['draft']['ticker'],'NASDAQ:NVDA')
     def test_independent_states_survive_new_store_and_credentials_rejected(self):
         save(self.store,'news',{'draft':{'ticker':'NASDAQ:GOOGL','query':'GOOGL, AI'}})
         save(self.store,'wiki',{'instrument':'NASDAQ:GOOGL','controls':{'wikiModel':'gpt-6.1-sol|high','wikiStrategy':'root'}})

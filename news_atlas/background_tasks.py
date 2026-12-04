@@ -17,6 +17,20 @@ def snapshot(server):
                         tasks.append(dict(id=kind+':'+row['id'],kind=kind,status=row['status'],label=name,
                                           instrument=store.instrument,detail=payload.get('current_title','')))
     jobs=getattr(server,'document_jobs',None)
+    projects=getattr(server,'projects',None)
+    if projects:
+        for project in projects.list():
+            semantic=project.get('semantic_job')
+            if semantic and semantic['status'] in ('queued','running'):
+                tasks.append(dict(id='project-documents:'+semantic['id'],kind='project',status=semantic['status'],label=project['name']+' · Documents',project=project['id'],done=semantic['done'],total=semantic['total']))
+            job=project.get('job')
+            if job and job['status'] in ('queued','running'):
+                tasks.append(dict(id='project:'+job['id'],kind='project',status=job['status'],label=project['name'],
+                                  project=project['id'],done=job['done'],total=job['total']))
+            if project.get('research_job'):
+                job=project['research_job']
+                tasks.append(dict(id='project-research:'+job['id'],kind='project',status=job['status'],
+                                  label=project['name']+' · L2',project=project['id']))
     if jobs:
         for job in jobs.list():
             if job['status'] in ('queued','running','interrupted','failed'):
