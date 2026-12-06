@@ -1,3 +1,51 @@
+# Git 與跨電腦交接 — December 6, 2026
+
+- 交付分支 `llm_debate_arena`，整合 `6617ad8` 後的新聞→Wiki、文件上傳與左側操作、資訊辯論場、Codex 連線、語意引用、L1/L2 與取消修正。精確版本以 `git log -1 --oneline`／遠端分支為準。
+- 新電腦依 [完整交接](references/handoff-20261206.md) 取得程式、安裝依賴並登入 Codex；入口仍為 `./run.sh up`。Git 不包含既有 PDF／DB、登入資料或真實文件截圖／回答，驗證數字以[可攜摘要](../design/project-live-20261205/verification-summary.json) 保存。
+- 本次補交接與測試路徑參數，不重新執行正式模型或部署。下方各輪的測試與映像是前一輪歷史實測，不等同新電腦狀態；「未 commit／push」也是各輪當時的紀錄。待辦依 TODO；逐檔 L1、統一 renderer、日期推斷與較窄問句召回仍需後續工作。
+- 本次交付檢查：新增文件連結、JS／Python 腳本語法、未授權／未指定資料集時的退出保護及 `git diff --check` 通過；沒有啟動瀏覽器、上傳文件或付費模型。依使用者要求，本輪全部測試截圖保留本機，不納入 Git；文字驗收紀錄保留，真實文件證據只包含說明與無原文摘要。
+
+# 真實 PDF、Codex 與 Project Wiki — December 6, 2026
+
+- 已安裝 lockfile 的 host Codex SDK/CLI/MCP 並啟動橋接，沿用既有登入；模型清單恢復 5 個選項。`run.sh up` 在安裝後會自動啟動。新增缺 Node／缺依賴的區分與 UI 指令提示，不以模型離線阻擋上傳。
+- 使用授權的 7 份 PDF（373 頁）實測上傳、檔案管理、文件圖和指定文件 Chat；原件未改。代表性 SEC 文件完成真實 L1（2 個引用觀點）與 L2（3 條研究陳述），可重開引用與條件、停止研究；隔離驗收資料與正式資料分開。
+- 實測修正：逐字關聯引用失敗先修正一次，再略過仍無法驗證的可選關聯並顯示數量；個人文件 L1 不強套財務相關性；空 L1 必須明確重試且不能開 L2；L2 顯示條件／缺口；文件圖有界群聚與可點選根節點。跨文件批次使用選定 workers 與共享模型名額。
+- 正式 `files` 的 7 份文件已提取成 896 節點、1001 組候選核對完成並發布，748 條語意關聯引用全部逐字對上，略過 3 條無法核對的候選。單一 healthy image `753824df46b7`、7 個 served assets 與 checkout 相同、5 個模型且 tasks 為空；部署詳見證據內 `verification-summary.json`，不得把 draft 或測試副本中斷算成完整結果。[真實文件、模型與驗收範圍](../design/project-live-20261205/README.md)。無 commit、push 或原件刪改。
+
+# 資料夾優先建立與個人文件設定 — December 5, 2026（第四輪，本機已部署）
+
+- 根因：選資料夾後名稱仍空白，按鈕僅停用而沒有說明；建立階段又隱藏 LLM 區塊。現在空白名稱自動帶入資料夾／檔名且可修改，按鈕旁顯示缺少資料或可上傳狀態。選取只暫存，按下建立並上傳才送出。
+- 左側 LLM 模型、重讀與處理設定在建立時即可見，預選同時處理文件數保留到上傳完成。模型離線不擋上傳。個人文件設定移除新聞顯示期間與新聞時間連線選項；拖放整個資料夾會讀取所有批次與子目錄，保留相對路徑。
+- 6 個 upload DOM scenarios、既有 Project／selection suites（合計 3 個 Node 檔案）、11 個 upload Chromium checkpoints、9 個 Project/Wiki 回歸 checkpoints 通過；spec links、JS syntax 與 diff whitespace 通過。[證據與畫面](../design/project-create-fix-20261205/README.md) · [重播指令](TESTING.md)。原生 picker 由 CDP 接收檔案，未目視 OS 對話框；未使用正式文件或執行正式模型。
+- 確認 tasks 空後執行 `./run.sh up --non-interactive --tailscale off`，唯一 running / healthy container，保留既有 data 掛載。image `528d44314aa4a9e80f00b875ad0c9a68ecdba21850848b40d2791ae08c14b223`；15 個 served assets 與 checkout 相同，tasks 仍空，`bridge_ready=false`。[只讀部署核對](../design/project-create-fix-20261205/deployment.json)。檔案建立／上傳可用；真正 LLM 處理仍需模型橋接。本輪未做 DB 遷移、commit 或 push。
+
+# Project 操作分工與資訊辯論場 — December 5, 2026（第三輪，本機已部署）
+
+- 文件／Project Wiki 的模型、處理設定入口、開始／停止、進度及研究輸入移到左側；右側專注原文、引用／關聯與 Chat。文件／章節按結構展開對話範圍，段落選自身，連線選兩端；不混入其他 Project 或文件 graph 的歷史新聞節點。圖面內點空白才清除選取，右側點 Chat 不誤清除。
+- 修正 Project Chat 分頁因共用動畫位移至面板外而空白；瀏覽器已斷言輸入框實際位於右側面板。所選內容立即顯示，即使模型橋接不可用也可查核範圍。
+- 正式 UI 改名「資訊辯論場 / Information Debate Arena」。移除可見相機切換、動畫展示／暫停入口與操作提示；保留滑鼠旋轉／平移／縮放、角色／黑板／書堆直接操作、鍵盤及 WebGL 備援。系統減少動態設定仍受尊重。
+- Node 8 個檔案、Project 9 個 HTTP／SQLite／Chromium checkpoints、Arena workbench（含實際滑鼠相機／書堆）、revision、atelier 通過。修正測試的舊模型文字和未等待瀏覽器渲染／響應式尺寸穩定的斷言。[證據與畫面](../design/workbench-interactions-20261205/README.md) · [重播指令](TESTING.md)。
+- 本機部署前 tasks 空，`./run.sh up --non-interactive --tailscale off` 成功；唯一 running / healthy container，image `3793fb1eff0202196db4927ae3dc5c20bc27c879a8deb22219a402e0e8272468`，沿用既有 data 掛載。15 個 served assets 與 checkout 完全相同，更新後 tasks 為空，`bridge_ready=false`。[部署核對](../design/workbench-interactions-20261205/deployment.json)。未做正式模型推論、DB 遷移、commit 或 push。
+- 本輪落實操作與對話範圍；事件日期推斷、逐檔 L1 排除與統一 renderer 仍是 [Wiki 合流計畫](references/unified-wiki-source-plan.md) 的後續工作，沒有宣稱整條新管線已完成。
+
+# 原生 Project 上傳 — December 5, 2026（第二輪，本機已部署）
+
+- 建立專案預設為目前裝置上傳：原生多檔／資料夾 picker、拖放、檔名／大小／錯誤清單與明確「建立並上傳」。伺服器資料夾持續同步移到進階；沿用既有 upload API 和版本化原件，不新增模型階段。
+- 已建立的 upload Project 可新增、更新同名檔、只重試未成功項與移除專案成員；舊原件／引用保留。選檔與上傳固定 Project 身分，跨模式／換專案不改目的地。未完成的 browser File 仍只保留於當前分頁，刷新後須重選。
+- 模型橋接不可用時仍能恢復與管理文件；處理按鈕顯示缺少模型的原因。420px 改直向排列，檔案管理不再被壓成極小捲動區。
+- 15 個後端 tests、4 個新 DOM scenarios、既有 Project DOM suite、7 個上傳 browser checkpoints 與 8 個既有 host-folder／L1／L2 checkpoints 通過。原生 picker 事件由 Chromium/CDP 攔截並交付測試檔案，沒有聲稱目視 OS 桌面對話框。[證據與畫面](../design/project-uploads-20261205/README.md) · [可重播指令](TESTING.md)。
+- `/api/tasks` 空後執行 `./run.sh up --non-interactive --tailscale off`；單一 healthy container、既有 data 掛載保留。5 個 served assets 完全等於 checkout；更新後 tasks 為空，`bridge_ready=false`。檔案管理已可使用，真正的 LLM 整理仍需模型橋接。[部署核對](../design/project-uploads-20261205/deployment.json)。本輪沒有正式上傳測試檔案、推論、DB 遷移、commit 或 push。
+- 新聞／文件共用證據單位、Wiki 分開控制新聞日期與無日期背景的部分是[設計建議](references/unified-wiki-source-plan.md)，未宣稱統一 renderer、逐檔排除或完整時間政策已全部實作。
+
+# Wiki 選股與文件 L1 授權 — December 5, 2026（本機已部署）
+
+- 進 Wiki 依 News graph 已確認的股票讀既有 Wiki DB；移除「已建立的 Wiki」選單。無 Wiki 時保留選股並顯示空狀態，換頁／選來源不啟動模型。舊文件／混合選擇不能覆蓋 News 預設；背景回應不重建未變的原生來源選項。
+- 客製化文件不再綁股票／加入新聞建圖。文件集合與 Project 在 Wiki 選取是否加入 L1；Project L1 提交時固定所選新聞與完成的文件圖，改來源／版本後禁止以過期 L1 開新 L2。舊綁定資料保留但不再授權 stock-only 新整理；新 bind API 回 410、帶 instrument 匯入回 400。
+- 已依 `$project-spec-graph-onboarding` 追蹤狀態持有者與即時原始碼；本機缺少可用圖索引，使用範圍限定搜尋且未自動建圖。[架構、契約與剩餘範圍](references/unified-wiki-source-plan.md)。Project renderer 合併、逐檔排除與同頁上傳仍待完成，不宣稱整份統一介面已驗收。
+- 58 個後端 tests、9 組 DOM、cache／identity／Project／collection／research 瀏覽器回歸通過；正式模型未呼叫。[測試入口](TESTING.md) · [報告與畫面](../design/wiki-inputs-20261205/README.md)。
+- 確認 `/api/tasks` 空後，執行 `./run.sh up --non-interactive --tailscale off`，一個 healthy container，沿用現有 data 掛載。9 個 served frontend hashes 與 checkout 相同，服務的 API 規格已標示 binding retired；更新後 tasks 仍空。[只讀部署核對](../design/wiki-inputs-20261205/deployment.json)。本輪沒有資料遷移、刪庫、正式推論、commit 或 push。
+- 此本機 runtime 的模型橋接 `bridge_ready=false`；啟動工具提示尚缺 Chat SDK 依賴（本機 Node v22.19.0 已存在）。本輪驗證的是已部署程式與隔離模型 fixture，不宣稱正式 L1 可用；實際推論需另完成 `./run.sh chat setup`／`./run.sh chat start` 與模型登入。這是目前本機狀態，下方歷史部署的其他主機資料數量不代表本機。
+
 # Wiki workers 設定 — December 5, 2026（已部署，正式模型未啟動）
 
 - 修正 Continue 使用舊 appliedSettings：現在按下時提交可見草稿，成功才保存基準。活動工作明確 Apply 後用新數量重排剩餘樹，已完成來源保留。舊 clicked-root API 若選多 worker，明確要求完整 coverage，不靜默走單線。

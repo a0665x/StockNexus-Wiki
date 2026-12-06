@@ -509,6 +509,8 @@ class Research:
             else:
                 response=service.run_model(self.store,{'id':job['id'],'payload':{**p,'operation':'research_fusion','languages':['zh-Hant']}},{'research_bundle':b},[])
             with self.store.connection() as db:put(db,'model_receipt',{'job_id':job['id'],'phase':'fusion','usage':response.get('usage',{}),'recorded_at':now()},ident=job['id']+':fusion')
+            with self.store.connection() as db:
+                if db.execute('SELECT status FROM research_jobs WHERE id=?',(job['id'],)).fetchone()[0]!='running':return
             with span(self.store,'research_validate',**job_fields(self.store,job)):
                 result=validate_fusion(response['proposal'],b)
             if any(c['type']=='inference' for c in result['claims']):
@@ -539,8 +541,8 @@ class Research:
         except Exception as error:
             emit(self.store,'error','job',**job_fields(self.store,job),**error_fields(error))
             with self.store.connection() as db:
-                db.execute("UPDATE research_jobs SET status='failed',error=?,updated_at=? WHERE id=?",(str(error)[:600],now(),job['id']))
-                if p.get('lens_id'):
+                changed=db.execute("UPDATE research_jobs SET status='failed',error=?,updated_at=? WHERE id=? AND status='running'",(str(error)[:600],now(),job['id'])).rowcount
+                if changed and p.get('lens_id'):
                     s=self._lens(db,p['lens_id']);s['last_error']=str(error)[:600];self._save(db,s)
         finally:
             job_state(self.store,job,'research_jobs')

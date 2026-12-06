@@ -62,7 +62,7 @@
  "也可用方向鍵暫時搬移，角色隨後會續作或回到自己的位置。":"Arrow keys temporarily move the character; it then resumes its task or returns home.",
  "拖到場景左側、右側或評審區即可入席；點選角色後也可用下方按鈕。拖回預備區保留設定。":"Drop on the left, right or reviewer area to join, or select a character and use the buttons below. Returning to reserve keeps its settings.",
  '角色席位':'Character seats',
- '星海觀測所 · 漸層研究員':'Deep Sky Atelier · Gradient researchers','正在載入星海觀測所…':'Loading the Deep Sky Atelier…','星海研究場景':'Deep sky research scene',
+ '星海觀測所 · 漸層研究員':'Deep Sky Atelier · Gradient researchers','正在載入資訊辯論場…':'Loading Information Debate Arena…','星海研究場景':'Deep sky research scene',
  'C01 胖圓':'C01 Round','C02 橢圓':'C02 Oval','C03 弧邊三角':'C03 Rounded triangle','C04 圓角方枕':'C04 Pillow','C05 雲朵':'C05 Cloud','C06 胖梨':'C06 Pear',
  '編輯命題':'Edit topic','閱讀封存命題':'Read archived topic','在黑板上書寫':'Write on the blackboard','研究命題':'Research question','取消書寫':'Cancel writing',
  'Ctrl / ⌘＋Enter 完成；Esc 取消並返回原視角。':'Ctrl / ⌘ + Enter saves; Esc cancels and restores the previous view.',
@@ -84,7 +84,7 @@
  '正在載入星象館…':'Loading the planetarium…','暫停角色動作':'Pause character motion','繼續角色動作':'Resume character motion',
  '平面配置 · 模型載入失敗，重新整理可重試':'Flat seating · Model loading failed; reload to retry',
  '開啟討論':'Open discussion','隊內簡報':'Team brief','停止本庭':'Stop discussion','回合完成':'turns completed','份原文':'sources','截點':'As of','有評審使用相同模型，票數可能反映共同偏誤。':'Some reviewers share a model; their votes may share biases.','已提交':'Submitted','項獨立評核':'independent reviews','輸入':'input','輸出':'output','優勝裁決 · 各評審票與依據':'Decision · Reviewer votes and reasons','加權票數':'Weighted votes','權重':'weight','平均論證分':'Mean argument score','支持':'For','反對':'Against','平手':'Tie','逐項裁決':'Claim reviews','可信度':'Credibility','邏輯':'Logic','反駁':'Rebuttal','完整性':'Completeness','各 0–4':'each 0–4','雙方本庭提出的命題，依目前材料均不足以成立。':'The stored evidence is insufficient for either side’s claims.',
- '銀河議庭':'Galaxy forum','銀河法庭':'Galaxy court','辯論法庭':'Galaxy court',
+ '資訊辯論場':'Information Debate Arena','銀河法庭':'Galaxy court','辯論法庭':'Galaxy court',
  '代理人席庫':'Agents','研究標的':'Research stock','無指定標的':'Choose a stock',
  '拖曳角色到席位，或依序點選角色與空席。拖回這裡可離席。':'Drag an agent to a seat, or select an agent and a seat. Drag back here to remove.',
  '我的代理人':'My agents','法庭配置':'Seating','本庭資料索引':'Evidence library','評審席':'Reviewers',
@@ -161,6 +161,6 @@
  [/^本庭含準備、攻防與評審，最多 (\d+) 次席位呼叫。封存材料將送至所選模型。$/, 'Preparation, debate and review: up to $1 model calls. Frozen evidence is sent to the selected models.'],
  ]);
  window.addEventListener('message',e=>{if(e.source!==parent||e.origin!==location.origin||!['en','zh-Hant'].includes(e.data?.arenaLanguage))return;i18n.setLanguage(e.data.arenaLanguage,{persist:false});});
- window.addEventListener('atlas-language',()=>{document.title=(i18n.language()==='en'?'Galaxy forum':'銀河議庭')+' · StockNexus Wiki';document.getElementById('topicInk')?.setAttribute('title',i18n.t('編輯主題'));});
- i18n.start();document.title=(i18n.language()==='en'?'Galaxy forum':'銀河議庭')+' · StockNexus Wiki';
+ window.addEventListener('atlas-language',()=>{document.title=(i18n.language()==='en'?'Information Debate Arena':'資訊辯論場')+' · StockNexus Wiki';document.getElementById('topicInk')?.setAttribute('title',i18n.t('編輯主題'));});
+ i18n.start();document.title=(i18n.language()==='en'?'Information Debate Arena':'資訊辯論場')+' · StockNexus Wiki';
 })();

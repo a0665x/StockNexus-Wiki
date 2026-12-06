@@ -5,12 +5,12 @@
   const trigger=$('modeArena'), modes=trigger?.parentElement;
   if(!modes)return;
   const shell=document.createElement('section');
-  shell.id='arenaPanel';shell.hidden=true;shell.setAttribute('aria-label','Debate Arena');
+  shell.id='arenaPanel';shell.hidden=true;shell.setAttribute('aria-label','資訊辯論場');
   const frame=document.createElement('iframe');
-  frame.title='Debate Arena 辯論法庭';
+  frame.title='資訊辯論場';
   shell.append(frame);document.body.append(shell);
   let active=false,fromWiki=false,sourceUrl='/',loadedStock=null,syncTicket=0,syncedStock=null,syncingStock=null;
-  function language(){frame.contentWindow?.postMessage({arenaLanguage:window.AtlasI18n?.language()||'zh-Hant'},location.origin);}
+  function language(){const label=window.AtlasI18n?.language()==='en'?'Information Debate Arena':'資訊辯論場';trigger.textContent=label;frame.title=label;shell.setAttribute('aria-label',label);frame.contentWindow?.postMessage({arenaLanguage:window.AtlasI18n?.language()||'zh-Hant'},location.origin);}
   async function syncStock(ident){
     if(!ident)return;
     const ticket=++syncTicket;syncingStock=ident;
@@ -29,7 +29,7 @@
     }
   }
   window.addEventListener('atlas-wiki-visibility',markMode);
-  markMode();
+  markMode();language();
   function fit(){
     if(!active)return;
     const root=document.documentElement;

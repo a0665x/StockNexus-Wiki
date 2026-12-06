@@ -2,6 +2,8 @@
 (() => {
   if(new URLSearchParams(location.search).has('embedded'))document.body.classList.add('documents-embedded');
   AtlasI18n.extend({
+    '文件只保存到文件集合。請到 LLM Wiki 選擇是否加入 L1；與新聞一起研究時建立獨立混合 Wiki。':'Documents stay in their collection. Choose whether to include them in L1 in LLM Wiki; combining news and documents opens a separate mixed Wiki.',
+    '公司標記只描述段落。是否納入 L1 統一在 LLM Wiki 選擇。':'Company tags only describe passages. Choose L1 inputs in LLM Wiki.',
     'AI 語意服務未連線，請啟動或更新本機 Chat bridge。原文預覽仍可使用。':'AI semantic service is unavailable. Start or update the local Chat bridge. Source preview remains available.',
     'AI 暫時無法使用':'AI unavailable',
     '收起預覽':'Close preview',

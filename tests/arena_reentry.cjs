@@ -1,3 +1,4 @@
+const {clickBoard,cameraKey,toggleMotion}=require('./helpers/arena-input.cjs');
 /* Real workbench mode changes, with model loading delayed to expose the transition frame. */
 const {chromium}=require('playwright'),assert=require('node:assert/strict'),{spawn}=require('node:child_process');
 let server,browser;
@@ -17,7 +18,7 @@ let server,browser;
  const loading=await court.evaluate(()=>({renderer:ArenaDiagnostics().renderer,figures:[...document.querySelectorAll('.court .seat .figure')].filter(n=>n.checkVisibility({visibilityProperty:true})).length,classes:document.querySelector('.court').className}));
  console.log('LOADING_REENTRY',JSON.stringify(loading));await page.screenshot({path:'/tmp/arena-reentry-loading.png'});
  release();await court.waitForFunction(()=>ArenaDiagnostics().actors.filter(a=>a.model).length===9,null,{timeout:60000});
- await court.locator('#pauseScene').click();await court.waitForFunction(()=>ArenaDiagnostics().paused&&!ArenaDiagnostics().scheduled);
+ await toggleMotion(page,court);await court.waitForFunction(()=>ArenaDiagnostics().paused&&!ArenaDiagnostics().scheduled);
  assert.equal(await court.evaluate(()=>ArenaDiagnostics().resolutionScale),1,'Pausing must restore baseline sharpness without waiting for fast active frames');
  const original=await court.evaluate(()=>{window.reentryIdentity={};return ArenaDiagnostics().actors.map(a=>a.model?.id);});
  const switches=[];

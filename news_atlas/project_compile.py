@@ -134,7 +134,7 @@ def prune(store, active):
 def build(projects, ident, job):
     previous = projects.state(ident).get('published')
     store = store_for(projects,ident,job['id'])
-    if previous:
+    if previous and not job.get('retry_empty'):
         with store_for(projects,ident,previous['generation']).connection() as source, store.connection() as destination:
             source.backup(destination)
     projects.progress(ident,job['id'],'extracting',0,len(job['files']))

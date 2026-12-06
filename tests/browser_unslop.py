@@ -45,14 +45,14 @@ def main():
      return {ok:true,json:async()=>value};
     };
    })()"""
-   page.js(setup);page.js('AtlasWiki.show()');page.wait("$('wikiSaved').value==='NASDAQ:TSLA'&&$('wikiStart').disabled===false")
-   page.check('News identity overrides remembered Wiki and stale version',"$('wikiSaved').value==='NASDAQ:TSLA'&&$('wikiInstrument').value==='NASDAQ:TSLA'&&$('wikiVersion').value===''&&fixtureWrites.length===0")
+   page.js(setup);page.js('AtlasWiki.show()');page.wait("$('wikiInstrument').value==='NASDAQ:TSLA'&&$('wikiStart').disabled===false")
+   page.check('News identity overrides remembered Wiki and stale version',"$('wikiInstrument').value==='NASDAQ:TSLA'&&$('wikiInstrument').value==='NASDAQ:TSLA'&&$('wikiVersion').value===''&&fixtureWrites.length===0")
    page.js("$('modeNetwork').click();exportMeta.ticker='AAPL';exportMeta.instrument='NASDAQ:AAPL';AtlasWiki.show()")
-   page.wait("$('wikiSaved').value==='NASDAQ:AAPL'")
+   page.wait("$('wikiInstrument').value==='NASDAQ:AAPL'")
    page.check('returning from another News stock aligns again without model work',"$('wikiInstrument').value==='NASDAQ:AAPL'&&fixtureWrites.length===0")
    page.js("$('ticker').value='NASDAQ:NVDA';$('modeNetwork').click();AtlasWiki.show()")
    page.wait("!$('wikiPanel').hidden")
-   page.check('unsubmitted search draft cannot change Wiki binding',"$('wikiSaved').value==='NASDAQ:AAPL'")
+   page.check('unsubmitted search draft cannot change Wiki binding',"$('wikiInstrument').value==='NASDAQ:AAPL'")
    page.js("$('wikiStart').click();$('wikiStart').click()")
    page.wait("!!window.releasePlan&&$('wikiStatus').textContent.includes('秒')")
    page.check('preparation shows elapsed stage and double clicks submit once',"fixtureWrites.filter(x=>x.url.endsWith('/plan')).length===1&&$('wikiStart').disabled")
@@ -79,7 +79,7 @@ def main():
    page.check('history labels follow UI language without rewriting content',"$('wikichatHistoryToggle').textContent==='History'&&document.querySelector('#wikichatHistory').textContent.includes('Compare the cited evidence')")
    page.check('workbench palette is served and controls fit',"getComputedStyle(document.body).backgroundColor==='rgb(20, 22, 23)'&&document.documentElement.scrollWidth<=innerWidth+1")
    Path('/tmp/unslop-desktop.png').write_bytes(base64.b64decode(page.call('Page.captureScreenshot',{'format':'png'})['data']))
-   page.call('Page.reload');page.wait("typeof AtlasWiki!=='undefined'");page.js(setup);page.js('AtlasWiki.show()');page.wait("$('wikiSaved').value==='NASDAQ:TSLA'");page.js("$('wikichatTab').click()")
+   page.call('Page.reload');page.wait("typeof AtlasWiki!=='undefined'");page.js(setup);page.js('AtlasWiki.show()');page.wait("$('wikiInstrument').value==='NASDAQ:TSLA'");page.js("$('wikichatTab').click()")
    page.wait("document.querySelectorAll('#wikichatPage .chat-message').length===4")
    page.check('reload reopens the selected persisted conversation',"document.querySelector('#wikichatPage .chat-messages').textContent.includes('Continue that first conversation')")
    page.js("$('wikichatHistoryToggle').click();window.confirm=()=>false")

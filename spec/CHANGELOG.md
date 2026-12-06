@@ -1,3 +1,42 @@
+## 2026-12-06 — Cross-machine development handoff
+
+- Consolidate recent document, Wiki, model-bridge and Arena changes into [a portable handoff](references/handoff-20261206.md), with startup, test dependencies, source owners and remaining work.
+- Keep all test screenshots local as requested; include text checkpoints and a content-free real-document verification summary. Real-document transcripts and detailed runtime reports remain local. Existing application data and Codex login are transferred separately from Git.
+- Make the opt-in live harness accept the local dataset, browser, dependency and output locations through environment variables. This delivery does not repeat paid inference or deployment.
+
+## 2026-12-06 — Real PDF / Codex acceptance and empty-L1 recovery
+
+- Restore missing host SDK dependencies and actionable launcher/model connection diagnostics.
+- Repair exact-quote proposals once, omit only unverifiable optional links with an explicit count, and retain strict coverage/backend validation. Independent relation batches use bounded selected capacity.
+- Extract attributed personal-document propositions without a financial-impact gate; expose and explicitly retry empty L1, preserving prior snapshots and blocking empty L2.
+- Bound document galaxy layout, keep roots clickable, render L2 assumptions/gaps and correct cancellation status. Cancel the active SDK call and prevent post-cancel review or late errors from overwriting cancelled research. [真實文件、模型與驗收範圍](../design/project-live-20261205/README.md).
+
+## 2026-12-05 — Folder-first creation and personal-document settings
+
+- Fill blank project names from selected folders/files and show why Create and upload is disabled. Enumerate dropped directories recursively, including multiple directory-reader batches, while preserving nested paths.
+- Keep LLM settings visible during creation, allow model refresh and preserve the selected document concurrency through upload. An offline model bridge does not prevent uploading.
+- Remove news-period and publication-proximity display filters from the personal-document dialog. [Behavior and evidence](../design/project-create-fix-20261205/README.md).
+
+## 2026-12-05 — Source-focused Project workbench and Information Debate Arena
+
+- Move Project processing/model/progress and Wiki research inputs left; keep sources, citations and scoped Chat on the right. Select document/chapter descendants using structure, individual passages or relation endpoints without crossing project ownership.
+- Fix the Project Chat tab sliding outside the panel and keep source selection when clicking the reader. Clarify selected document evidence and unknown-date background.
+- Rename Arena navigation/title, remove camera/animation controls and gesture instructions, preserve physical picking/dragging and system reduced-motion support. Browser tests use real pointer/keyboard gestures instead of removed buttons.
+- [Evidence, limitations and images](../design/workbench-interactions-20261205/README.md). Deployment is recorded separately in CURRENT_STATE.
+
+## 2026-12-05 — Native Project uploads and file management
+
+- Default Project creation to the device file picker, with multiple files, folder selection, drag/drop and a reviewable queue. Keep linked server folders under Advanced.
+- Upload through the existing versioned Project API, preserve successful files on partial failure, retry only unsuccessful files, pin the destination across navigation, and retain old originals when removing project membership.
+- Restore projects and manage files even when the model bridge is unavailable. Stack the workbench on narrow screens so the file manager stays usable.
+- [Implementation and proposed News/document → Wiki design](references/unified-wiki-source-plan.md). The proposed unified evidence/source UI is not claimed implemented.
+
+## 2026-12-05 — News-selected Wiki and explicit document L1 inputs
+
+- Remove the saved-Wiki picker; confirmed News selection loads its existing Wiki or preserves an empty stock selection. Switching views or selecting inputs never starts inference.
+- Remove custom-document stock binding. Build document graphs independently; choose news/documents in Wiki and freeze them for L1. Reject new L2 on changed evidence. Retain old bindings and publications without implicit inclusion in new stock-only L1.
+- [Ownership, behavior, remaining unified-UI scope](references/unified-wiki-source-plan.md). Validation and deployment are recorded in CURRENT_STATE / TESTING.
+
 ## 2026-12-04 — Project L2 freshness and partial PDF recovery
 
 - Reject new L2 requests against stale L1 or active document-graph updates at the Project API, while keeping saved research readable. Show the actual next step and compare relation settings by field values.

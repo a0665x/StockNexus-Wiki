@@ -1,5 +1,16 @@
 # Spec 待辦清單
 
+2026-12-06 交接與完整已完成範圍見 [跨電腦交接](references/handoff-20261206.md)。
+
+- [x] **P0｜真實文件與模型連通驗收**：Codex 缺依賴提示、可重試空 L1、L2 條件／缺口、執行中取消、關聯引用修正與略過數量、可點選文件圖；[驗證摘要](../design/project-live-20261205/verification-summary.json)。
+- [ ] **P1｜個人文件 L2 的問句召回覆蓋**：較窄問句曾未召回已保存的相關觀點；補詞彙／範圍的行為案例再改善召回。不得放寬引用限制或讓模型補造內容。
+
+2026-12-05：已完成左側 LLM 操作／右側文件範圍 Chat、Project Chat 可見性修復、資訊辯論場改名及移除相機／動畫導覽控制。[驗證與部署](../design/workbench-interactions-20261205/README.md)。完整 Wiki 合流與逐檔選取仍依原計畫追蹤。
+
+- [x] **P0｜一般檔案管理式上傳**：建立 Project 預設開原生多檔／資料夾 picker，支援拖放、部分重試與專案檔案管理；主機連結退至進階，沒有模型服務仍可上傳。
+
+- [x] **P0｜新聞選股連動與文件 L1 授權**：移除已建立 Wiki 選單、文件綁股；News 預設讀 Wiki、文件／Project 由 Wiki 選取。完成範圍與剩餘整合見 [來源契約](references/unified-wiki-source-plan.md)。
+
 - [x] **P1｜Wiki workers 草稿提交**：Continue 使用目前設定，舊 clicked-root 不靜默單線；移除 VIX UI。見 [修復與限制](references/bugfix-20261204-wiki-worker-settings.md)。
 - [ ] **設計候選｜跨 worker 收尾語意複核**：目前已有共享記憶、交易去重與跨樹引用；同波未發布結果不互見。候選範圍、引用驗證、費用與獨立進度契約見上列修復文件，尚未新增模型階段。
 

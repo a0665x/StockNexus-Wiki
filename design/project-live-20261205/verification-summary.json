@@ -1,0 +1,58 @@
+{
+  "verified_at": "2026-12-06T02:17:54.239774+00:00",
+  "scope": "Historical authorized real-PDF acceptance; source content, private identifiers and transcripts are retained locally, not in Git.",
+  "documents": {
+    "files": 7,
+    "pages": 373,
+    "total_bytes": 33401269,
+    "original_hashes_unchanged": true,
+    "nodes": 896,
+    "semantic_relations": 748,
+    "candidate_pairs_checked": 1001,
+    "omitted_relations": 3,
+    "all_relation_quotes_exact": true
+  },
+  "representative_wiki": {
+    "l1": {
+      "nodes": 12,
+      "opinions": 2
+    },
+    "l2": [
+      {
+        "model": "gpt-6.1-sol",
+        "claims": 3,
+        "usage": {
+          "cache_write_input_tokens": 0,
+          "cached_input_tokens": 0,
+          "input_tokens": 39699,
+          "output_tokens": 2517,
+          "reasoning_output_tokens": 1211
+        },
+        "semantic_validation": "model_checked_not_proven"
+      },
+      {
+        "model": "gpt-6.1-sol",
+        "claims": 0,
+        "usage": {},
+        "semantic_validation": "not_independently_verified"
+      }
+    ]
+  },
+  "cancel": {
+    "status": "cancelled",
+    "remaining_model_calls": 0,
+    "remaining_sdk_calls": 0
+  },
+  "deployment": {
+    "image": "sha256:753824df46b7ea7d70e122c47b6629f2245d56f4cc5470fbe5a3ec6e39c1963a",
+    "health": "healthy",
+    "matching_frontend_assets": 7,
+    "available_model_count": 5,
+    "active_task_count": 0
+  },
+  "limits": [
+    "The full seven-document L1/L2 corpus was not generated.",
+    "Text extraction only; no image OCR or universal factual accuracy claim.",
+    "An unmatched research question returned no claims; it is not counted as successful content generation."
+  ]
+}

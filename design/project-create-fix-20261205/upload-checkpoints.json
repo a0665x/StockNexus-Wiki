@@ -1,0 +1,60 @@
+{
+  "boundary": "real Chromium native-picker events, HTTP and SQLite; no model calls",
+  "steps": [
+    {
+      "scenario": "01-native-picker-cancel-no-project",
+      "status": "passed",
+      "elapsed_seconds": 1.443
+    },
+    {
+      "scenario": "02-staged-files-types-and-sizes",
+      "status": "passed",
+      "elapsed_seconds": 1.775
+    },
+    {
+      "scenario": "03-partial-upload-keeps-success",
+      "status": "passed",
+      "elapsed_seconds": 2.354
+    },
+    {
+      "scenario": "04-retry-only-failed-files-no-model",
+      "status": "passed",
+      "elapsed_seconds": 2.818
+    },
+    {
+      "scenario": "05-drop-files-through-browser-input",
+      "status": "passed",
+      "elapsed_seconds": 3.234
+    },
+    {
+      "scenario": "06-reopen-and-file-management-without-bridge",
+      "status": "passed",
+      "elapsed_seconds": 4.733
+    },
+    {
+      "scenario": "07-folder-upload-and-narrow-english",
+      "status": "passed",
+      "elapsed_seconds": 5.544
+    },
+    {
+      "scenario": "08-folder-first-default-name-and-visible-model-settings",
+      "status": "passed",
+      "elapsed_seconds": 6.226
+    },
+    {
+      "scenario": "09-personal-document-settings-without-news-filter",
+      "status": "passed",
+      "elapsed_seconds": 6.476
+    },
+    {
+      "scenario": "10-folder-project-created-and-uploaded-without-model",
+      "status": "passed",
+      "elapsed_seconds": 6.917
+    },
+    {
+      "scenario": "11-native-folder-drop-stages-nested-files",
+      "status": "passed",
+      "elapsed_seconds": 7.392
+    }
+  ]
+}

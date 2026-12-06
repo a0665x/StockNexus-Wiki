@@ -8,6 +8,7 @@ from scripts import docker_launch as d
 
 class DockerLaunchTests(unittest.TestCase):
     def setUp(self):
+        bridge=patch.object(d.chat_service,'manage');bridge.start();self.addCleanup(bridge.stop)
         self.real_host_checks=d.host_checks
         host=patch.object(d,'host_checks');host.start();self.addCleanup(host.stop)
         patcher=patch.object(d.storage_paths,'choose_path',side_effect=lambda current,*args,**kwargs:Path(current).resolve())
@@ -117,6 +118,7 @@ healthy={'id':'one','labels':{'com.docker.compose.service':'atlas'},'state':{'Ru
 d.preflight=lambda:([healthy],Path(gettempdir()), '127.0.0.1')
 d.storage_paths.choose_path=lambda current,*args,**kwargs:current
 d.host_checks=lambda data:None
+d.chat_service.manage=lambda *args:None
 d.shutil.which=lambda value:'/fake/'+value
 d.launch.tailnet_name=lambda:'test.ts.net'
 d.launch.tailscale_json=lambda *args:{}

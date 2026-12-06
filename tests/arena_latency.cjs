@@ -1,8 +1,9 @@
+const {clickBoard,cameraKey,toggleMotion}=require('./helpers/arena-input.cjs');
 const assert=require('node:assert/strict');
 module.exports=async(page,run)=>{
  run.packet={...run.packet,sources:Array.from({length:160},(_,i)=>({id:'E'+(i+1),revision:'article-'+i,title:'Source '+i,text:'Actual fixture source '+i})),context:[]};
  await page.locator('#history').selectOption(run.id);await page.waitForFunction(()=>ArenaDiagnostics().actors.filter(a=>a.model).length===11);
- await page.locator('#pauseScene').click();await page.waitForFunction(()=>ArenaDiagnostics().paused&&!ArenaDiagnostics().scheduled);
+ await toggleMotion(page);await page.waitForFunction(()=>ArenaDiagnostics().paused&&!ArenaDiagnostics().scheduled);
  await page.evaluate(()=>{window.layoutPulses=0;window.layoutTimer=setInterval(()=>{if(document.querySelector('#constellation').getAttribute('aria-busy')==='true')layoutPulses++;},10);});
  const jobs=await page.evaluate(()=>ArenaGraphLayout.stats.jobs);
  await page.locator('#newsBook').click();await page.locator('#graphNodes button').last().click();

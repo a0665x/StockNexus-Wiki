@@ -5,7 +5,7 @@ const tick=()=>new Promise(resolve=>setTimeout(resolve,10));
 async function until(check){const end=Date.now()+4000;while(!check()){assert.ok(Date.now()<end,'Timed out waiting for UI');await tick();}}
 const read=name=>fs.readFileSync('dist/'+name,'utf8');
 
-test('two selectors resolve independent document and mixed Wikis and preserve the selected workspace on reopen',async()=>{
+test('two selectors resolve independent document and mixed Wikis and use confirmed News as the default on reopen',async()=>{
   const w=new JSDOM('<button id="modeNetwork"></button><button id="modeTimeline"></button><button id="relationOpen"></button>',{url:'http://fixture.local/',runScripts:'outside-only'}).window;
   const $=id=>w.document.getElementById(id),noop=()=>{},stub=new Proxy({},{get:()=>noop});
   w.HTMLDialogElement.prototype.close=function(){this.open=false;};
@@ -30,24 +30,24 @@ test('two selectors resolve independent document and mixed Wikis and preserve th
   const change=(id,value)=>{$(id).value=value;$(id).dispatchEvent(new w.Event('change',{bubbles:true}));};
   try{
     w.eval(read('wiki-view.js'));await w.AtlasWiki.show();
-    assert.equal($('wikiSaved').value,'NASDAQ:NVDA',$('wikiStatus').textContent);
+    assert.equal(w.AtlasWiki.runtime.state().instrument,'NASDAQ:NVDA',$('wikiStatus').textContent);
     change('wikiInstrument','');await tick();change('wikiDocuments','research');
-    await until(()=>$('wikiSaved').value==='RESEARCH:DOCUMENTS'&&!$('wikiStart').disabled);
+    await until(()=>w.AtlasWiki.runtime.state().instrument==='RESEARCH:DOCUMENTS'&&!$('wikiStart').disabled);
     assert.equal($('wikiInstrument').value,'');assert.equal($('wikiDocuments').value,'research');assert.ok($('wikiScope').disabled);
     assert.equal(w.AtlasWiki.sourceInstrument(),'');
     assert.match($('wikiInputNote').textContent,/不需要股票/);
     w.AtlasWiki.hide();await w.AtlasWiki.show();
-    assert.equal($('wikiSaved').value,'RESEARCH:DOCUMENTS','news selection must not replace document workspace');
-    change('wikiInstrument','NASDAQ:NVDA');
-    await until(()=>$('wikiSaved').value==='RESEARCH:MIXED'&&!$('wikiStart').disabled);
+    assert.equal(w.AtlasWiki.runtime.state().instrument,'NASDAQ:NVDA','News owns the default on entry');
+    change('wikiDocuments','research');
+    await until(()=>w.AtlasWiki.runtime.state().instrument==='RESEARCH:MIXED'&&!$('wikiStart').disabled);
     assert.match($('wikiInputNote').textContent,/獨立的混合 Wiki/);
     assert.equal(w.AtlasWiki.sourceInstrument(),'NASDAQ:NVDA');
     w.AtlasI18n.setLanguage('en');assert.match($('wikiInputNote').textContent,/separate mixed Wiki/);
-    change('wikiDocuments','');await until(()=>$('wikiSaved').value==='NASDAQ:NVDA');
+    change('wikiDocuments','');await until(()=>w.AtlasWiki.runtime.state().instrument==='NASDAQ:NVDA');
     assert.equal($('wikiScope').disabled,false);
     assert.deepEqual(calls.filter(c=>c.action==='workspace').map(c=>c.body),[{stock:'',collection:'research'},{stock:'NASDAQ:NVDA',collection:'research'}]);
     assert.ok(calls.every(c=>!['plan','configure'].includes(c.action)),'selection alone cannot start inference');
-    let opened=null;w.AtlasDocuments={openProject:(id,layer)=>{opened={id,layer};}};w.AtlasProjectCatalog=[{id:'A'.repeat(20),name:'Project A'}];w.dispatchEvent(new w.Event('atlas-project-catalog'));change('wikiSaved','PROJECT:'+'A'.repeat(20));assert.deepEqual(opened,{id:'A'.repeat(20),layer:'wiki'});assert.equal($('wikiSaved').value,'NASDAQ:NVDA','Project handoff cannot rewrite stock workspace state');
+    let opened=null;w.AtlasDocuments={openProject:(id,layer,stock)=>{opened={id,layer,stock};}};w.AtlasProjectCatalog=[{id:'A'.repeat(20),name:'Project A'}];w.dispatchEvent(new w.Event('atlas-project-catalog'));change('wikiDocuments','PROJECT:'+'A'.repeat(20));assert.deepEqual(opened,{id:'A'.repeat(20),layer:'wiki',stock:'NASDAQ:NVDA'});assert.equal(w.AtlasWiki.runtime.state().instrument,'NASDAQ:NVDA','Project handoff cannot rewrite stock workspace state');
   }finally{w.close();}
 });
 
@@ -55,7 +55,7 @@ test('native Project shell shares global modes and keeps the same mounted workbe
  const w=new JSDOM('<div id="workbenchModes"><button id="modeNetwork"></button><button id="modeDocuments"></button><button id="modeWiki"></button><button id="modeArena"></button></div><section id="wikiPanel" hidden></section>',{url:'http://fixture.local/',runScripts:'outside-only'}).window;
  const $=id=>w.document.getElementById(id),shows=[];
  Object.assign(w,{ResizeObserver:class{observe(){}},AtlasProjects:{context:()=>({id:'A'}),show:async mode=>shows.push(mode),hide(){}},AtlasWiki:{hide(){$('wikiPanel').hidden=true;}},fetch:async()=>({ok:true,json:async()=>({projects:[]})})});
- try{w.eval(read('document-shell.js'));$('modeDocuments').click();await tick();assert.equal($('documentsPanel').querySelector('iframe'),null);assert.equal($('modeDocuments').getAttribute('aria-pressed'),'true');$('modeWiki').click();await tick();assert.deepEqual(shows,['documents','wiki']);assert.equal($('modeWiki').getAttribute('aria-pressed'),'true');assert.equal($('documentsPanel').hidden,false);$('modeNetwork').click();assert.equal($('documentsPanel').hidden,true);}finally{w.close();}
+ try{w.eval(read('document-shell.js'));$('modeDocuments').click();await tick();assert.equal($('documentsPanel').querySelector('iframe'),null);assert.equal($('modeDocuments').getAttribute('aria-pressed'),'true');$('modeWiki').click();await tick();assert.deepEqual(shows,['documents']);assert.equal($('documentsPanel').hidden,true,'Wiki click leaves documents and is not hijacked by the selected Project');$('modeNetwork').click();assert.equal($('documentsPanel').hidden,true);}finally{w.close();}
 });
 
 test('global tasks collect all stores, rotate vertically, pause on hover and translate status',async()=>{

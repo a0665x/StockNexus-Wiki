@@ -54,6 +54,7 @@ def main():
     def checkpoint(page,name):
         steps.append({'scenario':name,'elapsed_seconds':round(time.monotonic()-started,3),'status':'passed'})
         if output:
+            page.call('Page.bringToFront')
             (output/f'{len(steps):02}-{name}.png').write_bytes(base64.b64decode(page.call('Page.captureScreenshot',{'format':'png'})['data']))
             (output/'report.json').write_text(json.dumps({'fixture':'isolated HTTP/SQLite; external models simulated','steps':steps},indent=2))
         print('PASS '+name,flush=True)
@@ -106,7 +107,7 @@ def main():
                 assert page.js("!document.querySelector('#form #documentCollection')")
                 legacy=browser.page(url+'/documents');viewport(legacy,1073,1004)
                 legacy.wait("typeof document.querySelector('#importDocuments')?.onsubmit==='function'")
-                assert legacy.js("document.querySelector('#documentInstrument').value")==''
+                assert legacy.js("document.querySelector('#documentInstrument')===null")
                 assert '日期未知' in legacy.js("document.querySelector('#documentTimeHelp').textContent")
                 checkpoint(legacy,'legacy-import-and-time-explanation')
                 pdf=root/'report.pdf';pdf.write_bytes(pdf_fixture())
@@ -118,7 +119,7 @@ def main():
                 page.wait("document.querySelector('#backgroundTasks').textContent.includes('my_research')")
                 page.call('Page.bringToFront')
                 click(page,'#modeWiki')
-                page.wait("!document.querySelector('#wikiPanel').hidden && document.querySelector('#wikiSaved').value==='NASDAQ:NVDA'")
+                page.wait("!document.querySelector('#wikiPanel').hidden && AtlasWiki.runtime.state().instrument==='NASDAQ:NVDA'")
                 assert page.js("document.querySelector('#modeWiki').getAttribute('aria-pressed')==='true' && document.querySelector('#modeDocuments').getAttribute('aria-pressed')==='false'")
                 page.wait("AtlasWiki.runtime.state().version>0")
                 assert page.js("document.querySelector('#documentsPanel').hidden")
@@ -127,8 +128,8 @@ def main():
                 # Same two selectors support a document-only Wiki, then a separate mixed Wiki.
                 choose(page,'#wikiInstrument','')
                 choose(page,'#wikiDocuments','research')
-                page.wait("document.querySelector('#wikiSaved').value.startsWith('RESEARCH:') && !document.querySelector('#wikiStart').disabled")
-                only=page.js("document.querySelector('#wikiSaved').value")
+                page.wait("AtlasWiki.runtime.state().instrument.startsWith('RESEARCH:') && !document.querySelector('#wikiStart').disabled")
+                only=page.js("AtlasWiki.runtime.state().instrument")
                 click(page,'#wikiStart')
                 page.wait("document.querySelector('#wikiLive').textContent.includes('排') || document.querySelector('#wikiStart').textContent.includes('整理中')")
                 wiki.process(wiki.store(only))
@@ -136,18 +137,20 @@ def main():
                 assert page.js("AtlasWiki.runtime.data().nodes.some(n=>n.provider==='document'&&n.published_at===null)")
                 checkpoint(page,'undated-document-wiki')
                 choose(page,'#wikiInstrument','NASDAQ:NVDA')
-                page.wait(f"document.querySelector('#wikiSaved').value.startsWith('RESEARCH:') && document.querySelector('#wikiSaved').value!=={json.dumps(only)} && !document.querySelector('#wikiStart').disabled")
-                mixed=page.js("document.querySelector('#wikiSaved').value")
+                page.wait(f"AtlasWiki.runtime.state().instrument.startsWith('RESEARCH:') && AtlasWiki.runtime.state().instrument!=={json.dumps(only)} && !document.querySelector('#wikiStart').disabled")
+                mixed=page.js("AtlasWiki.runtime.state().instrument")
                 click(page,'#wikiStart')
                 page.wait("document.querySelector('#wikiStart').textContent.includes('整理中')")
                 wiki.process(wiki.store(mixed))
-                page.wait("AtlasWiki.runtime.state().version>0")
+                page.wait("AtlasWiki.runtime.data().nodes.some(n=>n.provider==='document')&&AtlasWiki.runtime.data().nodes.some(n=>n.provider==='google')")
                 assert stock.graph()['version']==stock_version
                 assert page.js("AtlasWiki.runtime.data().nodes.some(n=>n.provider==='document')&&AtlasWiki.runtime.data().nodes.some(n=>n.provider==='google')")
                 assert documents.query(repo.data_root)['collections'][0].get('bindings',{})=={}
-                # Reading another mode and returning must keep the exact mixed selection.
+                # Entry follows confirmed News when present; source stores stay independent.
+                confirmed=page.js("AtlasWikiContext.confirmedSearch()") or {}
+                expected=confirmed.get('instrument') or mixed
                 click(page,'#modeDocuments');click(page,'#modeWiki')
-                page.wait(f"document.querySelector('#wikiSaved').value==={json.dumps(mixed)}")
+                page.wait(f"AtlasWiki.runtime.state().instrument==={json.dumps(expected)}")
                 assert page.js("document.querySelector('#modeWiki').getAttribute('aria-pressed')==='true'")
                 checkpoint(page,'mixed-view-keeps-stock-and-document-stores-independent')
                 choose(page,'#language','en')
@@ -162,7 +165,7 @@ def main():
                 assert any(r.get('extraction')=='model-grouped-original-text' for r in saved)
                 assert all(not c.get('bindings') for c in documents.query(repo.data_root)['collections'])
                 assert stock.graph()['version']==stock_version
-                checkpoint(page,'reviewed-import-does-not-bind-stock')
+                checkpoint(legacy,'reviewed-import-does-not-bind-stock')
                 print('PASS background PDF → saved Wiki → documents-only Wiki → mixed Wiki → English → reviewed import',flush=True)
         except Exception:
             if browser:

@@ -1,11 +1,11 @@
-/* Direct camera gestures, explicit click/keyboard alternatives, no idle animation. */
+/* Direct camera gestures and keyboard access; no on-screen view presets. */
 window.ArenaCamera=(()=>{
  'use strict';
  function mount(canvas,camera,{layout,invalidate}){
-  const T=window.ArenaThree,controls=new T.OrbitControls(camera,canvas),toolbar=document.getElementById('cameraTools');
+  const T=window.ArenaThree,controls=new T.OrbitControls(camera,canvas);
   controls.enableDamping=false;controls.screenSpacePanning=false;controls.minDistance=7;controls.maxDistance=65;
   controls.minPolarAngle=.15;controls.maxPolarAngle=Math.PI/2-.08;controls.rotateSpeed=.7;
-  canvas.tabIndex=0;canvas.setAttribute('role','group');canvas.setAttribute('aria-label','星海研究場景');canvas.setAttribute('aria-describedby','cameraHelp');
+  canvas.tabIndex=0;canvas.setAttribute('role','group');canvas.setAttribute('aria-label','資訊辯論場');
   let view='home';
   function changed(){
    const before=controls.target.clone();controls.target.x=Math.max(-24,Math.min(24,controls.target.x));controls.target.z=Math.max(-24,Math.min(24,controls.target.z));
@@ -39,7 +39,6 @@ window.ArenaCamera=(()=>{
    const labels={home:'已回到全景',board:'已對準命題板',in:'已放大場景',out:'已縮小場景',turnLeft:'已向左旋轉',turnRight:'已向右旋轉',tiltUp:'已提高視角',tiltDown:'已降低視角',left:'已向左移動',right:'已向右移動',up:'已向前移動',down:'已向後移動'};
    document.getElementById('cameraAnnouncement').textContent=labels[name]||'';
   }
-  function click(e){const name=e.target.closest('[data-camera]')?.dataset.camera;if(name)action(name);}
   function key(e){
    const names={ArrowLeft:e.shiftKey?'left':'turnLeft',ArrowRight:e.shiftKey?'right':'turnRight',ArrowUp:e.shiftKey?'up':'tiltUp',ArrowDown:e.shiftKey?'down':'tiltDown','+':'in','=':'in','-':'out',Home:'home',b:'board',B:'board'};
    if(e.ctrlKey||e.metaKey||e.altKey||!names[e.key])return;e.preventDefault();action(names[e.key]);
@@ -48,9 +47,8 @@ window.ArenaCamera=(()=>{
   function end(){canvas.classList.remove('is-orbiting');}
   controls.addEventListener('start',start);controls.addEventListener('end',end);
   canvas.addEventListener('lostpointercapture',end);canvas.addEventListener('pointercancel',end);canvas.addEventListener('keydown',key);
-  toolbar.addEventListener('click',click);toolbar.hidden=false;
   home();
-  return {home,board,enable(value){controls.enabled=value;},restore(saved){if(!saved)return;view=saved.view;camera.position.fromArray(saved.position);controls.target.fromArray(saved.target);controls.update();changed();},resize(){if(view==='board')board();else if(view==='home')home();},state(){return {view,position:camera.position.toArray(),target:controls.target.toArray(),distance:camera.position.distanceTo(controls.target)};},dispose(){controls.dispose();toolbar.hidden=true;toolbar.removeEventListener('click',click);canvas.removeEventListener('keydown',key);canvas.removeEventListener('lostpointercapture',end);canvas.removeEventListener('pointercancel',end);controls.removeEventListener('change',changed);controls.removeEventListener('start',start);controls.removeEventListener('end',end);}};
+  return {home,board,enable(value){controls.enabled=value;},restore(saved){if(!saved)return;view=saved.view;camera.position.fromArray(saved.position);controls.target.fromArray(saved.target);controls.update();changed();},resize(){if(view==='board')board();else if(view==='home')home();},state(){return {view,position:camera.position.toArray(),target:controls.target.toArray(),distance:camera.position.distanceTo(controls.target)};},dispose(){controls.dispose();canvas.removeEventListener('keydown',key);canvas.removeEventListener('lostpointercapture',end);canvas.removeEventListener('pointercancel',end);controls.removeEventListener('change',changed);controls.removeEventListener('start',start);controls.removeEventListener('end',end);}};
  }
  return {mount};
 })();

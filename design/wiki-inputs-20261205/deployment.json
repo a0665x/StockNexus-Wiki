@@ -1,0 +1,50 @@
+{
+  "verified_at": "2026-12-05T06:04:43.513527+00:00",
+  "assets": {
+    "index.html": {
+      "sha256": "5e6a58426ff1a337c61e936f882884ae0df5e81a40babe35a380b48b4a9d585a",
+      "matches_source": true
+    },
+    "wiki-view.js": {
+      "sha256": "be219f89c8ce4354d1201ddb76689ed0626cb8398dc69632b067588b23b396cf",
+      "matches_source": true
+    },
+    "research-view.js": {
+      "sha256": "0e43e3ec10db069f142039b9cf4e911045e93eea34f01151e0bd272c7761dd2c",
+      "matches_source": true
+    },
+    "document-shell.js": {
+      "sha256": "a5f37498cceed4bb3b0128a26bece4bff06c2d838bf20c6db3d22c69fde4be12",
+      "matches_source": true
+    },
+    "projects.js": {
+      "sha256": "74a2442825a8c5dc95ac062027de42f700c4aa522f22cde70686a7b6a0de5cdf",
+      "matches_source": true
+    },
+    "projects.html": {
+      "sha256": "4d30743e32d0b718f880592fb12a181dde708dfd762d29cc71111541902e2bdb",
+      "matches_source": true
+    },
+    "documents.js": {
+      "sha256": "9267fcdbe30519d69902ff04e8d25369ecc072e638b5fc6b1f7211abdb134c52",
+      "matches_source": true
+    },
+    "documents.html": {
+      "sha256": "ce08327f5c38afff6c32922778860fafee4e70e6dd454222b9490c3e780b90a3",
+      "matches_source": true
+    },
+    "documents-i18n.js": {
+      "sha256": "bdae93b9f7a7883a9236d755bfe8ee0a88a5e9e148064643b3358bfb028aa8b8",
+      "matches_source": true
+    }
+  },
+  "retired_binding_api": true,
+  "active_tasks_after": [],
+  "models_started_by_verification": false,
+  "container_health": "healthy",
+  "container_count": 1,
+  "image": "sha256:5fcddced325e39a9424f47566acff19c8348e2352d584d84d34763fca9c586a5",
+  "data_mount_retained": true,
+  "bridge_ready": false,
+  "bridge_note": "Node v22.19.0 exists; local Chat SDK dependencies have not been set up. No production inference requested."
+}

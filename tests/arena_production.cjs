@@ -1,3 +1,4 @@
+const {clickBoard,cameraKey,toggleMotion}=require('./helpers/arena-input.cjs');
 /* Read-only production acceptance. Requires ARENA_RUN_ID for an already completed hearing. */
 const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('node:fs');
 (async()=>{let browser;try{
@@ -27,7 +28,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  }
  const layouts=await court.evaluate(()=>({...ArenaGraphLayout.stats}));assert.ok(layouts.workerJobs>=2);console.log('LAYOUT',JSON.stringify(layouts));
  await court.waitForFunction(()=>ArenaDiagnostics().renderer==='webgl',null,{timeout:60000});await require('./arena_camera.cjs')(page,court);
- await page.locator('#language').selectOption('en');await court.waitForFunction(()=>document.documentElement.lang==='en');assert.equal(await court.locator('.court-head h1').innerText(),'Galaxy forum');
+ await page.locator('#language').selectOption('en');await court.waitForFunction(()=>document.documentElement.lang==='en');assert.equal(await court.locator('.court-head h1').innerText(),'Information Debate Arena');
  const untranslated=await court.evaluate(()=>{const walk=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),out=[];while(walk.nextNode()){const n=walk.currentNode,p=n.parentElement;if(p&&!p.closest('.raw,[data-own-i18n],script,style,textarea')&&p.getClientRects().length&&/[\u3400-\u9fff]/.test(n.textContent))out.push(n.textContent);}return out;});
  fs.writeFileSync('/tmp/arena-v2-untranslated.json',JSON.stringify(untranslated,null,2));assert.deepEqual(untranslated,[]);console.log('PASS English interface preserves raw evidence');
  await court.locator('#openConnections').click();console.log('AUTH',await court.locator('#runtimeCards').innerText());await court.locator('#closeConnections').click();
@@ -41,7 +42,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  assert.equal(await court.locator('#roundSummary details').count(),4);assert.ok(await court.locator('#hearingStatus').isVisible());
  if(recorded.phase==='judge'){const total=Object.keys(recorded.seats).filter(k=>k.startsWith('judge-')).length;assert.equal(await court.locator('#hearingProgress').evaluate(n=>n.max),total);}
  await court.locator('#openEvents').click();assert.equal(await court.locator('#eventsWindow').isVisible(),true);assert.equal(await court.locator('#sourcePane #eventLog').count(),0);await court.locator('#closeEvents').click();
- const wasPaused=modelState.paused;if(!wasPaused)await court.locator('#pauseScene').click();
+ const wasPaused=modelState.paused;if(!wasPaused)await toggleMotion(page,court);
  await court.waitForFunction(()=>ArenaDiagnostics().paused&&!ArenaDiagnostics().scheduled&&ArenaDiagnostics().resolutionScale===1);
  const ids=modelState.actors.filter(a=>a.model).map(a=>a.model.id);
  for(let i=0;i<3;i++){
@@ -54,7 +55,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  await canvas.press('Home');await court.waitForFunction(()=>!ArenaDiagnostics().scheduled);
  console.log('PASS repeated News/Arena switching retains actors without thumbnail rows; paused scene restores baseline resolution');
  await court.locator('.court').screenshot({path:'/tmp/arena-cosmos-live.png'});
- if(!wasPaused)await court.locator('#pauseScene').click();
+ if(!wasPaused)await toggleMotion(page,court);
  await page.screenshot({path:'/tmp/arena-v2-real-discussion.png'});
  await court.locator('#reuseRun').click();await court.waitForFunction(()=>document.querySelector('#reuseRun').hidden);assert.equal(await court.locator('.seat .occupant').count(),Object.keys(recorded.seats).length);
  await court.locator('#toggleSeats').click();await court.locator('[data-seat=pro-planner] strong').click();

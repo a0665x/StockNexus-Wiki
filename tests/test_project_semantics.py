@@ -6,6 +6,7 @@ from news_atlas.projects import Projects
 from news_atlas.graph_storage import GraphRepository
 from news_atlas.wiki.compiler import WikiService
 from test_wiki import proposal
+from test_server import row
 
 
 class SemanticProjects(unittest.TestCase):
@@ -15,7 +16,8 @@ class SemanticProjects(unittest.TestCase):
         def wiki_run(store,job,article,context):
             self.l1.append(article)
             value=proposal(article)
-            value['nodes'][0]['citations']=[{'revision_id':article['revision_id'],'field':'summary','quote':article['summary']}]
+            if article.get('document'):
+                value['nodes'][0]['citations']=[{'revision_id':article['revision_id'],'field':'summary','quote':article['summary']}]
             return {'proposal':value}
         self.wiki=WikiService(GraphRepository(self.root/'news-atlas.sqlite3'),runner=wiki_run,start_worker=False)
         self.addCleanup(self.wiki.close)
@@ -48,6 +50,84 @@ class SemanticProjects(unittest.TestCase):
         self.projects.process(self.ident)
         self.assertTrue(self.projects.get(self.ident)['published'])
         self.assertEqual(len(self.l1),1)
+
+    def test_empty_l1_blocks_research_and_explicit_retry_reextracts_without_losing_history(self):
+        self.projects.semantic_start(self.ident,{'model':'fixture'})
+        self.projects.semantic_process(self.ident)
+        original=self.wiki.runner
+        self.wiki.runner=lambda *args:{'proposal':{'nodes':[],'relations':[]}}
+        self.projects.wiki_start(self.ident,{'model':'fixture'})
+        self.projects.process(self.ident)
+        self.assertEqual(self.projects.get(self.ident)['wiki_opinion_count'],0)
+        old=self.projects.wiki_store(self.ident)
+        old_graph=old.graph()
+        for action in (self.projects.research_preview,self.projects.ask):
+            with self.assertRaisesRegex(ValueError,'no viewpoints'):
+                action(self.ident,{'query':'What changed?','model':'fixture'})
+        self.assertEqual(self.projects.wiki_start(self.ident,{'model':'fixture'})['status'],'noop')
+        with self.assertRaisesRegex(ValueError,'boolean'):
+            self.projects.wiki_start(self.ident,{'model':'fixture','retry_empty':'true'})
+        self.wiki.runner=original
+        self.projects.wiki_start(self.ident,{'model':'fixture','retry_empty':True})
+        self.projects.process(self.ident)
+        self.assertEqual(self.projects.get(self.ident)['wiki_opinion_count'],1)
+        self.assertEqual(len(self.l1),1,'retry must re-extract the same source rather than reuse an empty extraction')
+        self.assertEqual(old.graph(),old_graph,'the prior source-only snapshot remains intact')
+        with self.assertRaisesRegex(ValueError,'only available'):
+            self.projects.wiki_start(self.ident,{'model':'fixture','retry_empty':True})
+
+    def test_skipped_optional_relations_are_reported_without_losing_valid_document_graph(self):
+        original=self.bridge
+        def omitted(path,body=None,**kw):
+            value=original(path,body,**kw)
+            if path=='/projects/semantic':value['omitted_relations']=2
+            return value
+        self.wiki.bridge_request=omitted
+        self.projects.semantic_start(self.ident,{'model':'fixture'})
+        self.projects.semantic_process(self.ident)
+        state=self.projects.get(self.ident)
+        self.assertEqual(state['semantic_job']['status'],'completed')
+        self.assertEqual(state['semantic_published']['omitted_relations'],2)
+        graph=self.projects.semantic_graph(self.ident)
+        self.assertTrue(any(n['kind']=='passage' for n in graph['nodes']))
+        self.assertFalse(any(e['origin']=='llm' for e in graph['edges']))
+
+    def test_news_is_selected_at_l1_and_never_enters_the_document_graph(self):
+        stock='NASDAQ:NVDA'
+        self.wiki.store(stock)
+        self.wiki.news.for_ticker('NVDA').save('google','nvda',[row('google',title='Factory investment news')],[])
+        # A legacy source selection must not bind a stock to document graph processing.
+        self.projects.configure(self.ident,{'news_sources':[stock]})
+        self.projects.semantic_start(self.ident,{'model':'fixture'})
+        self.projects.semantic_process(self.ident)
+        graph=self.projects.semantic_graph(self.ident)
+        self.assertFalse(any(n['kind'] in ('news','news_source') for n in graph['nodes']))
+        self.assertEqual(self.l1,[])
+        first=self.projects.wiki_start(self.ident,{'model':'fixture','news_sources':[]})
+        self.assertEqual(first['news'],[])
+        self.projects.process(self.ident)
+        self.assertTrue(all(a['provider']=='document' for a in self.l1))
+        previous=self.projects.graph(self.ident)
+        self.projects.configure(self.ident,{'news_sources':[stock]})
+        self.assertTrue(self.projects.get(self.ident)['wiki_stale'])
+        with self.assertRaisesRegex(ValueError,'L1.*outdated'):
+            self.projects.research_preview(self.ident,{'query':'What changed?','scope_mode':'project'})
+        self.assertEqual(self.projects.graph(self.ident),previous)
+        self.assertEqual(self.projects.semantic_start(self.ident,{'model':'fixture'})['status'],'noop')
+        mixed=self.projects.wiki_start(self.ident,{'model':'fixture','news_sources':[stock]})
+        self.assertEqual(mixed['news_sources'],[stock])
+        self.assertEqual(len(mixed['news']),1)
+        self.assertEqual(self.projects.wiki_start(self.ident,{'model':'fixture','news_sources':[stock]})['id'],mixed['id'])
+        with self.assertRaisesRegex(ValueError,'cancel it before changing sources'):
+            self.projects.wiki_start(self.ident,{'model':'fixture','news_sources':[]})
+        self.projects.process(self.ident)
+        self.assertTrue(any(a['provider']=='google' for a in self.l1))
+        self.assertEqual(self.projects.semantic_graph(self.ident),graph)
+        self.assertFalse(self.projects.get(self.ident)['wiki_stale'])
+        self.projects.wiki_start(self.ident,{'model':'fixture','news_sources':[]})
+        self.projects.process(self.ident)
+        self.assertFalse(any(n.get('provider')=='google' for n in self.projects.graph(self.ident)['nodes']))
+        self.assertEqual(self.wiki.store(stock).graph()['nodes'],[])
 
     def test_new_l2_rejects_stale_l1_but_preserves_previous_publication(self):
         self.projects.semantic_start(self.ident,{'model':'fixture'})
@@ -124,6 +204,22 @@ class SemanticProjects(unittest.TestCase):
         self.assertEqual(len(edges[0]['citations']),2)
         self.assertTrue(all(n.get('published_at') is None for n in graph['nodes']))
 
+    def test_cross_document_batches_use_selected_capacity_and_count_completed_pairs(self):
+        import threading
+        for i in range(4):self.projects.upload(self.ident,f'other-{i}.txt',f'Factory investment increases customer demand scenario {i}.'.encode())
+        original=self.bridge;arrived=threading.Barrier(2);calls=[]
+        def parallel(path,body=None,**kw):
+            if path=='/projects/relations':
+                calls.append(body);arrived.wait(timeout=4)
+            return original(path,body,**kw)
+        self.wiki.bridge_request=parallel
+        self.projects.semantic_start(self.ident,{'model':'fixture','workers':2,'candidate_limit':4})
+        self.projects.semantic_process(self.ident)
+        state=self.projects.get(self.ident)
+        self.assertEqual(state['semantic_job']['status'],'completed',state['semantic_job'])
+        self.assertEqual(len(calls),2)
+        self.assertEqual(state['semantic_job']['relation_done'],10)
+
 
     def test_cancel_late_reply_and_restart_keep_published_head(self):
         self.projects.semantic_start(self.ident,{'model':'fixture'});self.projects.semantic_process(self.ident)
@@ -195,6 +291,31 @@ class SemanticProjects(unittest.TestCase):
         run=self.projects.research_read(self.ident,'run',result['payload']['run_id'])
         self.assertFalse(run['stale'],[run['bundle']['manifest']['epochs'],run['current_epochs']])
 
+    def test_stopping_running_research_cancels_bridge_and_prevents_review_or_late_failure(self):
+        from test_research import fusion
+        self.projects.semantic_start(self.ident,{'model':'fixture'});self.projects.semantic_process(self.ident)
+        self.projects.wiki_start(self.ident,{'model':'fixture'});self.projects.process(self.ident)
+        before=self.projects.graph(self.ident);cancelled=[]
+        original=self.bridge
+        def bridge(path,body=None,**kw):
+            if path=='/wiki/cancel':cancelled.append(body['job_id'])
+            return original(path,body,**kw)
+        self.wiki.bridge_request=bridge
+        for fail in (False,True):
+            turns=[]
+            def run(store,job,article,context):
+                turns.append(job['payload']['operation']);self.projects.cancel_research(self.ident)
+                if fail:raise RuntimeError('SDK aborted after cancellation')
+                return {'proposal':fusion(article['research_bundle'])}
+            self.wiki.runner=run
+            job=self.projects.ask(self.ident,{'query':'overview','model':'fixture'})
+            self.projects.process_research(self.ident)
+            result=self.projects.research_read(self.ident,'job',job['job_id'])
+            self.assertEqual(result['status'],'cancelled')
+            self.assertIn(job['job_id'],cancelled)
+            self.assertEqual(turns,['research_fusion'],'no review model call after cancellation')
+            self.assertEqual(self.projects.graph(self.ident),before)
+
 
     def test_retry_transient_model_failure_but_not_validation_and_news_time_only(self):
         from test_server import row
@@ -213,10 +334,8 @@ class SemanticProjects(unittest.TestCase):
         self.projects.semantic_start(self.ident,{'model':'fixture'});self.projects.semantic_process(self.ident)
         self.assertEqual(len(attempts),2)
         graph=self.projects.semantic_graph(self.ident);nodes={n['id']:n for n in graph['nodes']}
-        timed=[e for e in graph['edges'] if e['type']=='temporal'];self.assertTrue(timed)
-        for e in timed:
-            self.assertEqual(nodes[e['source']]['kind'],'news');self.assertEqual(nodes[e['target']]['kind'],'news')
-            self.assertEqual(len(e['citations']),2)
+        self.assertFalse(any(e['type']=='temporal' for e in graph['edges']))
+        self.assertFalse(any(n['kind'] in ('news','news_source') for n in nodes.values()))
         self.assertTrue(all(n.get('published_at') is None for n in nodes.values() if n['kind'] in ('document','section','passage')))
 
 if __name__=='__main__':unittest.main()

@@ -57,3 +57,15 @@ codex-local-chat/
 # Local data merge backups and staging
 .merge-backups/
 .merge-publish-*/
+
+# Real-user document acceptance artifacts stay on the machine that ran them.
+# Publish only the content-free summary and the reproducible procedure.
+/design/project-live-20261205/*
+!/design/project-live-20261205/README.md
+!/design/project-live-20261205/verification-summary.json
+
+# Keep this handoff's test screenshots local; publish text evidence only.
+/design/project-create-fix-20261205/*.png
+/design/project-uploads-20261205/*.png
+/design/wiki-inputs-20261205/*.png
+/design/workbench-interactions-20261205/*.png

@@ -11,6 +11,17 @@ import sys
 import time
 ROOT=Path(__file__).resolve().parents[1]
 
+def prerequisites():
+    node=shutil.which('node')
+    if not node:return None,'Node.js 20+ is not on PATH. Install/activate Node.js, then run ./run.sh chat setup.'
+    try:
+        version=subprocess.check_output([node,'--version'],text=True,timeout=5).strip()
+        if int(version.lstrip('v').split('.')[0])<20:return node,'Node.js '+version+' is too old; activate Node.js 20+ and run ./run.sh chat setup.'
+    except (OSError,ValueError,subprocess.SubprocessError):return node,'Cannot run Node.js. Check node --version, then run ./run.sh chat setup.'
+    missing=[name for name in ('@openai/codex-sdk','@openai/codex','@modelcontextprotocol/sdk') if not (ROOT/'node_modules'/name).is_dir()]
+    if missing:return node,'Codex bridge dependencies are missing ('+', '.join(missing)+'). Run ./run.sh chat setup once, then ./run.sh chat start (or ./run.sh up).'
+    return node,None
+
 def manage(action,data=None):
     if action not in ('start','stop','status'):raise ValueError('Use ./run.sh chat setup|start|stop|status')
     data=Path(data or os.environ.get('ATLAS_DATA_DIR',ROOT/'data')).resolve()
@@ -21,7 +32,13 @@ def manage(action,data=None):
     if isinstance(pid,int):
         try:running=str(ROOT/'chat/service.mjs').encode() in Path(f'/proc/{pid}/cmdline').read_bytes()
         except OSError:pass
-    if action=='status':print('Chat: '+('running' if running else 'stopped'));return
+    if action=='status':
+        print('Chat: '+('running' if running else 'stopped'))
+        _,problem=prerequisites()
+        if problem:print(problem)
+        elif not running:print('Dependencies ready. Start with ./run.sh chat start (or ./run.sh up).')
+        if not running:print('Check login if needed: npx --no-install codex login status; sign in with npx --no-install codex login.')
+        return
     if action=='stop':
         if running:
             os.kill(pid,signal.SIGTERM)
@@ -35,8 +52,8 @@ def manage(action,data=None):
         signature.update(module.name.encode()+b'\0'+module.read_bytes())
     revision=signature.hexdigest()
     if running and record.get('revision')==revision:return
-    node=shutil.which('node')
-    if not node or not (ROOT/'node_modules/@openai/codex-sdk').is_dir():raise RuntimeError('Chat needs Node.js 20+. From the repository folder run ./run.sh chat setup, then ./run.sh chat start.')
+    node,problem=prerequisites()
+    if problem:raise RuntimeError(problem)
     if running:
         print('Chat: restarting bridge to load updated modules')
         manage('stop',data)

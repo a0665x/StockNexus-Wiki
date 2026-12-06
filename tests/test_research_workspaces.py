@@ -84,10 +84,12 @@ class ResearchWorkspaces(unittest.TestCase):
         self.assertEqual(snapshot(self.root,'NASDAQ:NVDA'),([],[]))
         self.assertEqual(snapshot(self.root,'NASDAQ:AMD'),([],[]))
         self.assertEqual(self.calls,[])
-        # When the user explicitly binds one source, only that stock can read it.
+        # Historic bindings are inert; only an explicit Wiki input can read documents.
         documents.bind_source(self.root,'research','reports','NASDAQ:NVDA')
         documents.bind_source(self.root,'research','reports','NASDAQ:NVDA')
-        rows,_=snapshot(self.root,'NASDAQ:NVDA')
+        self.assertEqual(snapshot(self.root,'NASDAQ:NVDA'),([],[]))
+        selected=resolve(self.service,{'stock':'NASDAQ:NVDA','collection':'research'})['instrument']
+        rows,_=snapshot(self.root,selected)
         self.assertEqual(len(rows),1)
         self.assertIsNone(rows[0]['published_at'])
         self.assertTrue(rows[0]['document']['available_at'])

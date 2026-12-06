@@ -2,6 +2,69 @@
 
 **狀態：部分實作；統一入口與來源選擇仍待完成。** 2026-12-04 在 AGX 的 `llm_debate_arena`（`1e11af5`）以隔離 SQLite、Chromium 與模擬模型查驗。原始基線是下一位 agent 的修改計畫；新增修復與驗測狀態見下方「接續紀錄」，不代表整份計畫已部署或驗收。接手先核對分支、HEAD 與工作目錄。
 
+## 先選資料夾建立與個人文件設定（2026-12-05，第四輪）
+
+修正「選完資料夾卻不能建立」：缺少必填名稱原本只會停用按鈕，現在資料夾根名稱／第一個檔名會填入空白名稱，使用者已輸入的名稱保持不變。按鈕旁顯示缺少名稱、沒有可用文件、讀取資料夾中或已可上傳；選取仍不等於上傳，必須按下建立並上傳。拖放資料夾遞迴讀取所有批次與子目錄，固定原來的目的 Project。
+
+建立階段不再隱藏左側 LLM 處理設定；提供模型重讀並保留預先選取的同時處理文件數。模型服務離線仍可建立、上傳、恢復與管理文件，開始處理則保持停用並說明原因。個人文件設定完全移除新聞顯示期間與新聞時間連線選項；新聞來源的加入仍只在 Wiki 明確選擇。本輪不改文件日期、事件拆解或模型管線。[瀏覽器／DOM 證據與畫面](../../design/project-create-fix-20261205/README.md)。
+
+## 左側處理與圖譜指定對話（2026-12-05，第三輪）
+
+已將 `projectStart` 與 Project Wiki 的研究輸入移到左側；原件管理仍在左。右側僅原文／關聯、保存的研究結果與 Chat。`conversationScope()` 依文件／章節的實際結構展開，段落選自身、邊選兩端；不把跨文件語意邊當成所有權，也不受圖面搜尋與 2,400 個顯示上限縮限。圖面點空白可回到全 Project，右側點擊不可清除選取；過期圖節點與非作用中 Project 不得傳入其他專案內容。
+
+`projects.css` 對只有一個可見分頁的 Project reader 停用共用橫移動畫，修正 Chat 畫面空白；`chat-panel.js` 會立即更新範圍與文件專用 placeholder，即使 bridge 未連上也能看到已選上下文。Wiki 保留無日期背景說明並改掉舊「綁定文件」文字。事件拆解／日期欄位與全量共用 renderer 仍依下方設計逐步做，不能把本輪版面修改說成完整管線改寫。[證據](../../design/workbench-interactions-20261205/README.md)。
+
+## 檔案上傳修正與合流設計建議（2026-12-05，第二輪）
+
+使用者指出建立專案應開啟慣用的檔案管理／選檔視窗，現有介面不直覺。本輪把預設來源改成**目前裝置上傳**：原生多檔選擇、原生資料夾選擇與拖放；先顯示檔名、大小、格式問題及移除操作，再「建立並上傳」。只提供目前解析器支援的 PDF／TXT／Markdown，每檔 64 MiB。上傳僅保存原件，不呼叫 LLM；沒有模型橋接也可建專案、上傳與恢復已存專案。原先瀏覽伺服器資料夾保留在進階選項，清楚標示持續同步與主機橋接需求；使用者本輪要求優先於舊「預設選主機資料夾」偏好。
+
+建立後可新增檔案／資料夾、上傳前檢查、重試未成功項、更新同名版本及移除專案檔案。成功檔不重傳；移除保留原裝置檔案與歷史引用。上傳固定 Project 身分，換頁／換專案不會改目的地；有檔案上傳中時先不允許開始處理該 Project。未上傳 File 物件只保存在當前分頁，重新整理後需重新選取；已成功上傳的內容保存在伺服器。原生 picker 以 `<input type="file" multiple>` 與 `webkitdirectory` 實作：[MDN 文件選擇](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/input/file)。
+
+### 對兩種來源進 Wiki 的建議（方向討論，未在本輪改寫整條管線）
+
+把 News graph 和文件 graph 視為**來源的瀏覽與準備方式**，把 LLM Wiki 定為**跨來源的觀點整理層**。兩者共用的是「可追溯的證據單位」，並非強制把每份文件偽裝成一則有日期的新聞：一份 PDF 可能有多個事件、觀點與時間，也可能完全沒有日期。
+
+```mermaid
+flowchart LR
+  N[新聞原文與發布日期] --> NE[新聞證據單位]
+  F[上傳文件與原始版本] --> P[原文解析與 LLM 主題切分]
+  P --> FE[文件證據單位與頁碼／段落引用]
+  NE --> S[Wiki 選定本次來源範圍]
+  FE --> S
+  S --> L1[L1 觀點：補強／矛盾／修訂／新主題]
+  L1 --> L2[L2 問題研究與引用]
+```
+
+- **準備階段**：解析器保留原文、頁碼與字元範圍；LLM 選段落邊界、標主題／實體／原文支持的事件。重寫摘要不能取代原文證據。一個文件可以有多個證據單位，新聞也能依內容需要細分；文件數、片段數與模型呼叫數分開顯示。
+- **Wiki 來源 UI**：同一來源區顯示「新聞：股票與期間」「文件：Project／集合與勾選清單」，並列已準備、待處理、無日期數量。變更選取先更新預覽，不立即寫來源 DB 或啟動 LLM；按一次明確的整理動作才凍結本批內容。完整單一 renderer、逐檔排除與同頁準備流程仍未完成。
+- **時間不是合流的必要條件**：日期控件標示「新聞發布期間」，文件另外顯示「有日期／日期未知」與是否作背景證據。沒有可信日期就保留未知，不能拿檔案修改日／上傳日當發布日，不能用上傳先後推定事件先後。`published_at`、`event_time`、`available_at`／`imported_at` 分開；背景材料不被自動判成最近事件或當年已知。
+- **合流依據**：在 L1 以實體、主題、事件候選與原文引用比對既有觀點；內容相似僅用來找候選，不直接代表支持／矛盾／因果。有日期的新聞可修訂舊觀點，無日期文件可提供條件或背景；遇到版本或主張矛盾應並列出處與不確定性。
+- **閱讀呈現**：預設閱讀觀點與引用；時間軸只放可信日期事件，無日期內容放背景分組。新 L2 選擇近期視窗時，要明示背景文件政策與實際納入清單；歷史研究額外檢查資料何時可取得，避免把後來上傳內容倒填成當時已知。
+
+上面的背景選取與統一證據 UI 是設計建議，不宣稱目前所有 stock／mixed／Project L2 已有相同規則；現行時間邊界見 [文件時間契約](document-scope-and-time.md)。本輪實作集中在原生檔案選擇、上傳管理與模型服務解耦。定位：`dist/projects.html`、`projects.js` 的 `stageFiles/uploadView/sendUploads` → 既有 `project_http.py` upload → `Projects.upload` 的原件版本保存。沒有新增模型階段或改變原件日期。
+
+## 使用者修正與本輪落點（2026-12-05）
+
+本輪範圍是新聞選股連動與文件 L1 授權。第三顆 Wiki 從任何模式進入時，都先使用 News graph **已確認**的股票，讀取該股票既有 Wiki DB；未送出的搜尋草稿不算選股。移除「已建立的 Wiki」選單，保留股票／文件來源選擇。沒有 Wiki 時保留股票、顯示空狀態，必須按「開始」才整理；換頁、選來源不啟動模型。有已確認新聞股票時，先前的文件／混合選擇不能覆蓋預設值。
+
+客製化文件只整理自己的文件圖，不提供股票綁定、不把新聞加入文件圖。使用者進 Wiki 後，再決定要不要加入文件集合或 Project，並在 Project Wiki 選取／取消本次 L1 的新聞來源。新增 Project 預設無新聞來源；News 預選只是一份草稿，按整理 L1 才提交。L1 固定當時已完成的文件圖和選定新聞快照；變更來源或新聞版本後，新 L2 必須等待 L1 更新。既有個股 Wiki、文件 DB 與歷史研究維持獨立。
+
+舊 `/documents` 匯入頁也移除綁股操作。`POST /api/documents/bind` 回覆 410；匯入帶 `instrument` 回覆 400。歷史 binding 資料與舊引用仍保留，但不再讓 stock-only 新 L1 自動讀文件；只有明確文件／混合 workspace 才讀所選集合的原文。已凍結的歷史作業與成果不回寫、不遷移。
+
+### 狀態持有者與查碼路徑
+
+| 邊界 | 狀態持有者／接點 | 本輪契約 |
+| --- | --- | --- |
+| News 已選股票 → Wiki | `AtlasWikiContext.confirmedSearch` → `dist/wiki-view.js` 的 `openWiki`、`selectInstrument`、`changeInputs` | News 優先；舊請求不能覆蓋新選擇；目錄沒有該股時刷新並保留識別 |
+| 共用導航 → 文件來源 | `dist/document-shell.js`、`dist/projects.js` | 第三顆按鈕不被前次 Project 攔截；由 Wiki 文件選單開 Project；新聞勾選僅在 Wiki |
+| 文件圖 → Project L1/L2 | `news_atlas/project_semantics.py`、`projects.py`、`project_compile.py` | 文件圖不含新聞；L1 固定所選新聞；過期 L1 禁止新 L2 |
+| 集合 → 混合 Wiki | `news_atlas/wiki/workspaces.py`、`document_evidence.py`、`documents.py` | 明確選取授權；stock-only 不再沿用舊 binding；保留來源版本與 DB 隔離 |
+| 使用者行為驗證 | `tests/document_scope_dom.cjs`、`research_workbench_dom.cjs`、`projects_dom.cjs`、`browser_wiki_cache.py`、`browser_projects.py`、`browser_research_workbench.py` | 既有／無 Wiki、換股與晚回應、文件單獨／混合、L1 opt-in/out、無隱式模型 |
+
+本機沒有 `.codegraph/`、可用 Graphify 索引或 CodeGraph CLI，本輪使用上述範圍的 `rg` 與直接原始碼／測試追蹤，沒有建立新索引。後續可先查 `openWiki|changeInputs|wiki_start|wiki_outdated|snapshot`，再沿上述接點擴展。
+
+**仍待完成：** `#project-wiki` 目前仍使用 Project renderer，尚未和 `#wiki` 合併成同一元件；逐檔排除與同頁上傳亦不在本輪交付。因此 B06／B07 只完成本輪選股與授權子情境，不能將整份 13 條計畫標成完成。驗測與部署以 [CURRENT_STATE](../CURRENT_STATE.md)、[TESTING](../TESTING.md) 最新段落為準。
+
 ## 接續紀錄（2026-12-04）
 
 本輪完成 §3 A 的 Project 新鮮度／狀態防線、關聯設定比較，以及 §3 C 的既有 `/documents` 部分失敗恢復。前後端、真實 HTTP／SQLite 與 Chromium 證據見 [修復紀錄](../../design/unified-wiki-fixes-20261204/README.md)。
@@ -74,3 +137,8 @@
 - 先以失敗測試鎖定 P0，再擴充 [browser_projects.py](../../tests/browser_projects.py)、[browser_research_workbench.py](../../tests/browser_research_workbench.py)、[test_projects_http.py](../../tests/test_projects_http.py) 和 [test_project_semantics.py](../../tests/test_project_semantics.py)。沿用真實 HTTP／SQLite／Chromium＋模型 fixture；不要調整舊測試讓分流被誤認為通過，應改成驗證統一入口，並保留資料隔離測試。
 - 驗收留存：13 條 BDD 的結果、桌面及窄版截圖（含空狀態、部分失敗、L1 過期），以及變更前後隔離資料的個股 Wiki 與來源 DB 快照對照。另列未驗證的瀏覽器／真實模型表現。依 [TESTING.md](../TESTING.md) 執行回歸並用 `python3 spec/scripts/verify_docs.py` 檢查文件；未獲授權不重啟正式服務、不觸發正式推論、不推送。
 - 先讀現有 [Project 工作台](project-workbench-revision.md)、[Project 資料池](project-research-pools.md) 與 [文件範圍／時間契約](document-scope-and-time.md)。本計畫只提議更新入口與操作，不取消歷史資料、明確授權或時間證據邊界。
+
+
+## 2026-12-06 真實模型修正
+
+個人 Project 的來源定義相關性，不能因缺少股價／營運影響丟棄有來源支持的治理或其他陳述。L1 來源節點與解讀節點要分開計數；零觀點時顯示可明確重試的狀態，不能繼續產生空 L2。重試建立新 generation 並保留之前的快照。L2 閱讀須顯示假設、失效條件與缺口，不能只呈現結論。[已實測的範圍與資料界線](../../design/project-live-20261205/README.md)。

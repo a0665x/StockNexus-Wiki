@@ -1,8 +1,9 @@
+const {clickBoard,cameraKey,toggleMotion}=require('./helpers/arena-input.cjs');
 /* User gestures against a rendered scene; shared by standalone and workbench BDD. */
 const assert=require('node:assert/strict');
 module.exports=async function cameraAcceptance(page,court=page){
  const state=()=>court.evaluate(()=>ArenaDiagnostics());
- await court.locator('[data-camera=home]').click();
+ await cameraKey(court,'Home');
  await court.waitForFunction(()=>!ArenaDiagnostics().scheduled);
  const original=await state(),canvas=court.locator('.court>canvas');
  const labels=await court.locator('.bench h2').evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect();return {left:r.left,right:r.right};}));
@@ -35,7 +36,7 @@ module.exports=async function cameraAcceptance(page,court=page){
  const point=(await state()).books.news,rect=await canvas.boundingBox();
  await page.mouse.move(rect.x+point.x,rect.y+point.y);await page.mouse.down();await page.mouse.move(rect.x+point.x+80,rect.y+point.y+30,{steps:6});await page.mouse.up();
  assert.equal(await court.locator('#galaxy').evaluate(el=>el.open),false,'orbiting over a book is not a click');
- await court.locator('[data-camera=board]').click();
+ await cameraKey(court,'b');
  await court.evaluate(()=>document.fonts.ready);
  assert.equal((await state()).camera.view,'board');
  assert.equal((await state()).board.text,await court.locator('#topicInk').innerText());
@@ -48,12 +49,12 @@ module.exports=async function cameraAcceptance(page,court=page){
  assert.equal((await state()).board.fits,true);assert.equal((await state()).board.lines.join(''),long);
  await court.locator('#topicInk').evaluate((el,text)=>{el.textContent=text;},topic);
  await court.waitForFunction(text=>ArenaDiagnostics().board.text===text,topic);
- await court.locator('[data-camera=home]').click();
+ await cameraKey(court,'Home');
  // The flowing galaxy intentionally redraws at a low rate. Only a paused scene
  // should have no further frames; scheduled=false alone is an inter-frame gap.
- const wasPaused=(await state()).paused;if(!wasPaused)await court.locator('#pauseScene').click();
+ const wasPaused=(await state()).paused;if(!wasPaused)await toggleMotion(page,court);
  await court.waitForFunction(()=>ArenaDiagnostics().paused&&!ArenaDiagnostics().scheduled);const frames=(await state()).frames;
  await page.waitForTimeout(250);assert.equal((await state()).frames,frames,'a paused camera must rest without a perpetual animation loop');
- if(!wasPaused){await court.locator('#pauseScene').click();await court.waitForFunction(()=>!ArenaDiagnostics().paused);}
+ if(!wasPaused){await toggleMotion(page,court);await court.waitForFunction(()=>!ArenaDiagnostics().paused);}
  console.log('PASS three raised reviewers; wheel, orbit, pan, keyboard, reset, board focus, direct book picking and drag/click separation');
 };

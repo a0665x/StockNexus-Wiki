@@ -1,5 +1,7 @@
 # Arena viewports, navigation and hearing controls — 2026-11-29
 
+2026-12-05 override: the visible product is **資訊辯論場 / Information Debate Arena**. Remove on-screen camera presets/zoom/direction controls, character-animation gallery/pause buttons and gesture hints. Preserve native orbit/pan/zoom, direct board and actor picking, reduced-motion preference and keyboard access. `editTopic` is now only the WebGL fallback; tests use physical board clicks through `helpers/arena-input.cjs`. [Evidence and boundaries](../../design/workbench-interactions-20261205/README.md).
+
 This contract covers the five follow-up defects reported after the interaction-recovery release. The requested branch remains `llm_debate_arena`. Actual deployment and evidence belong in [CURRENT_STATE](../CURRENT_STATE.md), not inferred from a local edit.
 
 ## Graph isolation

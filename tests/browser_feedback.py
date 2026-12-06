@@ -88,7 +88,7 @@ def main():
              $('priceHorizon').value=3;$('priceHorizon').dispatchEvent(new Event('input'));return AtlasWiki.show();
             })()""")
             time.sleep(.3)
-            check('opens the Wiki for the confirmed News stock',"$('wikiSaved').value==='NASDAQ:TSLA'")
+            check('opens the Wiki for the confirmed News stock',"$('wikiInstrument').value==='NASDAQ:TSLA'")
             time.sleep(.3)
             js("$('wikiAssessment').value='direct';$('wikiAssessment').dispatchEvent(new Event('change'))")
             check('category preserves real citation and dependency context',"renderer.graphData().nodes.length===3&&renderer.graphData().links.length===2")

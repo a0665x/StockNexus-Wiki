@@ -54,7 +54,7 @@ def main():
      def choose(ident,index):
       click(ident)
       for key in ['Home']+['ArrowDown']*index+['Enter']:
-       for event in ['keyDown','keyUp']:input_event('Input.dispatchKeyEvent',{'type':event,'key':key})
+       for event in ['keyDown','keyUp']:input_event('Input.dispatchKeyEvent',{'type':event,'key':key,'windowsVirtualKeyCode':{'Home':36,'ArrowDown':40,'Enter':13}[key],'nativeVirtualKeyCode':{'Home':36,'ArrowDown':40,'Enter':13}[key]})
      def measure(ident):
       js("""(()=>{const b=document.getElementById("""+json.dumps(ident)+""");b.scrollIntoView({block:'center'});window.feedbackMs=null;b.addEventListener('click',()=>{const start=performance.now();const frame=()=>{if(b.disabled&&b.getAttribute('aria-busy')==='true'){requestAnimationFrame(()=>{feedbackMs=performance.now()-start});return;}if(performance.now()-start>2000){feedbackMs=-1;return;}requestAnimationFrame(frame)};requestAnimationFrame(frame)},{once:true,capture:true});})()""")
       point=js("(()=>{const r=document.getElementById("+json.dumps(ident)+").getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})()")
@@ -115,10 +115,10 @@ def main():
      assert js("!!$('researchAvailability')&&!$('researchAvailability').hidden&&$('researchAvailability').textContent.includes('NASDAQ:GOOGL')"), 'idle current stock must visibly name the other stock blocking L2 without hover'
      assert js("!$('researchBlockers').hidden&&$('researchBlockers').textContent.includes('NASDAQ:GOOGL')"), 'provide navigation to the blocking stock'
      js("$('researchQuestion').value='AI 需求與風險';$('researchWindow').value='90';$('researchBlockers').querySelector('button').id='fixtureBlocker'")
-     wait("[...$('wikiSaved').options].some(o=>o.value==='NASDAQ:GOOGL')")
+     wait("[...$('wikiInstrument').options].some(o=>o.value==='NASDAQ:GOOGL')")
      click('fixtureBlocker')
      wait("$('wikiInstrument').value==='NASDAQ:GOOGL'&&$('researchPanel').hidden")
-     choose('wikiSaved',js("[...$('wikiSaved').options].findIndex(o=>o.value==='NASDAQ:TSLA')"))
+     choose('wikiInstrument',js("[...$('wikiInstrument').options].findIndex(o=>o.value==='NASDAQ:TSLA')"))
      wait("$('wikiInstrument').value==='NASDAQ:TSLA'")
      click('researchOpen');wait("!$('researchPanel').hidden&&!$('researchSubmit').classList.contains('research-working')")
      assert js("$('researchQuestion').value==='AI 需求與風險'&&$('researchWindow').value==='90'"), 'viewing blocking work preserves the original research draft'
@@ -202,16 +202,16 @@ def main():
      js("$('researchBack').click();$('researchOpen').click()")
      wait("$('researchSubmit').disabled&&$('researchStatus').textContent.includes('等待')")
      wiki.store('NASDAQ:AMD')
-     js("$('researchBack').click();$('wikiSaved').focus()")
-     wait("[...$('wikiSaved').options].some(o=>o.value==='NASDAQ:AMD')")
-     choose('wikiSaved',js("[...$('wikiSaved').options].findIndex(o=>o.value==='NASDAQ:AMD')"))
+     js("$('researchBack').click();$('wikiInstrument').focus()")
+     wait("[...$('wikiInstrument').options].some(o=>o.value==='NASDAQ:AMD')")
+     choose('wikiInstrument',js("[...$('wikiInstrument').options].findIndex(o=>o.value==='NASDAQ:AMD')"))
      wait("$('wikiInstrument').value==='NASDAQ:AMD'")
      js("$('researchOpen').click()")
      wait("$('researchStock').textContent==='NASDAQ:AMD'")
      assert js("!$('researchResult').textContent.includes('Tesla earnings')&&!$('researchResult').textContent.includes('來源陳述')")
-     js("$('researchBack').click();$('wikiSaved').focus()")
-     wait("[...$('wikiSaved').options].some(o=>o.value==='NASDAQ:TSLA')")
-     choose('wikiSaved',js("[...$('wikiSaved').options].findIndex(o=>o.value==='NASDAQ:TSLA')"))
+     js("$('researchBack').click();$('wikiInstrument').focus()")
+     wait("[...$('wikiInstrument').options].some(o=>o.value==='NASDAQ:TSLA')")
+     choose('wikiInstrument',js("[...$('wikiInstrument').options].findIndex(o=>o.value==='NASDAQ:TSLA')"))
      wait("$('wikiInstrument').value==='NASDAQ:TSLA'")
      js("$('researchOpen').click()")
      wait("$('researchSaved').textContent.includes('動能')&&$('researchSubmit').disabled")

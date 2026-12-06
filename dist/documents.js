@@ -6,10 +6,6 @@
   const launcher = byId('documentLauncher');
   const choices = byId('documentChoices');
   const params = new URLSearchParams(location.search);
-  const stockField = byId('documentInstrument');
-  // A link from News suggests a symbol; navigation never opts into L1 maintenance.
-  if (stockField && params.get('instrument')) stockField.placeholder=params.get('instrument');
-  const stock=()=>stockField?.value.trim().toUpperCase() || '';
   const importLink=document.querySelector('a[href="/documents#importDocuments"]');
   function updateImportLink(){
     const instrument=window.AtlasWikiContext?.confirmedSearch?.().instrument;
@@ -55,27 +51,7 @@
       };
       label.append(box,document.createTextNode(' '+source+' ('+count+')'));
       choices.append(label);
-      if (!launcher) {
-        const bindings=collection.bindings?.[source] || [];
-        if(bindings.length)choices.append(make('small','股票 L1 · '+bindings.join('、')));
-        const bind=make('button','將 '+source+' 納入指定股票 L1');
-        bind.type='button';
-        bind.onclick=async()=>{
-          const instrument=stock(), status=byId('importStatus');
-          if(!instrument){status.textContent='請先填寫股票代號，例如 NASDAQ:NVDA。';stockField.focus();return;}
-          bind.disabled=true;
-          try{
-            const response=await fetch('/api/documents/bind?'+new URLSearchParams({collection:picker.value,source,instrument}),{method:'POST'});
-            const result=await response.json();
-            if(!response.ok)throw Error(result.error || String(response.status));
-            notifyWiki();
-            status.textContent=source+' 已納入 '+instrument+' 的全局增量更新。';
-            await refresh(true);
-          }catch(error){status.textContent=error.message;}
-          finally{bind.disabled=false;}
-        };
-        choices.append(bind);
-      }
+
     }
   }
   function clearDetails() {
@@ -245,13 +221,13 @@
     const form = byId('importDocuments');
     const status = byId('importStatus');
     window.AtlasDocumentImport=async(records,collection,source)=>{
-      const query=new URLSearchParams({collection,source,mode:'apply',...(stock()?{instrument:stock()}:{})});
+      const query=new URLSearchParams({collection,source,mode:'apply'});
       const response=await fetch('/api/documents/import?'+query,{method:'POST',headers:{'Content-Type':'application/x-ndjson'},body:records.map(row=>JSON.stringify(row)).join('\n')});
       const result=await response.json();if(!response.ok)throw Error(result.error);
       notifyWiki();status.textContent='已匯入 · 新增 '+result.added+' · 更新 '+result.updated+' · 未變更 '+result.unchanged;
       if(records.some(row=>row.kind==='passage'))byId('documentGranularity').value='sections';
       await refresh(true,{collection,source});
-      history.replaceState(null,'','/documents?'+new URLSearchParams({collection,source,...(stock()?{instrument:stock()}:{})}));
+      history.replaceState(null,'','/documents?'+new URLSearchParams({collection,source}));
     };
     form.onsubmit = async event => {
       event.preventDefault();
@@ -273,7 +249,7 @@
           return;
         }
         if(files.length>1)throw Error('JSONL 請每次選擇一個檔案。');
-        const query = new URLSearchParams({collection, source, mode,...(stock()?{instrument:stock()}:{})});
+        const query = new URLSearchParams({collection, source, mode});
         const response = await fetch('/api/documents/import?' + query, {
           method:'POST', headers:{'Content-Type':'application/x-ndjson'}, body:file
         });
@@ -286,7 +262,7 @@
           notifyWiki();
           try {
             await refresh(true, {collection, source});
-            history.replaceState(null, '', '/documents?' + new URLSearchParams({collection,source,...(stock()?{instrument:stock()}:{})}));
+            history.replaceState(null, '', '/documents?' + new URLSearchParams({collection,source}));
           } catch (error) {
             status.textContent += '。讀取圖譜失敗，請重新讀取 DB。' + error.message;
           }

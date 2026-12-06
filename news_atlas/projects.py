@@ -143,10 +143,11 @@ class Projects(SemanticProjects):
                   'pending':project_files.differences(state['files'],published.get('files',{}))}
         result.pop('observations',None)
         result.pop('folder_grant',None)
-        prior = {a['revision_id'] for a in published.get('news',[])}
+        wiki_published=state.get('published') or {}
+        prior = {a['revision_id'] for a in wiki_published.get('news',[])}
         current = {a['revision_id'] for a in state.get('news',[])}
         result['pending']['news'] = len(prior ^ current)
-        result['pending']['scope_changed'] = state['news_sources'] != published.get('news_sources',[])
+        result['pending']['scope_changed'] = state['news_sources'] != wiki_published.get('news_sources',[])
         if state.get('job') and state['job']['status'] in ('queued','running'):
             frozen=state['job']
             result['pending_next']=project_files.differences(state['files'],frozen['files'])
@@ -158,11 +159,12 @@ class Projects(SemanticProjects):
         if result['published']:
             result['published'] = {k:v for k,v in result['published'].items() if k not in ('files','news','generation')}
             with self.wiki_store(ident).connection() as db:
+                result['wiki_opinion_count']=db.execute("SELECT count(*) FROM nodes WHERE kind IN ('Claim','Event','Thesis')").fetchone()[0]
                 active=db.execute("SELECT id,status FROM research_jobs WHERE status IN ('queued','running') ORDER BY created_at LIMIT 1").fetchone()
             result['research_job']=dict(active) if active else None
         for key in ('semantic_job','semantic_published'):
             if result.get(key):result[key]={k:v for k,v in result[key].items() if k not in ('files','news')}
-        result['wiki_stale']=bool(state.get('semantic_published') and (state.get('published') or {}).get('semantic_generation')!=state['semantic_published']['generation'])
+        result['wiki_stale']=self.wiki_outdated(state)
         if state.get('semantic_job',{}).get('status') in ('queued','running'):
             result['pending_next']=project_files.differences(state['files'],state['semantic_job']['files'])
             result['pending_next']['news']=len(current ^ {a['revision_id'] for a in state['semantic_job']['news']})
@@ -270,6 +272,10 @@ class Projects(SemanticProjects):
             if snapshot is None and state['scan_status'] in ('waiting','syncing','unavailable'):
                 raise ValueError('Wait until the linked folder has finished synchronizing')
             published = state.get('published') or {}
+            retry_empty=body.get('retry_empty',False)
+            if type(retry_empty) is not bool:raise ValueError('retry_empty must be boolean')
+            if retry_empty and (not published or self.get(ident).get('wiki_opinion_count',0)>0):
+                raise ValueError('Retry empty L1 is only available when the saved L1 has no viewpoints')
             from .project_compile import news_snapshot
             news, gaps = news_snapshot(self,state['news_sources']) if snapshot is None else (snapshot['news'],[])
             if snapshot is None:state.update(news=news,source_gaps=gaps)
@@ -277,10 +283,10 @@ class Projects(SemanticProjects):
             sources=snapshot['news_sources'] if snapshot else state['news_sources']
             if not published and not news and not any(f.get('supported') for f in files.values()):
                 raise ValueError('Add a supported document or an available news source before updating')
-            if not project_files.differences(files,published.get('files',{}))['total'] and published and news == published.get('news',[]) and sources==published.get('news_sources',[]) and (snapshot is None or published.get('semantic_generation')==snapshot['generation']):
+            if not retry_empty and not project_files.differences(files,published.get('files',{}))['total'] and published and news == published.get('news',[]) and sources==published.get('news_sources',[]) and (snapshot is None or published.get('semantic_generation')==snapshot['generation']):
                 return {'id':None,'status':'noop'}
             job = dict(id=uuid.uuid4().hex,status='queued',stage='queued',done=0,total=0,model=model,
-                       files=files,news=news,news_sources=sources,created_at=now())
+                       files=files,news=news,news_sources=sources,created_at=now(),retry_empty=retry_empty)
             if snapshot:job['semantic_generation']=snapshot['generation']
             job['changes']={**project_files.differences(files,published.get('files',{})),
                             'news':len({a['revision_id'] for a in news}^{a['revision_id'] for a in published.get('news',[])})}
@@ -357,12 +363,23 @@ class Projects(SemanticProjects):
         published = state.get('published')
         if not published:
             raise ValueError('Update this Project to build L1 before asking a research question')
-        head = state.get('semantic_published')
-        if head and published.get('semantic_generation') != head['generation']:
-            raise ValueError('L1 is outdated; rebuild L1 from the completed document graph before starting L2')
+        if self.wiki_outdated(state):
+            raise ValueError('L1 is outdated; update the selected news and document evidence before starting L2')
         if any((state.get(key) or {}).get('status') in ('queued','running')
                for key in ('semantic_job','job')):
             raise ValueError('Wait for the Project update or cancel it before starting research')
+        with self.wiki_store(ident).connection() as db:
+            if not db.execute("SELECT 1 FROM nodes WHERE kind IN ('Claim','Event','Thesis') LIMIT 1").fetchone():
+                raise ValueError('L1 has no viewpoints yet; retry L1 before starting L2')
+
+    @staticmethod
+    def wiki_outdated(state):
+        published=state.get('published') or {}
+        head=state.get('semantic_published')
+        return bool((head and published.get('semantic_generation')!=head['generation']) or
+                    (published and (state['news_sources']!=published.get('news_sources',[]) or
+                     {a['revision_id'] for a in state.get('news',[])}!=
+                     {a['revision_id'] for a in published.get('news',[])})))
 
     def ask(self, ident, body):
         from .wiki.research import Research
@@ -380,7 +397,11 @@ class Projects(SemanticProjects):
 
     def cancel_research(self, ident):
         with self.lock, self.wiki_store(ident).connection() as db:
+            ids=[row['id'] for row in db.execute("SELECT id FROM research_jobs WHERE status IN ('queued','running')")]
             db.execute("UPDATE research_jobs SET status='cancelled',updated_at=? WHERE status IN ('queued','running')",(now(),))
+        for job_id in ids:
+            try:self.wiki.bridge_request('/wiki/cancel',{'job_id':job_id},timeout=2)
+            except (OSError,ValueError,RuntimeError):pass
         return {'cancelled':True}
 
     def process_research(self, ident):

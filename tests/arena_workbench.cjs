@@ -1,3 +1,4 @@
+const {clickBoard,cameraKey,toggleMotion}=require('./helpers/arena-input.cjs');
 /* BDD: the actual workbench shell and real read-only SQLite endpoints, not a standalone court. */
 const {chromium}=require('playwright'),assert=require('node:assert/strict');
 const {spawn}=require('node:child_process');
@@ -25,12 +26,12 @@ let server,browser;
  console.log('PASS real news and Wiki books open populated 3D graphs and source content');
  await page.locator('#language').selectOption('en');await court.waitForFunction(()=>document.documentElement.lang==='en');
  require('node:fs').writeFileSync('/tmp/arena-v2-untranslated.json',JSON.stringify(await court.evaluate(()=>{const walk=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),out=[];while(walk.nextNode()){const n=walk.currentNode,p=n.parentElement;if(p&&!p.closest('.raw,[data-own-i18n],script,style,textarea')&&p.getClientRects().length&&/[\u3400-\u9fff]/.test(n.textContent))out.push(n.textContent);}return out;}),null,2));
- assert.equal(await court.locator('.court-head h1').innerText(),'Galaxy forum');assert.match(await court.locator('#palette').innerText(),/Researcher/);
- assert.equal(await court.locator('[data-camera=board]').innerText(),'Read topic');assert.equal(await court.locator('[data-camera=in]').getAttribute('aria-label'),'Zoom in');
+ assert.equal(await court.locator('.court-head h1').innerText(),'Information Debate Arena');assert.match(await court.locator('#palette').innerText(),/Researcher/);
+ assert.equal(await court.locator('[data-camera],#cameraTools,#pauseScene,a[href="/arena/characters"],.camera-hint,#cameraHelp,#boardHint').count(),0);assert.equal(await page.locator('#modeArena').innerText(),'Information Debate Arena');
  await court.locator('#newsBook').click();assert.match(await court.locator('#nodeDetail').innerText(),/NVDA stored evidence/);await court.locator('#closeGalaxy').click();
  await page.locator('#language').selectOption('zh-Hant');await court.waitForFunction(()=>document.documentElement.lang==='zh-Hant');assert.match(await court.locator('#palette').innerText(),/立論員/);
  console.log('PASS workbench language changes translate Arena controls in both directions and retain source text');
- await court.locator('#editTopic').click();await court.locator('#topic').fill('NVDA 手寫觀點：反證與資料缺口');await court.locator('#topic').press('Control+Enter');
+ await clickBoard(court);await court.locator('#topic').fill('NVDA 手寫觀點：反證與資料缺口');await court.locator('#topic').press('Control+Enter');
  assert.equal(await court.locator('#topicInk').innerText(),'NVDA 手寫觀點：反證與資料缺口');assert.equal(await court.locator('#topic').isVisible(),false);
  await court.waitForFunction(()=>ArenaDiagnostics().board?.text==='NVDA 手寫觀點：反證與資料缺口');assert.equal((await court.evaluate(()=>ArenaDiagnostics())).board.fits,true);
  await page.evaluate(()=>document.querySelector('#dateQuick').click()); // Simulate the previously saved quick-date mode.
@@ -51,14 +52,15 @@ let server,browser;
  await page.waitForFunction(()=>AtlasRuntime.state().search.ticker==='NVDA'&&AtlasRuntime.state().counts.loaded===3&&AtlasWiki.runtime.data().nodes.some(n=>n.title?.includes('NVDA')));
  await court.waitForFunction(()=>document.querySelector('#syncStatus').textContent!=='正在讀取本機股票資料…');assert.equal(await court.locator('#syncStatus').getAttribute('data-error'),'');
  console.log('PASS no-Wiki stock clears old opinions; fast switching leaves the last selected stock in both views');
- await court.locator('#openConnections').click();assert.match(await court.locator('[data-runtime=ollama]').innerText(),/不需登入/);assert.match(await court.locator('[data-runtime=claude]').innerText(),/claude auth login/);assert.match(await court.locator('[data-runtime=gemini]').innerText(),/agy models/);
+ await court.locator('#openConnections').click();assert.match(await court.locator('[data-runtime=ollama]').innerText(),/本機模型服務/);assert.match(await court.locator('[data-runtime=claude]').innerText(),/橋接主機.*Claude Code/);assert.match(await court.locator('[data-runtime=gemini]').innerText(),/agy models/);
  await court.locator('#setupRuntime').selectOption('ollama');assert.equal(await court.locator('#setupModel').inputValue(),'local-test');await court.locator('#fillSeats').click();assert.equal(await court.locator('.seat .occupant').count(),9);
  await court.locator('#toggleSeats').click();await court.locator('[data-seat=pro-scout]>span').last().click();await court.locator('#runtime').selectOption('codex');await court.locator('#binding button[type=submit]').click();
  console.log('PASS discoverable per-seat runtime choice, truthful sign-in instructions, and quick seating without inference');
  await court.evaluate(()=>document.fonts.ready);await page.screenshot({path:'/tmp/arena-v2-desktop.png'});
  await court.waitForFunction(()=>ArenaDiagnostics().models.length===7&&ArenaDiagnostics().actors.filter(a=>a.model).length===9);
  const state=await court.evaluate(()=>ArenaDiagnostics());assert.equal(state.scene,'deep-sky-atelier');assert.equal(state.trees,11);assert.ok(state.buffer[0]*state.buffer[1]<=1200000);assert.ok(state.triangles<80000);assert.equal(new Set(state.actors.filter(a=>a.model).map(a=>a.model.form)).size,6);
- await court.locator('#pauseScene').click();await court.waitForFunction(()=>ArenaDiagnostics().paused&&!ArenaDiagnostics().scheduled,null,{timeout:10000});const frames=await court.evaluate(()=>ArenaDiagnostics().frames);await page.waitForTimeout(250);assert.equal(await court.evaluate(()=>ArenaDiagnostics().frames),frames);
+ await require('./arena_camera.cjs')(page,court);
+ await toggleMotion(page,court);await court.waitForFunction(()=>ArenaDiagnostics().paused&&!ArenaDiagnostics().scheduled,null,{timeout:10000});const frames=await court.evaluate(()=>ArenaDiagnostics().frames);await page.waitForTimeout(250);assert.equal(await court.evaluate(()=>ArenaDiagnostics().frames),frames);
  await page.setViewportSize({width:390,height:844});await page.waitForTimeout(250);await page.screenshot({path:'/tmp/arena-v2-mobile.png'});
  assert.ok(await court.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
  assert.deepEqual(errors,[]);assert.deepEqual(writes,[]);console.log('PASS galaxy scene, hand font, idle rendering, mobile width, zero browser errors and zero model writes',JSON.stringify(state));

@@ -218,7 +218,7 @@
     if(commit&&!observed&&writing.stock===stock){draft.topic=$('topic').value;markChanged();readiness();}
     else $('topic').value=writing.value;
     writing=null;$('boardEditor').hidden=true;paintBoard();
-    document.querySelector('.court').dispatchEvent(new CustomEvent('arena-board-editor',{detail:false}));if(focus)$('editTopic').focus({preventScroll:true});
+    document.querySelector('.court').dispatchEvent(new CustomEvent('arena-board-editor',{detail:false}));if(focus)(document.querySelector('.court>canvas:not([hidden])')||$('editTopic')).focus({preventScroll:true});
   }
   function selectStock(ident){
     closeBoard(false,false);

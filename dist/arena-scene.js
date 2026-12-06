@@ -53,7 +53,7 @@ window.ArenaScene=(()=>{
   const host=document.querySelector('.court');if(!host)return null;
   const stageState=value=>{host.dataset.renderer=value;host.setAttribute('aria-busy',String(value==='loading'));};
   if(!T||!M||!window.ArenaModels){stageState('fallback');document.getElementById('sceneStatus').textContent='平面配置 · 此瀏覽器無法啟用 3D';return null;}
-  const status=document.getElementById('sceneStatus'),pause=document.getElementById('pauseScene');
+  const status=document.getElementById('sceneStatus');
   let r;try{r=renderer(host);}catch{stageState('fallback');status.textContent='平面配置 · 此瀏覽器無法啟用 3D';return null;}
   const simulation=window.ArenaPerformance.clock(),quality=window.ArenaPerformance.quality();let wasActive=false;
   const scene=new T.Scene(),camera=new T.PerspectiveCamera(42,1,.1,180);
@@ -106,12 +106,12 @@ window.ArenaScene=(()=>{
    const hit=new T.Mesh(new T.BoxGeometry(L.bookSize.width+.3,p.height+.1,L.bookSize.depth+.3),new T.MeshBasicMaterial());
    hit.position.set(p.x,p.height/2,p.z);hit.userData.book=book;hit.visible=false;scene.add(hit);bookTargets.push(hit);
   }
-  const actors=new Map(),reservations=new Map();let request=0,last=0,alive=true,visible=true,frames=0,packet=null,width=host.clientWidth,height=host.clientHeight,assets=null,paused=false,skipped=false,retryTimer=0,ambientTimer=0,releaseTextures=()=>{};
+  const actors=new Map(),reservations=new Map();let request=0,last=0,alive=true,visible=true,frames=0,packet=null,width=host.clientWidth,height=host.clientHeight,assets=null,skipped=false,retryTimer=0,ambientTimer=0,releaseTextures=()=>{};
   let attentionUntil=0;
   const cameraControl=window.ArenaCamera.mount(r.domElement,camera,{layout:L,invalidate:wake});
-  stageState('loading');status.textContent='正在載入星海觀測所…';pause.hidden=false;
+  stageState('loading');status.textContent='正在載入資訊辯論場…';
   const spatial=window.ArenaSpatial.mount({canvas:r.domElement,camera,host,actors,environment:()=>assets?.environment.scene,board,books:bookTargets,control:cameraControl,wake,lift,preview,finish,project});
-  const observer=new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;host.dataset.paused=String(!visible||paused);if(visible)wake();else stop();});observer.observe(host);
+  const observer=new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;host.dataset.paused=String(!visible||reduced());if(visible)wake();else stop();});observer.observe(host);
   function stop(){cancelAnimationFrame(request);request=0;last=0;simulation.reset();wasActive=false;clearTimeout(retryTimer);retryTimer=0;clearTimeout(ambientTimer);ambientTimer=0;}
   function wake(){clearTimeout(ambientTimer);ambientTimer=0;if(alive&&!request&&!document.hidden&&visible&&!skipped&&assets)request=requestAnimationFrame(frame);}
   function project(point,y=1){const v=new T.Vector3(point.x,y,point.z).project(camera);return {x:(v.x+1)*width/2,y:(1-v.y)*height/2};}
@@ -166,7 +166,7 @@ window.ArenaScene=(()=>{
   function frame(time){
    request=0;if(!alive||document.hidden||!visible||skipped||!host.clientWidth||!host.clientHeight){last=0;return;}
    const elapsed=last?(time-last)/1000:0;last=time;let moving=false;
-   const calm=reduced()||paused||spatial.editing();
+   const calm=reduced()||spatial.editing();
    if(calm?quality.restore(time):quality.sample(elapsed*1000,time,wasActive))resize(r,host,camera,height,quality.scale);
    const steps=simulation.advance(elapsed,!calm);
    for(let stepIndex=0;stepIndex<steps.length;stepIndex++){const dt=steps[stepIndex];
@@ -215,7 +215,7 @@ window.ArenaScene=(()=>{
      if(a.reply>0&&!calm){a.reply-=dt;moving=true;if(!a.task)clip='Talk';}
      if(a.agree>0&&!calm){a.agree-=dt;moving=true;clip='Agree';}if(a.dragging&&!calm){clip='Drag';moving=true;}
      a.model.root.position.x=a.position.x;a.model.root.position.z=a.position.z;
-     if(!paused)a.model.pose(reduced()?'Idle':clip,reduced()?0:dt,reduced(),a.speed/1.6);
+     if(!reduced())a.model.pose(reduced()?'Idle':clip,reduced()?0:dt,reduced(),a.speed/1.6);
     }
    }
    }
@@ -228,7 +228,7 @@ window.ArenaScene=(()=>{
    }
    for(const [book,p] of Object.entries(M.destinations))place(document.getElementById(book+'Book'),{x:p.x,z:4.1},.1);
    if(!calm){galaxyTime.value=time/1000;galaxy.rotation.value.set(Math.cos(time*.000018),Math.sin(time*.000018));}spatial.layoutEditor();r.render(scene,camera);frames++;
-   if(host.dataset.renderer==='loading'){stageState('webgl');status.textContent='星海觀測所 · 漸層研究員';}
+   if(host.dataset.renderer==='loading'){stageState('webgl');status.textContent='';}
    wasActive=(moving||time<attentionUntil)&&!calm;
    if((moving||time<attentionUntil)&&!calm)wake();else if(!calm){ambientTimer=setTimeout(()=>{ambientTimer=0;wake();},83);}else {last=0;simulation.reset();}
   }
@@ -246,7 +246,7 @@ window.ArenaScene=(()=>{
   }
   function reset(){simulation.reset();last=0;spatial.cancel();reservations.clear();for(const [id,a] of actors){Object.assign(a,{position:{...M.homes[id]},previous:null,display:null,home:{...M.homes[id]},queue:[],path:[],task:null,settle:0,speed:0,reservation:null,resumePending:false,dragging:false});a.model?.face(-a.position.x,2-a.position.z,5);a.model?.pose('Idle',0,true);if(a.model)a.model.root.rotation.y=0;}wake();}
   function fallback(message){
-   stop();alive=false;spatial.dispose();cameraControl.dispose();host.classList.remove('is-3d','woodland');stageState('fallback');status.textContent=message;pause.hidden=true;document.getElementById('cameraTools').hidden=false;for(const b of document.querySelectorAll('[data-camera]'))b.disabled=true;r.domElement.hidden=true;
+   stop();alive=false;spatial.dispose();cameraControl.dispose();host.classList.remove('is-3d','woodland');stageState('fallback');status.textContent=message;r.domElement.hidden=true;
    for(const n of host.querySelectorAll('[data-seat],.book-stack')){n.style.left='';n.style.top='';n.style.transform='';delete n.dataset.moving;delete n.dataset.model;}
   }
   function size(){
@@ -261,12 +261,11 @@ window.ArenaScene=(()=>{
   seatToggle.addEventListener('click',toggleSeats);
   const activityObserver=new MutationObserver(changes=>{let changed=false;for(const item of changes)if(item.oldValue!==item.target.dataset.state&&(item.oldValue!==null||item.target.dataset.state!=='idle')){const a=actors.get(item.target.dataset.seat);if(a?.model)a.settle=.25;changed=true;}if(changed)wake();});
   activityObserver.observe(host,{subtree:true,attributes:true,attributeFilter:['data-state'],attributeOldValue:true});
-  function visibility(){host.dataset.paused=String(document.hidden||!visible||paused);document.hidden?stop():wake();}document.addEventListener('visibilitychange',visibility);
+  function visibility(){host.dataset.paused=String(document.hidden||!visible||reduced());document.hidden?stop():wake();}document.addEventListener('visibilitychange',visibility);
   function contentVisibility(e){skipped=e.skipped;if(skipped)stop();else wake();}host.addEventListener('contentvisibilityautostatechange',contentVisibility);
   const mq=window.matchMedia('(prefers-reduced-motion: reduce)');mq.addEventListener('change',wake);
   function attention(e){if(e.type==='pointermove'&&!e.buttons)return;attentionUntil=performance.now()+800;wake();}
   for(const event of ['pointerdown','pointermove','wheel','keydown','dragstart','dragover','dragleave','drop','dragend','focusin','focusout'])host.addEventListener(event,attention);
-  pause.onclick=()=>{paused=!paused;pause.textContent=paused?'繼續動態':'暫停動態';host.dataset.paused=String(paused);wake();};
   r.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();fallback('平面配置 · 3D 已暫停，重新整理可重試');});
   window.ArenaModels.load().then(value=>{
    if(!alive)return;assets=value;galaxy.image.value=value.galaxy;releaseTextures=finishMaterials(value.environment.scene);scene.add(value.environment.scene);host.classList.add('is-3d','woodland');
@@ -281,7 +280,7 @@ window.ArenaScene=(()=>{
     if(evt.seq!=null&&(a.task?.seq===evt.seq||a.queue.some(e=>e.seq===evt.seq)))return;
     a.queue.push(evt);if(!a.task&&!a.dragging)next(a);wake();},
    packet(value,makeGraph){if(packet===value)return;packet=value;for(const book of ['news','wiki']){const data=makeGraph(value||{sources:[],context:[]},book);document.getElementById(book+'BookCount').textContent=data.nodes.length+' 節點 · '+data.links.length+' 關聯';}wake();},
-   state(){return {resolutionScale:quality.scale,frameMs:quality.frameMs,renderer:host.dataset.renderer,scene:L.scene,trees:Object.keys(M.homes).length,paused,scheduled:!!request,floor:'continuous-glass',ambientTime:galaxyTime.value,sceneLines:scene.children.filter(n=>n.isLine||n.isLineSegments).length,models:assets?['Atelier-slices',...Object.keys(assets.characters)]:[],frames,drawCalls:r.info.render.calls,triangles:r.info.render.triangles,buffer:[r.domElement.width,r.domElement.height],camera:cameraControl.state(),board:{...boardText,point:project({x:L.board.x,z:L.board.z+.2},L.board.y),editing:spatial.editing()},books:Object.fromEntries(Object.entries(L.books).map(([id,p])=>[id,project(p,p.height*.6)])),actors:[...actors].map(([id,a])=>({id,position:{...a.position},home:{...a.home},task:a.task?{...a.task}:null,returning:!!a.returning,dragging:!!a.dragging,resuming:!!a.resumePending,screen:project(a.display||a.position,M.heightAt(a.display||a.position)+1.2),floor:M.heightAt(a.position),moving:!!a.task,queued:a.queue.length,reservation:a.reservation||null,model:a.model?.state()||null}))};},
+   state(){return {resolutionScale:quality.scale,frameMs:quality.frameMs,renderer:host.dataset.renderer,scene:L.scene,trees:Object.keys(M.homes).length,paused:reduced(),scheduled:!!request,floor:'continuous-glass',ambientTime:galaxyTime.value,sceneLines:scene.children.filter(n=>n.isLine||n.isLineSegments).length,models:assets?['Atelier-slices',...Object.keys(assets.characters)]:[],frames,drawCalls:r.info.render.calls,triangles:r.info.render.triangles,buffer:[r.domElement.width,r.domElement.height],camera:cameraControl.state(),board:{...boardText,point:project({x:L.board.x,z:L.board.z+.2},L.board.y),editing:spatial.editing()},books:Object.fromEntries(Object.entries(L.books).map(([id,p])=>[id,project(p,p.height*.6)])),actors:[...actors].map(([id,a])=>({id,position:{...a.position},home:{...a.home},task:a.task?{...a.task}:null,returning:!!a.returning,dragging:!!a.dragging,resuming:!!a.resumePending,screen:project(a.display||a.position,M.heightAt(a.display||a.position)+1.2),floor:M.heightAt(a.position),moving:!!a.task,queued:a.queue.length,reservation:a.reservation||null,model:a.model?.state()||null}))};},
    dispose(){alive=false;stop();releaseTextures();glowTexture.dispose();seatToggle.removeEventListener('click',toggleSeats);spatial.dispose();cameraControl.dispose();ro.disconnect();observer.disconnect();activityObserver.disconnect();inkObserver.disconnect();inkTexture.dispose();shadeTexture.dispose();document.removeEventListener('visibilitychange',visibility);host.removeEventListener('contentvisibilityautostatechange',contentVisibility);mq.removeEventListener('change',wake);for(const event of ['pointerdown','pointermove','wheel','keydown','dragstart','dragover','dragleave','drop','dragend','focusin','focusout'])host.removeEventListener(event,attention);for(const a of actors.values())a.model?.dispose();dispose(scene);r.dispose();r.domElement.remove();}
   };
  }

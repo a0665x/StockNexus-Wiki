@@ -98,17 +98,24 @@ def main():
                 browser=Browser(root/'browser');page=browser.page(url+'/#documents');viewport(page,1393,1000)
                 wait(page,"document.querySelector('#projectModel')?.value==='fixture'")
                 assert page.js("!document.querySelector('#documentsPanel iframe') && !document.querySelector('#projectLanguage') && !document.querySelector('#legacyDocuments')")
+                # Read-only instrumentation locates real canvas nodes and observes Chat context.
+                page.js("""window.__projectRuntimes=new Map();const mountChat=AtlasChatPanel.mount;AtlasChatPanel.mount=function(options){if(options.project)__projectRuntimes.set(options.project,options.runtime);return mountChat(options);};const graphFactory=ForceGraph3D;window.ForceGraph3D=function(...args){const mount=graphFactory(...args);return function(...args){window.__projectGraph=mount(...args);return __projectGraph;};};""")
                 click(page,'#createNew');assert page.js("document.querySelector('#openProjectFields').hidden && !document.querySelector('#createProject').hidden")
-                fill(page,'#projectName','Capital pool');click(page,'#chooseFolder')
+                fill(page,'#projectName','Capital pool');click(page,'#projectAdvanced summary');click(page,'#useHostFolder');click(page,'#chooseFolder')
                 wait(page,"!!document.querySelector('#folderEntries button')")
                 click(page,'#folderEntries button');wait(page,"!document.querySelector('#selectFolder').disabled")
                 click(page,'#selectFolder');click(page,'#createProject button[type=submit]')
                 wait(page,"document.querySelector('#updateScope').textContent.includes('新增 7') && !document.querySelector('#updateButton').disabled")
                 assert not calls and not semantic_calls
                 ident=projects.list()[0]['id'];stock_before=wiki.store('NASDAQ:TSLA').graph()
+                def open_project_wiki():
+                    click(page,'#modeWiki')
+                    wait(page,"!document.querySelector('#wikiPanel').hidden && [...document.querySelector('#wikiDocuments').options].some(o=>o.value==='PROJECT:"+ident+"')")
+                    choose(page,'#wikiDocuments','PROJECT:'+ident)
+                    wait(page,"!document.querySelector('#documentsPanel').hidden && document.querySelector('#updateButton').textContent==='開始整理 L1'")
                 assert page.js("document.querySelector('#projectFiles').children.length===7 && !document.querySelector('#projectFileSection').hidden")
                 checkpoint(page,'native-shell-radio-folder-picker-seven-pdfs-no-ai')
-                click(page,'#modeWiki');wait(page,"document.querySelector('#updateScope').textContent.includes('尚無完成的文件圖') && document.querySelector('#updateButton').disabled")
+                open_project_wiki();wait(page,"document.querySelector('#updateScope').textContent.includes('尚無完成的文件圖') && document.querySelector('#updateButton').disabled")
                 assert not calls and not semantic_calls
                 click(page,'#modeDocuments');wait(page,"document.querySelector('#updateButton').textContent==='開始處理文件圖'")
                 click(page,'#relationOpen');wait(page,"document.querySelector('#projectWorkers').options.length===8")
@@ -123,8 +130,35 @@ def main():
                 assert page.js("document.querySelector('#projectGraph canvas') && document.querySelector('#projectNodes').children.length>7")
                 click(page,'.project-node-list summary');click(page,'#projectNodes button')
                 wait(page,"document.querySelector('#projectReaders').textContent.includes('開啟原件')")
+                assert page.js("['projectModel','updateButton','projectProgress','projectProcessingSettings'].every(id=>document.querySelector('#projectLeft').contains(document.getElementById(id)))")
+                assert not page.js("document.querySelector('#projectRight #updateProject,#projectRight #researchProject')")
+                wait(page,"__projectGraph.graphData().nodes.some(n=>n.kind==='document'&&Number.isFinite(n.x))")
+                # Completion state can arrive before the final graph response is applied.
+                # Scope assertions require the complete published graph, not a previous streaming frame.
+                published_count=len(projects.semantic_graph(ident)['nodes'])
+                wait(page,"__projectRuntimes.get("+json.dumps(ident)+").data().nodes.length==="+str(published_count))
+                # The graph is live WebGL; diagnostics read positions, then CDP sends a real mouse click.
+                page.js("document.querySelector('#projectGraph').scrollIntoView({block:'center'})")
+                time.sleep(1)
+                picked=page.js("""(()=>{const g=__projectGraph,b=document.querySelector('#projectGraph canvas').getBoundingClientRect();return g.graphData().nodes.filter(n=>n.kind==='document').map(n=>({id:n.id,title:n.title,file:n.file,...g.graph2ScreenCoords(n.x,n.y,n.z)})).filter(n=>n.x>10&&n.y>10&&n.x<b.width-10&&n.y<b.height-10).map(n=>({...n,x:n.x+b.x,y:n.y+b.y}))[0];})()""")
+                assert picked,'A document galaxy must be in the visible graph'
+                for kind in ('mousePressed','mouseReleased'):
+                    page.call('Input.dispatchMouseEvent',{'type':kind,'x':picked['x'],'y':picked['y'],'button':'left','clickCount':1})
+                wait(page,"__projectRuntimes.get("+json.dumps(ident)+").state().selected_node?.id==="+json.dumps(picked['id']))
+                scope=page.js("__projectRuntimes.get("+json.dumps(ident)+").state()")
+                expected=[n['id'] for n in projects.semantic_graph(ident)['nodes'] if n.get('file')==picked['file']]
+                assert scope['scope_kind']=='galaxy' and set(scope['scope_ids'])==set(expected),{'picked':picked,'kind':scope['scope_kind'],'missing':sorted(set(expected)-set(scope['scope_ids'])),'extra':sorted(set(scope['scope_ids'])-set(expected))}
+                assert len(expected)>1
+                before=len(semantic_calls),len(calls)
+                click(page,'#project'+ident+'chatTab')
+                assert picked['title'] in page.js("document.querySelector('#projectReaders .context-selection').textContent")
+                assert '文件、章節或段落' in page.js("document.querySelector('#projectReaders .chat-compose textarea').placeholder")
+                wait(page,"(()=>{const p=document.querySelector('#projectRight').getBoundingClientRect(),r=document.querySelector('#projectReaders .chat-compose textarea').getBoundingClientRect();return r.width>100&&r.left>=p.left&&r.right<=p.right&&r.top>=p.top&&r.bottom<=p.bottom;})()")
+                assert before==(len(semantic_calls),len(calls))
+                checkpoint(page,'document-galaxy-click-scopes-chat-and-left-processing')
+                click(page,'#project'+ident+'newsTab')
                 checkpoint(page,'parallel-document-trees-sources-and-shared-chat')
-                click(page,'#modeWiki');wait(page,"document.querySelector('#updateButton').textContent==='開始整理 L1'")
+                open_project_wiki();wait(page,"document.querySelector('#updateButton').textContent==='開始整理 L1'")
                 assert '文件圖可用' in page.js("document.querySelector('#updateScope').textContent")
                 assert not calls
                 click(page,'#updateButton');wait(page,"document.querySelector('#projectStatus').textContent==='顯示上次完成的 Wiki。'")
@@ -132,15 +166,14 @@ def main():
                 choose(page,'#wikiProjectLayer','l2');fill(page,'#projectResearchQuestion','overview');click(page,'#askProject')
                 wait(page,"document.querySelector('#projectResearchResult h3')?.textContent==='overview'")
                 checkpoint(page,'explicit-top-wiki-l1-then-l2-isolated-to-project')
-                click(page,'#modeDocuments');wait(page,"document.querySelector('#updateButton').textContent==='開始處理文件圖'")
+                assert page.js("!document.querySelector('#projectSettings').hidden && !document.querySelector('#settingsFields').disabled")
                 click(page,'#newsSources input[value="NASDAQ:TSLA"]');click(page,'#newsSources input[value="COMPANY:SPACE"]');click(page,'#saveSources')
-                wait(page,"document.querySelector('#updateScope').textContent.includes('新聞變動 2')")
-                previous=len(semantic_calls);click(page,'#updateButton');wait(page,"document.querySelector('#projectStatus').textContent==='顯示已完成文件圖。' && document.querySelector('#updateScope').textContent.includes('新聞變動 0')")
-                choose(page,'#graphSource','news');wait(page,"document.querySelector('#projectNodes').textContent.includes('NASDAQ:TSLA')")
-                assert wiki.store('NASDAQ:TSLA').graph()==stock_before and len(semantic_calls)==previous
-                choose(page,'#graphSource','document');choose(page,'#graphSource','all')
-                checkpoint(page,'latest-news-mixed-graph-restores-scope-without-stock-writes')
-                click(page,'#modeWiki');choose(page,'#wikiProjectLayer','l2')
+                wait(page,"document.querySelector('#updateScope').textContent.includes('L1 已過期')")
+                previous=len(semantic_calls)
+                assert wiki.store('NASDAQ:TSLA').graph()==stock_before
+                assert not any(n['kind'] in ('news','news_source') for n in projects.semantic_graph(ident)['nodes'])
+                assert len(semantic_calls)==previous
+                checkpoint(page,'wiki-news-selection-leaves-document-graph-independent')
                 wait(page,"document.querySelector('#askProject').disabled && document.querySelector('#updateScope').textContent.includes('L1 已過期')")
                 click(page,'#researchRuns button')
                 wait(page,"document.querySelector('#projectResearchResult h3')?.textContent==='overview'")
@@ -168,16 +201,17 @@ def main():
                 wait(page,"document.querySelector('#projectStatus').textContent==='顯示已完成文件圖。' && document.querySelector('#updateScope').textContent.includes('新增 0')")
                 checkpoint(page,'cancel-late-result-preserves-completed-graph-and-retry')
                 page.call('Page.reload');wait(page,"document.querySelector('#activeProject')?.textContent==='Capital pool'")
-                assert page.js("[...document.querySelectorAll('#newsSources input')].every(x=>x.checked)")
+                assert page.js("document.querySelector('#projectSettings').hidden")
                 assert page.js("document.querySelector('#projectPicker').value")==ident
                 page.language('en');wait(page,"document.querySelector('#updateButton').textContent==='Build document graph'")
                 viewport(page,420,900)
-                assert page.js('document.documentElement.scrollWidth<=innerWidth+1')
+                wait(page,'document.documentElement.scrollWidth<=innerWidth+1',seconds=10)
                 assert not page.js('window.languageErrors'),page.js('window.languageErrors')
                 checkpoint(page,'reopen-restores-sources-global-language-responsive')
         except Exception:
             (output/'report.json').write_text(json.dumps({'boundary':'real HTTP/SQLite/Chromium, fixture external models','status':'failed','steps':steps,'waits':WAIT_LOG},ensure_ascii=False,indent=2))
             if browser:
+                (output/'overflow.json').write_text(json.dumps(page.js("({width:innerWidth,scroll:document.documentElement.scrollWidth,elements:[...document.querySelectorAll('body *')].filter(n=>n.getClientRects().length&&n.getBoundingClientRect().right>innerWidth+1).slice(0,30).map(n=>({tag:n.tagName,id:n.id,cls:n.className,width:n.getBoundingClientRect().width,right:n.getBoundingClientRect().right}))})"),ensure_ascii=False,indent=2))
                 (output/'failure.png').write_bytes(base64.b64decode(page.call('Page.captureScreenshot',{'format':'png'})['data']))
             raise
         finally:

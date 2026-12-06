@@ -1,0 +1,30 @@
+{
+  "fixture": "isolated HTTP/SQLite; external models simulated",
+  "steps": [
+    {
+      "scenario": "legacy-import-and-time-explanation",
+      "elapsed_seconds": 1.071,
+      "status": "passed"
+    },
+    {
+      "scenario": "background-upload-survives-view-switch",
+      "elapsed_seconds": 8.259,
+      "status": "passed"
+    },
+    {
+      "scenario": "undated-document-wiki",
+      "elapsed_seconds": 10.446,
+      "status": "passed"
+    },
+    {
+      "scenario": "mixed-view-keeps-stock-and-document-stores-independent",
+      "elapsed_seconds": 12.664,
+      "status": "passed"
+    },
+    {
+      "scenario": "reviewed-import-does-not-bind-stock",
+      "elapsed_seconds": 13.475,
+      "status": "passed"
+    }
+  ]
+}

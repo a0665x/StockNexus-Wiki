@@ -1,6 +1,6 @@
 """Document semantic graphs: resumable per-file work, independent of Wiki publication."""
 import contextlib
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, as_completed
 import json
 import re
 import sqlite3
@@ -104,10 +104,10 @@ class SemanticProjects:
             if state.get('job') and state['job']['status'] in ('queued','running'):raise ValueError('Wait for the Wiki job or cancel it first')
             if self.get(ident).get('research_job'):raise ValueError('Wait for L2 research or cancel it first')
             if state['scan_status'] in ('waiting','syncing','unavailable'):raise ValueError('Wait for the source folder to synchronize')
-            from .project_compile import news_snapshot
-            news,gaps=news_snapshot(self,state['news_sources']);state.update(news=news,source_gaps=gaps)
+            # Document graphs are independent of the Wiki's selected news inputs.
+            news=[]
             files={p:f for p,f in state['files'].items() if f.get('supported') and f.get('hash')}
-            if not files and not news and not state.get('semantic_published'):raise ValueError('Add documents or select an available news database')
+            if not files and not state.get('semantic_published'):raise ValueError('Add documents before building the document graph')
             cfg={'cross_document':body.get('cross_document',True),'candidate_limit':body.get('candidate_limit',2)}
             if type(cfg['cross_document']) is not bool or type(cfg['candidate_limit']) is not int or not 0<=cfg['candidate_limit']<=5:raise ValueError('Invalid semantic relation settings')
             previous=state.get('semantic_published',{})
@@ -116,9 +116,9 @@ class SemanticProjects:
             workers=body.get('workers','auto')
             if workers=='auto':workers=count
             if type(workers) is not int or not (workers==0 and body.get('workers','auto')=='auto' and count==0) and not 1<=workers<=count:raise ValueError('Workers must be between 1 and the number of pending documents')
-            if previous and previous.get('model')==model and not differences(files,previous['files'])['total'] and news==previous['news'] and state['news_sources']==previous['news_sources'] and cfg==previous['settings']:
+            if previous and previous.get('model')==model and not differences(files,previous['files'])['total'] and not previous['news'] and not previous['news_sources'] and cfg==previous['settings']:
                 return {'status':'noop','id':None}
-            job={'id':uuid.uuid4().hex,'status':'queued','stage':'queued','model':model,'files':files,'news':news,'news_sources':state['news_sources'],'settings':cfg,'workers':workers,'capacity':10,'created_at':now(),'done':0,'total':len(files),'documents':{p:{'status':'queued','done':0,'total':0,'hash':f['hash']} for p,f in files.items()}}
+            job={'id':uuid.uuid4().hex,'status':'queued','stage':'queued','model':model,'files':files,'news':news,'news_sources':[],'settings':cfg,'workers':workers,'capacity':10,'created_at':now(),'done':0,'total':len(files),'documents':{p:{'status':'queued','done':0,'total':0,'hash':f['hash']} for p,f in files.items()}}
             state['semantic_job']=job;self.save(ident,state);return job
 
     def semantic_alive(self,ident,job):
@@ -166,6 +166,7 @@ class SemanticProjects:
                 section_nodes=[{'id':sections[r['id']],'kind':'section','title':r['title'],'file':path,'content_hash':info['hash'],'url':url,'parent_id':sections.get(r.get('parent_id'),root),'origins':[{'locator':r.get('locator',{})}],'published_at':None} for r in records if r['id'] in sections]
                 graph.add(section_nodes,[{'id':'contains:'+n['id'],'source':n['parent_id'],'target':n['id'],'type':'contains','origin':'structure'} for n in section_nodes])
                 self.semantic_progress(ident,job,path,status='processing',total=len(chunks))
+                omitted=0
                 for i,batch in enumerate(chunks):
                     if not self.semantic_alive(ident,job):return
                     key=digest([RULES,info['hash'],job['model'],batch]);cache=self.folder(ident)/'artifacts'/'semantic-cache'/(key+'.json')
@@ -178,7 +179,8 @@ class SemanticProjects:
                     structural=[{'id':'contains:'+n['id'],'source':n['parent_id'],'target':n['id'],'type':'contains','origin':'structure'} for n in nodes]
                     if not self.semantic_alive(ident,job):return
                     atomic(cache,encode(output).encode());graph.add(nodes,structural+relations)
-                    self.semantic_progress(ident,job,path,done=i+1)
+                    omitted+=max(0,min(100,int(output.get('omitted_relations',0))))
+                    self.semantic_progress(ident,job,path,done=i+1,omitted_relations=omitted)
                 self.semantic_progress(ident,job,path,status='completed',call_id=None)
             except Exception as error:
                 with guard:errors.append(str(error))
@@ -196,7 +198,7 @@ class SemanticProjects:
                 original=seen[info['hash']]
                 if original!=path:
                     outcome=completed.get(original,{})
-                    self.semantic_progress(ident,job,path,**{k:v for k,v in outcome.items() if k in ('status','done','total','error')})
+                    self.semantic_progress(ident,job,path,**{k:v for k,v in outcome.items() if k in ('status','done','total','error','omitted_relations')})
             if errors:raise ValueError('; '.join(errors)[:2000])
             if not self.semantic_alive(ident,job):return
             news_nodes=[];news_edges=[]
@@ -223,7 +225,8 @@ class SemanticProjects:
             with self.lock:
                 if not self.semantic_alive(ident,job):return
                 state=self.state(ident);state['semantic_published']={k:job[k] for k in ('files','news','news_sources','settings','model')}
-                state['semantic_published'].update(generation=job['id'],published_at=now())
+                omitted=state['semantic_job'].get('omitted_relations',0)+sum(d.get('omitted_relations',0) for d in state['semantic_job']['documents'].values())
+                state['semantic_published'].update(generation=job['id'],published_at=now(),omitted_relations=omitted)
                 state['semantic_job'].update(status='completed',stage='completed',finished_at=now());self.save(ident,state)
         except Exception as error:
             with self.lock:
@@ -248,7 +251,7 @@ class SemanticProjects:
             for term in terms:index[term].append(node['id'])
             if len(pairs)>=1000:truncated=True;break
         self.semantic_progress(ident,job,stage='relations',relation_done=0,relation_total=len(pairs),candidates_truncated=truncated)
-        for offset in range(0,len(pairs),6):
+        def relate(offset):
             if not self.semantic_alive(ident,job):return
             batch=pairs[offset:offset+6];payload=[]
             for a,b in batch:
@@ -257,8 +260,23 @@ class SemanticProjects:
             output=json.loads(cache.read_text()) if cache.exists() else self.semantic_call(ident,job,None,'/projects/relations',{'pairs':payload})
             edges=[{**e,'model':job['model']} for e in validate_edges(output.get('relations'),nodes,allowed={frozenset(p) for p in batch})]
             if not self.semantic_alive(ident,job):return
-            atomic(cache,encode(output).encode());graph.add(edges=edges)
-            self.semantic_progress(ident,job,relation_done=min(offset+6,len(pairs)))
+            atomic(cache,encode(output).encode())
+            return output,edges,len(batch)
+        # Independent candidate batches share the same bounded model gate as file work.
+        # Publish only after every batch finishes; cache each verified result for resume.
+        omitted=done=0
+        with ThreadPoolExecutor(max_workers=max(1,min(10,job['workers']))) as pool:
+            futures=[pool.submit(relate,offset) for offset in range(0,len(pairs),6)]
+            try:
+                for future in as_completed(futures):
+                    result=future.result()
+                    if result is None or not self.semantic_alive(ident,job):return
+                    output,edges,count=result
+                    graph.add(edges=edges)
+                    done+=count;omitted+=max(0,min(100,int(output.get('omitted_relations',0))))
+                    self.semantic_progress(ident,job,relation_done=done,omitted_relations=omitted)
+            finally:
+                for future in futures:future.cancel()
 
     def semantic_graph(self,ident,*,draft=False,generation=None,after=None):
         state=self.state(ident);job=state.get('semantic_job') or {};head=state.get('semantic_published') or {}
@@ -281,4 +299,19 @@ class SemanticProjects:
             state=self.state(ident);head=state.get('semantic_published')
             if not head:raise ValueError('Complete the document graph before starting L1')
             if state.get('semantic_job',{}).get('status') in ('queued','running'):raise ValueError('Wait for document processing to finish')
-            return self.update(ident,body,snapshot=head)
+            self.wiki.options(body)
+            active=state.get('job') or {}
+            if active.get('status') in ('queued','running'):
+                if 'news_sources' in body and sorted(body['news_sources'])!=active['news_sources']:
+                    raise ValueError('Wait for the update to complete or cancel it before changing sources')
+                return active
+            if self.get(ident).get('research_job'):
+                raise ValueError('Wait for L2 research or cancel it before changing sources')
+            if 'news_sources' in body:
+                self.configure(ident,{'news_sources':body['news_sources']})
+                state=self.state(ident)
+            from .project_compile import news_snapshot
+            news,gaps=news_snapshot(self,state['news_sources'])
+            if gaps:raise ValueError('Selected news databases are unavailable: '+', '.join(gaps))
+            state.update(news=news,source_gaps=[]);self.save(ident,state)
+            return self.update(ident,body,snapshot={**head,'news':news,'news_sources':state['news_sources']})

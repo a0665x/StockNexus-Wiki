@@ -1,3 +1,81 @@
+新電腦先依 [跨電腦交接](references/handoff-20261206.md#驗證與測試環境) 安裝 fixture 測試依賴；下方 `/tmp` 是歷史測試位置，不會隨 Git 搬移。真實文件詳細報告保留本機，Git 收錄 [無原文摘要](../design/project-live-20261205/verification-summary.json)。
+
+## 2026-12-06 真實 PDF / Codex 與 Project 回歸
+
+真實驗收使用使用者明確提供的七份 PDF、正式 localhost 服務、隔離 SEC 資料服務與已登入 host Codex，沒有 mock 推論。fixture 回歸另列，不能替代模型與工具連通證據。[紀錄與限制](../design/project-live-20261205/README.md)。
+
+```sh
+node --test tests/project-semantic.test.mjs tests/chat-wiki.test.mjs
+NODE_PATH=/tmp/stocknexus-ui-checks/node_modules node --test tests/projects_dom.cjs tests/project_selection_dom.cjs tests/project_uploads_dom.cjs
+PYTHONDONTWRITEBYTECODE=1 PYTHONWARNINGS=ignore::ResourceWarning PYTHONPATH=tests:. python3 -m unittest test_project_semantics test_projects test_projects_http -q
+PYTHONDONTWRITEBYTECODE=1 PYTHONWARNINGS=ignore::ResourceWarning PYTHONPATH=tests:. python3 -m unittest test_project_semantics test_research -q
+PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=tests:. python3 -m unittest test_chat_launcher test_docker_launcher -q
+# Explicit opt-in: real model usage; requires the authorized seven-PDF dataset.
+# export LIVE_PROJECT_FILES=/absolute/path/to/the/authorized/files
+# export CHROME_BIN=/path/to/chrome
+ATLAS_LIVE_ACCEPTANCE=1 PYTHONPATH=.:tests python3 tests/run_project_live_sample.py
+# Only on an authorized existing Project, with its saved state.json:
+ATLAS_LIVE_ACCEPTANCE=1 LIVE_PROJECT_OUTPUT=/tmp/stocknexus-project-chat-live-20261205 NODE_PATH=/tmp/stocknexus-ui-checks/node_modules node tests/browser_project_live.cjs layout
+```
+
+`browser_project_live.cjs` 的 prepare/manage/resume/wiki/research/chat-draft 會改測試專案或使用真實模型；不要當一般無副作用測試重跑。`LIVE_PROJECT_SOURCE=1` 僅提供三份精確匹配的 checkout UI 資產，API 仍為真實服務，報告須含三份雜湊；正式部署另核對 served bytes。包含一次真實空 L1 與引用失敗的原始紀錄，修正後再驗證，不能刪除失敗紀錄冒充全程通過。
+
+# 資料夾優先建立與個人文件設定 — December 5, 2026（第四輪）
+
+[證據與畫面](../design/project-create-fix-20261205/README.md)。6 個 upload DOM scenarios、既有 Project／selection suites（合計 3 個 Node 檔案）及 11 個 upload Chromium checkpoints 通過。新增情境從空白名稱開始選資料夾，斷言名稱帶入、可建立、LLM 設定在左、離線上傳成功、沒有新聞期間設定，以及真實資料夾拖放保留子目錄。多批次 readEntries、使用者名稱保持、worker 選取保留與模型重讀另由 DOM 驗證。外部模型離線，不以這些結果宣稱正式推論可用。
+
+```sh
+NODE_PATH=/tmp/stocknexus-ui-checks/node_modules node --test tests/project_uploads_dom.cjs tests/projects_dom.cjs tests/project_selection_dom.cjs
+PYTHONDONTWRITEBYTECODE=1 PYTHONWARNINGS=ignore::ResourceWarning PYTHONPATH=/tmp/stocknexus-bdd-deps:.:tests python3 tests/browser_project_uploads.py
+PYTHONDONTWRITEBYTECODE=1 PYTHONWARNINGS=ignore::ResourceWarning PYTHONPATH=/tmp/stocknexus-bdd-deps:.:tests PROJECT_BDD_OUTPUT=/tmp/stocknexus-wiki-inputs-project python3 tests/browser_projects.py
+```
+
+原生 picker 使用 Chromium/CDP 接收測試資料夾，未目視 OS 對話框。測試使用隔離資料庫與測試原件，未改使用者文件。既有 Project/Wiki 回歸另有 9 個 checkpoints 通過，涵蓋圖譜對話、L1/L2、取消續作及恢復／響應式版面；報告已收錄於本輪證據目錄。正式部署結果以 CURRENT_STATE 最新段落為準。
+
+# Project 互動與資訊辯論場精簡 — December 5, 2026（第三輪）
+
+[驗證與畫面](../design/workbench-interactions-20261205/README.md)。Node 8 個測試檔與 Arena workbench／camera、revision、atelier 通過；Project 9 個 HTTP／SQLite／Chromium checkpoints 驗證文件星系的實際滑鼠點擊、Chat 選取內容、輸入框可見位置與 420px 排版。外部模型採 fixture，正式推論未執行。
+
+```sh
+NODE_PATH=/tmp/stocknexus-ui-checks/node_modules node --test tests/arena_ui.cjs tests/arena_controls.cjs tests/arena_motion.test.cjs tests/project_selection_dom.cjs tests/projects_dom.cjs tests/project_uploads_dom.cjs tests/document_scope_dom.cjs tests/research_workbench_dom.cjs
+PYTHONDONTWRITEBYTECODE=1 PYTHONWARNINGS=ignore::ResourceWarning PYTHONPATH=/tmp/stocknexus-bdd-deps:.:tests PROJECT_BDD_OUTPUT=/tmp/stocknexus-wiki-inputs-project python3 tests/browser_projects.py
+NODE_PATH=/tmp/stocknexus-ui-checks/node_modules CHROME_BIN=/usr/bin/google-chrome PYTHONDONTWRITEBYTECODE=1 node tests/arena_workbench.cjs
+NODE_PATH=/tmp/stocknexus-ui-checks/node_modules CHROME_BIN=/usr/bin/google-chrome PYTHONDONTWRITEBYTECODE=1 ARENA_REVISION_ONLY=1 node tests/arena_browser.cjs
+NODE_PATH=/tmp/stocknexus-ui-checks/node_modules CHROME_BIN=/usr/bin/google-chrome PYTHONDONTWRITEBYTECODE=1 ARENA_ATELIER_ONLY=1 node tests/arena_browser.cjs
+```
+
+# 原生 Project 上傳 — December 5, 2026（第二輪）
+
+15 個 Project／HTTP 後端 tests、4 個新增上傳 DOM scenarios、既有 Project DOM suite、7 個上傳 Chromium checkpoints 及 8 個主機資料夾／L1／L2 回歸 checkpoints 通過。[證據、畫面、限制](../design/project-uploads-20261205/README.md)。新上傳 browser journey 的模型服務刻意不可用；檔案 API、SQLite、原生選檔事件、拖放與 420px 版面均是真實執行。OS 選檔視窗由 CDP 攔截，檔案透過 DOM.setFileInputFiles 回傳，不能將此描述成已目視桌面原生對話框。
+
+```sh
+NODE_PATH=/tmp/stocknexus-ui-checks/node_modules node tests/project_uploads_dom.cjs
+NODE_PATH=/tmp/stocknexus-ui-checks/node_modules node tests/projects_dom.cjs
+PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=tests:. python3 -m unittest test_projects_http test_projects -q
+PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=/tmp/stocknexus-bdd-deps:.:tests python3 tests/browser_project_uploads.py
+PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=/tmp/stocknexus-bdd-deps:.:tests PROJECT_BDD_OUTPUT=/tmp/stocknexus-wiki-inputs-project python3 tests/browser_projects.py
+```
+
+上傳前取消、未支援／空檔、不重傳成功檔、跨專案晚回應、模型離線時恢復專案、原始引用保留均有斷言。暫存未傳 File 不能跨重新整理恢復；已存內容可恢復。上傳不代表解析或語意內容已驗收。
+
+# Wiki 選股與文件 L1 授權 — December 5, 2026
+
+[行為契約與狀態持有者](references/unified-wiki-source-plan.md) · [本輪證據與限制](../design/wiki-inputs-20261205/README.md)。58 個後端 tests、9 組 DOM、10 個 cache/News entry checkpoints、9 個 identity checks、8 個 Project checkpoints、5 個文件／混合 checkpoints 及完整 research 瀏覽器回歸通過。僅外部模型使用 fixture；HTTP、SQLite、Chromium 與點選／鍵盤是真實執行。正式模型品質不在這些結果內。
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=tests:. python3 -m unittest test_project_semantics test_projects test_research_workspaces test_l1_documents_bdd test_document_pdf test_document_import test_projects_http test_api -q
+NODE_PATH=/tmp/stocknexus-ui-checks/node_modules node tests/document_scope_dom.cjs
+NODE_PATH=/tmp/stocknexus-ui-checks/node_modules node tests/research_workbench_dom.cjs
+NODE_PATH=/tmp/stocknexus-ui-checks/node_modules node tests/projects_dom.cjs
+PYTHONPATH=/tmp/stocknexus-bdd-deps:.:tests python3 tests/browser_wiki_cache.py
+PYTHONPATH=/tmp/stocknexus-bdd-deps:.:tests python3 tests/browser_wiki_identity.py
+PYTHONPATH=/tmp/stocknexus-bdd-deps:.:tests python3 tests/browser_research.py
+PYTHONPATH=/tmp/stocknexus-bdd-deps:.:tests PROJECT_BDD_OUTPUT=/tmp/stocknexus-wiki-inputs-project python3 tests/browser_projects.py
+PYTHONPATH=/tmp/stocknexus-bdd-deps:.:tests DOCUMENT_BDD_OUTPUT=/tmp/stocknexus-wiki-inputs-collections python3 tests/browser_research_workbench.py
+```
+
+Dependencies: jsdom 26、websocket-client、Chromium、Poppler。本輪在 `/tmp` 安裝測試依賴；HTTP／瀏覽器須允許本機 sockets。30 個修改後 Python／JS 檔語法檢查、`git diff --check`、`python3 spec/scripts/verify_docs.py` 通過。已遷移其餘舊測試的 removed picker selector，但沒有宣稱整個歷史瀏覽器套件全數重跑。
+
 # Wiki workers 設定驗收 — December 5, 2026
 
 150 個 Python tests（45 snapshot／storage／workflow／merge + 65 排程／設定／引用／快取 + 3 響應性 + 37 core／HTTP／root budget／混合文件）、3 個 Node 測試檔通過。實際 Chromium 六個新流程記錄等待、畫面與提交 payload；既有 11 workers、7 readiness、10 cache/navigation 檢查通過。先以舊 JS 重現選 10 卻送 1，再驗證真實 1→10 排程 barrier、已完成覆蓋保留、跨樹引用、並行去重及 legacy API 明確拒絕。命令與限制見 [報告](../design/wiki-worker-settings-20261204/README.md)。正式 served hashes 與 44 DB 保存通過；初次只讀 UI 已確認控制項與 VIX 移除，但後續大圖壓測的完整圖／控制項讀取逾時，端到端性能未驗收。未啟動正式模型整理。

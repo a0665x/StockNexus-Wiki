@@ -13,3 +13,21 @@ test('semantic input is bounded and model tool use is rejected',async()=>{
  const engine=createProjectSemantic(()=>({run:async()=>({items:[{type:'command_execution'}],finalResponse:'{}'})}),async()=>({models:[{id:'fixture'}]}));
  await assert.rejects(engine.run(body),/tool use/);await assert.rejects(engine.run({...body,passages:Array(41).fill(body.passages[0])}),/batch/);
 });
+test('a real-shaped misquoted group receives one correction and still requires exact source evidence',async()=>{
+ const body={job_id:'a'.repeat(32),parent_job_id:'b'.repeat(32),model:'fixture',passages:[{index:0,text:'Factory investment increases.'},{index:1,text:'Demand remains uncertain.'}]};
+ const output={groups:[{end:0,title:'Investment',topics:[]},{end:1,title:'Demand',topics:[]}],relations:[{source:0,target:1,type:'qualifies',rationale:'Demand limits investment assumptions',source_quote:'Factory spending increases.',target_quote:'Demand remains uncertain.'}]};
+ const prompts=[];const engine=createProjectSemantic(()=>({run:async prompt=>{prompts.push(prompt);return {items:[],finalResponse:JSON.stringify({...output,relations:output.relations.map(e=>({...e,source_quote:prompts.length>1?body.passages[0].text:e.source_quote}))})};}}));
+ const result=await engine.run(body);assert.equal(result.validation_retries,1);assert.equal(prompts.length,2);assert.match(prompts[1],/source_quote/);assert.equal(result.relations[0].source_quote,body.passages[0].text);
+ let calls=0;const bad=createProjectSemantic(()=>({run:async()=>{calls++;return {items:[],finalResponse:JSON.stringify(output)};}}));
+ const rejected=await bad.run(body);assert.deepEqual(rejected.relations,[]);assert.equal(rejected.omitted_relations,1);assert.equal(calls,2,'never retry indefinitely or accept unsupported evidence');
+ const incomplete=createProjectSemantic(()=>({run:async()=>({items:[],finalResponse:JSON.stringify({groups:[output.groups[0]],relations:[]})})}));
+ await assert.rejects(incomplete.run(body),/coverage validation failed/);
+});
+test('candidate relation correction can omit an unsupported edge and cancellation prevents a repair turn',async()=>{
+ const a={id:'left',text:'Original left proposition.'},b={id:'right',text:'Original right proposition.'};
+ const body={job_id:'a'.repeat(32),parent_job_id:'b'.repeat(32),model:'fixture',pairs:[{source:a,target:b}]};
+ let calls=0;const engine=createProjectSemantic(()=>({run:async()=>({items:[],finalResponse:JSON.stringify({relations:++calls===1?[{source:a.id,target:b.id,source_quote:'invented quote',target_quote:b.text}]:[]})})}));
+ assert.deepEqual((await engine.run(body,true)).relations,[]);assert.equal(calls,2);
+ let cancelledCalls=0;const cancelled=createProjectSemantic(()=>({run:async()=>{cancelledCalls++;cancelled.cancel(body.parent_job_id);return {items:[],finalResponse:'{}'};}}));
+ await assert.rejects(cancelled.run(body,true),/cancelled/);assert.equal(cancelledCalls,1);
+});

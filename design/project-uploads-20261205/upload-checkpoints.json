@@ -1,0 +1,40 @@
+{
+  "boundary": "real Chromium native-picker events, HTTP and SQLite; no model calls",
+  "steps": [
+    {
+      "scenario": "01-native-picker-cancel-no-project",
+      "status": "passed",
+      "elapsed_seconds": 1.169
+    },
+    {
+      "scenario": "02-staged-files-types-and-sizes",
+      "status": "passed",
+      "elapsed_seconds": 1.457
+    },
+    {
+      "scenario": "03-partial-upload-keeps-success",
+      "status": "passed",
+      "elapsed_seconds": 1.979
+    },
+    {
+      "scenario": "04-retry-only-failed-files-no-model",
+      "status": "passed",
+      "elapsed_seconds": 2.355
+    },
+    {
+      "scenario": "05-drop-files-through-browser-input",
+      "status": "passed",
+      "elapsed_seconds": 2.729
+    },
+    {
+      "scenario": "06-reopen-and-file-management-without-bridge",
+      "status": "passed",
+      "elapsed_seconds": 3.911
+    },
+    {
+      "scenario": "07-folder-upload-and-narrow-english",
+      "status": "passed",
+      "elapsed_seconds": 4.525
+    }
+  ]
+}

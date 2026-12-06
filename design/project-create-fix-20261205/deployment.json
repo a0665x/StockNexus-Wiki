@@ -1,0 +1,84 @@
+{
+  "verified_at": "2026-12-05T08:47:30.170862+00:00",
+  "assets": {
+    "index.html": {
+      "sha256": "14b14c740c6477b41776e0e9f4d4de3788c140864c0fd47433e6a38f12ca51b7",
+      "matches_source": true
+    },
+    "projects.html": {
+      "sha256": "8a8478238b0123255a027676ac79433ac6c72f2298739ba8a916d8bfb981d16b",
+      "matches_source": true
+    },
+    "arena.html": {
+      "sha256": "507fb8a155127f4cd6bb8332cfe479b834c86e5ca1df3e8549f067704fd21825",
+      "matches_source": true
+    },
+    "projects.js": {
+      "sha256": "81dd8f57b1d8538a955c8a13dd8e89bec4b98c1595d4c410ce17ac152da99dde",
+      "matches_source": true
+    },
+    "projects.css": {
+      "sha256": "c0f641e5a07ff66d7c0aa93134a5202200b992b2ee037d8e06f8ab88e9007693",
+      "matches_source": true
+    },
+    "document-shell.js": {
+      "sha256": "f9488308f1a51847452c2bd0f4b462aa2a01a1b1d8cd25b6b9f736af74ebe519",
+      "matches_source": true
+    },
+    "chat-panel.js": {
+      "sha256": "0a31e4d4ada4d5421adbe64074b398189b8a6ebd689f6f4b0319b641993a6cad",
+      "matches_source": true
+    },
+    "wiki-view.js": {
+      "sha256": "2cec0ffd771b260ede537080a78e226f17879679298500ca1c55d2d17bfcb8b4",
+      "matches_source": true
+    },
+    "arena-shell.js": {
+      "sha256": "21da539d8073821ce8248bde16fa9b8873208176619032e57be8484de65722b8",
+      "matches_source": true
+    },
+    "arena.js": {
+      "sha256": "b9a1f3c68ffd523a6ab9289fbabcd5d4b5e03f6aec1fec0b1d8f1e019997cc10",
+      "matches_source": true
+    },
+    "arena-camera.js": {
+      "sha256": "575aa8490f9744acefd50771bef542e8aee6cfbfef1ca094e0eaf012f4600d1a",
+      "matches_source": true
+    },
+    "arena-scene.js": {
+      "sha256": "6e687a9bc506f2e1e41fd5bdd342bb45da5195aa386c4cf74878e0befe8cc859",
+      "matches_source": true
+    },
+    "arena-i18n.js": {
+      "sha256": "32dc1356cd255d2ac91c548aa2b4a940859a92e711c95722c92c221952a509ac",
+      "matches_source": true
+    },
+    "arena.css": {
+      "sha256": "d5b01f3b8d8a525813cd2cb74c1e3598570060692581b84c258f3a3b6d162de0",
+      "matches_source": true
+    },
+    "background-tasks.js": {
+      "sha256": "c21e1f6eb3465622d46193602443cf8cb479f06063087bc324f6081856ec1d9e",
+      "matches_source": true
+    }
+  },
+  "active_tasks": [],
+  "bridge_ready": false,
+  "container": {
+    "id": "272ef67860ee2af318a3a1ea02639c8eab2d0982a8399aeab7d8ce4fd6e41caf",
+    "image": "sha256:528d44314aa4a9e80f00b875ad0c9a68ecdba21850848b40d2791ae08c14b223",
+    "status": "running",
+    "health": "healthy",
+    "mounts": [
+      {
+        "source": "/home/a0665x/Desktop/AI_WS/StockNexus-Wiki/data",
+        "destination": "/app/data"
+      },
+      {
+        "source": "/home/a0665x/Desktop/AI_WS/StockNexus-Wiki/data",
+        "destination": "/project-source"
+      }
+    ]
+  },
+  "verification_read_only": true
+}

@@ -1,0 +1,426 @@
+{
+  "boundary": "real HTTP/SQLite/Chromium, fixture external models",
+  "steps": [
+    {
+      "scenario": "native-shell-radio-folder-picker-seven-pdfs-no-ai",
+      "status": "passed",
+      "elapsed_seconds": 5.712
+    },
+    {
+      "scenario": "document-galaxy-click-scopes-chat-and-left-processing",
+      "status": "passed",
+      "elapsed_seconds": 11.134
+    },
+    {
+      "scenario": "parallel-document-trees-sources-and-shared-chat",
+      "status": "passed",
+      "elapsed_seconds": 11.415
+    },
+    {
+      "scenario": "explicit-top-wiki-l1-then-l2-isolated-to-project",
+      "status": "passed",
+      "elapsed_seconds": 14.843
+    },
+    {
+      "scenario": "wiki-news-selection-leaves-document-graph-independent",
+      "status": "passed",
+      "elapsed_seconds": 15.448
+    },
+    {
+      "scenario": "stale-l1-blocks-new-l2-and-explains-next-step",
+      "status": "passed",
+      "elapsed_seconds": 15.745
+    },
+    {
+      "scenario": "incremental-changes-frozen-snapshot-and-next-batch",
+      "status": "passed",
+      "elapsed_seconds": 26.835
+    },
+    {
+      "scenario": "cancel-late-result-preserves-completed-graph-and-retry",
+      "status": "passed",
+      "elapsed_seconds": 35.683
+    },
+    {
+      "scenario": "reopen-restores-sources-global-language-responsive",
+      "status": "passed",
+      "elapsed_seconds": 36.825
+    }
+  ],
+  "waits": [
+    {
+      "expected": "document.querySelector('#projectModel')?.value==='fixture'",
+      "status": "passed",
+      "wait_ms": 717,
+      "view": {
+        "activeProject": "開啟或建立專案",
+        "projectStatus": "",
+        "updateScope": "",
+        "projectError": ""
+      }
+    },
+    {
+      "expected": "!!document.querySelector('#folderEntries button')",
+      "status": "passed",
+      "wait_ms": 171,
+      "view": {
+        "activeProject": "開啟或建立專案",
+        "projectStatus": "",
+        "updateScope": "",
+        "projectError": ""
+      }
+    },
+    {
+      "expected": "!document.querySelector('#selectFolder').disabled",
+      "status": "passed",
+      "wait_ms": 151,
+      "view": {
+        "activeProject": "開啟或建立專案",
+        "projectStatus": "",
+        "updateScope": "",
+        "projectError": ""
+      }
+    },
+    {
+      "expected": "document.querySelector('#updateScope').textContent.includes('新增 7') && !document.querySelector('#updateButton').disabled",
+      "status": "passed",
+      "wait_ms": 3544,
+      "view": {
+        "activeProject": "Capital pool",
+        "projectStatus": "尚無完成的文件圖。",
+        "updateScope": "Capital pool · 新增 7 · 修改 0 · 待移除 0",
+        "projectError": ""
+      }
+    },
+    {
+      "expected": "!document.querySelector('#wikiPanel').hidden && [...document.querySelector('#wikiDocuments').options].some(o=>o.value==='PROJECT:49D043D043C743D0AC8E')",
+      "status": "passed",
+      "wait_ms": 159,
+      "view": {
+        "activeProject": "Capital pool",
+        "projectStatus": "尚無完成的文件圖。",
+        "updateScope": "Capital pool · 新增 7 · 修改 0 · 待移除 0",
+        "projectError": ""
+      }
+    },
+    {
+      "expected": "!document.querySelector('#documentsPanel').hidden && document.querySelector('#updateButton').textContent==='開始整理 L1'",
+      "status": "passed",
+      "wait_ms": 11,
+      "view": {
+        "activeProject": "Capital pool",
+        "projectStatus": "文件圖完成後即可整理 L1。",
+        "updateScope": "Capital pool · 尚無完成的文件圖；請先處理來源。",
+        "projectError": ""
+      }
+    },
+    {
+      "expected": "document.querySelector('#updateScope').textContent.includes('尚無完成的文件圖') && document.querySelector('#updateButton').disabled",
+      "status": "passed",
+      "wait_ms": 0,
+      "view": {
+        "activeProject": "Capital pool",
+        "projectStatus": "文件圖完成後即可整理 L1。",
+        "updateScope": "Capital pool · 尚無完成的文件圖；請先處理來源。",
+        "projectError": ""
+      }
+    },
+    {
+      "expected": "document.querySelector('#updateButton').textContent==='開始處理文件圖'",
+      "status": "passed",
+      "wait_ms": 9,
+      "view": {
+        "activeProject": "Capital pool",
+        "projectStatus": "尚無完成的文件圖。",
+        "updateScope": "Capital pool · 新增 7 · 修改 0 · 待移除 0",
+        "projectError": ""
+      }
+    },
+    {
+      "expected": "document.querySelector('#projectWorkers').options.length===8",
+      "status": "passed",
+      "wait_ms": 24,
+      "view": {
+        "activeProject": "Capital pool",
+        "projectStatus": "尚無完成的文件圖。",
+        "updateScope": "Capital pool · 新增 7 · 修改 0 · 待移除 0",
+        "projectError": ""
+      }
+    },
+    {
+      "expected": "document.querySelector('#projectStatus').textContent==='顯示已完成文件圖。'",
+      "status": "passed",
+      "wait_ms": 2219,
+      "view": {
+        "activeProject": "Capital pool",
+        "projectStatus": "顯示已完成文件圖。",
+        "updateScope": "Capital pool · 新增 0 · 修改 0 · 待移除 0",
+        "projectError": ""
+      }
+    },
+    {
+      "expected": "document.querySelector('#updateScope').textContent.includes('關聯設定待套用')",
+      "status": "passed",
+      "wait_ms": 20,
+      "view": {
+        "activeProject": "Capital pool",
+        "projectStatus": "顯示已完成文件圖。",
+        "updateScope": "Capital pool · 新增 0 · 修改 0 · 待移除 0 · 關聯設定待套用",
+        "projectError": ""
+      }
+    },
+    {
+      "expected": "!document.querySelector('#updateScope').textContent.includes('關聯設定待套用')",
+      "status": "passed",
+      "wait_ms": 17,
+      "view": {
+        "activeProject": "Capital pool",
+        "projectStatus": "顯示已完成文件圖。",
+        "updateScope": "Capital pool · 新增 0 · 修改 0 · 待移除 0",
+        "projectError": ""
+      }
+    },
+    {
+      "expected": "document.querySelector('#projectReaders').textContent.includes('開啟原件')",
+      "status": "passed",
+      "wait_ms": 17,
+      "view": {
+        "activeProject": "Capital pool",
+        "projectStatus": "顯示已完成文件圖。",
+        "updateScope": "Capital pool · 新增 0 · 修改 0 · 待移除 0",
+        "projectError": ""
+      }
+    },
+    {
+      "expected": "__projectGraph.graphData().nodes.some(n=>n.kind==='document'&&Number.isFinite(n.x))",
+      "status": "passed",
+      "wait_ms": 18,
+      "view": {
+        "activeProject": "Capital pool",
+        "projectStatus": "顯示已完成文件圖。",
+        "updateScope": "Capital pool · 新增 0 · 修改 0 · 待移除 0",
+        "projectError": ""
+      }
+    },
+    {
+      "expected": "__projectRuntimes.get(\"49D043D043C743D0AC8E\").state().selected_node?.id===\"file:405168c753de13d2f1c9806093c0550077c38adf4c0e727017e61b1f743f3961\"",
+      "status": "passed",
+      "wait_ms": 19,
+      "view": {
+        "activeProject": "Capital pool",
+        "projectStatus": "顯示已完成文件圖。",
+        "updateScope": "Capital pool · 新增 0 · 修改 0 · 待移除 0",
+        "projectError": ""
+      }
+    },
+    {
+      "expected": "(()=>{const p=document.querySelector('#projectRight').getBoundingClientRect(),r=document.querySelector('#projectReaders .chat-compose textarea').getBoundingClientRect();return r.width>100&&r.left>=p.left&&r.right<=p.right&&r.top>=p.top&&r.bottom<=p.bottom;})()",
+      "status": "passed",
+      "wait_ms": 20,
+      "view": {
+        "activeProject": "Capital pool",
+        "projectStatus": "顯示已完成文件圖。",
+        "updateScope": "Capital pool · 新增 0 · 修改 0 · 待移除 0",
+        "projectError": ""
+      }
+    },
+    {
+      "expected": "!document.querySelector('#wikiPanel').hidden && [...document.querySelector('#wikiDocuments').options].some(o=>o.value==='PROJECT:49D043D043C743D0AC8E')",
+      "status": "passed",
+      "wait_ms": 9,
+      "view": {
+        "activeProject": "Capital pool",
+        "projectStatus": "顯示已完成文件圖。",
+        "updateScope": "Capital pool · 新增 0 · 修改 0 · 待移除 0",
+        "projectError": ""
+      }
+    },
+    {
+      "expected": "!document.querySelector('#documentsPanel').hidden && document.querySelector('#updateButton').textContent==='開始整理 L1'",
+      "status": "passed",
+      "wait_ms": 17,
+      "view": {
+        "activeProject": "Capital pool",
+        "projectStatus": "文件圖完成後即可整理 L1。",
+        "updateScope": "Capital pool · 文件圖可用：請開始整理 L1。",
+        "projectError": ""
+      }
+    },
+    {
+      "expected": "document.querySelector('#updateButton').textContent==='開始整理 L1'",
+      "status": "passed",
+      "wait_ms": 15,
+      "view": {
+        "activeProject": "Capital pool",
+        "projectStatus": "文件圖完成後即可整理 L1。",
+        "updateScope": "Capital pool · 文件圖可用：請開始整理 L1。",
+        "projectError": ""
+      }
+    },
+    {
+      "expected": "document.querySelector('#projectStatus').textContent==='顯示上次完成的 Wiki。'",
+      "status": "passed",
+      "wait_ms": 1219,
+      "view": {
+        "activeProject": "Capital pool",
+        "projectStatus": "顯示上次完成的 Wiki。",
+        "updateScope": "Capital pool · L1 與完成的文件圖一致。",
+        "projectError": ""
+      }
+    },
+    {
+      "expected": "document.querySelector('#projectResearchResult h3')?.textContent==='overview'",
+      "status": "passed",
+      "wait_ms": 1223,
+      "view": {
+        "activeProject": "Capital pool",
+        "projectStatus": "顯示上次完成的 Wiki。",
+        "updateScope": "Capital pool · L1 與完成的文件圖一致。",
+        "projectError": ""
+      }
+    },
+    {
+      "expected": "document.querySelector('#updateScope').textContent.includes('L1 已過期')",
+      "status": "passed",
+      "wait_ms": 181,
+      "view": {
+        "activeProject": "Capital pool",
+        "projectStatus": "顯示上次完成的 Wiki。",
+        "updateScope": "Capital pool · L1 已過期：請先更新 L1，才能開始新 L2。",
+        "projectError": ""
+      }
+    },
+    {
+      "expected": "document.querySelector('#askProject').disabled && document.querySelector('#updateScope').textContent.includes('L1 已過期')",
+      "status": "passed",
+      "wait_ms": 13,
+      "view": {
+        "activeProject": "Capital pool",
+        "projectStatus": "顯示上次完成的 Wiki。",
+        "updateScope": "Capital pool · L1 已過期：請先更新 L1，才能開始新 L2。",
+        "projectError": ""
+      }
+    },
+    {
+      "expected": "document.querySelector('#projectResearchResult h3')?.textContent==='overview'",
+      "status": "passed",
+      "wait_ms": 15,
+      "view": {
+        "activeProject": "Capital pool",
+        "projectStatus": "顯示上次完成的 Wiki。",
+        "updateScope": "Capital pool · L1 已過期：請先更新 L1，才能開始新 L2。",
+        "projectError": ""
+      }
+    },
+    {
+      "expected": "document.querySelector('#updateScope').textContent.includes('新增 1') && document.querySelector('#updateScope').textContent.includes('待移除 1')",
+      "status": "passed",
+      "wait_ms": 3210,
+      "view": {
+        "activeProject": "Capital pool",
+        "projectStatus": "顯示已完成文件圖。",
+        "updateScope": "Capital pool · 新增 1 · 修改 0 · 待移除 1",
+        "projectError": ""
+      }
+    },
+    {
+      "expected": "document.querySelector('#cancelUpdate').hidden && document.querySelector('#updateScope').textContent.includes('新增 1')",
+      "status": "passed",
+      "wait_ms": 3473,
+      "view": {
+        "activeProject": "Capital pool",
+        "projectStatus": "顯示已完成文件圖。",
+        "updateScope": "Capital pool · 新增 1 · 修改 0 · 待移除 0",
+        "projectError": ""
+      }
+    },
+    {
+      "expected": "document.querySelector('#projectStatus').textContent==='顯示已完成文件圖。' && document.querySelector('#updateScope').textContent.includes('新增 0')",
+      "status": "passed",
+      "wait_ms": 3053,
+      "view": {
+        "activeProject": "Capital pool",
+        "projectStatus": "顯示已完成文件圖。",
+        "updateScope": "Capital pool · 新增 0 · 修改 0 · 待移除 0",
+        "projectError": ""
+      }
+    },
+    {
+      "expected": "document.querySelector('#updateScope').textContent.includes('新增 1')",
+      "status": "passed",
+      "wait_ms": 4240,
+      "view": {
+        "activeProject": "Capital pool",
+        "projectStatus": "顯示已完成文件圖。",
+        "updateScope": "Capital pool · 新增 1 · 修改 0 · 待移除 0",
+        "projectError": ""
+      }
+    },
+    {
+      "expected": "document.querySelector('#cancelUpdate').hidden",
+      "status": "passed",
+      "wait_ms": 182,
+      "view": {
+        "activeProject": "Capital pool",
+        "projectStatus": "顯示尚未完成的建構圖。 已停止 目前為未完成的建構圖。",
+        "updateScope": "Capital pool · 新增 1 · 修改 0 · 待移除 0",
+        "projectError": ""
+      }
+    },
+    {
+      "expected": "!document.querySelector('#graphCount').textContent.includes('建構中')",
+      "status": "passed",
+      "wait_ms": 180,
+      "view": {
+        "activeProject": "Capital pool",
+        "projectStatus": "顯示已完成文件圖。 已停止",
+        "updateScope": "Capital pool · 新增 1 · 修改 0 · 待移除 0",
+        "projectError": ""
+      }
+    },
+    {
+      "expected": "document.querySelector('#projectStatus').textContent==='顯示已完成文件圖。' && document.querySelector('#updateScope').textContent.includes('新增 0')",
+      "status": "passed",
+      "wait_ms": 1747,
+      "view": {
+        "activeProject": "Capital pool",
+        "projectStatus": "顯示已完成文件圖。",
+        "updateScope": "Capital pool · 新增 0 · 修改 0 · 待移除 0",
+        "projectError": ""
+      }
+    },
+    {
+      "expected": "document.querySelector('#activeProject')?.textContent==='Capital pool'",
+      "status": "passed",
+      "wait_ms": 570,
+      "view": {
+        "activeProject": "Capital pool",
+        "projectStatus": "顯示已完成文件圖。",
+        "updateScope": "Capital pool · 新增 0 · 修改 0 · 待移除 0",
+        "projectError": ""
+      }
+    },
+    {
+      "expected": "document.querySelector('#updateButton').textContent==='Build document graph'",
+      "status": "passed",
+      "wait_ms": 23,
+      "view": {
+        "activeProject": "Capital pool",
+        "projectStatus": "Showing completed document graph.",
+        "updateScope": "Capital pool · Added 0 · Changed 0 · Removed 0",
+        "projectError": ""
+      }
+    },
+    {
+      "expected": "document.documentElement.scrollWidth<=innerWidth+1",
+      "status": "passed",
+      "wait_ms": 25,
+      "view": {
+        "activeProject": "Capital pool",
+        "projectStatus": "Showing completed document graph.",
+        "updateScope": "Capital pool · Added 0 · Changed 0 · Removed 0",
+        "projectError": ""
+      }
+    }
+  ]
+}

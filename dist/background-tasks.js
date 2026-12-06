@@ -9,7 +9,7 @@
   box.append(summary,list);header.insertBefore(box,document.getElementById('language'));
   let remote=[],arena=[],local=new Map(),unavailable=[],index=0,items=[],paused=false,polling=false,painted='';
   const active=new Set(['queued','running','preparing','debating','judging','reviewing','observing','stopping']);
-  const names=()=>({project:t('Project 研究','Project research'),chat:t('對話回覆','Chat reply'),saving:t('儲存圖譜','Saving graph'),news:t('搜尋新聞','Fetching news'),graph:t('生成關聯圖譜','Building graph'),wiki:'LLM Wiki',research:t('Wiki 研究','Wiki research'),documents:t('整理文件','Preparing documents'),arena:'Debate Arena'});
+  const names=()=>({project:t('Project 研究','Project research'),chat:t('對話回覆','Chat reply'),saving:t('儲存圖譜','Saving graph'),news:t('搜尋新聞','Fetching news'),graph:t('生成關聯圖譜','Building graph'),wiki:'LLM Wiki',research:t('Wiki 研究','Wiki research'),documents:t('整理文件','Preparing documents'),arena:t('資訊辯論場','Information Debate Arena')});
   const states=()=>({queued:t('排隊中','Queued'),running:t('進行中','Running'),failed:t('失敗，可重試','Failed · retry available'),interrupted:t('已中斷，可續作','Interrupted · resumable'),stopping:t('停止中','Stopping')});
   function line(item){return [names()[item.kind]||item.kind,item.labels?t(...item.labels):item.label,states()[item.status]||states().running,item.total?`${item.done||0}/${item.total}`:'',item.started_at?Math.max(0,Math.floor((Date.now()-item.started_at)/1000))+t(' 秒',' s'):''].filter(Boolean).join(' · ');}
   function open(item){

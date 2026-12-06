@@ -31,6 +31,9 @@ Chat first-time setup (run from the repository folder):
   npx --no-install codex login        Only if not already signed in
   ./run.sh up                        Start web UI and integrated chat bridge
   ./run.sh chat status                Check the bridge; logs: data/private/chat.log
+setup is needed once after cloning; up starts the bridge when dependencies are installed.
+If model choices are empty: ./run.sh chat status, then ./run.sh chat start.
+Check account access: npx --no-install codex login status
 Use the Chat Agent tab at http://127.0.0.1:8765/ for news context and UI actions.
 The original standalone sample is separate:
   node server.mjs --open              http://127.0.0.1:3210/; no news/UI MCP context

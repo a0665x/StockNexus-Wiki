@@ -2,27 +2,18 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Debate Arena · StockNexus Wiki</title>
+<title>資訊辯論場 · StockNexus Wiki</title>
 <link rel="stylesheet" href="/chat-panel.css"><link rel="stylesheet" href="/workbench.css"><link rel="stylesheet" href="/arena.css"><script defer src="/i18n.js"></script><script defer src="/arena-i18n.js"></script><script defer src="/vendor/arena-three.min.js"></script><script defer src="/arena-layout.js"></script><script defer src="/arena-camera.js"></script><script defer src="/arena-motion.js"></script><script defer src="/arena-performance.js"></script><script defer src="/arena-graph-layout.js"></script><script defer src="/arena-updates.js"></script><script defer src="/arena-models.js"></script><script defer src="/arena-spatial.js"></script><script defer src="/arena-scene.js"></script><script defer src="/arena-live.js"></script><script defer src="/explorer-ui.js"></script><script defer src="/floating-resize.js"></script><script defer src="/arena-panels.js"></script><script defer src="/arena-progress.js"></script><script defer src="/arena.js"></script>
 </head>
 <body>
 <main>
 <div class="mobile-panes"><button id="showLibrary" type="button">代理人席庫</button><button id="showInspector" type="button">索引 ／ Chat</button></div>
 <div class="workspace">
-<aside class="library" id="library" data-drop-zone="reserve"><header><h2>代理人席庫</h2><label>研究標的<select id="instrument"><option value="">無指定標的</option></select></label><p>拖到場景左側、右側或評審區即可入席；點選角色後也可用下方按鈕。拖回預備區保留設定。</p><button id="openConnections" type="button">模型連線</button><p id="connectionSummary"></p></header>
+<aside class="library" id="library" data-drop-zone="reserve"><header><h2>代理人席庫</h2><label>研究標的<select id="instrument"><option value="">無指定標的</option></select></label><button id="openConnections" type="button">模型連線</button><p id="connectionSummary"></p></header>
 <div id="palette" class="palette"></div><section id="savedSection" hidden><h3>我的代理人</h3><div id="saved" class="palette"></div></section></aside>
 <div class="middle"><section class="court-wrap" aria-label="法庭配置">
-<header class="court-head"><h1>銀河議庭</h1><span id="count"></span><button id="reuseRun" type="button" hidden>沿用本庭配置</button></header><div class="scene-toolbar"><p id="sceneStatus" class="scene-status">法庭配置</p><a href="/arena/characters" target="_blank" rel="noopener">角色動畫 ↗</a><button id="openEvents" type="button" aria-expanded="false" aria-controls="eventsWindow">法庭事件</button><button id="pauseScene" type="button" hidden>暫停動態</button></div>
-<div id="cameraTools" class="camera-tools" hidden>
-<button id="editTopic" type="button">編輯命題</button><button type="button" data-camera="board">看命題</button><button type="button" data-camera="home">全景</button>
-<button type="button" data-camera="in" aria-label="放大場景">＋</button><button type="button" data-camera="out" aria-label="縮小場景">−</button>
-<details><summary>視角控制</summary><div class="camera-actions">
-<button type="button" data-camera="turnLeft">向左旋轉</button><button type="button" data-camera="turnRight">向右旋轉</button>
-<button type="button" data-camera="tiltUp">提高視角</button><button type="button" data-camera="tiltDown">降低視角</button>
-<button type="button" data-camera="left">向左移動</button><button type="button" data-camera="right">向右移動</button>
-<button type="button" data-camera="up">向前移動</button><button type="button" data-camera="down">向後移動</button></div>
-<p id="cameraHelp">拖曳空地旋轉，滾輪縮放，右鍵拖曳平移。觸控雙指縮放／平移。鍵盤方向鍵旋轉，Shift＋方向鍵平移，＋／− 縮放，Home 回全景，B 看命題。</p></details>
-<span class="camera-hint">空地旋轉 · 拖動角色 · 點黑板書寫</span></div><p id="cameraAnnouncement" class="visually-hidden" aria-live="polite"></p>
+<header class="court-head"><h1>資訊辯論場</h1><span id="count"></span><button id="reuseRun" type="button" hidden>沿用本庭配置</button></header><div class="scene-toolbar"><p id="sceneStatus" class="scene-status">法庭配置</p><button id="openEvents" type="button" aria-expanded="false" aria-controls="eventsWindow">法庭事件</button></div>
+<p id="cameraAnnouncement" class="visually-hidden" aria-live="polite"></p>
 <div class="stage-strip" id="phaseTrack" aria-label="辯論階段"></div><section id="hearingStatus" class="hearing-status" hidden data-own-i18n="true"><label id="progressLabel" for="hearingProgress"></label><progress id="hearingProgress" max="1" value="0"></progress><p id="progressText" role="status"></p></section>
 <div class="court" data-renderer="loading" aria-busy="true">
 <button id="toggleSeats" class="mobile-seat-toggle" type="button" aria-expanded="false" aria-controls="jury pro con">角色席位</button>
@@ -31,12 +22,13 @@
 <div class="archives" aria-label="本庭資料索引">
 <button class="book-stack news-book" id="newsBook" type="button"><i aria-hidden="true"></i><span>新聞節點</span><small id="newsBookCount">尚無封存圖譜</small></button>
 <button class="book-stack wiki-book" id="wikiBook" type="button"><i aria-hidden="true"></i><span>LLM Wiki</span><small id="wikiBookCount">尚無封存圖譜</small></button></div><section class="bench con"><h2>反對方</h2><div id="con"></div></section>
+<button id="editTopic" class="topic-fallback" type="button">編輯命題</button>
 <form id="boardEditor" class="board-editor" hidden aria-label="在黑板上書寫">
-<label for="topic">研究命題</label><textarea id="topic" maxlength="360" rows="4" aria-describedby="boardHint" placeholder="寫下雙方可以辯論的研究命題…"></textarea>
-<p id="boardHint">Ctrl / ⌘＋Enter 完成；Esc 取消並返回原視角。</p><div><button id="cancelTopic" type="button">取消書寫</button><button id="finishTopic" type="submit">完成書寫</button></div></form>
+<label for="topic">研究命題</label><textarea id="topic" maxlength="360" rows="4" placeholder="寫下雙方可以辯論的研究命題…"></textarea>
+<div><button id="cancelTopic" type="button">取消書寫</button><button id="finishTopic" type="submit">完成書寫</button></div></form>
 </div><div class="admission" aria-label="角色放置與預備區">
 <button type="button" data-drop-zone="pro">加入支持方 <small id="proCapacity">0 / 4</small></button>
-<button type="button" data-drop-zone="reserve" id="reserveDrop">提回預備區 <small>拖回這裡保留模型設定</small></button>
+<button type="button" data-drop-zone="reserve" id="reserveDrop">提回預備區</button>
 <button type="button" data-drop-zone="con">加入反對方 <small id="conCapacity">0 / 4</small></button>
 <button type="button" data-drop-zone="judge">加入評審 <small id="judgeCapacity">0 / 3</small></button>
 </div><p id="topicInk" hidden data-own-i18n="true"></p><div class="center">
@@ -55,10 +47,10 @@
 <div id="observerMessages" aria-live="polite"></div><form id="observerForm"><label for="observerQuestion">詢問本庭進度、攻防或引用</label>
 <textarea id="observerQuestion" rows="3" maxlength="1200" placeholder="反方剛才查了哪份資料？"></textarea><button id="observerSend">送出</button></form></section></aside>
 </div></main>
-<dialog id="eventsWindow" popover="manual" aria-labelledby="eventsTitle" class="events-window"><header><h2 id="eventsTitle">法庭事件</h2><button id="moveEvents" type="button" aria-label="移動事件視窗" aria-describedby="eventsHelp">移動</button><button id="resetEvents" type="button">重設位置</button><button id="closeEvents" type="button" aria-label="收起事件視窗">×</button></header><p id="eventsHelp">拖動「移動」按鈕，或用方向鍵移動；拖動視窗邊緣調整大小。</p><ol id="eventLog"></ol><p id="eventsAnnouncement" class="visually-hidden" role="status"></p></dialog>
+<dialog id="eventsWindow" popover="manual" aria-labelledby="eventsTitle" class="events-window"><header><h2 id="eventsTitle">法庭事件</h2><button id="moveEvents" type="button" aria-label="移動事件視窗">移動</button><button id="resetEvents" type="button">重設位置</button><button id="closeEvents" type="button" aria-label="收起事件視窗">×</button></header><ol id="eventLog"></ol><p id="eventsAnnouncement" class="visually-hidden" role="status"></p></dialog>
 <dialog id="galaxy" aria-labelledby="galaxyTitle"><header><div><h2 id="galaxyTitle"></h2><p id="galaxyScope"></p></div><button id="closeGalaxy" aria-label="關閉索引星圖">×</button></header>
 <div class="book-controls"><label>材料範圍<select id="bookScope"><option value="library">標的資料庫</option><option value="hearing">本庭封存</option></select></label><label>搜尋節點<input type="search" id="bookSearch"></label></div>
-<p class="graph-help">拖曳旋轉 · 滾輪縮放 · 選取節點查閱原文。位置僅用於閱讀，距離不代表因果。</p><div id="constellation"></div><div id="graphNodes" class="graph-nodes" aria-label="節點清單"></div><div class="book-pages"><button id="bookPrev">上一頁</button><output id="bookPage"></output><button id="bookNext">下一頁</button></div><div id="nodeDetail" data-own-i18n="true"></div></dialog>
+<div id="constellation"></div><div id="graphNodes" class="graph-nodes" aria-label="節點清單"></div><div class="book-pages"><button id="bookPrev">上一頁</button><output id="bookPage"></output><button id="bookNext">下一頁</button></div><div id="nodeDetail" data-own-i18n="true"></div></dialog>
 <dialog id="soul" aria-labelledby="soulTitle"><form id="binding">
 <header><div><p id="sideName" class="kicker"></p><h2 id="soulTitle">配置代理人</h2></div><button id="dismiss" type="button" aria-label="關閉">×</button></header>
 <div class="identity"><span id="portrait"></span><p id="duty"></p></div>

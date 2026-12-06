@@ -1,15 +1,20 @@
-"""Stock-bound documents through import, preview, scheduler, publish and historical reads."""
+"""Explicit Wiki document inputs through preview, scheduler and historical reads."""
 import io
 import json
 from urllib.parse import urlsplit,parse_qs
 from news_atlas import documents
 from news_atlas.wiki.document_evidence import PART_SIZE
+from news_atlas.wiki.workspaces import resolve
 from test_l1_opinion_bdd import L1Scenario
 from test_server import row
 from test_wiki import proposal
 
 
 class DocumentScenarios(L1Scenario):
+    def select_documents(self,stock=None):
+        selected=resolve(self.service,{'stock':stock,'collection':'research'})
+        self.store=self.service.store(selected['instrument'])
+
     def upload(self, records, stock=None, source='interviews', preview=False):
         return documents.import_stream(self.service.data_root,'research',source,
             io.StringIO('\n'.join(map(json.dumps,records))),preview,stock)
@@ -31,16 +36,20 @@ class DocumentScenarios(L1Scenario):
             p=proposal(a)
             p['nodes'][0].update(kind='Thesis',title='Cooling limits rack deliveries',scope='NVDA racks')
             return p
+        from news_atlas.graph_storage import GraphRepository
+        self.service.news=GraphRepository(self.service.data_root/'news-atlas.sqlite3')
+        self.service.news.for_ticker('NVDA').save('google','nvda',[row('google',title='Cooling limits NVDA rack deliveries',day='2026-10-10')],[])
+        stock=self.store
+        self.upload([dict(id='root',kind='folder',title='Research')],source='bootstrap')
+        self.select_documents('NASDAQ:NVDA')
         self.respond=thesis
         self.ingest(row(title='Cooling limits NVDA rack deliveries',day='2026-10-10'))
         parent=next(n for n in self.store.graph()['nodes'] if n['kind']=='Thesis')
         report=dict(id='cooling',kind='section',title='Cooling and rack deliveries',locator={'page':12},
                     published_at='2024-10-01',text='The supplier qualified the second cooling line.')
-        self.upload([report],self.store.instrument,preview=True)
-        self.assertNotIn('documents',self.plan())
+        self.upload([report],preview=True)
+        self.assertEqual(self.plan()['documents']['pending'],0)
         self.upload([report])
-        self.assertNotIn('documents',self.plan())
-        documents.bind_source(self.service.data_root,'research','interviews',self.store.instrument)
         def revise(a,context):
             self.assertIn(parent['id'],[n['id'] for n in context])
             p=proposal(a)
@@ -56,9 +65,10 @@ class DocumentScenarios(L1Scenario):
         self.run_plan(plan)
         stats=self.plan()['documents']
         self.assertEqual((stats['done'],stats['pending'],stats['passages'][0]['outcomes']),(1,0,['updated']))
-        self.upload([report],self.store.instrument)
+        self.upload([report])
         self.assertEqual(self.run_plan(self.plan())['status'],'noop')
         self.assertEqual(len(self.calls),2)
+        self.assertEqual(stock.graph()['version'],0,'mixed research never rewrites the stock Wiki')
         self.upload([{**report,'text':'Management withdrew the qualification.'}])
         self.assertEqual(self.plan()['documents']['pending'],1)
         graph=self.store.graph()
@@ -80,6 +90,7 @@ class DocumentScenarios(L1Scenario):
         base=dict(kind='section',title='Interview',text='undated interview notes')
         docs=[dict(base,id='one'),dict(base,id='two',text='🟠'*(PART_SIZE+30))]
         self.upload(docs,self.store.instrument)
+        self.select_documents()
         self.respond=lambda a,c:{'nodes':[],'relations':[]}
         plan=self.plan(strategy='root',workers=3)
         self.assertEqual((plan['documents']['pending'],plan['trees']['total']),(2,0))
@@ -98,16 +109,18 @@ class DocumentScenarios(L1Scenario):
         self.service.process(self.store)
         self.assertEqual(self.calls[-1]['document']['id'],'three')
 
-    def test_claim_uses_only_pinned_bound_original_and_never_leaks_to_another_stock(self):
+    def test_claim_uses_pinned_selected_collection_originals_without_other_collection_leakage(self):
         original=dict(id='s',kind='section',title='Interview',text='Initial source passage')
         self.upload([original],self.store.instrument)
         self.upload([{**original,'text':'Corrected source passage'}])
         claim=dict(id='c',kind='claim',layer='L1',title='My conclusion',text='Unverified inference',
                    links=[dict(type='cites',id='s',source='interviews',revision=1)])
         self.upload([claim],self.store.instrument,'analysis')
-        self.upload([{**original,'text':'Private work'}],None,'private')
+        documents.import_stream(self.service.data_root,'private','notes',
+            io.StringIO(json.dumps({**original,'text':'Private work'})),False)
+        self.select_documents()
         self.assertNotIn('documents',self.service.plan({'instrument':'NASDAQ:AMD','model':'fixture','scope':'global'}))
-        self.assertNotIn('documents',self.service.plan({'instrument':self.store.instrument,'model':'fixture','scope':'focus'}))
+        self.assertIn('documents',self.service.plan({'instrument':self.store.instrument,'model':'fixture','scope':'focus'}),'explicit input membership is independent of display focus')
         self.respond=lambda a,c:{'nodes':[],'relations':[]}
         self.run_plan(self.plan())
         self.assertEqual({a['summary'] for a in self.calls},{'Initial source passage','Corrected source passage'})
@@ -140,11 +153,13 @@ class DocumentScenarios(L1Scenario):
                     with self.assertRaises(HTTPError) as rejected:
                         post(binding,{},'https://elsewhere.example')
                     self.assertEqual(rejected.exception.code,403)
-                    for _ in range(2):
-                        self.assertEqual(post(binding,{})['instrument'],self.store.instrument)
+                    with self.assertRaises(HTTPError) as retired:
+                        post(binding,{})
+                    self.assertEqual(retired.exception.code,410)
                     with urlopen(base+'/api/documents',timeout=4) as response:
-                        self.assertEqual(json.load(response)['collections'][0]['bindings'],{'interviews':[self.store.instrument]})
-                    settings=dict(scope='global',instrument=self.store.instrument,strategy='root',workers=5,
+                        self.assertFalse(json.load(response)['collections'][0].get('bindings'))
+                    selected=post('/api/wiki/workspace',{'collection':'research'})
+                    settings=dict(scope='global',instrument=selected['instrument'],strategy='root',workers=5,
                                   graph_universe={'ticker':'NVDA','articles':[]},
                                   graph_selection={'ticker':'NVDA','trees':[]})
                     counts=post('/api/wiki/range-counts',settings)

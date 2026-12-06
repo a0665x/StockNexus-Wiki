@@ -1,3 +1,4 @@
+const {clickBoard,cameraKey,toggleMotion}=require('./helpers/arena-input.cjs');
 /* BDD acceptance: real HTTP routes and Chromium/WebGL; model responses are isolated fixtures.
    NODE_PATH=/tmp/arena-browser-tools/node_modules node tests/arena_browser.cjs */
 const {chromium}=require('playwright');
@@ -28,12 +29,12 @@ let child,browser,debugPage;
  await page.waitForFunction(()=>document.querySelectorAll('.seat').length===11);
  if(process.env.ARENA_CAPTURE_ONLY){
   await page.locator('#history').selectOption(run.id);await page.waitForFunction(()=>ArenaDiagnostics().actors.filter(a=>a.model).length===11);
-  await page.locator('#pauseScene').click();await page.waitForFunction(()=>ArenaDiagnostics().paused&&!ArenaDiagnostics().scheduled);
+  await toggleMotion(page);await page.waitForFunction(()=>ArenaDiagnostics().paused&&!ArenaDiagnostics().scheduled);
   await page.evaluate(()=>document.fonts.ready);const dir=process.env.ARENA_SCREENSHOTS||tmp;fs.mkdirSync(dir,{recursive:true});
   await page.screenshot({path:path.join(dir,'desktop.png'),fullPage:true});await page.locator('.court').screenshot({path:path.join(dir,'scene.png')});
-  await page.locator('[data-camera=board]').click();await page.waitForFunction(()=>!ArenaDiagnostics().scheduled);await page.locator('.court').screenshot({path:path.join(dir,'board.png')});
-  await page.locator('#reuseRun').click();await page.locator('#editTopic').click();await page.locator('#topic').fill('NVDA 的成長論點，哪些證據支持？\n哪些資料仍然不足？');await page.locator('.court').screenshot({path:path.join(dir,'board-edit.png')});await page.locator('#finishTopic').click();await page.locator('#history').selectOption(run.id);
-  await page.locator('[data-camera=home]').click();await page.setViewportSize({width:390,height:844});await page.waitForFunction(()=>document.querySelector('.court').dataset.compact==='true'&&!ArenaDiagnostics().scheduled);
+  await cameraKey(page,'b');await page.waitForFunction(()=>!ArenaDiagnostics().scheduled);await page.locator('.court').screenshot({path:path.join(dir,'board.png')});
+  await page.locator('#reuseRun').click();await clickBoard(page);await page.locator('#topic').fill('NVDA 的成長論點，哪些證據支持？\n哪些資料仍然不足？');await page.locator('.court').screenshot({path:path.join(dir,'board-edit.png')});await page.locator('#finishTopic').click();await page.locator('#history').selectOption(run.id);
+  await cameraKey(page,'Home');await page.setViewportSize({width:390,height:844});await page.waitForFunction(()=>document.querySelector('.court').dataset.compact==='true'&&!ArenaDiagnostics().scheduled);
   await page.screenshot({path:path.join(dir,'mobile.png'),fullPage:true});await page.locator('.court').screenshot({path:path.join(dir,'mobile-scene.png')});await page.locator('#toggleSeats').click();await page.locator('#newsBook').scrollIntoViewIfNeeded();await page.screenshot({path:path.join(dir,'mobile-controls.png')});
   const preview=await browser.newPage({viewport:{width:1100,height:950}});await preview.emulateMedia({reducedMotion:'reduce'});await preview.goto(base+'/arena/characters');await preview.waitForFunction(()=>window.ArenaCharacterDiagnostics?.().actors.length===6&&!ArenaCharacterDiagnostics().scheduled);await preview.evaluate(()=>document.fonts.ready);await preview.screenshot({path:path.join(dir,'characters.png'),fullPage:true});await preview.setViewportSize({width:390,height:844});await preview.screenshot({path:path.join(dir,'characters-mobile.png'),fullPage:true});await preview.close();assert.deepEqual(errors,[]);console.log('CAPTURED',dir);return;
  }

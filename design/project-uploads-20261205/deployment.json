@@ -1,0 +1,32 @@
+{
+  "verified_at": "2026-12-05T06:58:48.839840+00:00",
+  "assets": {
+    "index.html": {
+      "sha256": "6f91e4e4e309dff8a08b47f957e043ff7b5e5060c55d122b4f6f3c6febbcd3ed",
+      "matches_source": true
+    },
+    "projects.html": {
+      "sha256": "564e9e059c8e1ad5898281c3ccb5ecb0fe0bf94cdd3364813b7011ebd030791c",
+      "matches_source": true
+    },
+    "projects.js": {
+      "sha256": "81618fa47cde767f2745be1cc59e78d68a419ad64e7a60ff68e600118f402c14",
+      "matches_source": true
+    },
+    "projects.css": {
+      "sha256": "9c816cad5a6fbb3f95f283ad3bc6ed00795ec53876aeb85f68f5e318f47a8f81",
+      "matches_source": true
+    },
+    "document-shell.js": {
+      "sha256": "570c6ecd904af606a650c02db399559b566d223086f9268da2cc1f8a40f68ec4",
+      "matches_source": true
+    }
+  },
+  "active_tasks": [],
+  "bridge_ready": false,
+  "verification_read_only": true,
+  "container_count": 1,
+  "container_health": "healthy",
+  "image": "sha256:0411b9d2bbff059959399125ef272a59c985c3ecf8edb3cfea12e71dacad32de",
+  "data_mount_retained": true
+}

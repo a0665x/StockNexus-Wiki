@@ -1,3 +1,7 @@
+# 資訊辯論場 — December 5, 2026
+
+正式 UI 改名為「資訊辯論場 / Information Debate Arena」，移除可見視角切換、動畫展示／暫停與操作提示。保留原生鼠鍵互動、角色／黑板直接點擊及無 3D 備援。此項優先於下方歷史工具列需求。[現行契約](references/arena-viewport-controls.md) · [驗測證據](../design/workbench-interactions-20261205/README.md)。
+
 # Interaction recovery — November 29, 2026
 
 ## Workbench navigation and seat assignment

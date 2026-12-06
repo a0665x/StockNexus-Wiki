@@ -35,7 +35,7 @@
   const message=busyReason(),box=$('researchAvailability');box.hidden=!message;$('researchAvailabilityText').textContent=message;box.setAttribute('aria-busy',String(checking));box.classList.toggle('research-working',checking);
   const links=$('researchBlockers'),targets=busy&&!checking&&!availabilityError?(lastAvailability?.instruments||[]):[],stamp=targets.join('|')+(availabilityError?'error':'');
   if(links.dataset.state!==stamp){links.dataset.state=stamp;links.replaceChildren();
-   for(const target of targets)links.append(button('查看 '+target,async()=>{rememberDraft();$('wikiInstrument').value=target;$('wikiSaved').value=target;await $('wikiSaved').onchange();}));
+   for(const target of targets)links.append(button('查看 '+target,async()=>{rememberDraft();await wiki.selectInstrument(target);}));
    if(availabilityError)links.append(button('重新確認',()=>availabilityOnce()));
   }
   links.hidden=!links.children.length;

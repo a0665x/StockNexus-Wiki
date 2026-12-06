@@ -21,7 +21,7 @@ tools, not OpenAPI annotations. The browser proxy does not expose the tool route
 
 ## Start and stop
 
-Install Node.js 20+ and run `npm ci`. Authenticate with the host Codex account first.
+Install Node.js 20+ and run `./run.sh chat setup` (lockfile `npm ci`). Authenticate with the host Codex account first. `./run.sh chat status` distinguishes missing Node from missing SDK dependencies; `npx --no-install codex login status` checks login, and `npx --no-install codex login` is only needed when signed out. This repository starts its bridge through run.sh; no separate npx chat server is needed.
 `./run.sh chat start|stop|status` controls the bridge; `./run.sh up` starts it when
 installed and `down` stops it. Without dependencies, news still works and the
 launcher reports the missing chat prerequisite. `data/private/chat.log` contains

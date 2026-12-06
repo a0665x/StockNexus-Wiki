@@ -1,5 +1,18 @@
 # StockNexus-Wiki — 專案入口
 
+**換電腦接續開發：先讀 [2026-12-06 交接](references/handoff-20261206.md)**，包含最近修改、程式位置、clone／pull、Codex 設定、測試依賴、資料移轉邊界與下一步。工作分支為 `llm_debate_arena`。
+
+2026-12-06 真實 PDF / Codex 驗收：模型連線、關聯引用修正、空 L1 重試與 L2 條件／缺口。[真實文件、模型與驗收範圍](../design/project-live-20261205/README.md)。
+
+2026-12-05 修正先選資料夾時名稱空白導致無法建立；自動帶入名稱、說明停用原因，建立階段顯示左側 LLM 設定，個人文件移除新聞期間選項。[修正與證據](../design/project-create-fix-20261205/README.md)。
+
+2026-12-05 文件 LLM 操作移左，右側以文件／章節／節點指定 Chat；資訊辯論場移除視角工具列與操作導覽。[目前互動與驗測](../design/workbench-interactions-20261205/README.md)。
+
+
+2026-12-05 建立專案改用原生檔案／資料夾選擇與拖放；檔案管理不依賴模型橋接。[上傳流程與 Wiki 合流建議](references/unified-wiki-source-plan.md)。
+
+2026-12-05 新聞選股 → Wiki 與文件 L1 選取修正：[狀態持有者、查碼路徑、授權與剩餘範圍](references/unified-wiki-source-plan.md)。移除已建立 Wiki 選單及客製文件綁股；來源在 LLM Wiki 明確選取。
+
 Wiki 選 workers 後繼續整理、VIX 選項退場及跨樹同步邊界：[設定提交與並行修復](references/bugfix-20261204-wiki-worker-settings.md)。先比對可見 draft、實際 plan 與 frozen job；完整語意收尾複核尚未實作。
 
 Wiki 切頁久等、繼續整理鎖住、全局背景讀取提示：[讀取延遲根因、就緒狀態與基準](references/bugfix-20261204-wiki-read-latency.md)。
@@ -42,7 +55,7 @@ The current News-to-Wiki navigation, incremental reads, classifier recovery and 
 
 本輪年度資料／L1 更新及市場報告交接：[2026-11-14 批次](references/annual-research-batch-20261114.md)。讀取即時 private ledger 後再續作，不沿用歷史工作數字。
 
-文件知識庫從 [英文功能與本機測試契約](DOCUMENT_IMPORT.md) 或 [外部 agent 匯入規格與範例](../skills/stocknexus-document-import/SKILL.md) 開始。使用獨立的 documents.sqlite3，由首頁進入 `/documents`。來源綁定股票後，全局增量 L1 透過 `news_atlas/wiki/document_evidence.py` 讀取該來源的版本化原文。2026-11-20 已核對 `228f6a7`，最新 Git／實測／部署差異見 CURRENT_STATE 頂部。
+文件知識庫從 [英文功能與本機測試契約](DOCUMENT_IMPORT.md) 或 [外部 agent 匯入規格與範例](../skills/stocknexus-document-import/SKILL.md) 開始。使用獨立的 documents.sqlite3，由首頁進入 `/documents`。2026-12-05 起取消股票綁定；在 LLM Wiki 明確選取集合後，獨立研究 L1 透過 `news_atlas/wiki/document_evidence.py` 讀取版本化原文。最新 Git／實測／部署差異見 CURRENT_STATE 頂部。
 
 2026-11-20 Web UI、Wiki 選股、準備快取與 Chat 歷史：[unslop 改版契約](references/unslop-20261120.md)。
 

@@ -1,4 +1,4 @@
-"""Versioned local document collections. Optional stock bindings authorize L1 to read one source."""
+"""Versioned document collections; L1 inputs are selected in the Wiki workspace."""
 import contextlib
 import datetime as dt
 from importlib import import_module
@@ -255,6 +255,8 @@ def handle_import(handler):
         if (set(params)-{'instrument'} != {'collection', 'source', 'mode'} or any(len(v) != 1 for v in params.values())
                 or params['mode'][0] not in ('preview', 'apply')):
             raise ValueError('Provide collection, source and mode (preview or apply)')
+        if params.get('instrument'):
+            raise ValueError('Select document inputs in LLM Wiki; imports no longer bind stocks')
         length = int(handler.headers.get('Content-Length', '0'))
         if length > 32 * 1024 * 1024:
             handler.json_response(413, {'error': 'Web uploads support up to 32 MiB. Use the CLI for larger exports.'})
@@ -279,13 +281,4 @@ def handle_bind(handler):
     if not writable(handler):
         handler.json_response(403, {'error':'Use an allowed same-origin host'})
         return
-    try:
-        params = urllib.parse.parse_qs(urllib.parse.urlsplit(handler.path).query, keep_blank_values=True)
-        if set(params) != {'collection','source','instrument'} or any(len(v)!=1 for v in params.values()):
-            raise ValueError('Provide collection, source and instrument')
-        result = bind_source(handler.store.path.parent, **{k:v[0] for k,v in params.items()})
-        handler.json_response(200,result)
-    except ValueError as exc:
-        handler.json_response(400,{'error':str(exc)})
-    except (OSError,sqlite3.Error):
-        handler.json_response(503,{'error':'Document storage is unavailable'})
+    handler.json_response(410,{'error':'Stock bindings have retired. Select document inputs in LLM Wiki.'})

@@ -1,4 +1,4 @@
-"""Pinned passages offered to a stock's incremental L1 compiler."""
+"""Pinned passages from the document inputs explicitly selected in LLM Wiki."""
 import contextlib
 import itertools
 from functools import lru_cache
@@ -37,6 +37,10 @@ ORDER BY v.source,v.id,v.revision
 def snapshot(root, instrument):
     from .workspaces import inputs
     definition = inputs(root, instrument)
+    # Historic bindings remain stored for provenance, but never authorize new
+    # stock maintenance. Document inclusion now belongs to the Wiki input scope.
+    if not definition:
+        return [], []
     rows, sources = [], []
     for path in sorted((Path(root)/'graph').glob('*/'+DB_NAME)):
         collection = path.parent.name

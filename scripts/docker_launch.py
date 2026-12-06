@@ -255,7 +255,7 @@ def merge_help(data):
             '  Preview: '+command+' --dry-run\n'
             '  Merge:   '+command+'\n'
             'Keep this web service open; pause Wiki work/watchers for stocks being merged.\n'
-            'The Saved Wikis menu refreshes automatically within 6 seconds; choose an imported stock to view it.\n'
+            'Wiki source choices refresh automatically within 6 seconds. Confirm the imported stock in News, then open LLM Wiki.\n'
             'Details: spec/DATA_MERGE.md')
 
 

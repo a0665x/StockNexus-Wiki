@@ -132,10 +132,11 @@ def specification():
                           [('collection',string(64)),('source',string(64)),('mode',{'enum':['preview','apply']})]],
               description='Send a UTF-8 JSONL file up to 32 MiB from an allowed same-origin client. Preview validates without writing. Apply imports the complete source batch and returns counts. Records require display titles but publication dates may be absent/null. Explicit content links accept an optional non-empty rationale of at most 2000 characters; importing does not infer relationships or semantic distances.',writes=True)
     upload=paths['/api/documents/import']['post']
-    upload['parameters'].append({'in':'query','name':'instrument','required':False,'schema':string(),'description':'Associate the source with this stock on apply.'})
-    operation('/api/documents/bind','post','bind_document_source','將既有文件來源納入股票 L1','Documents',
+    upload['description']+=' Stock binding is retired: instrument is rejected. Select the collection explicitly in LLM Wiki to include it in L1.'
+    operation('/api/documents/bind','post','bind_document_source','已停用：請在 LLM Wiki 選擇文件來源','Documents',
               parameters=[{'in':'query','name':k,'required':True,'schema':string()} for k in ('collection','source','instrument')],
-              description='Idempotently bind an existing source to global incremental L1 maintenance.',writes=True)
+              description='Retired. Returns 410 without modifying bindings. Select documents explicitly in LLM Wiki instead.',writes=False,code='410',response=ref('Error'))
+    paths['/api/documents/bind']['post']['deprecated']=True
     operation('/api/documents/prepare','post','prepare_document_pdf','解析 PDF 並預覽章節與原文段落','Documents',
               parameters=[{'in':'query','name':k,'required':True,'schema':string()} for k in ('collection','filename')],
               description='Upload one PDF up to 32 MiB. Saves a content-addressed original and returns editable records, page locations and extraction warnings. Does not publish graph nodes or run a model.',writes=True)
@@ -161,7 +162,7 @@ def specification():
                     'news_sources':{'type':'array','items':string(100),'maxItems':20},'path':string(4096),
                     'workers':{'oneOf':[{'const':'auto'},{'type':'integer','minimum':1}]},'cross_document':{'type':'boolean'},'candidate_limit':{'type':'integer','minimum':0,'maximum':5},'colors':{'type':'object','additionalProperties':{'type':'string','pattern':'^#[0-9a-fA-F]{6}$'}},
                     'query':string(2000),'scope_mode':{'enum':['project','window'],'default':'project'},
-                    'include_background':{'type':'boolean','default':False},
+                    'include_background':{'type':'boolean','default':False},'retry_empty':{'type':'boolean','default':False,'description':'Explicitly rebuild a source-only L1 that produced no viewpoints; prior snapshot remains retained.'},
                     'lookback_days':{'type':'integer','minimum':1,'maximum':3660}}
     for action,keys in [('catalog',[]),('status',['project']),('graph',['project']),('documents',['project']),('progress',['project']),('folders',['path']),('semantic',['project','draft','generation','after']),
                         ('research',['project','kind','id']),('article',['project','id']),('original',['project','hash','name'])]:
@@ -174,7 +175,7 @@ def specification():
               request=obj({'name':string(100),'mode':{'enum':['host','linked','upload'],'default':'linked'},'folder':string(4096),'folder_grant':string(48),'news_sources':project_fields['news_sources'],
                            'request_id':{'type':'string','pattern':'^[A-Za-z0-9_-]{8,100}$'}},['name']),
               description='Supply matching Origin and Host. The UI creates host Projects using a grant from choose-folder. A duplicate host folder is rejected; open the existing Project. linked/upload remain legacy API modes. request_id deduplicates retries, including upload-mode creation. No AI.')
-    for action,required,optional in [('configure',['project'],['name','news_sources','colors']),('choose-folder',['path'],[]),('wiki-start',['project','model'],['reasoning_effort']),('wiki-cancel',['project'],[]),('scan',['project'],[]),
+    for action,required,optional in [('configure',['project'],['name','news_sources','colors']),('choose-folder',['path'],[]),('wiki-start',['project','model'],['reasoning_effort','news_sources','retry_empty']),('wiki-cancel',['project'],[]),('scan',['project'],[]),
                                     ('remove',['project','path'],[]),('update',['project','model'],['workers','cross_document','candidate_limit']),
                                     ('cancel',['project'],[]),('research-preview',['project','query'],['scope_mode','include_background','lookback_days']),
                                     ('research',['project','query','model'],['scope_mode','include_background','lookback_days','reasoning_effort']),

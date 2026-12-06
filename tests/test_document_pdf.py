@@ -13,6 +13,7 @@ from news_atlas import documents
 from news_atlas.document_pdf import extract_pdf, merge_passages, semantic_groups
 from news_atlas.document_processing import handle
 from news_atlas.wiki.document_evidence import snapshot
+from news_atlas.wiki.workspaces import resolve
 
 
 def pdf_fixture():
@@ -92,11 +93,13 @@ class PDFTests(unittest.TestCase):
         visible=documents.query(self.root,'research')['nodes']
         self.assertNotIn(passages[-1]['id'],{r['id'] for r in visible})
         self.assertEqual(documents.query(self.root,'research','reports',passages[-1]['id'],1)['record']['text'],passages[-1]['text'])
-        rows,_=snapshot(self.root,'NASDAQ:NVDA')
-        self.assertEqual(len(rows),1)
-        self.assertEqual(rows[0]['summary'],merged['text'])
-        self.assertEqual(rows[0]['document']['document_id'],replacement[0]['id'])
-        self.assertTrue(all('AMD' in row['summary'] or 'Management' in row['summary'] for row in snapshot(self.root,'NASDAQ:AMD')[0]))
+        self.assertEqual(snapshot(self.root,'NASDAQ:NVDA'),([],[]))
+        self.assertEqual(snapshot(self.root,'NASDAQ:AMD'),([],[]))
+        selected=resolve(SimpleNamespace(root=self.root/'llm_wiki',data_root=self.root),{'collection':'research'})['instrument']
+        rows,_=snapshot(self.root,selected)
+        self.assertTrue(any(r['summary']==merged['text'] for r in rows))
+        self.assertTrue(all(r['document']['document_id']==replacement[0]['id'] for r in rows))
+        self.assertTrue(any('AMD' in r['summary'] for r in rows),'explicit collection selection includes all company tags')
         self.assertEqual(self.apply(replacement)['updated'],0)
 
     def request(self,action,data,content_type='application/pdf',query='collection=research&filename=report.pdf'):

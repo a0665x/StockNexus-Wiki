@@ -42,11 +42,11 @@ with tempfile.TemporaryDirectory(prefix='wiki-feedback-') as tmp:
   # Fail before interacting if the preference-write guard did not initialize.
   assert js('Array.isArray(window.probeWrites)'), 'workspace write isolation not installed'
   click('modeWiki')
-  wait("!document.getElementById('wikiPanel').hidden&&[...document.getElementById('wikiSaved').options].some(o=>o.value==='NASDAQ:TSM')",90)
+  wait("!document.getElementById('wikiPanel').hidden&&[...document.getElementById('wikiInstrument').options].some(o=>o.value==='NASDAQ:TSM')",90)
   def choose_stock(value):
-   index=js("[...document.getElementById('wikiSaved').options].findIndex(o=>o.value==="+json.dumps(value)+")")
+   index=js("[...document.getElementById('wikiInstrument').options].findIndex(o=>o.value==="+json.dumps(value)+")")
    assert index>=0
-   click('wikiSaved')
+   click('wikiInstrument')
    for key in ['Home']+['ArrowDown']*index+['Enter']:
     for event in ['keyDown','keyUp']:call('Input.dispatchKeyEvent',{'type':event,'key':key})
    wait("document.getElementById('wikiInstrument').value==="+json.dumps(value))

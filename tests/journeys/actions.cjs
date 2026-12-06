@@ -1,3 +1,4 @@
+const {clickBoard,cameraKey,toggleMotion}=require('../helpers/arena-input.cjs');
 /* Public controls only. Diagnostic reads locate objects in the canvas; they never move them. */
 const assert=require('node:assert/strict');
 const {until}=require('../helpers/journey-recorder.cjs');
@@ -8,7 +9,7 @@ async function admit(f,side,name,avatar='scout'){
  await f.locator('#binding [type=submit]').click();
 }
 async function topic(f,value){
- await f.locator('#editTopic').click();await f.locator('#topic').fill(value);
+ await clickBoard(f);await f.locator('#topic').fill(value);
  await f.locator('#topic').press('Control+Enter');
 }
 async function actorPoint(f,frame,id){

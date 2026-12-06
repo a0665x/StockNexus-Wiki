@@ -35,7 +35,7 @@ async function visibleState(frame){
   const ids=['notice','ready','count','sceneStatus','syncStatus','sourceIndex','nodeDetail','galaxyTitle','galaxyScope','record','progressLabel','progressText','resultBanner','proCapacity','conCapacity','judgeCapacity','setupStatus','connectionSummary','eventsTitle','wikiStatus','wikiTotals','saveStatus','activityText','viewLimit'];
   const state={path:location.pathname,language:document.documentElement.lang,title:document.title};
   for(const id of ids){const n=document.getElementById(id);if(shown(n))state[id]={text:n.innerText.trim().slice(0,1200),busy:n.getAttribute('aria-busy')};}
-  for(const id of ['instrument','ticker','wikiSaved','runtime','model','agentName','persona','topic','history']){const n=document.getElementById(id);if(shown(n))state[id]={value:n.value,disabled:n.disabled};}
+  for(const id of ['instrument','ticker','wikiInstrument','wikiDocuments','runtime','model','agentName','persona','topic','history']){const n=document.getElementById(id);if(shown(n))state[id]={value:n.value,disabled:n.disabled};}
   state.dialogs=[...document.querySelectorAll('dialog')].filter(shown).map(n=>({id:n.id,modal:n.matches(':modal'),title:n.querySelector('h2')?.textContent}));
   state.active=document.activeElement?.id||document.activeElement?.tagName;
   state.seats=[...document.querySelectorAll('.seat[data-occupied=true]')].map(n=>({seat:n.dataset.seat,label:n.getAttribute('aria-label'),text:n.innerText}));

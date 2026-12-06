@@ -110,7 +110,7 @@ def main():
             page.check('an absent Wiki never receives a graph read or model submission',
                        "!reads.some(r=>r.stock==='NASDAQ:MSFT')&&!writes.length&&!languageErrors.length")
             page.js('void AtlasWiki.show()')
-            page.wait("!$('wikiPanel').hidden&&!$('wikiSaved').value&&AtlasWiki.runtime.state().counts.loaded===0")
+            page.wait("!$('wikiPanel').hidden&&AtlasWiki.runtime.state().instrument==='NASDAQ:MSFT'&&AtlasWiki.runtime.state().counts.loaded===0")
             page.check('opening News without a matching Wiki leaves the prior graph out of view',
                        "!AtlasWiki.runtime.data().nodes.length&&!writes.length")
             assert not (wiki.root/'MSFT/wiki.sqlite3').exists()

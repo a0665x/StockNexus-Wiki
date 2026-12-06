@@ -1,18 +1,19 @@
+const {clickBoard,cameraKey,toggleMotion}=require('./helpers/arena-input.cjs');
 /* Real pointer/keyboard BDD for the model editor, orbit-safe controls and activity window. */
 const assert=require('node:assert/strict');
 module.exports=async(page,run)=>{
  await page.locator('#history').selectOption(run.id);await page.waitForFunction(()=>ArenaDiagnostics().actors.filter(a=>a.model).length===11);
- await page.locator('#pauseScene').click();await page.waitForFunction(()=>ArenaDiagnostics().paused&&!ArenaDiagnostics().scheduled);
- await page.locator('#toggleSeats').click();await page.locator('.camera-tools summary').click();
+ await toggleMotion(page);await page.waitForFunction(()=>ArenaDiagnostics().paused&&!ArenaDiagnostics().scheduled);
+ await page.locator('#toggleSeats').click();
  for(let i=0;i<8;i++){
-  await page.locator('[data-camera=turnRight]').click();
+  await cameraKey(page,'ArrowRight');
   for(const side of ['pro','con']){
    await page.locator('[data-seat="'+side+'-planner"] strong').click();
    await page.locator('#soul[open]').waitFor();assert.match(await page.locator('#soulTitle').innerText(),/推論規劃員/);
    await page.locator('#dismiss').click();
   }
  }
- await page.locator('.camera-tools summary').click();await page.locator('[data-camera=home]').click();await page.locator('#toggleSeats').click();
+ await cameraKey(page,'Home');await page.locator('#toggleSeats').click();
  console.log('PASS planner configuration remains accessible through eight orbit angles, both sides');
  await page.locator('#openEvents').click();const panel=page.locator('#eventsWindow');await panel.waitFor({state:'visible'});
  assert.equal(await page.locator('#sourcePane #eventLog').count(),0);
@@ -22,7 +23,7 @@ module.exports=async(page,run)=>{
  const corner=await panel.locator('[data-resize-edge=se]').boundingBox();await page.mouse.move(corner.x+4,corner.y+4);await page.mouse.down();await page.mouse.move(corner.x+90,corner.y+80,{steps:5});await page.mouse.up();
  const resized=await panel.boundingBox();assert.ok(resized.width>keyed.width+40&&resized.height>keyed.height+40);
  // This window is nonmodal: the camera continues to respond without dismissing it.
- const camera=await page.evaluate(()=>ArenaDiagnostics().camera);await page.locator('[data-camera=in]').click();assert.notDeepEqual(await page.evaluate(()=>ArenaDiagnostics().camera),camera);assert.equal(await panel.isVisible(),true);
+ const camera=await page.evaluate(()=>ArenaDiagnostics().camera);await cameraKey(page,'+');assert.notDeepEqual(await page.evaluate(()=>ArenaDiagnostics().camera),camera);assert.equal(await panel.isVisible(),true);
  await page.locator('#closeEvents').click();assert.equal(await panel.isVisible(),false);await page.locator('#openEvents').click();assert.deepEqual(await panel.boundingBox(),resized);
  await page.setViewportSize({width:700,height:600});const clamped=await panel.boundingBox();assert.ok(clamped.x>=0&&clamped.y>=0&&clamped.x+clamped.width<=700&&clamped.y+clamped.height<=600);
  await page.locator('#moveEvents').focus();await page.keyboard.press('Escape');assert.equal(await panel.isVisible(),false);

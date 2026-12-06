@@ -60,25 +60,25 @@ def main():
       plan=imported.plan({'instrument':'NASDAQ:'+symbol,'model':'fixture','articles':[evidence]});imported.start({'plan_id':plan['plan_id']});imported.tick()
      command=[str(Path(__file__).resolve().parents[1]/'merge_data.sh'),'--from',str(folder/'usb data'),'--to',str(folder/'data')]
      preview=json.loads(subprocess.check_output([*command,'--dry-run'],text=True));assert preview['dry_run']
-     assert js("![...$('wikiSaved').options].some(o=>o.value==='NASDAQ:NVDA')")
+     assert js("![...$('wikiInstrument').options].some(o=>o.value==='NASDAQ:NVDA')")
      report=json.loads(subprocess.check_output(command,text=True));assert report['committed']
-     wait("[...$('wikiSaved').options].some(o=>o.value==='NASDAQ:NVDA')")
+     wait("[...$('wikiInstrument').options].some(o=>o.value==='NASDAQ:NVDA')")
      wait("$('wikiCounts').textContent.includes('版本 2')")
-     assert js("$('wikiSaved').value==='NASDAQ:TSLA'&&$('wikiModel').value==='fixture|high'&&$('wikiStartDate').value==='2026-11-01'&&$('wikiEndDate').value==='2026-11-06'")
+     assert js("$('wikiInstrument').value==='NASDAQ:TSLA'&&$('wikiModel').value==='fixture|high'&&$('wikiStartDate').value==='2026-11-01'&&$('wikiEndDate').value==='2026-11-06'")
      assert js("JSON.stringify(AtlasRuntime.state())===newsBefore")
      assert http.wiki is wiki
      assert not any(j['status'] in ('queued','running') for st in wiki.stores() for j in st.jobs())
-     js("$('wikiSaved').value='NASDAQ:NVDA';$('wikiSaved').dispatchEvent(new Event('change'))")
+     js("$('wikiInstrument').value='NASDAQ:NVDA';$('wikiInstrument').dispatchEvent(new Event('change'))")
      wait("AtlasWiki.runtime.state().instrument==='NASDAQ:NVDA'&&AtlasWiki.runtime.data().nodes.some(n=>n.title.includes('NVDA imported'))")
      wait("document.querySelector('#wikiLive .wiki-worker svg')?.getBBox().width>50")
      # A second external import must not overwrite the explicit blank/new choice.
-     js("$('wikiSaved').value='';$('wikiSaved').dispatchEvent(new Event('change'))")
+     js("$('wikiInstrument').value='';$('wikiInstrument').dispatchEvent(new Event('change'))")
      extra=row('massive',title='AMD additional import',day='2026-11-04',suffix='import-AMD',symbols=['AMD'])
      source.for_ticker('AMD').save('massive',query_key('massive','AMD'),[extra],[])
      extra_plan=imported.plan({'instrument':'NASDAQ:AMD','model':'fixture','articles':[extra]});imported.start({'plan_id':extra_plan['plan_id']});imported.tick()
      subprocess.check_output(command,text=True)
-     wait("[...$('wikiSaved').options].some(o=>o.value==='NASDAQ:AMD')")
-     assert js("$('wikiSaved').value===''")
+     wait("[...$('wikiInstrument').options].some(o=>o.value==='NASDAQ:AMD')")
+     assert js("$('wikiInstrument').value===''")
      print('PASS live CLI import: new stock dropdown, existing version update, preserved choices/news runtime, blank new choice, HTTP SVG rendering, no restart or model calls',flush=True)
     finally:
      os.killpg(chrome.pid,signal.SIGTERM);chrome.wait(timeout=10);log.close()
