@@ -1,7 +1,7 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs');
 const {JSDOM}=require('jsdom');
 test('Graph clicks scope Chat to the uploaded file, chapter, passage or relation without crossing projects',async t=>{
- const dom=new JSDOM(fs.readFileSync('dist/projects.html','utf8'),{url:'http://localhost/#documents',runScripts:'outside-only'});
+ const dom=new JSDOM(fs.readFileSync('dist/projects.html','utf8'),{url:'http://localhost/#documents',runScripts:'outside-only',pretendToBeVisual:true});
  t.after(()=>dom.window.close());const w=dom.window,$=id=>w.document.getElementById(id),runtimes=new Map(),handlers={},accessors={},posts=[];
  const project=id=>({id,name:id,files:[{path:'report.txt',hash:'a',supported:true}],mode:'upload',pending:{added:0,modified:0,removed:0,total:0},news_sources:[],semantic_published:{generation:'g'},published:null});
  const nodes=[{id:'file',kind:'document',title:'Report',file:'report.txt'},{id:'chapter',kind:'section',title:'Chapter',parent_id:'file'},

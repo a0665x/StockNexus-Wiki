@@ -1,3 +1,7 @@
+# 2026-12-09 — Project 圖形失敗不再中斷資料開啟
+
+隔離 renderer 建立失敗與 Project 資料讀取，保留文件、節點、引用及 Agent 範圍；空／隱藏頁面延後建立，故障後只由明確重試重新建立，清理舊資源並處理 context lost／restored。實際內建瀏覽器仍回報 WebGL Disabled，未宣稱修復其底層圖形功能。[診斷與 BDD](references/graph-stability-20261209.md)。
+
 # 2026-12-09 — 3D 故障不再自動切到 timeline table
 
 移除 News WebGL 故障時的自動時間軸降級；保留 3D 工作區、資料與選取，顯示原因及重試。舊 timeline 快照以 3D 開啟，移除 Agent 的隱藏時間軸控制，更新原本錯把 timeline 當正確結果的故障測試。[修正契約](references/news-3d-recovery.md)。

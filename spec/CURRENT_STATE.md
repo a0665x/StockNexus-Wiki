@@ -1,3 +1,10 @@
+# 圖形穩定性診斷與 Project 開啟保護 — December 9, 2026（8765 已部署）
+
+- 確認內建瀏覽器在空圖也回報 WebGL Disabled；底層原因仍未確認，不能宣稱 GPU 已恢復。另修正 Project renderer 拋錯會中斷整個開啟流程的缺陷，資料、引用及 Agent 選取與 3D 成敗分開。
+- 空／隱藏頁面不建立 renderer，故障後不隨輪詢重試，明確重試清理舊資源；雙語提示與 context loss／restore 保留資料。10 個 Node／DOM 測試檔通過。[原因、界線與 BDD](references/graph-stability-20261209.md)。
+- 正式頁面已載入 8 文件、1,772 節點與 3,621 關聯；文件樹選取的 331 節點於重試失敗後仍保留於 Agent 範圍。Healthy image `5ae39e234699`、4 份資產相符；14 DB／8 PDF 指紋未變，沒有啟動模型。此結果只驗證繪圖失敗時資料可用，不代表 3D 已修好。
+- 使用者後續回報另一個 Chrome 症狀：Project／Wiki 可繪圖，News 只見一點但仍可 hover 摘要，重設視角無效。這與內建瀏覽器的 WebGL Disabled 分開追查，不得用前者的診斷代替後者。
+
 # News 3D 故障保留原工作區 — December 9, 2026（8765 已部署）
 
 - 修正 WebGL 失敗／context lost／重試失敗時自動切換時間軸的舊行為。3D 頁保留資料、選取與錯誤／重試，timeline 圖表及控制項保持隱藏。

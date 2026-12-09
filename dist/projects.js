@@ -63,7 +63,7 @@
  const NEW_PROJECT='__new__';
  const root=document.getElementById('projectWorkbench'),$=id=>root.querySelector('#'+id),make=(tag,text)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;return e;};
  let selected='',state=null,catalog={projects:[],news_sources:[]},surface='documents',visible=true,ticket=0,graphRequest=0,runRequest=0,entry='create',folder=null,folderPage=null,createToken=null;
- let projectFocus=null;
+ let projectFocus=null,graphFailure=null;
  let renderer=null,nodes=new Map(),edges=new Map(),rendered=new Map(),generation=null,cursor=0,graphDraft=false,selectedNode=null,selectedEdge=null,polling=false,stateChecks=null,wikiStamp='',researchJob=null,researchRun=null,revision=0,researchRevision=0;
  const sourceNode=n=>surface!=='documents'||!(['news','news_source'].includes(n.kind)||(n.provider&&n.provider!=='document'));
  const relationName=type=>({contains:t('包含','Contains'),related:t('共同主題 · 探索線索','Shared topic · exploratory'),same_topic:t('共同主題 · 探索線索','Shared topic · exploratory'),supports:t('支持','Supports'),contradicts:t('矛盾','Contradicts'),explains:t('說明','Explains'),qualifies:t('條件／限制','Qualifies'),compares:t('比較','Compares'),same_entity:t('共同實體 · 探索線索','Shared entity · exploratory'),temporal:t('新聞發布時間接近','Publication proximity'),derived_from:t('依據觀點','Derived from')})[type]||type;
@@ -79,7 +79,7 @@
  const docBusy=()=>['queued','running'].includes(state?.semantic_job?.status),wikiBusy=()=>['queued','running'].includes(state?.job?.status);
  const err=e=>{$('projectError').textContent=e.message||String(e);};
  async function api(path,body){const r=await fetch('/api/projects/'+path,body===undefined?{signal:AbortSignal.timeout(45000),priority:'low'}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const value=await r.json();if(!r.ok)throw Error(value.error||r.status);return value;}
- function localize(){root.querySelectorAll('[data-zh]').forEach(e=>e.textContent=t(e.dataset.zh,e.dataset.en));projectChoices();render();}
+ function localize(){root.querySelectorAll('[data-zh]').forEach(e=>e.textContent=t(e.dataset.zh,e.dataset.en));projectChoices();render();graphMessage();}
  function processingError(value){return /Semantic (edge quotes|citation validation)/.test(value||'')?t('關聯引用未通過原文核對。已完成內容保留，可重試未完成文件。','A relation citation did not match the source. Completed work is retained; retry unfinished files.'):value;}
  function statusName(value){return ({queued:t('排隊','Queued'),reading:t('整理原文','Reading source'),processing:t('語意整理','Semantic processing'),completed:t('完成','Complete'),partial:t('部分完成；可使用已完成內容','Partially complete; ready content is usable'),failed:t('失敗，可重試','Failed; retry available'),cancelled:t('已停止','Stopped'),interrupted:t('已中斷，可續作','Interrupted; resume available')})[value]||value;}
  function metadata(){return {id:selected,name:state?.name,surface};}
@@ -242,16 +242,48 @@
  function matches(n){const source=$('graphSource').value,q=$('graphSearch').value.toLowerCase(),news=['news','news_source'].includes(n.kind)||(n.provider&&n.provider!=='document');let match=(surface!=='documents'||!news)&&(source==='all'||(source==='news'?news:!news));
   const category=$('projectCategory').value;if(surface==='wiki'&&category&&taxonomy){const ids=new Set(taxonomy.terms.find(t=>t.id===category)?.node_ids||[]);match=match&&ids.has(n.id);}
   return match&&(!q||JSON.stringify(n).toLowerCase().includes(q));}
+ function graphMessage(){
+  $('projectGraphFailure').hidden=!graphFailure;
+  if(!graphFailure)return;
+  $('projectEmpty').hidden=true;
+  $('projectGraphFailureText').textContent=t('3D 暫時無法顯示；文件、節點與引用仍可使用。請展開節點清單查看原文或選取 Agent 討論範圍。','3D is temporarily unavailable. Files, nodes and citations remain available. Open the node list to read sources or select the Agent discussion scope.');
+  $('projectGraphFailureReason').textContent=graphFailure.message;
+ }
+ function releaseGraphFocus(){try{projectFocus?.dispose();}finally{projectFocus=null;}}
+ function disposeRenderer(){
+  const old=renderer;renderer=null;
+  try{releaseGraphFocus();}catch(error){console.warn('[Project 3D cleanup]',error.message);}
+  $('projectGraph').replaceChildren();
+  // Detach the canvas first so deliberate context release cannot report a new failure.
+  for(const release of [()=>old?.pauseAnimation(),()=>old?._destructor?.(),()=>old?.renderer?.()?.forceContextLoss?.()])try{release();}catch(error){console.warn('[Project 3D cleanup]',error.message);}
+ }
+ function graphFailed(error,kind='initialization'){
+  graphFailure={kind,message:error.message||String(error)};
+  if(kind==='context-lost'){renderer?.pauseAnimation();try{releaseGraphFocus();}catch{}}
+  else disposeRenderer();
+  console.warn('[Project 3D]',kind,graphFailure.message);graphMessage();
+ }
+ function syncGraphAnimation(){if(!renderer)return;if(visible&&!document.hidden&&!graphFailure)renderer.resumeAnimation();else renderer.pauseAnimation();}
+ $('projectGraph').addEventListener('webglcontextlost',event=>{event.preventDefault();graphFailed(Error(event.statusMessage||'WebGL context lost'),'context-lost');},true);
+ $('projectGraph').addEventListener('webglcontextrestored',()=>{if(graphFailure?.kind!=='context-lost')return;graphFailure=null;graphMessage();draw();},true);
+ $('retryProjectGraph').onclick=()=>{disposeRenderer();graphFailure=null;graphMessage();draw();};
+ document.addEventListener('visibilitychange',()=>{if(visible&&!document.hidden&&!renderer&&!graphFailure)draw();else syncGraphAnimation();});
+ window.addEventListener('pagehide',disposeRenderer);
+ window.addEventListener('pageshow',event=>{if(event.persisted)draw();});
  function draw(){selectionLabel();const all=[...nodes.values()],shown=all.filter(matches).slice(0,2400),ids=new Set(shown.map(n=>n.id)),type=$('edgeType').value;
   const links=[...edges.values()].filter(e=>ids.has(e.source)&&ids.has(e.target)&&(type==='all'||(type==='semantic'?e.origin==='llm':type==='exploratory'?exploratory(e):type==='evidence'?e.origin==='llm'&&!exploratory(e):e.origin==='structure')));
   $('projectEmpty').hidden=shown.length>0;$('graphCount').textContent=t('顯示 ','Showing ')+shown.length+' / '+all.length+t(' 節點 · ',' nodes · ')+links.length+t(' 關聯',' links')+(graphDraft?' · '+t('建構中','Draft'):'');
   $('projectNodes').replaceChildren();for(const n of shown.slice(0,120)){const li=make('li'),button=make('button',n.title||n.id);button.type='button';button.dataset.node=n.id;button.onclick=()=>details(n);li.append(button);$('projectNodes').append(li);}
-  if(typeof ForceGraph3D!=='function')return;
-  if(!renderer){renderer=ForceGraph3D()($('projectGraph')).showNavInfo(false).backgroundColor(getComputedStyle(root).getPropertyValue('--bg').trim()||'#141617').nodeLabel(n=>String(n.title||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))).nodeColor(n=>projectFocus?.nodeColor(n)||color(treeKey(n))).nodeVal(n=>n.kind==='document'||n.kind==='news_source'?55:n.kind==='section'?6:2).linkColor(e=>projectFocus?.edgeColor(e)||baseEdgeColor(e)).linkWidth(e=>exploratory(e)?.35:e.origin==='llm'?1.6:.4).onNodeClick(details).onLinkClick(edgeDetails).onBackgroundClick(event=>{if(!pointerOnGraph||!event||!$('projectGraph').contains(event.target))return;clearGraphSelection();}).cooldownTicks(50);renderer.cameraPosition({x:0,y:0,z:1500});renderer.d3Force('charge').strength(-12).distanceMax(180);renderer.d3Force('link').distance(e=>e.origin==='llm'?140-60*tightness():35).strength(e=>e.origin==='llm'?(exploratory(e)?.045:.12)*(.5+tightness()):.25);let particles=[];const home=alpha=>{for(const n of particles)for(const k of ['x','y','z'])n['v'+k]+=(n['home'+k]-n[k])*.008*alpha;};home.initialize=ns=>{particles=ns;};renderer.d3Force('galaxy',home);renderer.d3Force('center',null);}
+  if(graphFailure){graphMessage();return;}
+  if(!visible||document.hidden||(!renderer&&!shown.length))return;
+  try{
+  if(typeof ForceGraph3D!=='function')throw Error(t('3D 元件尚未載入，請重試。','The 3D component is not loaded. Please retry.'));
+  if(!renderer){renderer=ForceGraph3D()($('projectGraph'));renderer.showNavInfo(false).backgroundColor(getComputedStyle(root).getPropertyValue('--bg').trim()||'#141617').nodeLabel(n=>String(n.title||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))).nodeColor(n=>projectFocus?.nodeColor(n)||color(treeKey(n))).nodeVal(n=>n.kind==='document'||n.kind==='news_source'?55:n.kind==='section'?6:2).linkColor(e=>projectFocus?.edgeColor(e)||baseEdgeColor(e)).linkWidth(e=>exploratory(e)?.35:e.origin==='llm'?1.6:.4).onNodeClick(details).onLinkClick(edgeDetails).onBackgroundClick(event=>{if(!pointerOnGraph||!event||!$('projectGraph').contains(event.target))return;clearGraphSelection();}).cooldownTicks(50);renderer.cameraPosition({x:0,y:0,z:1500});renderer.d3Force('charge').strength(-12).distanceMax(180);renderer.d3Force('link').distance(e=>e.origin==='llm'?140-60*tightness():35).strength(e=>e.origin==='llm'?(exploratory(e)?.045:.12)*(.5+tightness()):.25);let particles=[];const home=alpha=>{for(const n of particles)for(const k of ['x','y','z'])n['v'+k]+=(n['home'+k]-n[k])*.008*alpha;};home.initialize=ns=>{particles=ns;};renderer.d3Force('galaxy',home);renderer.d3Force('center',null);renderer.renderer?.()?.setPixelRatio?.(Math.min(window.devicePixelRatio||1,1.5));}
   if(!projectFocus&&window.AtlasProjectFocus&&window.AtlasGlow)projectFocus=AtlasProjectFocus.attach({element:$('projectGraph'),getGraph:()=>renderer,getNodes:()=>[...nodes.values()],getEdges:()=>[...edges.values()],getSelection:()=>({scope:conversationScope(),node:selectedNode,edge:selectedEdge}),scopeFor:node=>conversationScope(node,null),getGlow:()=>viewPreferences.glow,isVisible:()=>visible,onSelect:details,onClear:clearGraphSelection,baseNodeColor:n=>color(treeKey(n)),baseEdgeColor});
   const keys=[...new Set(all.map(treeKey))].sort(),columns=Math.ceil(Math.sqrt(keys.length)),rows=Math.ceil(keys.length/columns),centers=new Map(keys.map((key,i)=>[key,{x:(i%columns-(columns-1)/2)*(390-200*tightness()),y:(Math.floor(i/columns)-(rows-1)/2)*(350-180*tightness()),z:0}]));
   const physical=shown.map(n=>{let value=rendered.get(n.id);const center=centers.get(treeKey(n)),isRoot=['document','news_source'].includes(n.kind);if(!value){const seed=[...String(n.id)].reduce((v,c)=>Math.imul(v^c.charCodeAt(0),16777619)>>>0,2166136261),phase=(seed%6283)/1000,radius=isRoot?0:25+(seed%85);value={x:center.x+radius*Math.cos(phase),y:center.y+radius*Math.sin(phase),z:((seed>>>12)%121)-60};rendered.set(n.id,value);}Object.assign(value,n);for(const k of ['x','y','z']){value['home'+k]=center[k];delete value['f'+k];}return value;});
-  renderer.width($('projectGraph').clientWidth).height(Math.max(180,$('projectGraph').clientHeight)).graphData({nodes:physical,links:links.map(e=>({...e}))});if(visible)renderer.resumeAnimation();else renderer.pauseAnimation();projectFocus?.refresh();
+  renderer.width($('projectGraph').clientWidth).height(Math.max(180,$('projectGraph').clientHeight)).graphData({nodes:physical,links:links.map(e=>({...e}))});syncGraphAnimation();projectFocus?.refresh();
+  }catch(error){graphFailed(error);}
  }
  function fitGraph(){
   if(!renderer)return;const points=renderer.graphData().nodes.filter(n=>['x','y','z'].every(k=>Number.isFinite(n[k])));if(!points.length)return;
@@ -453,7 +485,7 @@
  for(const [id,side] of [['projectLeftSplit','left'],['projectRightSplit','right']]){let start=null;const bar=$(id);bar.onpointerdown=e=>{start={x:e.clientX,width:$(side==='left'?'projectLeft':'projectRight').getBoundingClientRect().width};bar.setPointerCapture(e.pointerId);};bar.onpointermove=e=>{if(!start)return;const width=Math.max(160,Math.min(480,start.width+(e.clientX-start.x)*(side==='left'?1:-1)));root.style.setProperty('--project-'+side,width+'px');renderer?.width($('projectGraph').clientWidth);};bar.onpointerup=bar.onpointercancel=()=>{start=null;};bar.onkeydown=e=>{if(!['ArrowLeft','ArrowRight'].includes(e.key))return;e.preventDefault();const width=$(side==='left'?'projectLeft':'projectRight').getBoundingClientRect().width;root.style.setProperty('--project-'+side,Math.max(160,Math.min(480,width+(e.key==='ArrowRight'?20:-20)))+'px');renderer?.width($('projectGraph').clientWidth);};}
  new ResizeObserver(()=>{if(renderer&&visible)renderer.width($('projectGraph').clientWidth).height(Math.max(180,$('projectGraph').clientHeight));}).observe($('projectGraph'));
  window.addEventListener('atlas-language',localize);
- window.AtlasProjects={context:metadata,select:choose,settings:()=>$('projectRelationDialog').showModal(),async show(mode='documents',id,stock){const request=++surfaceRequest;visible=true;closeFileTip();if(surface!==mode){selectedNode=null;selectedEdge=null;currentReader().replaceChildren(make('h3',t('原文與關聯','Sources and relations')));}surface=mode;generation=null;cursor=0;wikiStamp='';nodes.clear();edges.clear();await ready;if(!visible||request!==surfaceRequest)return;if(mode==='wiki'){await loadCatalog();if(!visible||request!==surfaceRequest)return;}if(id&&id!==selected)await choose(id);else{sourceChoices();render();await stateChecks.refresh();}if(mode==='wiki'){loadRuns();loadTaxonomy();}renderer?.resumeAnimation();},hide(){closeFileTip();surfaceRequest++;visible=false;stateChecks?.changed();projectFocus?.clear();renderer?.pauseAnimation();for(const r of readers.values())r.chat?.setVisible?.(false);}};
+ window.AtlasProjects={context:metadata,select:choose,settings:()=>$('projectRelationDialog').showModal(),async show(mode='documents',id,stock){const request=++surfaceRequest;visible=true;closeFileTip();if(surface!==mode){selectedNode=null;selectedEdge=null;currentReader().replaceChildren(make('h3',t('原文與關聯','Sources and relations')));}surface=mode;generation=null;cursor=0;wikiStamp='';nodes.clear();edges.clear();await ready;if(!visible||request!==surfaceRequest)return;if(mode==='wiki'){await loadCatalog();if(!visible||request!==surfaceRequest)return;}if(id&&id!==selected)await choose(id);else{sourceChoices();render();await stateChecks.refresh();}if(!visible||request!==surfaceRequest)return;if(mode==='wiki'){loadRuns();loadTaxonomy();}syncGraphAnimation();},hide(){closeFileTip();surfaceRequest++;visible=false;stateChecks?.changed();projectFocus?.clear();renderer?.pauseAnimation();for(const r of readers.values())r.chat?.setVisible?.(false);}};
  async function loadModels(){
   if(modelsLoading)return;modelsLoading=true;modelError='';render();const old=$('projectModel').value;let m={models:[]};
   try{const r=await fetch('/api/wiki/models');const value=await r.json();if(!r.ok)throw Error(value.error);m=value;}catch(error){modelError=error.message||String(error);}finally{
