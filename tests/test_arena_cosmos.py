@@ -1,4 +1,4 @@
-"""BDD: archived prototype meshes remain valid; the current room is furniture-only and served byte-for-byte."""
+"""BDD: current furniture geometry, navigation and downloadable motion exports."""
 import json
 import struct
 import threading
@@ -12,41 +12,6 @@ from test_arena_models import glb, values
 ROOT=Path(__file__).resolve().parents[1]
 
 class CosmosAcceptance(unittest.TestCase):
-    def test_six_footless_unclothed_forms_have_volume_gradients_and_opaque_surfaces(self):
-        doc,binary,raw=glb('cosmos-cast')
-        forms={n['name']:n for n in doc['nodes'] if n.get('extras',{}).get('form')}
-        self.assertEqual(set(forms),{'round','egg','triangle','pillow','cloud','pear'})
-        for name,root in forms.items():
-            self.assertEqual(root['extras']['feet'],0)
-            self.assertEqual(root['extras']['outfit'],'none')
-            points=[];colors=set()
-            for index in root['children']:
-                node=doc['nodes'][index]
-                for primitive in doc['meshes'][node['mesh']]['primitives']:
-                    material=doc['materials'][primitive['material']]
-                    self.assertEqual(material.get('alphaMode','OPAQUE'),'OPAQUE')
-                    positions=values(doc,binary,primitive['attributes']['POSITION'])
-                    points.extend(positions)
-                    if 'COLOR_0' in primitive['attributes']:
-                        colors.update(tuple(v) for v in values(doc,binary,primitive['attributes']['COLOR_0']))
-            # The geometry cannot be a flat sprite disguised by metadata.
-            for axis in range(3):self.assertGreater(max(p[axis] for p in points)-min(p[axis] for p in points),.8,name)
-            self.assertGreater(len(colors),20)
-        self.assertLess(len(raw),3_500_000)
-        self.assertTrue(doc.get('images'))
-        self.assertTrue(any(m.get('normalTexture') for m in doc['materials']))
-        self.assertLess(sum(doc['accessors'][p['indices']]['count']//3 for m in doc['meshes'] for p in m['primitives']),45000)
-
-    def test_motion_sheets_cover_every_form_action_and_world_view(self):
-        manifest=json.loads((ROOT/'dist/arena-models/cosmos-motion.json').read_text())['atlases']
-        self.assertEqual(manifest['views'],['front','right','back','left'])
-        self.assertEqual(len(manifest['actions']),7)
-        for form in ['round','egg','triangle','pillow','cloud','pear']:
-            raw=(ROOT/f'dist/arena-models/cosmos-{form}-motions.png').read_bytes()
-            self.assertEqual(raw[:8],b'\x89PNG\r\n\x1a\n')
-            self.assertEqual(struct.unpack('>II',raw[16:24]),(640,4480))
-            self.assertEqual(raw[25],6,'RGBA export')
-
     def test_scene_and_navigation_share_the_selected_layout(self):
         doc,binary,raw=glb('cosmos-scene')
         layout=json.loads((ROOT/'design/arena-cosmos-v4/layout.json').read_text())
@@ -90,8 +55,7 @@ class CosmosAcceptance(unittest.TestCase):
         server=ThreadingHTTPServer(('127.0.0.1',0),Handler)
         thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
         try:
-            assets=['arena-progress.js','arena-panels.js','arena-models/atelier-galaxy.png',*['arena-models/atelier-'+f+'-motions.png'for f in ['round','egg','triangle','pillow','cloud','pear']],'arena-models/atelier-motion.json',*['arena-models/atelier-'+f+'.png' for f in ['round','egg','triangle','pillow','cloud','pear']],'arena-spatial.js','arena-models/cosmos-cast.glb','arena-models/cosmos-scene.glb','arena-models/cosmos-motion.json']
-            assets += ['arena-models/cosmos-'+f+suffix+'.png' for f in ['round','egg','triangle','pillow','cloud','pear'] for suffix in ['', '-motions']]
+            assets=['arena-progress.js','arena-panels.js','arena-models/atelier-galaxy.png',*['arena-models/atelier-'+f+'-motions.png'for f in ['round','egg','triangle','pillow','cloud','pear']],'arena-models/atelier-motion.json',*['arena-models/atelier-'+f+'.png' for f in ['round','egg','triangle','pillow','cloud','pear']],'arena-spatial.js','arena-models/cosmos-scene.glb']
             for file in assets:
                 with self.subTest(file=file),urlopen(f'http://127.0.0.1:{server.server_port}/'+file) as response:
                     self.assertEqual(response.status,200);self.assertEqual(response.read(),(ROOT/'dist'/file).read_bytes())

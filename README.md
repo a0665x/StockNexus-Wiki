@@ -12,7 +12,9 @@ A single earnings report can generate dozens of headlines. Some repeat the same 
 - **Investigate your own questions.** A custom study (L2) draws on the relevant parts of the L1 graph. You can ask how AI demand affects margins and reuse the same evidence for a separate question about capital spending.
 - **Ask about connections you discover.** Select an article or a Wiki viewpoint and ask the Chat Agent to explain the connection using the current selection and its citations.
 
-[![Documents and news keep separate L1 knowledge. Project L2 selects viewpoints for a question; Agent uses the current selection.](docs/guide/media/dataflow-en.svg)](http://127.0.0.1:8765/guide/en.html#dataflow)
+[![Original research-flow illustration. Click to explore the interactive dataflow.](docs/media/stocknexus-architecture-en.png)](http://127.0.0.1:8765/guide/en.html#dataflow)
+
+Click the illustration for the interactive dataflow and controls (start the workbench first).
 
 ## Quick start
 
@@ -31,25 +33,6 @@ For AI-assisted Wiki and Chat, install Node.js 20+ and use your local Codex acco
 npx --no-install codex login
 ./run.sh up
 ```
-
-## Follow the interface
-
-[**Open the interactive operation guide**](http://127.0.0.1:8765/guide/en.html) · [Offline files and guide notes](docs/guide/README.en.md)
-
-Start the workbench, then open the guide. Each step pairs a **full-page screenshot and highlighted control** with a **zoomed detail, instructions and data effects**. The dataflow view links back to the relevant steps. GitHub README does not execute interactive scripts, so it includes a static preview and a link to the complete guide. You can also open `docs/guide/en.html` directly in a browser. The guide is available in English and Traditional Chinese, with matching screenshots and a language switch that keeps your current step. It uses isolated teaching data in the real UI; it contains no private documents or live model results.
-
-[![Interactive guide with full-page location, zoomed controls, actions and data effects.](docs/guide/media/en/guide-preview.png)](http://127.0.0.1:8765/guide/en.html#project-explore)
-
-| Task | Where to look | What changes |
-| --- | --- | --- |
-| Create or open a Project | Custom documents → Project dropdown | Folder sync lists pending changes; no AI yet |
-| Build a document graph | Processing settings, model and Start / Update | Shared worker pool: default 5, range 1–10; semantic settings apply on the next run |
-| Check progress | Document knowledge trees → segmented bar / file details | Stripes: completed; dots: unfinished; solid: new; hover for 500ms for details |
-| Explore and discuss | Relations and multilevel exploration | Depth, branches and cross-file exploration change Agent scope; glow changes display only |
-| Verify an edge | Source and relations | Shared topics are distinct from support / contradiction; follow PDF citations |
-| Build document L1 | LLM Wiki → Project → L1 | Explicitly start document viewpoint classification, separate from news |
-| Research with L2 | Project → L2 → question and news L1 versions | Optionally include pinned news L1; start explicitly; source DBs remain separate |
-| Maintain news Wiki | LLM Wiki → News | Existing stock, date-range and classification workflow |
 
 ## Research a stock
 

@@ -236,23 +236,13 @@ class Handler(BaseHTTPRequestHandler):
         files['/arena-models.js'] = ('dist/arena-models.js', 'text/javascript; charset=utf-8')
         files['/arena-models/atelier-galaxy.png'] = ('dist/arena-models/atelier-galaxy.png','image/png')
         files['/arena-models/atelier-motion.json'] = ('dist/arena-models/atelier-motion.json','application/json')
-        files['/arena-models/cosmos-motion.json'] = ('dist/arena-models/cosmos-motion.json','application/json')
         files['/arena-spatial.js'] = ('dist/arena-spatial.js', 'text/javascript; charset=utf-8')
-        for asset in ('cosmos-scene.glb','cosmos-cast.glb'):
-            files['/arena-models/'+asset] = ('dist/arena-models/'+asset,'model/gltf-binary')
+        # Current scene and character exports only. Original concept sheets below
+        # remain available for reference; retired generated models are not served.
+        files['/arena-models/cosmos-scene.glb'] = ('dist/arena-models/cosmos-scene.glb','model/gltf-binary')
         for form in ('round','egg','triangle','pillow','cloud','pear'):
             files['/arena-models/atelier-'+form+'-motions.png'] = ('dist/arena-models/atelier-'+form+'-motions.png','image/png')
             files['/arena-models/atelier-'+form+'.png'] = ('dist/arena-models/atelier-'+form+'.png','image/png')
-            files['/arena-models/cosmos-'+form+'.png'] = ('dist/arena-models/cosmos-'+form+'.png','image/png')
-            files['/arena-models/cosmos-'+form+'-motions.png'] = ('dist/arena-models/cosmos-'+form+'-motions.png','image/png')
-        for asset, mime in (('planetarium.glb','model/gltf-binary'),('woodland.glb','model/gltf-binary'),
-                            ('scholar.glb','model/gltf-binary'), ('scholar.png','image/png')):
-            files['/arena-models/'+asset] = ('dist/arena-models/'+asset, mime)
-        for form in ('round','egg','triangle','pillow','cloud','pear'):
-            for suffix,mime in (('.png','image/png'),('-atlas.png','image/png')):
-                asset='plush-'+form+suffix
-                files['/arena-models/'+asset]=('dist/arena-models/'+asset,mime)
-        files['/arena-models/plush-slices.json']=('dist/arena-models/plush-slices.json','application/json; charset=utf-8')
         files['/arena/assets/'] = files['/arena/assets']
         for asset, mime in (('gallery.js','text/javascript; charset=utf-8'),
                             ('gallery.css','text/css; charset=utf-8'),
