@@ -1,3 +1,7 @@
+# 2026-12-09 — 修正 News 來源分組後節點消失
+
+快照座標只保存及套用 XYZ，避免分組切換時舊 ID 覆蓋目前節點，導致 force-graph 連線找不到端點並停止繪圖。重設視角先重啟動畫，保留資料與選取。新增超出顯示上限座標、反覆分組及重設視角的回歸測試。[原因與 BDD](references/news-source-grouping-20261209.md)。
+
 # 2026-12-09 — Project 圖形失敗不再中斷資料開啟
 
 隔離 renderer 建立失敗與 Project 資料讀取，保留文件、節點、引用及 Agent 範圍；空／隱藏頁面延後建立，故障後只由明確重試重新建立，清理舊資源並處理 context lost／restored。實際內建瀏覽器仍回報 WebGL Disabled，未宣稱修復其底層圖形功能。[診斷與 BDD](references/graph-stability-20261209.md)。

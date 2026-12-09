@@ -148,5 +148,20 @@ vm.createContext(context);vm.runInContext(fs.readFileSync('dist/i18n.js','utf8')
   assert.equal(get('graphFallback').hidden,true);assert.equal(get('modeNetwork').disabled,false);
   assert.equal(vm.runInContext('viewMode',context),'network','Recovery resumes the selected 3D view');
   get('modeNetwork').onclick();assert.equal(vm.runInContext('viewMode',context),'network');
+  // A saved graph can retain coordinates outside the current GPU slice. Grouping
+  // changes same-day ordering, bringing some of those unrendered positions back.
+  const groupingRows=Array.from({length:120},(_,i)=>({...article,id:'group-'+String(i).padStart(3,'0'),source:{provider:i%2?'yahoo':'google',publisher:'Fixture'},channels:[]}));
+  const groupingSaved={search:{ticker:'TSLA'},view:{sources:['google','yahoo'],separate:false,render_budget:100,positions:groupingRows.map((n,i)=>({id:n.id,x:i,y:i*2,z:i*3})),channel_definitions:[{id:'other',name:'Other'}]},source_graphs:{google:{articles:groupingRows.filter(n=>n.source.provider==='google'),relations:[{source:'group-100',target:'group-118',type:'shared_topic',weight:.9}]},yahoo:{articles:groupingRows.filter(n=>n.source.provider==='yahoo'),relations:[]}},cross_relations:[]};
+  const savedBeforeGrouping=JSON.stringify(groupingSaved);
+  context.groupingSaved=groupingSaved;await vm.runInContext('restoreSnapshot(null,groupingSaved)',context);
+  assert.equal(data.nodes.length,100);assert.ok(!data.nodes.some(n=>n.id==='group-118'));
+  for(const separate of [true,false,true,false]){
+    get('separateSources').checked=separate;get('separateSources').handlers.change();
+    assert.ok(data.nodes.every(n=>n.id===(separate?n.display_provider+'::'+n.article_id:n.article_id)),'restored coordinates must never overwrite a node identity when source grouping changes');
+    const ids=new Set(data.nodes.map(n=>n.id));assert.equal(ids.size,data.nodes.length);
+    for(const edge of data.links)assert.ok(ids.has(edge.source)&&ids.has(edge.target),'every rendered link must resolve after grouping');
+    if(separate){const restored=data.nodes.find(n=>n.id==='google::group-118');assert.ok(restored);assert.deepEqual([restored.x,restored.y,restored.z],[118,236,354],'off-screen coordinates are reused without copying their old id');}
+  }
+  assert.equal(JSON.stringify(groupingSaved),savedBeforeGrouping,'grouping cannot rewrite the saved graph or DB payload');
   console.log('PASS: offline runtime search, zero-match preservation, Enter isolation, locked roots; live stream, source toggles, progress composition, grouping, timeline mode, position continuity and save payload');
 })().catch(e=>{finish();console.error(e);process.exitCode=1});

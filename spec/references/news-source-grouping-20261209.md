@@ -1,0 +1,35 @@
+# News 來源分組後停止繪圖 — 2026-12-09
+
+## 症狀與原因
+
+使用者在 Chrome 重新整理後能看見全部節點，切換「來源分組」後只剩一點，再取消分組或重設視角也無法恢復，滑鼠仍會浮出新聞摘要。使用者提供的只讀結果為 `nodes:1200`、500ms 內 `frameDelta:0`、`contextLost:false`。這與內建瀏覽器無法建立 WebGL 的問題分開處理。
+
+還原快照時，`restoreSnapshot()` 曾把含 `id` 的完整座標紀錄放進 `networkPositions`。`rememberNetwork()` 只更新目前顯示切片的座標，切片之外仍留有舊 ID。切換分組會改變節點 ID（文章 ID／來源前綴＋文章 ID）及同日排序，讓部分原本在顯示上限之外的節點重新進入圖中。`renderNetwork()` 從另一種分組方式取回座標時，曾將座標物件的舊 ID 一併覆蓋到新節點，但連線仍指向新 ID。
+
+以專案固定版本的 force-graph CPU layout 重播可得到 `node not found: google::a`。其動畫迴圈在 layout tick 完成後才預約下一幀；例外會中止繪圖並留下舊 request ID。滑鼠命中仍可工作，因此「有摘要」不代表畫面持續重繪。這個重播不使用 WebGL，不能當作使用者 Chrome 的實機驗收。
+
+## 修正契約
+
+- 快照座標進入快取時，只保留有限數值的 `x/y/z`；不帶入節點 ID 或其他欄位。
+- 套用座標時再次限制為 `x/y/z`，目前分組產生的節點 ID 不可被覆蓋。仍沿用合法座標，避免切換分組無故丟失布局。
+- 「重設視角」在可見且可繪圖的 News 頁先暫停／恢復動畫，再調整相機，清掉可能停滯的動畫 request；不換資料或清除選取，不啟動隱藏頁動畫。
+- 不更改新聞、來源、分類、edge 計算或任何 DB schema；不重新搜尋、呼叫模型或重建 DB。首頁更新 app 資產版本，重新整理即可載入。
+
+## BDD 與自動驗證
+
+| Given | When | Then |
+| --- | --- | --- |
+| 已還原的快照保存 120 節點座標，顯示上限 100 | 切換來源分組使原本未顯示節點進入切片 | 新節點保留正確來源前綴 ID，並沿用 XYZ |
+| 有跨切片節點的連線 | 反覆開啟、取消來源分組 | 每條連線的兩端都存在，沒有重複節點 ID |
+| 已保存快照 | 切換分組四次 | 原快照內容不變 |
+| 已選新聞樹、動畫可能停滯 | 按重設視角 | 先重新啟動動畫再縮放，原節點陣列與選取保留 |
+
+執行實際 app 還原與 checkbox handler 的 `tests/test_stream.cjs` 在修正前失敗於 `restored coordinates must never overwrite a node identity when source grouping changes`，修正後通過。`tests/test_graph_failure.cjs` 新增的重設視角案例也先失敗，再於修正後通過。
+
+另通過 graph view、graph performance、presentation、time lens、Project selection，合計 7 個 Node／DOM 測試檔；3 項啟動測試通過。這些覆蓋資料與互動契約，未聲稱 GPU 或使用者 Chrome 已通過。
+
+## 部署與實機驗收
+
+已部署至 8765，單一容器 healthy，image `355d35fca4fccdc096db6fcaf35792830613f3bafd48c5a2af16bc57fa547d26`。首頁及實際 `/app.js` 與提交檔案逐位元相符，背景工作為空。部署前後 14 份新聞／Wiki DB 的逐表內容及 schema、8 份原始 PDF 指紋相同，沒有啟動模型或重建資料。
+
+Chrome 分頁無法從工具接入，因此請使用者重新整理、開關來源分組兩三次，再嘗試旋轉及重設視角。使用者回覆：「正常，切換後節點仍在且可旋轉」。這是原始問題瀏覽器的人工驗收；未將 DOM／CPU 測試稱為 GPU 驗證。部署及資料比對證據位於本機 `/tmp/stocknexus-news-grouping-20261209/`，不提交私人資料。

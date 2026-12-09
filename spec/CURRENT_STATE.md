@@ -1,9 +1,14 @@
+# News 來源分組與座標身分修正 — December 9, 2026（8765 已部署，Chrome 已確認）
+
+- 已重現：切換來源分組時，快照中未顯示節點的舊座標紀錄會覆蓋新節點 ID，造成連線找不到端點並中止繪圖。座標快取及套用現在只接受 XYZ；重設視角會重啟動畫並保留選取。
+- 7 個 Node／DOM 檔與 3 項啟動測試通過，來源分組及重設視角的新回歸案例皆先紅後綠。Healthy image `355d35fca4fc`，兩份正式資產相符；14 DB／8 PDF 指紋未變，沒有模型工作。使用者 Chrome 實測確認反覆切換後節點仍在且可旋轉。[原因、BDD 與驗證界線](references/news-source-grouping-20261209.md)。
+
 # 圖形穩定性診斷與 Project 開啟保護 — December 9, 2026（8765 已部署）
 
 - 確認內建瀏覽器在空圖也回報 WebGL Disabled；底層原因仍未確認，不能宣稱 GPU 已恢復。另修正 Project renderer 拋錯會中斷整個開啟流程的缺陷，資料、引用及 Agent 選取與 3D 成敗分開。
 - 空／隱藏頁面不建立 renderer，故障後不隨輪詢重試，明確重試清理舊資源；雙語提示與 context loss／restore 保留資料。10 個 Node／DOM 測試檔通過。[原因、界線與 BDD](references/graph-stability-20261209.md)。
 - 正式頁面已載入 8 文件、1,772 節點與 3,621 關聯；文件樹選取的 331 節點於重試失敗後仍保留於 Agent 範圍。Healthy image `5ae39e234699`、4 份資產相符；14 DB／8 PDF 指紋未變，沒有啟動模型。此結果只驗證繪圖失敗時資料可用，不代表 3D 已修好。
-- 使用者後續回報另一個 Chrome 症狀：Project／Wiki 可繪圖，News 只見一點但仍可 hover 摘要，重設視角無效。這與內建瀏覽器的 WebGL Disabled 分開追查，不得用前者的診斷代替後者。
+- 使用者後續回報的 Chrome 症狀已由來源分組／座標 ID 覆蓋問題重現，見上方；這與內建瀏覽器的 WebGL Disabled 是不同問題，不得混為一談。
 
 # News 3D 故障保留原工作區 — December 9, 2026（8765 已部署）
 

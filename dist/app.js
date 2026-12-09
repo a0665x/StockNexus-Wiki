@@ -247,8 +247,10 @@ function renderNetwork(){
     const old=new Map(graph.graphData().nodes.map(n=>[n.id,n]));
     const nodes = slice.articles.map(a => {
       const pos=restoredPositions.get(a.id)||networkPositions.get(a.id)||networkPositions.get(a.display_provider+'::'+a.article_id)||networkPositions.get(a.article_id);
-      const n=Object.assign(old.get(a.id)||{},a,pos||{});
-      if(pos)n.anchor={x:pos.x,y:pos.y,z:pos.z};
+      const n=Object.assign(old.get(a.id)||{},a);
+      // A fallback position can belong to the other grouping mode. Its saved id
+      // must never replace the current node id used by the renderer's links.
+      if(pos&&['x','y','z'].every(k=>Number.isFinite(pos[k]))){const point={x:pos.x,y:pos.y,z:pos.z};Object.assign(n,point);n.anchor=point;}
       return n;
     });
     restoredPositions.clear();
@@ -468,7 +470,14 @@ $('cancel').onclick=()=>{
   operationNotice=AtlasI18n.t('已停止等待；已載入資料保留，伺服器可能繼續處理。');updateGraphMessage();
 };
 $('export').onclick = () => { const data = { schema_version: '2.0', search: exportMeta, articles:focusView.articles, relations:focusView.relations, view: {sources:viewSources(),separate:isSeparate(),mode:viewMode,channel_filter:channelFilter,cutoff:timelineCutoff,timeline_style:timelineStyle,exploration,glow:glowConfig,time_focus:timeFocus,price_focus:priceLens?.snapshot(),relation_settings:basePayload.relation_settings||relationUI?.applied(),focus:{mode:lockedRoots.length?(keywordLocked?'keyword':'single'):'overview',root_ids:wikiRootPreview?[]:lockedRoots,query:keywordLocked?rootSearchState?.query||'':'',limit:rootSearchState?.limit||3},channel_definitions:channelDefinitions}, relation_scope:basePayload.relation_scope||'complete',relation_scope_ids:basePayload.relation_scope_ids||null,relations_pending:basePayload.relation_scope==='view'?viewRelationState.phase!=='ready':!!basePayload.relations_pending, relation_note: '關聯來自明確代碼、文字實體、主題與標題相似規則；分數不是機率，連線不是因果。' }; const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })); const a = el('a'); a.href = url; a.download = 'news-atlas.json'; a.click(); setTimeout(() => URL.revokeObjectURL(url), 10000); };
-$('fit').onclick = () => {if(viewMode==='timeline'){$('timelineZoom').value=1;$('timeline').scrollLeft=0;renderTimeline();}else graph?.zoomToFit(reducedMotion ? 0 : 600, 60);};
+$('fit').onclick = () => {
+  if(viewMode==='timeline'){$('timelineZoom').value=1;$('timeline').scrollLeft=0;renderTimeline();}
+  else if(graph&&newsVisible()){
+    newsFitPending=false;clearTimeout(fitTimer);
+    // Clear a stale animation request left by a failed layout tick before resuming.
+    graph.pauseAnimation();resumeNews();graph.zoomToFit(reducedMotion ? 0 : 600,60);
+  }
+};
 $('openSearch').onclick = () => $('searchPanel').classList.add('open'); $('closeSearch').onclick = () => $('searchPanel').classList.remove('open'); $('closeDetail').onclick = () => $('detail').classList.remove('open'); $('openResults').onclick = () => $('detail').classList.add('open');
 fetch('/api/status').then(r => r.json()).then(info => { updateDB(info.db); if (info.massive_configured){$('key').placeholder = '伺服器已設定 key，可留白';if(!$('key').value)$('keyStatus').textContent='主機已有金鑰，搜尋會自動沿用。';} }).catch(() => {});
 
@@ -542,7 +551,7 @@ async function restoreSnapshot(id,workspaceSaved=null) {
     for(const p of providers)$('view-'+p).checked=saved.view.sources.includes(p);
     $('separateSources').checked=saved.view.separate;exportMeta={...saved.search,sources:{}};
     // Restoring a graph must not overwrite the user's editable search draft.
-    restoredPositions=new Map(saved.view.positions.map(p=>[p.id,p]));for(const [id,p] of restoredPositions)networkPositions.set(id,p);
+    restoredPositions=new Map((saved.view.positions||[]).filter(p=>p&&['x','y','z'].every(k=>Number.isFinite(p[k]))).map(({id,x,y,z})=>[id,{x,y,z}]));for(const [id,p] of restoredPositions)networkPositions.set(id,p);
     // Legacy snapshots can contain the old automatic Timeline fallback. Open their
     // data in the current 3D workspace without rewriting the stored snapshot.
     timelineFocusRequested=true;viewMode='network';channelFilter=saved.view.channel_filter||'all';timelineCutoff=saved.view.cutoff||null;$('timelineZoom').value=saved.view.timeline_zoom||1;

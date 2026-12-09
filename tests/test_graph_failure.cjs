@@ -91,6 +91,9 @@ vm.runInContext(`rebuild({articles:[{id:'one',title:'Test article',source:{provi
   assert.equal(resumes,hiddenResumes,'restoration does not resume a News graph hidden behind Wiki');
   get('wikiPanel').hidden=true;read('resumeNews()');
   assert(resumes>hiddenResumes,'returning to News resumes the recovered graph');
+  const beforeFit={pauses,resumes,nodes:graphData.nodes};get('fit').onclick();
+  assert(pauses>beforeFit.pauses&&resumes>beforeFit.resumes,'Reset view must restart a stalled animation request before fitting the camera');
+  assert.equal(graphData.nodes,beforeFit.nodes,'Reset view does not replace news data');assert.equal(read('focusRoot()'),'one');
   console.log('PASS startup failure, failed retry, selection/language, legacy snapshot and Agent keep the 3D workspace without a timeline');
   console.log('PASS successful retry and context loss/restoration preserve the selected tree and resume 3D');
 })().catch(e=>{console.error(e);process.exitCode=1});
