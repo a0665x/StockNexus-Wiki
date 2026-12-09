@@ -100,7 +100,7 @@ endpoints are rendered are drawn. The status bar reports rendered/total counts; 
 is not a news-retrieval cap and not a promise of GPU support.
 
 Context loss selects an offered budget at most half the previous budget, with a minimum of 100, preserves the complete payload,
-and opens Timeline. Retry destroys/recreates the renderer and reattaches interactions
+and retains the selected 3D workspace with an explicit error and retry action (corrected 2026-12-09). Retry destroys/recreates the renderer and reattaches interactions
 and glow/time-size behavior. Failed retries remain available. Chrome graphics acceleration
 and `chrome://gpu` troubleshooting remain in the failure details. No automatic retry loop.
 
@@ -118,7 +118,7 @@ returning to Root restores its selection. Category glow applies only to 3D.
 
 The requested graph renderer remains WebGL 3D. Removed the unsolicited Canvas 2D
 fallback. Failures show the original error, preserve data and keep retry available;
-the existing Timeline remains available. Cleanup exceptions cannot block a new 3D
+the retired Timeline must not be opened by failure, snapshot restore or Agent actions. Cleanup exceptions cannot block a new 3D
 constructor. The sliding switch remains 「單一指定」/「分群渲染」.
 
 ## 3D 預算與關聯偏好（2026-11-02）

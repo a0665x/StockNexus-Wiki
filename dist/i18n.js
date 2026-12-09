@@ -79,10 +79,10 @@
 "B · 套用上方定義":"B \u00b7 Apply definition above",
 "A／B 使用同一批已載入新聞。套用會重算候選連線；左側「延伸設定」的 edge 門檻只篩選已產生的連線，兩者不同。點選新聞可查看每條連線的依據與分數。":"A/B uses the same loaded news. Apply rebuilds candidate edges; the exploration edge thresholds only filter existing edges. Select an article to inspect evidence and scores.",
 
-    '3D 無法使用，已切換時間軸；新聞與關聯搜尋仍可使用。':'3D unavailable. Switched to Timeline; news and relationship search remain available.',
+    '3D 暫時無法顯示；新聞與關聯資料已保留。':'3D is temporarily unavailable; news and relationship data are preserved.',
     '3D 初始化失敗（WebGL）。':'3D initialization failed (WebGL).',
     '3D 渲染中斷（WebGL context lost）。':'3D rendering interrupted (WebGL context lost).',
-    '新聞仍可使用，或切換時間軸查看。Chrome 請檢查設定 → 系統 → 圖形加速及 chrome://gpu，完成後重新載入頁面。':'News remains available; you can also switch to Timeline. In Chrome, check Settings → System → graphics acceleration and chrome://gpu, then reload the page.',
+    '新聞與關聯已保留，可繼續使用新聞清單與 Chat Agent。請按「重試 3D」；若仍失敗，可重新載入頁面或使用支援 WebGL 的瀏覽器。':'News and relationships are preserved. You can still use the news list and Chat Agent. Choose “Retry 3D”; if it still fails, reload the page or use a browser with WebGL support.',
     '台灣':'Taiwan','美國':'United States','香港':'Hong Kong','日本':'Japan','英國':'United Kingdom','Yahoo 新聞 RSS':'Yahoo News RSS',
     "上下拉調整局部大小，左右拉調整該側寬度；中心左右拉可調整整體寬度。8× 起完整補償遠近。":"Drag vertically to sculpt size, horizontally to stretch that side. Drag the center sideways to adjust both sides. Full depth compensation at 8×.",
     "曲線塑形點；左右鍵選日期，上下鍵調大小，Shift＋左右鍵調寬度":"Curve point; left/right selects date, up/down sizes, Shift + left/right adjusts width",

@@ -66,27 +66,27 @@ function updateGraphMessage(){
   $('graphFallback').hidden=!graphFailure;
   updateActivity();
   if(graphFailure){
-    $('graphFallbackSummary').textContent=AtlasI18n.t('3D 無法使用，已切換時間軸；新聞與關聯搜尋仍可使用。');
+    $('graphFallbackSummary').textContent=AtlasI18n.t('3D 暫時無法顯示；新聞與關聯資料已保留。');
     $('graphFailureReason').textContent=graphFailure.message;
   }
   const failure=viewMode==='network'&&graphFailure;
   $('empty').hidden=!failure&&articles.length>0&&(viewMode==='timeline'||!!graph);
   if(failure){
     const title=failure.kind==='context-lost'?'3D 渲染中斷（WebGL context lost）。':'3D 初始化失敗（WebGL）。';
-    $('empty').replaceChildren(el('p',AtlasI18n.t(title)),el('p',failure.message,'raw'),el('p',AtlasI18n.t('新聞仍可使用，或切換時間軸查看。Chrome 請檢查設定 → 系統 → 圖形加速及 chrome://gpu，完成後重新載入頁面。')));
+    $('empty').replaceChildren(el('p',AtlasI18n.t(title)),el('p',failure.message,'raw'),el('p',AtlasI18n.t('新聞與關聯已保留，可繼續使用新聞清單與 Chat Agent。請按「重試 3D」；若仍失敗，可重新載入頁面或使用支援 WebGL 的瀏覽器。')));
   }else $('empty').textContent=controller?AtlasI18n.t('正在讀取新聞；可切換視圖。'):viewSources().length?'目前來源沒有可顯示新聞。':'請勾選至少一個顯示來源。';
 }
 function reportGraphFailure(kind,message){
   graphFailure={kind,message:String(message)};
   renderBudget=[100,200,400,800,1200,1600,2000,2400].filter(value=>value<=Math.max(100,renderBudget/2)).pop();$('renderBudget').value=String(renderBudget);
   console.error('[GraphNews 3D]',kind,graphFailure.message);
-  if(kind==='context-lost'&&graph)switchMode('timeline');else updateGraphMessage();
+  if(kind==='context-lost'&&graph)applyMode();else updateGraphMessage();
 }
 // Capture before construction: a failed renderer never returns a canvas handle.
 $('graph').addEventListener('webglcontextcreationerror',event=>{webglCreationReason=event.statusMessage||'';},true);
 $('graph').addEventListener('webglcontextlost',event=>{event.preventDefault();reportGraphFailure('context-lost',event.statusMessage||'WebGL context lost');},true);
-$('graph').addEventListener('webglcontextrestored',()=>{if(graphFailure?.kind==='context-lost'){graphFailure=null;updateGraphMessage();}},true);
-function newsVisible(){return viewMode==='network'&&!document.body.classList.contains('arena-open')&&$('wikiPanel').hidden;}
+$('graph').addEventListener('webglcontextrestored',()=>{if(graphFailure?.kind==='context-lost'){graphFailure=null;updateGraphMessage();resumeNews();}},true);
+function newsVisible(){return viewMode==='network'&&!graphFailure&&!document.body.classList.contains('arena-open')&&$('wikiPanel').hidden;}
 function fitNews(settled=false){if(!newsFitPending||!graph||!newsVisible()||!graph.graphData().nodes.length)return;graph.scene().updateMatrixWorld(true);graph.zoomToFit(0,65);if(settled)newsFitPending=false;}
 function resumeNews(){if(!graph||!newsVisible())return;if(newsFitPending){graph.d3ReheatSimulation();clearTimeout(fitTimer);fitTimer=setTimeout(()=>fitNews(),1000);}graph.resumeAnimation();}
 function initializeGraph(){
@@ -124,8 +124,8 @@ async function retryGraph(){
     disposeGraph();
     initializeGraph();attachGraphBehaviors();
     if(!graphFailure&&graph){viewMode='network';applyMode();rebuild();}
-    else{viewMode='timeline';applyMode();renderTimeline();}
-  }catch(error){reportGraphFailure('initialization',error.message||String(error));viewMode='timeline';applyMode();renderTimeline();}
+    else{viewMode='network';applyMode();}
+  }catch(error){reportGraphFailure('initialization',error.message||String(error));viewMode='network';applyMode();}
   finally{graphRetryBusy=false;updateGraphMessage();}
 }
 $('retryGraph').onclick=retryGraph;
@@ -332,12 +332,13 @@ function renderTimeline(){
   if(timelineFocusRequested&&model.nodes.length){const focused=model.nodes.filter(n=>(n.articles||[n.article]).some(a=>lockedRoots.includes(a.id)));const related=model.nodes.filter(n=>(n.articles||[n.article]).some(a=>activeTrace.nodes.has(a.id)));const candidates=focused.length?focused:related.length?related:model.nodes;const anchor=candidates.reduce((a,b)=>a.x<b.x?a:b);$('timeline').scrollLeft=Math.max(0,anchor.x-210);$('timeline').scrollTop=Math.max(0,anchor.y-Math.max(56,(($('timeline').clientHeight||156)+48)/2));timelineFocusRequested=false;}
 }
 function applyMode(){
-  if(graphFailure)viewMode='timeline';
+  // A rendering failure must never replace the user's selected News workspace.
+  if(graphFailure)viewMode='network';
   const timeline=viewMode==='timeline';$('timeBellEditor').open=!timeline&&AtlasUI.read('timeCurveOpen',true);layoutTimeBar();$('graph').hidden=timeline;$('glowCanvas').hidden=timeline;glowLayer?.refresh();$('timeline').hidden=!timeline;$('timelineControls').hidden=!timeline;
   $('modeTimeline').classList.toggle('active',timeline);
   $('modeTimeline').setAttribute('aria-pressed',String(timeline));
   $('stageHint').textContent=timeline?(AtlasI18n.language()==='en'?'Select a date cell to inspect its news. Hover to see links between cells.':'點日期格檢視該日新聞，移入格子查看跨格關聯線'):'拖曳節點牽動關聯 · 空白旋轉 · Ctrl＋左鍵拖拉平移 · 金色線跨來源';
-  if(graph){if(timeline)graph.pauseAnimation();else graph.resumeAnimation();}
+  if(graph){if(timeline||graphFailure)graph.pauseAnimation();else graph.resumeAnimation();}
   syncHighlightUI();updateGraphMessage();
 }
 function switchMode(mode){if(mode==='network'&&(graphFailure||!graph)){retryGraph();return;}interaction?.clear();rememberNetwork(true);timelineFocusRequested=true;viewMode=mode;applyMode();rebuild();}
@@ -542,7 +543,9 @@ async function restoreSnapshot(id,workspaceSaved=null) {
     $('separateSources').checked=saved.view.separate;exportMeta={...saved.search,sources:{}};
     // Restoring a graph must not overwrite the user's editable search draft.
     restoredPositions=new Map(saved.view.positions.map(p=>[p.id,p]));for(const [id,p] of restoredPositions)networkPositions.set(id,p);
-    timelineFocusRequested=true;viewMode=saved.view.mode||'network';channelFilter=saved.view.channel_filter||'all';timelineCutoff=saved.view.cutoff||null;$('timelineZoom').value=saved.view.timeline_zoom||1;
+    // Legacy snapshots can contain the old automatic Timeline fallback. Open their
+    // data in the current 3D workspace without rewriting the stored snapshot.
+    timelineFocusRequested=true;viewMode='network';channelFilter=saved.view.channel_filter||'all';timelineCutoff=saved.view.cutoff||null;$('timelineZoom').value=saved.view.timeline_zoom||1;
     clearFocus();timeFocus=AtlasTimeline.timeSettings(saved.view.time_focus||{enabled:false});AtlasUI.write('timeFocus',timeFocus);glowConfig=AtlasGlow.settings(saved.view.glow||{});syncGlowControls();exploration=AtlasView.settings(saved.view.exploration||{});syncRelationControls();
     highlightMode=saved.view.highlight_mode||'root';graphChannel=saved.view.graph_channel||'';
     renderBudget=AtlasView.renderLimit(saved.view.render_budget||800);$('renderBudget').value=String(renderBudget);
@@ -729,8 +732,8 @@ syncSourceColors();
 // Public, redacted runtime contract shared by Chat and its MCP UI adapter.
 (() => {
   if(typeof document.addEventListener!=='function')return;
-  const clickIds=['modeNetwork','modeTimeline','fit','clearRoot','resetGlow','resetRelations','rootSearchSubmit','relationOpen','relationClose','relationApply','relationCancel','cancelOperation','retryGraph','priceLoad','sourcePanelToggle','sourcePanelReset','timePanelToggle','timePanelReset','timeBellUndo','timeBellReset','timelineZoomIn','timelineZoomOut','submit','cancel','saveDB','dateCustom','dateQuick','months-3','months-6','months-9','months-12'];
-  const setIds=['autoSnapshot','language','query','ticker','start','end','rssRegion','source-google','source-yahoo','source-massive','view-google','view-yahoo','view-massive','rootQuery','rootLimit','renderBudget','highlightModeSwitch','graphChannel','separateSources','channelFilter','timelineZoom','timelineCutoff','stickyStrength','timeSizeEnabled','timeFocusSlider','priceMix','priceHorizon','glow-enabled',...['brightness','radius','decay','background'].map(k=>'glow-'+k),...['internalMin','crossMin','depth','branchLimit','pathMin'].map(k=>'rel-'+k),...['adaptive','entity','entity_days','topic','topic_days','topic_similarity','title','title_days','title_similarity','title_terms_min','half_life','internal_neighbors','cross_neighbors','coverage_first'].map(k=>'relation-'+k)];
+  const clickIds=['modeNetwork','fit','clearRoot','resetGlow','resetRelations','rootSearchSubmit','relationOpen','relationClose','relationApply','relationCancel','cancelOperation','retryGraph','priceLoad','sourcePanelToggle','sourcePanelReset','timePanelToggle','timePanelReset','timeBellUndo','timeBellReset','submit','cancel','saveDB','dateCustom','dateQuick','months-3','months-6','months-9','months-12'];
+  const setIds=['autoSnapshot','language','query','ticker','start','end','rssRegion','source-google','source-yahoo','source-massive','view-google','view-yahoo','view-massive','rootQuery','rootLimit','renderBudget','highlightModeSwitch','graphChannel','separateSources','stickyStrength','timeSizeEnabled','timeFocusSlider','priceMix','priceHorizon','glow-enabled',...['brightness','radius','decay','background'].map(k=>'glow-'+k),...['internalMin','crossMin','depth','branchLimit','pathMin'].map(k=>'rel-'+k),...['adaptive','entity','entity_days','topic','topic_days','topic_similarity','title','title_days','title_similarity','title_terms_min','half_life','internal_neighbors','cross_neighbors','coverage_first'].map(k=>'relation-'+k)];
   let revision=0,previous='',dataset=0,lastArticles=null,lastEdges=null;const recent=[];
   const note=(type,id)=>{recent.push({type,id,at:new Date().toISOString()});if(recent.length>12)recent.shift();};
   document.addEventListener('click',e=>{const node=e.target.closest?.('[id], [data-article-id]');if(clickIds.includes(node?.id))note('click',node.id);});

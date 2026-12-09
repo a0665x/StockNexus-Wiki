@@ -49,7 +49,7 @@ with tempfile.TemporaryDirectory(prefix='atlas-chat-qa-') as temp:
   wait("document.querySelector('.chat-status').textContent.includes('已連線')")
   print('PASS: saved news loaded, selected root and Chat connected',flush=True)
   state=js('AtlasRuntime.state()');assert state['root_ids'], {k:state.get(k) for k in ['highlight_mode','selected_article','root_ids','counts','busy']};assert state['counts']['scope']>0
-  for action in [{'kind':'set','id':'renderBudget','value':'2400'},{'kind':'click','id':'modeTimeline'},{'kind':'set','id':'timelineZoom','value':2},{'kind':'click','id':'modeNetwork'}]:
+  for action in [{'kind':'set','id':'renderBudget','value':'2400'},{'kind':'set','id':'separateSources','value':True},{'kind':'click','id':'modeNetwork'}]:
    result=js('(async()=>{const a='+json.dumps(action)+';a.revision=AtlasRuntime.state().revision;return await AtlasRuntime.act(a);})()',True)
    print('PASS: actual UI action '+action['id'],flush=True)
   assert js("(async()=>{try{await AtlasRuntime.act({revision:-1,kind:'click',id:'fit'});return false}catch{return true}})()",True)
@@ -58,18 +58,18 @@ with tempfile.TemporaryDirectory(prefix='atlas-chat-qa-') as temp:
   if '--live' not in sys.argv:
    image=call('Page.captureScreenshot',{'format':'png'})['data'];Path('/tmp/atlas-chat-ui.png').write_bytes(base64.b64decode(image))
    raise SystemExit(0)
-  js("document.querySelector('.chat-compose textarea').value='請先用工具讀取我現在的 root 選取範圍，讀取其中最多三篇新聞，用繁體中文整理兩個重點並附上來源網址。然後請實際把畫面切換到時間軸，將 timelineZoom 設為 2。';document.querySelector('.chat-compose').requestSubmit()")
+  js("document.querySelector('.chat-compose textarea').value='請先用工具讀取我現在的 root 選取範圍，讀取其中最多三篇新聞，用繁體中文整理兩個重點並附上來源網址。然後請實際把 3D 顯示預算 renderBudget 設為 400，保持 3D 新聞畫面。';document.querySelector('.chat-compose').requestSubmit()")
   wait("document.querySelector('.chat-compose button').disabled",5)
   wait("!document.querySelector('.chat-compose button').disabled",180)
   print('CHAT STATUS:',js("document.querySelector('.chat-status').textContent"),flush=True)
   print('CHAT ANSWER:',js("Array.from(document.querySelectorAll('.chat-message.assistant')).map(e=>e.textContent).join(' | ')"),flush=True)
-  state=js('AtlasRuntime.state()');print('FINAL STATE:',json.dumps({'view':state['view_mode'],'zoom':next(c['value'] for c in state['controls'] if c['id']=='timelineZoom'),'root_count':len(state['root_ids'])}),flush=True)
+  state=js('AtlasRuntime.state()');print('FINAL STATE:',json.dumps({'view':state['view_mode'],'budget':state['render_budget'],'root_count':len(state['root_ids'])}),flush=True)
   image=call('Page.captureScreenshot',{'format':'png'})['data'];Path('/tmp/atlas-chat-qa.png').write_bytes(base64.b64decode(image))
   assert js("document.querySelectorAll('.chat-message.assistant').length>0"),'No real reply'
-  assert state['view_mode']=='timeline','LLM did not actually change view'
-  assert next(c['value'] for c in state['controls'] if c['id']=='timelineZoom')=='2'
+  assert state['view_mode']=='network','LLM must retain the 3D news view'
+  assert state['render_budget']==400,'LLM did not apply the requested 3D budget'
   print('PASS: real Codex login, MCP evidence and acknowledged view controls',flush=True)
-  js("document.querySelector('.chat-compose textarea').value='上一則我請你把哪個縮放控制設為多少？只回答這個數值與控制名稱。';document.querySelector('.chat-compose').requestSubmit()")
+  js("document.querySelector('.chat-compose textarea').value='上一則我請你把哪個 3D 顯示預算控制設為多少？只回答這個數值與控制名稱。';document.querySelector('.chat-compose').requestSubmit()")
   wait("document.querySelector('.chat-compose button').disabled",5)
   wait("!document.querySelector('.chat-compose button').disabled",120)
   assert js("document.querySelectorAll('.chat-message.assistant').length>=2")

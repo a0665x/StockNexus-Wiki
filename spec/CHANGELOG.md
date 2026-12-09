@@ -1,3 +1,7 @@
+# 2026-12-09 — 3D 故障不再自動切到 timeline table
+
+移除 News WebGL 故障時的自動時間軸降級；保留 3D 工作區、資料與選取，顯示原因及重試。舊 timeline 快照以 3D 開啟，移除 Agent 的隱藏時間軸控制，更新原本錯把 timeline 當正確結果的故障測試。[修正契約](references/news-3d-recovery.md)。
+
 # 2026-12-09 — 清理 Arena 衍生素材與精簡 README
 
 依現行場景及角色預覽的載入／下載關係，移除 31 個過時衍生輸出與路由，保留原始角色、場景參考圖與可編輯來源。中英 README 恢復以原始示意圖作為互動資料流入口，移除「跟著畫面操作」介紹及例圖；標誌上下裁切為 2172 × 252，字樣像素不變。[範圍與驗證](references/arena-asset-cleanup.md)。

@@ -71,7 +71,7 @@ def main():
             if '--no-webgl' in sys.argv:
                 check('real browser rejects WebGL at startup',"!!graphFailure&&!graph&&articles.length===3")
                 click('modeNetwork');wait_for("!graphRetryBusy")
-                check('failure does not substitute a different renderer',"viewMode==='timeline'&&!graph&&typeof AtlasCanvasGraph==='undefined'&&articles.length===3")
+                check('failure does not substitute a different renderer',"viewMode==='network'&&$('timeline').hidden&&$('timelineControls').hidden&&!graph&&typeof AtlasCanvasGraph==='undefined'&&articles.length===3")
                 check('3D failure stays explicit and retryable',"$('modeNetwork').textContent.includes('3D')&&!$('modeNetwork').disabled&&$('activityText').textContent.includes(graphFailure.message)")
                 check('no unhandled errors',"errors.length===0")
                 print(json.dumps(checks));call('Browser.close');ws.close();return 0
@@ -153,7 +153,7 @@ def main():
             js("$('renderBudget').value='800';$('renderBudget').dispatchEvent(new Event('change'))")
             js("window.lossExtension=graph.renderer().getContext().getExtension('WEBGL_lose_context');lossExtension.loseContext()")
             wait_for("graphFailure?.kind==='context-lost'")
-            check('real WebGL loss lowers budget and preserves data',"viewMode==='timeline'&&renderBudget===400&&articles.length===7106&&!$('modeNetwork').disabled&&!$('retryGraph').hidden")
+            check('real WebGL loss lowers budget and preserves data',"viewMode==='network'&&$('timeline').hidden&&$('timelineControls').hidden&&renderBudget===400&&articles.length===7106&&!$('modeNetwork').disabled&&!$('retryGraph').hidden")
             click('retryGraph');wait_for("!graphRetryBusy")
             check('retry recreates real WebGL',"!!graph&&!graphFailure&&viewMode==='network'&&graph.graphData().nodes.length===400&&articles.length===7106")
             js("window.oldGraphDestructor=graph._destructor.bind(graph);graph._destructor=()=>{oldGraphDestructor();throw Error('controlled cleanup failure')}")
@@ -161,7 +161,7 @@ def main():
             check('cleanup exception does not block retry',"!!graph&&!graphFailure&&viewMode==='network'")
             js("window.originalFactory=ForceGraph3D;ForceGraph3D=()=>{throw Error('controlled GPU unavailable')};reportGraphFailure('context-lost','controlled failure')")
             click('retryGraph');wait_for("!graphRetryBusy")
-            check('persistent failure retains data without replacing 3D',"!!graphFailure&&viewMode==='timeline'&&!graph&&typeof AtlasCanvasGraph==='undefined'&&!$('modeNetwork').disabled&&articles.length===7106")
+            check('persistent failure retains data without replacing 3D',"!!graphFailure&&viewMode==='network'&&$('timeline').hidden&&$('timelineControls').hidden&&!graph&&typeof AtlasCanvasGraph==='undefined'&&!$('modeNetwork').disabled&&articles.length===7106")
             check('failure reason visible without expanding details',"$('activityText').textContent.includes('controlled GPU unavailable')&&$('modeNetwork').textContent.includes('3D')")
             js("ForceGraph3D=originalFactory")
             click('retryGraph');wait_for("!graphRetryBusy")
