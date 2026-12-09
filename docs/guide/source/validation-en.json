@@ -1,0 +1,78 @@
+{
+  "status": "pass",
+  "type": "dataflow",
+  "quality": "showcase",
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "repositoryReferences": {
+    "status": "verified",
+    "revision": "1520000cb11c6350590a6f4daa9302432b2bb13a",
+    "count": 8
+  },
+  "diagnostics": [],
+  "visualReviewRecommendation": {
+    "action": "inspect-route-readability",
+    "signals": {
+      "resolvedCrossovers": 1,
+      "routesOverSuggestedBends": 1
+    },
+    "reason": "Automated gates passed, but crossings or detours still need perceptual review before claiming visual quality.",
+    "affectedRoutes": {
+      "crossings": [
+        {
+          "left": {
+            "id": "f5",
+            "from": "newsl1",
+            "to": "l2",
+            "label": "Selected version",
+            "collectionIndex": 5,
+            "artifactIndex": 6
+          },
+          "right": {
+            "id": "f6",
+            "from": "documents",
+            "to": "agent",
+            "label": "Selected nodes",
+            "collectionIndex": 6,
+            "artifactIndex": 7
+          },
+          "point": [
+            619,
+            341
+          ]
+        }
+      ],
+      "detours": [
+        {
+          "relationship": {
+            "id": "f6",
+            "from": "documents",
+            "to": "agent",
+            "label": "Selected nodes",
+            "collectionIndex": 6,
+            "artifactIndex": 7
+          },
+          "bends": 4,
+          "stretch": 1
+        }
+      ],
+      "truncated": false
+    },
+    "repair": "Advisory only: this mode places or routes these relationships itself. Report them; do not remove relationships or meaning to reduce crossings."
+  },
+  "artifact_sha256": "ac79a908b458787c9e92f05d98643cfa2ef65e6b002df3950926cd40ba110620",
+  "generator_version": "3.3.5",
+  "visual_review": {
+    "status": "reviewed",
+    "views": [
+      "standalone light dataflow",
+      "English screenshot tour",
+      "390px English layout"
+    ],
+    "notes": "Node labels, captions and arrow endpoints remain readable; one routed crossover is visibly separated. The generated artifact was not patched."
+  }
+}

@@ -1,0 +1,3 @@
+# Preserve native diagram exports byte-for-byte with their validation receipts.
+docs/guide/dataflow*.html linguist-generated whitespace=-blank-at-eol
+docs/guide/media/dataflow*.svg linguist-generated whitespace=-blank-at-eol

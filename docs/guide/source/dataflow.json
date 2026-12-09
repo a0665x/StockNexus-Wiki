@@ -1,0 +1,239 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "文件與新聞如何成為研究依據",
+    "locale": "zh-TW",
+    "output": ".archify/dataflow-operation-guide-20261209-142310/dataflow.html",
+    "quality_profile": "showcase",
+    "parentHref": "index.html",
+    "repository": {
+      "url": "https://github.com/a0665x/StockNexus-Wiki.git",
+      "revision": "1520000cb11c6350590a6f4daa9302432b2bb13a"
+    }
+  },
+  "stages": [
+    {
+      "label": "來源"
+    },
+    {
+      "label": "建立文件圖"
+    },
+    {
+      "label": "通用觀點 L1"
+    },
+    {
+      "label": "研究輸入"
+    },
+    {
+      "label": "輸出與討論"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "files",
+      "type": "external",
+      "label": "專案文件",
+      "sublabel": "選資料夾或上傳",
+      "stage": 0,
+      "row": 0,
+      "sources": [
+        {
+          "path": "news_atlas/projects.py",
+          "line": 81,
+          "end_line": 107
+        }
+      ],
+      "href": "index.html#project-create"
+    },
+    {
+      "id": "documents",
+      "type": "backend",
+      "label": "文件語意圖",
+      "sublabel": "另按更新文件圖",
+      "stage": 1,
+      "row": 0,
+      "sources": [
+        {
+          "path": "dist/projects.js",
+          "line": 445,
+          "end_line": 448
+        }
+      ],
+      "href": "index.html#project-workers"
+    },
+    {
+      "id": "projectl1",
+      "type": "database",
+      "label": "Project L1",
+      "sublabel": "另按開始整理 L1",
+      "stage": 2,
+      "row": 0,
+      "sources": [
+        {
+          "path": "news_atlas/project_compile.py",
+          "line": 145,
+          "end_line": 162
+        }
+      ],
+      "href": "index.html#project-l1"
+    },
+    {
+      "id": "question",
+      "type": "frontend",
+      "label": "你的研究問題",
+      "sublabel": "選新聞 L1 或留空",
+      "stage": 3,
+      "row": 1,
+      "sources": [
+        {
+          "path": "dist/projects.js",
+          "line": 449,
+          "end_line": 450
+        }
+      ],
+      "href": "index.html#project-l2"
+    },
+    {
+      "id": "l2",
+      "type": "backend",
+      "label": "Project L2",
+      "sublabel": "引文與研究結果",
+      "stage": 4,
+      "row": 0,
+      "sources": [
+        {
+          "path": "news_atlas/project_research.py",
+          "line": 91,
+          "end_line": 135
+        }
+      ],
+      "href": "index.html#project-result"
+    },
+    {
+      "id": "news",
+      "type": "database",
+      "label": "新聞 DB",
+      "sublabel": "股票與時間範圍",
+      "stage": 0,
+      "row": 2,
+      "sources": [
+        {
+          "path": "news_atlas/project_compile.py",
+          "line": 38,
+          "end_line": 51
+        }
+      ],
+      "href": "index.html#news-search"
+    },
+    {
+      "id": "newsl1",
+      "type": "database",
+      "label": "新聞 L1",
+      "sublabel": "另行整理及保留版本",
+      "stage": 2,
+      "row": 2,
+      "sources": [
+        {
+          "path": "dist/wiki-view.js",
+          "line": 1205,
+          "end_line": 1228
+        }
+      ],
+      "href": "index.html#news-wiki"
+    },
+    {
+      "id": "agent",
+      "type": "backend",
+      "label": "Chat Agent",
+      "sublabel": "按目前選取範圍討論",
+      "stage": 4,
+      "row": 2,
+      "sources": [
+        {
+          "path": "dist/projects.js",
+          "line": 328,
+          "end_line": 333
+        }
+      ],
+      "href": "index.html#project-chat"
+    }
+  ],
+  "flows": [
+    {
+      "id": "f0",
+      "from": "files",
+      "to": "documents",
+      "label": "明確啟動"
+    },
+    {
+      "id": "f1",
+      "from": "documents",
+      "to": "projectl1",
+      "label": "選用文件"
+    },
+    {
+      "id": "f2",
+      "from": "projectl1",
+      "to": "l2",
+      "label": "已完成觀點"
+    },
+    {
+      "id": "f3",
+      "from": "question",
+      "to": "l2",
+      "label": "開始研究"
+    },
+    {
+      "id": "f4",
+      "from": "news",
+      "to": "newsl1",
+      "label": "另按整理"
+    },
+    {
+      "id": "f5",
+      "from": "newsl1",
+      "to": "l2",
+      "label": "勾選版本時"
+    },
+    {
+      "id": "f6",
+      "from": "documents",
+      "to": "agent",
+      "label": "選取節點"
+    },
+    {
+      "id": "f7",
+      "from": "l2",
+      "to": "agent",
+      "label": "研究與引用"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "三次明確啟動",
+      "items": [
+        "加入文件只建立待辦。文件圖、Project L1、L2 各自開始。",
+        "已完成的文件可先進 L1；其他文件的失敗不代表整個專案不可讀。"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "混合發生在 L2",
+      "items": [
+        "Project L1 只整理此專案選用的文件。",
+        "L2 可引用勾選的新聞 L1 版本副本；不回寫來源新聞 Wiki。"
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "線條與討論範圍",
+      "items": [
+        "共同主題淡線只是探索線索，不等於支持或反證。",
+        "多層探索可將跨文件節點一起加入 Agent；光暈只改顯示。",
+        "點節點可跳到截圖導覽，查看對應參數位置。"
+      ]
+    }
+  ]
+}

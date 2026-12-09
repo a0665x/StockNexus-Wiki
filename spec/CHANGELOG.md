@@ -1,3 +1,9 @@
+# 2026-12-09 — README 操作截圖與互動導覽
+
+- 新增繁中／English 各 17 步驟的唯讀教學：全頁定位、參數放大、資料影響及 Archify 資料流節點跳轉。GitHub README 用靜態預覽，完整頁面位於 `/guide/` 與 `/guide/en.html`，語言切換保留步驟，兩版各有截圖與資料流，也可離線開啟。
+- README 中舊 Collection／自動文件 AI 說明改為目前 Project → 文件圖 → 文件 L1 → 問題＋固定新聞 L1 版本的 L2 流程。
+- 教材由實際介面配合隔離教學資料擷取，不含正式 PDF 或模型回覆；服務新增有目錄邊界檢查的靜態路由。[行為與驗證](references/operation-guide.md)。
+
 # 2026-12-09 — 安靜、自適應背景確認
 
 例行 Wiki 工作狀態與目錄讀取不再登記為正在執行的工作。共用排程依操作／閒置、可見性、實際工作與回應品質變頻，涵蓋 Wiki、Project、全局工作及 L2 可用狀態；隱藏無工作暫停，返回補查，失敗退避。明確啟動與就緒防護保留。[契約與驗證](references/adaptive-background-checks.md)。

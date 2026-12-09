@@ -263,6 +263,22 @@ class Handler(BaseHTTPRequestHandler):
         for character in ('scout','planner','challenger','lead','judge'):
             asset='arena-characters/'+character+'.png'
             files['/'+asset]=('dist/'+asset,'image/png')
+        # Read-only teaching assets. Resolve before checking containment, including
+        # encoded traversal and symlinks; never expose the repository or data root.
+        if path == '/guide' or path.startswith('/guide/'):
+            import mimetypes
+            guide_root = (ROOT / 'docs/guide').resolve()
+            relative = urllib.parse.unquote(path.removeprefix('/guide')).lstrip('/') or 'index.html'
+            asset = (guide_root / relative).resolve()
+            if not asset.is_relative_to(guide_root) or not asset.is_file():
+                self.send_error(404)
+                return
+            if path == '/guide':
+                self.send_response(302)
+                self.send_header('Location', '/guide/')
+                self.end_headers()
+                return
+            files[path] = (asset, mimetypes.guess_type(asset)[0] or 'application/octet-stream')
         if path not in files:
             self.send_error(404)
             return

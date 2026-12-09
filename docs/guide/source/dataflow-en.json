@@ -1,0 +1,239 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "How documents and news become research evidence",
+    "locale": "en",
+    "output": ".archify/dataflow-operation-guide-en-20261209-145532/dataflow-en.html",
+    "quality_profile": "showcase",
+    "parentHref": "en.html",
+    "repository": {
+      "url": "https://github.com/a0665x/StockNexus-Wiki.git",
+      "revision": "1520000cb11c6350590a6f4daa9302432b2bb13a"
+    }
+  },
+  "stages": [
+    {
+      "label": "Sources"
+    },
+    {
+      "label": "Document graph"
+    },
+    {
+      "label": "General viewpoints · L1"
+    },
+    {
+      "label": "Research inputs"
+    },
+    {
+      "label": "Results and discussion"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "files",
+      "type": "external",
+      "label": "Project files",
+      "sublabel": "Choose a folder or upload",
+      "stage": 0,
+      "row": 0,
+      "sources": [
+        {
+          "path": "news_atlas/projects.py",
+          "line": 81,
+          "end_line": 107
+        }
+      ],
+      "href": "en.html#project-create"
+    },
+    {
+      "id": "documents",
+      "type": "backend",
+      "label": "Document graph",
+      "sublabel": "Start a separate graph run",
+      "stage": 1,
+      "row": 0,
+      "sources": [
+        {
+          "path": "dist/projects.js",
+          "line": 445,
+          "end_line": 448
+        }
+      ],
+      "href": "en.html#project-workers"
+    },
+    {
+      "id": "projectl1",
+      "type": "database",
+      "label": "Project L1",
+      "sublabel": "Start L1 separately",
+      "stage": 2,
+      "row": 0,
+      "sources": [
+        {
+          "path": "news_atlas/project_compile.py",
+          "line": 145,
+          "end_line": 162
+        }
+      ],
+      "href": "en.html#project-l1"
+    },
+    {
+      "id": "question",
+      "type": "frontend",
+      "label": "Your question",
+      "sublabel": "Choose news L1 or leave empty",
+      "stage": 3,
+      "row": 1,
+      "sources": [
+        {
+          "path": "dist/projects.js",
+          "line": 449,
+          "end_line": 450
+        }
+      ],
+      "href": "en.html#project-l2"
+    },
+    {
+      "id": "l2",
+      "type": "backend",
+      "label": "Project L2",
+      "sublabel": "Research and citations",
+      "stage": 4,
+      "row": 0,
+      "sources": [
+        {
+          "path": "news_atlas/project_research.py",
+          "line": 91,
+          "end_line": 135
+        }
+      ],
+      "href": "en.html#project-result"
+    },
+    {
+      "id": "news",
+      "type": "database",
+      "label": "News DB",
+      "sublabel": "Stock and date range",
+      "stage": 0,
+      "row": 2,
+      "sources": [
+        {
+          "path": "news_atlas/project_compile.py",
+          "line": 38,
+          "end_line": 51
+        }
+      ],
+      "href": "en.html#news-search"
+    },
+    {
+      "id": "newsl1",
+      "type": "database",
+      "label": "News L1",
+      "sublabel": "Compile and keep publications",
+      "stage": 2,
+      "row": 2,
+      "sources": [
+        {
+          "path": "dist/wiki-view.js",
+          "line": 1205,
+          "end_line": 1228
+        }
+      ],
+      "href": "en.html#news-wiki"
+    },
+    {
+      "id": "agent",
+      "type": "backend",
+      "label": "Chat Agent",
+      "sublabel": "Discuss the current selection",
+      "stage": 4,
+      "row": 2,
+      "sources": [
+        {
+          "path": "dist/projects.js",
+          "line": 328,
+          "end_line": 333
+        }
+      ],
+      "href": "en.html#project-chat"
+    }
+  ],
+  "flows": [
+    {
+      "id": "f0",
+      "from": "files",
+      "to": "documents",
+      "label": "Explicit start"
+    },
+    {
+      "id": "f1",
+      "from": "documents",
+      "to": "projectl1",
+      "label": "Selected files"
+    },
+    {
+      "id": "f2",
+      "from": "projectl1",
+      "to": "l2",
+      "label": "Available viewpoints"
+    },
+    {
+      "id": "f3",
+      "from": "question",
+      "to": "l2",
+      "label": "Start research"
+    },
+    {
+      "id": "f4",
+      "from": "news",
+      "to": "newsl1",
+      "label": "Separate compilation"
+    },
+    {
+      "id": "f5",
+      "from": "newsl1",
+      "to": "l2",
+      "label": "Selected version"
+    },
+    {
+      "id": "f6",
+      "from": "documents",
+      "to": "agent",
+      "label": "Selected nodes"
+    },
+    {
+      "id": "f7",
+      "from": "l2",
+      "to": "agent",
+      "label": "Research and citations"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Three explicit starts",
+      "items": [
+        "Adding files only creates pending work. Start the document graph, Project L1 and L2 separately.",
+        "Available files can enter L1 first; a failed file does not make the whole Project unreadable."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Mix inputs in L2",
+      "items": [
+        "Project L1 classifies only selected Project documents.",
+        "L2 may cite copies of selected news L1 publications; it never writes back to the source news Wiki."
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "Links and discussion scope",
+      "items": [
+        "Pale shared-topic links are exploration clues, not support or contradiction.",
+        "Exploration may include cross-file nodes in Agent context. Glow changes appearance only.",
+        "Click a node to find the corresponding controls in the screenshot tour."
+      ]
+    }
+  ]
+}

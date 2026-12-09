@@ -8,6 +8,9 @@
 !dist/**
 !schema/
 !schema/**
+!docs/
+!docs/guide/
+!docs/guide/**
 **/__pycache__
 **/*.pyc
 **/*.sqlite3*

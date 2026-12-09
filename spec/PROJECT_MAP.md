@@ -2,6 +2,8 @@
 
 ## 2026-12-09 目前契約
 
+操作教學入口：README → `/guide/`。繁中／English 各 17 張真實介面／隔離教學資料截圖，整頁位置＋參數放大＋資料流跳轉；獨立唯讀靜態頁，不呼叫模型。[契約與重現](references/operation-guide.md)。
+
 背景 checking／閒置負載：`dist/adaptive-poll.js` → Wiki／全局／Project／L2 可用狀態。例行確認安靜、忙閒變頻、隱藏暫停及恢復補查，保留工作安全門檻。[契約與 BDD](references/adaptive-background-checks.md)。
 
 最新入口修訂 U01–U03：文件／Wiki 共用「＋新增專案／已有專案」單一下拉，取代開啟／建立 radio；草稿、專案恢復與晚回覆隔離已驗證。入口在 `dist/projects.html/js`。[8765 部署結果](../design/project-picker-20261208/README.md)。

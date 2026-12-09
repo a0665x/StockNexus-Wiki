@@ -13,6 +13,7 @@ COPY news_atlas/ ./news_atlas/
 COPY skills/stocknexus-document-import/scripts/document_records.py ./skills/stocknexus-document-import/scripts/
 COPY dist/ ./dist/
 COPY schema/ ./schema/
+COPY docs/guide/ ./docs/guide/
 USER atlas
 EXPOSE 8765
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \

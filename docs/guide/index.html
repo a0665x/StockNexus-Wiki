@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark light"><title>操作導覽 · StockNexus Wiki</title><link rel="stylesheet" href="guide.css"><script src="captures.js" defer></script><script src="steps.zh-TW.js" defer></script><script src="guide.js" defer></script></head>
+<body>
+<a class="skip" href="#stepTitle">跳到操作說明</a>
+<header><a class="brand" href="#project-create">StockNexus<span>Wiki</span></a><span class="edition">操作導覽 / 2026.12</span><div class="languages" role="group" aria-label="語言"><a href="index.html" data-guide-language="zh" lang="zh-Hant" aria-current="page">繁體中文</a><a href="en.html" data-guide-language="en" lang="en">English</a></div><nav aria-label="導覽模式"><button id="tourTab" aria-pressed="true">畫面導覽</button><button id="flowTab" aria-pressed="false">資料如何流動 ↗</button></nav></header>
+<section class="intro"><div><p class="eyebrow">從畫面找到下一個動作</p><h1>看位置，調參數，理解資料去向。</h1><p>選一個步驟，左邊看整頁位置，右邊看放大細節。這是一份操作教學，不會更動你的工作台。</p></div><p class="demo">實際介面 × 教學資料<br><small>截圖使用隔離的示範 PDF、新聞與模型回覆；不含私人文件。圖譜疏密不代表真實模型的處理結果。</small></p></section>
+<div id="tourView" class="tour-layout"><aside class="steps"><nav id="stepNav" aria-label="操作步驟"></nav><a href="README.md">教學範圍與重現方式 ↗</a></aside>
+<main id="tourMain"><section class="step-heading"><div><p id="breadcrumb" class="eyebrow"></p><h2 id="stepTitle" tabindex="-1"></h2><p id="stepSummary"></p></div><span id="effect" class="effect"></span></section>
+<div class="screens"><figure class="overview"><figcaption><span>01 · 整頁定位</span><button id="openFull">放大整張畫面 ⤢</button></figcaption><div class="screen"><img id="screenImage" alt=""><button id="hotspot" aria-label="放大標示的參數位置"><span>參數位置 ↗</span></button></div><p id="location" class="location"></p></figure>
+<figure class="detail"><figcaption><span>02 · 參數近看</span><div class="zoom-tools"><button id="zoomOut" aria-label="縮小參數畫面">−</button><output id="zoomValue" aria-live="polite"></output><button id="zoomIn" aria-label="放大參數畫面">＋</button><button id="recenter">定位</button></div></figcaption><div id="zoomWindow" class="zoom-window" tabindex="0" role="region" aria-label="參數放大畫面，可捲動查看"><div id="zoomCanvas"><img id="zoomImage" alt=""><div id="zoomFocus" aria-hidden="true"></div></div></div><p class="zoom-hint">可捲動查看鄰近內容，按「定位」回到參數。</p></figure></div>
+<section class="instructions" aria-label="操作與資料變化"><div><h3>你要做的事</h3><ol id="actions"></ol></div><div><h3>資料會怎麼變</h3><p id="result"></p><p id="boundary" class="boundary"></p></div></section>
+<footer class="step-footer"><button id="previous">← 上一步</button><span id="stepCount" aria-live="polite"></span><button id="next">下一步 →</button></footer>
+</main></div>
+<section id="flowView" hidden><div class="flow-intro"><h2>文件與新聞，在 L2 才依選擇合流。</h2><p>點圖中的節點，可跳到對應操作截圖。圖表可拖曳、縮放及切換深淺色；文件圖、Project L1、新聞 L1 各自保留。</p><a href="dataflow.html" target="_blank" rel="noopener">單獨開啟資料流圖 ↗</a></div><div id="offlineFlow" hidden><p>離線開啟時，請點圖在獨立頁面探索；點節點即可返回對應步驟。</p><a href="dataflow.html"><img src="media/dataflow.svg" alt="文件圖與新聞 L1 分開維護，Project L2 引用兩者，Agent 使用目前選取範圍。"></a></div><iframe id="flowFrame" title="可探索的資料流：文件圖、L1、L2 與 Agent" loading="lazy"></iframe></section>
+<dialog id="fullDialog" aria-labelledby="fullTitle"><div class="dialog-head"><h2 id="fullTitle">完整操作畫面</h2><button id="closeFull">關閉 ×</button></div><p>拖動捲軸查看原始尺寸；按 Esc 關閉。</p><div class="full-scroll" tabindex="0" role="region" aria-label="完整操作截圖"><img id="fullImage" alt=""></div></dialog>
+<noscript><p>互動導覽需要 JavaScript。你仍可閱讀<a href="README.md">文字操作說明</a>與<a href="media/dataflow.svg">靜態資料流圖</a>。</p></noscript>
+</body></html>

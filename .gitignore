@@ -69,3 +69,6 @@ codex-local-chat/
 /design/project-uploads-20261205/*.png
 /design/wiki-inputs-20261205/*.png
 /design/workbench-interactions-20261205/*.png
+
+# Local diagram build receipts; published guide lives in docs/guide.
+.archify/

@@ -1,0 +1,80 @@
+{
+  "status": "pass",
+  "type": "dataflow",
+  "quality": "showcase",
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "repositoryReferences": {
+    "status": "verified",
+    "revision": "1520000cb11c6350590a6f4daa9302432b2bb13a",
+    "count": 8
+  },
+  "diagnostics": [],
+  "visualReviewRecommendation": {
+    "action": "inspect-route-readability",
+    "signals": {
+      "resolvedCrossovers": 1,
+      "routesOverSuggestedBends": 1
+    },
+    "reason": "Automated gates passed, but crossings or detours still need perceptual review before claiming visual quality.",
+    "affectedRoutes": {
+      "crossings": [
+        {
+          "left": {
+            "id": "f5",
+            "from": "newsl1",
+            "to": "l2",
+            "label": "勾選版本時",
+            "collectionIndex": 5,
+            "artifactIndex": 6
+          },
+          "right": {
+            "id": "f6",
+            "from": "documents",
+            "to": "agent",
+            "label": "選取節點",
+            "collectionIndex": 6,
+            "artifactIndex": 7
+          },
+          "point": [
+            629.5,
+            341
+          ]
+        }
+      ],
+      "detours": [
+        {
+          "relationship": {
+            "id": "f6",
+            "from": "documents",
+            "to": "agent",
+            "label": "選取節點",
+            "collectionIndex": 6,
+            "artifactIndex": 7
+          },
+          "bends": 4,
+          "stretch": 1
+        }
+      ],
+      "truncated": false
+    },
+    "repair": "Advisory only: this mode places or routes these relationships itself. Report them; do not remove relationships or meaning to reduce crossings."
+  },
+  "artifact_sha256": "eb467e9adef4a335baaa8600bfcde969bd5422ebbee9bd3d9f19c3b7799f0a34",
+  "generator_version": "3.3.5",
+  "note": "Native Archify output is copied unchanged. Screenshot tour is separately authored and browser-checked.",
+  "visual_review": {
+    "status": "reviewed",
+    "views": [
+      "standalone light diagram",
+      "embedded dark diagram",
+      "desktop screenshot tour",
+      "390px mobile tour"
+    ],
+    "notes": "One routed crossover is visibly separated; labels and endpoint arrows remain legible. No generated SVG/HTML was patched."
+  }
+}

@@ -1,3 +1,9 @@
+# README 操作導覽 — December 9, 2026（8765 已部署）
+
+- 中英文 README 已更新為目前 Project 文件圖 → 獨立文件 L1 → 問題與固定新聞 L1 版本的 L2 流程。新增 `/guide/`（繁中）與 `/guide/en.html`（English）：各 17 步驟及實際語系截圖、全頁位置框、參數放大、可點選資料流與離線入口。
+- 使用真實 UI 與暫存教學資料截圖；沒有使用私人文件或呼叫付費模型。完成 41 項 Python 測試、中英合計 22 組瀏覽器檢查，以及 Archify 原生驗證與人工視覺檢查。[契約與重現](references/operation-guide.md)。
+- 教學頁不呼叫業務 API；部署前後 14 份新聞／Wiki DB 與 8 份原 PDF 指紋相同。GitHub README 提供靜態預覽及教學連結，沒有自動開通 Pages。
+
 # 自適應背景確認 — December 9, 2026（8765 已部署）
 
 - 例行 Wiki 狀態與目錄確認不再冒充執行工作。操作活躍時 15 秒；閒置 1／5 分鐘後降為 60／180 秒；隱藏無工作暫停、返回補查。有工作時 Wiki／Project 約 2 秒，全局約 6 秒；慢回應／錯誤退避，請求不重疊。[B01–B07 契約](references/adaptive-background-checks.md)。

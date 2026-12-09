@@ -1,0 +1,45 @@
+{
+  "status": "pass",
+  "scope": "Real Chromium and isolated teaching fixtures; no private files or paid model output.",
+  "languages": {
+    "zh": {
+      "status": "pass",
+      "language": "zh",
+      "checks": [
+        "17 screenshot steps, source images and hotspot geometry",
+        "Language switch preserves the step and loads matching screenshots",
+        "Zoom, hotspot and focus interaction",
+        "Native full-size dialog, Escape and returned focus",
+        "Language switch preserves dataflow mode and matching diagram",
+        "Native Archify diagram loaded embedded and standalone",
+        "Diagram link returns to screenshot step without nested guide",
+        "Previous/next buttons and diagram parent navigation",
+        "390 / 754 / 1024 px layouts have no page-wide overflow",
+        "Reduced motion, no JS errors, no API/database/model requests",
+        "Offline file:// tour, deep link and standalone diagram fallback without fetch"
+      ]
+    },
+    "en": {
+      "status": "pass",
+      "language": "en",
+      "checks": [
+        "17 screenshot steps, source images and hotspot geometry",
+        "Language switch preserves the step and loads matching screenshots",
+        "Zoom, hotspot and focus interaction",
+        "Native full-size dialog, Escape and returned focus",
+        "Language switch preserves dataflow mode and matching diagram",
+        "Native Archify diagram loaded embedded and standalone",
+        "Diagram link returns to screenshot step without nested guide",
+        "Previous/next buttons and diagram parent navigation",
+        "390 / 754 / 1024 px layouts have no page-wide overflow",
+        "Reduced motion, no JS errors, no API/database/model requests",
+        "Offline file:// tour, deep link and standalone diagram fallback without fetch"
+      ]
+    }
+  },
+  "python_tests": {
+    "static_routes_and_bilingual_capture_manifests": 4,
+    "existing_server_regression": 37
+  },
+  "diagram_validation": "Both native diagrams passed validate, deliver, check and browser-check; generated outputs copied unchanged."
+}
