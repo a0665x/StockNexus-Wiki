@@ -1,0 +1,129 @@
+{
+  "date": "2026-12-07",
+  "deployment": {
+    "image": "sha256:719b86f38ae076b0de90f2474a66ccd5da6f53514fc4ee3147988387ca64d754",
+    "health": "healthy",
+    "served_assets": {
+      "index.html": {
+        "sha256": "399b80a4d67cbef2a065c8add24505651d2d5bfaefd755c50c13c622246025a0",
+        "matches_checkout": true
+      },
+      "projects.js": {
+        "sha256": "0b1a13d96af4979f43873b8fe4a301b09a33eb253b5ceaed0c85130c33f49e6a",
+        "matches_checkout": true
+      },
+      "projects.css": {
+        "sha256": "11c2cfac3aa530e2751dbf0c817bc15024fa8466d13f93cf92ba1849fd4ead97",
+        "matches_checkout": true
+      },
+      "document-shell.js": {
+        "sha256": "ce66dd47d6d773860439f1f5f8c25d28a4f1f341b9786f966cc25cf1dcd70bd1",
+        "matches_checkout": true
+      },
+      "glow.js": {
+        "sha256": "b0ea891e69042e564b2b3722fb4b649a9b791f72533923373089a8149ae2fd5e",
+        "matches_checkout": true
+      },
+      "interaction.js": {
+        "sha256": "ba26d0dc857b603a74835f4690130b9c97d9a89e9968ea3155609290e030a0e0",
+        "matches_checkout": true
+      },
+      "projects.html": {
+        "sha256": "f8dddedb49768cfe5b3f917e1de3a5c15699b6eb1b1aa962df5e3336ca67552a",
+        "matches_checkout": true
+      },
+      "chat-panel.js": {
+        "sha256": "29e8921229f93bde25c53c20b106f6804014e0a6cae029ecc55663218758ef1e",
+        "matches_checkout": true
+      }
+    },
+    "backend_files": {
+      "news_atlas/project_semantics.py": "02ac79b1a823a65a74d628c874f6bcc36dc8f96bd16ae49e249a2819f270eb23",
+      "news_atlas/project_work_queue.py": "1b48a4502b84729636907d79a091691e6560da9b2f1da7ff2a5630fc1a0dc217",
+      "news_atlas/openapi.py": "dd150b25f6f45dcd9f2af64e3797373f4d5d1e1aa8c2346d58ab38b6ff6fee0f"
+    },
+    "project_fields_preserved": {
+      "job": true,
+      "semantic_job": true,
+      "published": true,
+      "semantic_published": true,
+      "files": true,
+      "news_sources": true,
+      "l1_files": true,
+      "wiki_opinion_count": true
+    },
+    "active_tasks": 0
+  },
+  "tests": {
+    "python_passed": 114,
+    "chat_and_semantic_passed": 23,
+    "node_dom_files_passed": 11,
+    "isolated_browser_checkpoints": [
+      "native-shell-radio-folder-picker-seven-pdfs-no-ai",
+      "document-tree-growth-active-and-reduced-motion",
+      "document-tree-visible-glow-and-readable-pdf-progress",
+      "document-galaxy-click-scopes-chat-and-left-processing",
+      "parallel-document-trees-sources-and-shared-chat",
+      "passage-multilevel-exploration-agent-scope-and-glow-controls",
+      "pale-edge-exact-sources-and-explicit-chat-expansion",
+      "explicit-top-wiki-l1-then-l2-isolated-to-project",
+      "pinned-news-l1-leaves-project-l1-and-document-graph-independent",
+      "latest-research-and-expandable-history",
+      "incremental-changes-frozen-snapshot-and-next-batch",
+      "cancel-late-result-preserves-completed-graph-and-retry",
+      "reopen-restores-sources-global-language-responsive"
+    ],
+    "preview_passed": true,
+    "preview_exploration": {
+      "nodes": 37,
+      "files": 7,
+      "depth": 2
+    },
+    "live_browser_checks": [
+      "seven completed PDF progress bars without batch fractions",
+      "canvas follows graph-area resizing",
+      "actual root click and visible glow",
+      "tree scope stays within one PDF",
+      "hover preserves confirmed tree",
+      "Agent context preserves selection",
+      "actual passage click expands semantic neighbours",
+      "passage depth expansion and Agent scope",
+      "glow controls preserve selection",
+      "passage to explicit entire-file selection",
+      "worker range and renamed document knowledge trees",
+      "Escape clears focus",
+      "hover previews without changing Chat scope",
+      "node dragging preserves selection",
+      "background clears focus"
+    ],
+    "live_browser_passed": true,
+    "live_browser_page_errors": [],
+    "live_graph_nodes": 986,
+    "selected_document_nodes": 51,
+    "live_exploration": {
+      "nodes": 8,
+      "files": 4,
+      "depth": 2
+    },
+    "live_asset_overrides": false,
+    "new_model_calls": 0
+  },
+  "preservation": {
+    "existing_databases": 14,
+    "database_contents_unchanged": true,
+    "source_pdfs": 7,
+    "source_pdfs_unchanged": true
+  },
+  "scope": {
+    "workers_default": 5,
+    "workers_range": [
+      1,
+      10
+    ],
+    "pool": "shared read, passage and relation tasks",
+    "exploration_default_depth": 2,
+    "branches_per_node": 6,
+    "max_exploration_nodes": 150,
+    "agent_scope_includes_exploration": true
+  }
+}

@@ -176,7 +176,7 @@ Wiki 使用與深色圖譜一致的細線文件、掃描光條與知識連線，
 
 ## 外部合併與目錄刷新
 
-顯示 Wiki 時約每 6 秒（2 秒 poll、5 秒間隔門檻）讀 status/instruments；視窗或選單 focus 立即刷新。只更新已建立 Wiki 選項，不重套模型／日期／工作設定；保留空白「建立新的股票」選項。最新版本由既有 jobs/version 輪詢載入，歷史版本維持固定。API 直接發現股票目錄，新庫不需重啟 Python。完整在線合併契約見 [DATA_MERGE](DATA_MERGE.md)。
+顯示 Wiki 時以自適應週期讀 status/instruments，目錄最短 30 秒，長時間閒置可延至 3 分鐘；聚焦股票選單可立即刷新。隱藏／恢復行為見 [背景確認契約](references/adaptive-background-checks.md)。只更新已建立 Wiki 選項，不重套模型／日期／工作設定；保留空白「建立新的股票」選項。最新版本由既有 jobs/version 輪詢載入，歷史版本維持固定。API 直接發現股票目錄，新庫不需重啟 Python。完整在線合併契約見 [DATA_MERGE](DATA_MERGE.md)。
 
 ## 2026-11-07 狀態讀取與頁面響應
 

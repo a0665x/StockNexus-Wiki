@@ -53,14 +53,14 @@ async function openWiki(){
  if(phase==='sample-prepare'){
   assert.ok(!saved.project,'Reuse the saved sample project rather than recreating it.');
   const file=fs.readdirSync(source).find(n=>n.startsWith('sec.gov_')&&n.endsWith('.pdf'));assert.ok(file);
-  await page.locator('#createNew').check();await pick('#chooseProjectFiles',path.join(source,file));await waitFor(()=>document.querySelectorAll('#newFileList li').length===1);
+  await page.locator('#projectPicker').selectOption('__new__');if(await page.locator('#uploadAlternative').getAttribute('open')===null)await page.locator('#uploadAlternative summary').click();await page.locator('#useHostFolder').uncheck();await pick('#chooseProjectFiles',path.join(source,file));await waitFor(()=>document.querySelectorAll('#newFileList li').length===1);
   await page.locator('#projectName').fill('SEC 文件 · Wiki 與 Chat 實測');await page.locator('#createProjectButton').click();await waitFor(()=>document.querySelectorAll('#projectFiles .project-file').length===1&&!document.querySelector('#updateButton').disabled,120000);
   saved.project=await page.locator('#projectPicker').inputValue();saved.model=await page.locator('#projectModel').inputValue();save();
   await snapshot('01-real-sec-original-uploaded');await page.locator('#updateButton').click();await waitFor(()=>!document.querySelector('#cancelUpdate').hidden);await snapshot('02-real-sec-graph-submitted');
  }else if(phase==='prepare'){
   assert.ok(!saved.project,'Project already created; use later phases to avoid duplicate uploads.');
   const before=await read('/api/projects/catalog');saved.originalProjects=before.projects.map(p=>p.id);
-  await page.locator('#createNew').check();assert.equal(await page.locator('#projectName').inputValue(),'');
+  await page.locator('#projectPicker').selectOption('__new__');if(await page.locator('#uploadAlternative').getAttribute('open')===null)await page.locator('#uploadAlternative summary').click();await page.locator('#useHostFolder').uncheck();assert.equal(await page.locator('#projectName').inputValue(),'');
   await pick('#chooseUploadFolder',source);await waitFor(()=>document.querySelectorAll('#newFileList li').length===7);
   assert.equal(await page.locator('#projectName').inputValue(),'files');assert.ok(await page.locator('#createProjectButton').isEnabled());
   await page.locator('#projectName').fill('Stock update deck · 實測 2026-12-05');

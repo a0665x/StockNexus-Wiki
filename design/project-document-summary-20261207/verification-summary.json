@@ -1,0 +1,65 @@
+{
+  "status": "deployed and verified",
+  "ui": {
+    "checks": [
+      "News and Project menu typography match",
+      "real pointer hover waits 500ms",
+      "hoverable tooltip, viewport bounds and Escape dismissal",
+      "collapsed details retain small text, original links, colors, progress and tree icons",
+      "click access and surface-switch cleanup",
+      "three equal-width file colors with hatched, dotted and solid textures",
+      "expanded active-tree animation and reduced-motion preference",
+      "keyboard reveals filename and percentage without model batch counts"
+    ],
+    "typography": [
+      {
+        "size": "12px",
+        "weight": "400",
+        "line": "18px"
+      },
+      {
+        "size": "12px",
+        "weight": "400",
+        "line": "18px"
+      },
+      {
+        "size": "12px",
+        "weight": "400",
+        "line": "18px"
+      },
+      {
+        "size": "12px",
+        "weight": "400",
+        "line": "18px"
+      }
+    ],
+    "hover_delay_ms": 501.29999999701977,
+    "files_in_live_preview": 8,
+    "served_browser_checks_passed": true,
+    "errors": []
+  },
+  "tests": {
+    "python": 31,
+    "node_dom_files": 6,
+    "isolated_browser_checkpoints": 13
+  },
+  "new_model_jobs_started": 0,
+  "private_evidence": "/tmp/stocknexus-project-file-summary-20261207/",
+  "deployment": {
+    "image": "sha256:d73fe146a3cce1ba5c8e99e4ebd93502e62db0a4bf007122aaef0fbd2d8f0870",
+    "healthy": true,
+    "matching_frontend_assets": 8,
+    "matching_backend_files": 4,
+    "project_fields_preserved": true,
+    "tasks_empty_at_deploy": true
+  },
+  "protected": {
+    "existing_databases": 14,
+    "source_pdfs": 8,
+    "changed": []
+  },
+  "existing_document_job": {
+    "completed_before_deploy": true,
+    "relations_checked": 1714
+  }
+}

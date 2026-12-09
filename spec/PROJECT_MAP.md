@@ -1,5 +1,19 @@
 # StockNexus-Wiki — 專案入口
 
+## 2026-12-09 目前契約
+
+背景 checking／閒置負載：`dist/adaptive-poll.js` → Wiki／全局／Project／L2 可用狀態。例行確認安靜、忙閒變頻、隱藏暫停及恢復補查，保留工作安全門檻。[契約與 BDD](references/adaptive-background-checks.md)。
+
+最新入口修訂 U01–U03：文件／Wiki 共用「＋新增專案／已有專案」單一下拉，取代開啟／建立 radio；草稿、專案恢復與晚回覆隔離已驗證。入口在 `dist/projects.html/js`。[8765 部署結果](../design/project-picker-20261208/README.md)。
+
+最新視覺修訂 V01–V04：文件知識樹以顏色分段 bar 和斜線／點狀／純色表示狀態，500ms 提示、可展開小字明細；選單字型對齊 News。`projects.js/css/html` 實作，`status.available_file_hashes` 核對當前內容是否已有圖。[已部署及回歸結果](../design/project-document-summary-20261207/README.md)。
+
+最新修訂 Q01–Q03／X01–X03：Project 共用工作池（預設 5／上限 10）、段落多層語意探索與 Agent 同範圍、左側光暈及自動群落布局已部署。後端排程入口 `project_semantics.py`，執行協調者 `project_work_queue.py`；前端仍在 `projects.js`。[驗收、資料保存與模型測試邊界](../design/project-queue-exploration-20261207/README.md)。
+
+後續 UI 修正已部署：文件樹共用 News 指標／光暈，保留分層 Chat，提供選整份文件樹；PDF 階段進度條與生長圖示。先前只驗證 scope 不代表看得見選樹，現已補真實命中、canvas 像素與尺寸回歸。[本輪結果與部署](../design/project-focus-20261207/README.md)。
+
+先讀 [Project 操作／漸進發布／獨立 Wiki 與 BDD](references/project-workflow-20261207.md)。使用者已確認新聞與文件只在 **L2 引用新聞 L1 固定版本**合流、逐份可用、主機同步優先及 tree／分支 Chat；覆蓋下方歷史的混合 Project L1 與整批門檻。[實作、BDD 對照及驗測限制](references/project-workflow-validation-20261207.md)。已部署 8765 並完成指定 7 PDF 的真實模型、跨檔引用與選樹 Chat 驗收；[結果與資料保存證據](../design/project-live-20261207/README.md)。
+
 **換電腦接續開發：先讀 [2026-12-06 交接](references/handoff-20261206.md)**，包含最近修改、程式位置、clone／pull、Codex 設定、測試依賴、資料移轉邊界與下一步。工作分支為 `llm_debate_arena`。
 
 2026-12-06 真實 PDF / Codex 驗收：模型連線、關聯引用修正、空 L1 重試與 L2 條件／缺口。[真實文件、模型與驗收範圍](../design/project-live-20261205/README.md)。

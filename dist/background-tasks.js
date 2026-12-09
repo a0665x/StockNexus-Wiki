@@ -41,7 +41,7 @@
     }
     if(!items.length){const row=document.createElement('span');row.className='task-ticker-row';row.textContent=unavailable.length?t('部分工作狀態暫時無法讀取','Some task statuses are unavailable'):t('目前沒有背景工作','No background tasks');rail.append(row);const li=document.createElement('li');li.textContent=row.textContent;list.append(li);}
     if(unavailable.length&&items.length){const li=document.createElement('li');li.textContent=t('狀態暫時無法更新：','Status temporarily unavailable: ')+unavailable.join(', ');list.append(li);}
-    index%=Math.max(items.length,1);rail.style.transform=`translateY(${-index*24}px)`;
+    index%=Math.max(items.length,1);rail.style.transform=`translateY(${-index*24}px)`;checks.changed();
   }
   async function poll(){
     if(polling)return;polling=true;
@@ -53,13 +53,14 @@
       const value=results[1].value;
       arena=(Array.isArray(value)?value:value.runs||[]).filter(r=>active.has(r.status)).map(r=>({id:'arena:'+r.id,kind:'arena',status:r.status,label:r.topic||r.instrument}));
     }else unavailable.push('Arena');
-    polling=false;draw();
+    polling=false;draw();return unavailable.length===0;
   }
-  window.AtlasBackgroundTasks={set(task){local.set(task.id,task);draw();},remove(id){local.delete(id);draw();},refresh:poll};
+  const checks=window.AtlasPolling.create({poll,active:()=>items.some(x=>active.has(x.status)),activeInterval:6000});
+  window.AtlasBackgroundTasks={set(task){local.set(task.id,task);draw();},remove(id){local.delete(id);draw();},refresh:()=>checks.refresh()};
   window.addEventListener('message',event=>{
     const frame=document.querySelector('#documentsPanel iframe');
     if(event.origin!==location.origin||event.source!==frame?.contentWindow)return;
-    if(event.data?.documentTasksChanged){poll();return;}
+    if(event.data?.documentTasksChanged){checks.refresh();return;}
     if(!event.data?.documentTask)return;
     const task=event.data.documentTask;
     if(task.remove)local.delete(task.id);else local.set(task.id,{...task,kind:'documents'});draw();
@@ -67,6 +68,6 @@
   for(const type of ['mouseenter','focusin'])box.addEventListener(type,()=>paused=true);
   for(const type of ['mouseleave','focusout'])box.addEventListener(type,()=>paused=false);
   window.addEventListener('atlas-language',draw);
-  setInterval(()=>{if(!paused&&!box.open&&items.length>1&&!matchMedia('(prefers-reduced-motion: reduce)').matches){index=(index+1)%items.length;rail.style.transform=`translateY(${-index*24}px)`;}},3500);
-  setInterval(draw,2500);setInterval(poll,6000);poll();draw();
+  setInterval(()=>{if(!document.hidden&&!paused&&!box.open&&items.length>1&&!matchMedia('(prefers-reduced-motion: reduce)').matches){index=(index+1)%items.length;rail.style.transform=`translateY(${-index*24}px)`;}},3500);
+  setInterval(()=>{if(!document.hidden)draw();},2500);checks.start({immediate:true});draw();
 })();

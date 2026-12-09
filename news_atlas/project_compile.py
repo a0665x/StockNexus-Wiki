@@ -1,4 +1,4 @@
-"""Build a complete private Project state before changing its publication pointer."""
+"""Compile frozen Project inputs and publish validated L1 groups progressively."""
 import json
 import contextlib
 from pathlib import Path
@@ -26,7 +26,7 @@ class ProjectCompiler(WikiService):
 
     def research_inputs(self, ident):
         return {'project':self.ident,'stock':None,'collection':self.projects.record(self.ident)['name'],
-                'stocks':self.projects.state(self.ident)['news_sources']}
+                'stocks':[]}
 
 
 def store_for(projects, ident, generation):
@@ -134,16 +134,24 @@ def prune(store, active):
 def build(projects, ident, job):
     previous = projects.state(ident).get('published')
     store = store_for(projects,ident,job['id'])
-    if previous and not job.get('retry_empty'):
+    if previous:
         with store_for(projects,ident,previous['generation']).connection() as source, store.connection() as destination:
             source.backup(destination)
+    if job.get('retry_empty'):
+        # Re-extract empty L1 without discarding immutable research snapshots.
+        with store.connection() as db:
+            for table in ('extractions','document_reviews','review_coverage','reviews','wiki_segments'):
+                db.execute('DELETE FROM '+table)
     projects.progress(ident,job['id'],'extracting',0,len(job['files']))
     if job.get('semantic_generation'):
         from .project_semantics import semantic_evidence
-        rows,graph=semantic_evidence(projects,ident,job['semantic_generation'])
+        rows,graph=semantic_evidence(projects,ident,job['semantic_generation'],job['files'])
     else:
         rows, graph = evidence(projects,ident,job['files'])
-    rows.extend(job['news'])
+    rows=[a for a in rows if a.get('document',{}).get('path') in job['files']]
+    graph=[n for n in graph if n.get('file') in job['files']]
+    from .project_taxonomy import seed
+    seed(store,graph)
     if len(rows)>10000:
         raise ValueError('Project exceeds 10,000 evidence passages; split the folder or reduce selected news sources')
     active = {a['revision_id'] for a in rows}
@@ -163,6 +171,20 @@ def build(projects, ident, job):
             return None
         engine.process(store,max_groups=1)
         current = next(j for j in store.jobs() if j['id']==wiki_job)
+        if current['status'] not in ('queued','completed'):
+            raise ValueError(current.get('error') or 'Project compilation did not complete')
+        # Each compiler group is transactionally validated. Make completed L1
+        # available without waiting for remaining evidence or a separate L2 job.
+        with projects.lock:
+            if projects.running(ident,job['id']):
+                state=projects.state(ident)
+                pending={a['revision_id'] for a in store.pending(revision_ids=cfg['revision_ids'])}
+                complete_files={p:f for p,f in job['files'].items()
+                    if not any(a['revision_id'] in pending for a in rows if a.get('document',{}).get('path')==p)}
+                state['published']=dict(generation=job['id'],semantic_generation=job.get('semantic_generation'),
+                    files=complete_files,news=[],news_sources=[],published_at=now(),partial=bool(pending))
+                projects.save(ident,state)
+        current = next(j for j in store.jobs() if j['id']==wiki_job)
         projects.progress(ident,job['id'],'compiling',current['done'],len(current['payload']['revisions']))
         if current['status'] == 'completed':
             if store.known(rows):
@@ -170,7 +192,7 @@ def build(projects, ident, job):
             break
         if current['status'] != 'queued':
             raise ValueError(current.get('error') or 'Project compilation did not complete')
-    # No readers can see this store until Projects.process commits its pointer.
+    # Completed groups are already readable; checkpoint the finished publication.
     with store.connection() as db:
         db.execute('PRAGMA wal_checkpoint(TRUNCATE)')
     return dict(generation=job['id'],semantic_generation=job.get('semantic_generation'),files=job['files'],news=job['news'],news_sources=job['news_sources'],published_at=now())

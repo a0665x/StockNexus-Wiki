@@ -9,9 +9,10 @@ test('Project sessions restrict context, tools and history to their selected Pro
  try{
   const project='A'.repeat(20),s=(await post('/session',{surface:'project',project})).value;
   assert.equal((await post('/sync',{context:{instrument:'NASDAQ:NVDA'}},s.token)).status,409);
-  assert.equal((await post('/sync',{context:{revision:1,surface:'project',project,instrument:'PROJECT:'+project,layer:'documents',draft:true,scope_ids:['passage']},graph:{nodes:[{id:'passage',text:'Original evidence'}],articles:[],edges:[]}},s.token)).status,200);
+  assert.equal((await post('/sync',{context:{revision:1,surface:'project',project,instrument:'PROJECT:'+project,layer:'documents',draft:true,scope_kind:'exploration',exploration:{depth:2},scope_files:['one.pdf','two.pdf'],scope_ids:['passage','related']},graph:{nodes:[{id:'passage',text:'Original evidence'},{id:'related',text:'Related evidence from another PDF'},{id:'outside',text:'Not selected'}],articles:[],edges:[]}},s.token)).status,200);
   const stream=await fetch(base+'/turn',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+s.token},body:JSON.stringify({message:'Read this project'})});
   const result=await post('/tool',{name:'read_wiki',args:{}},tool);assert.equal(result.value.instrument,'PROJECT:'+project);assert.equal(result.value.nodes[0].text,'Original evidence');
+  assert.deepEqual(result.value.nodes.map(n=>n.id),['passage','related'],'Agent reads the confirmed cross-file exploration, without unrelated nodes');
   assert.equal((await post('/tool',{name:'read_database',args:{instrument:'NASDAQ:NVDA',resource:'news'}},tool)).status,409);
   await post('/cancel',{},s.token);await stream.text();
   const b=(await post('/session',{surface:'project',project:'B'.repeat(20),owner:s.owner})).value;

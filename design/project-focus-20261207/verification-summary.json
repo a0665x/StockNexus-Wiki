@@ -1,0 +1,92 @@
+{
+  "date": "2026-12-07",
+  "scope": "Project tree interaction and PDF progress UI",
+  "deployment": {
+    "image": "sha256:1f9d232e30a528677c7a98e39edfbae0af705815ce8e854b2a9192a7ece86673",
+    "health": "healthy",
+    "served_assets": {
+      "index.html": {
+        "sha256": "aa7090484b569945d7642ab74b9a33e17195243d8c9b7800b99706ba5834779f",
+        "matches_checkout": true
+      },
+      "projects.js": {
+        "sha256": "467a957fc0967f1334e9ae4a54504bafc98ba50800d34ea9bc3d45bae3569c8d",
+        "matches_checkout": true
+      },
+      "projects.css": {
+        "sha256": "3a55270db6d662eabe509bc1ac9cb3bbb80e7327e2b60e96f37e00c0a058ebcf",
+        "matches_checkout": true
+      },
+      "document-shell.js": {
+        "sha256": "7f4d8c1a96e5402ea53b6def2984265091a6dabbe38e0848ebeeb9b108a76397",
+        "matches_checkout": true
+      },
+      "glow.js": {
+        "sha256": "b0ea891e69042e564b2b3722fb4b649a9b791f72533923373089a8149ae2fd5e",
+        "matches_checkout": true
+      },
+      "interaction.js": {
+        "sha256": "ba26d0dc857b603a74835f4690130b9c97d9a89e9968ea3155609290e030a0e0",
+        "matches_checkout": true
+      }
+    },
+    "project_fields_preserved": {
+      "job": true,
+      "semantic_job": true,
+      "published": true,
+      "semantic_published": true,
+      "files": true,
+      "news_sources": true,
+      "l1_files": true,
+      "wiki_opinion_count": true
+    },
+    "active_tasks": 0
+  },
+  "tests": {
+    "node_dom_files_passed": 8,
+    "isolated_browser_checkpoints": [
+      "native-shell-radio-folder-picker-seven-pdfs-no-ai",
+      "document-tree-growth-active-and-reduced-motion",
+      "document-tree-visible-glow-and-readable-pdf-progress",
+      "document-galaxy-click-scopes-chat-and-left-processing",
+      "parallel-document-trees-sources-and-shared-chat",
+      "pale-edge-exact-sources-and-explicit-chat-expansion",
+      "explicit-top-wiki-l1-then-l2-isolated-to-project",
+      "pinned-news-l1-leaves-project-l1-and-document-graph-independent",
+      "latest-research-and-expandable-history",
+      "incremental-changes-frozen-snapshot-and-next-batch",
+      "cancel-late-result-preserves-completed-graph-and-retry",
+      "reopen-restores-sources-global-language-responsive"
+    ],
+    "live_browser_checks": [
+      "seven completed PDF progress bars without batch fractions",
+      "canvas follows graph-area resizing",
+      "actual root click and visible glow",
+      "tree scope stays within one PDF",
+      "hover preserves confirmed tree",
+      "Agent context preserves selection",
+      "passage to explicit entire-file selection",
+      "Escape clears focus",
+      "hover previews without changing Chat scope",
+      "node dragging preserves selection",
+      "background clears focus"
+    ],
+    "live_browser_passed": true,
+    "live_browser_page_errors": [],
+    "live_graph_nodes": 986,
+    "selected_document_nodes": 51,
+    "preview_asset_overrides": false,
+    "new_model_calls": 0
+  },
+  "preservation": {
+    "existing_databases": 14,
+    "database_contents_unchanged": true,
+    "source_pdfs": 7,
+    "source_pdfs_unchanged": true
+  },
+  "existing_wiki_at_deployment": {
+    "status": "failed",
+    "finished_at": "2026-12-07T08:53:22.880423+00:00",
+    "reason": "Model SDK reconnect timed out before deployment; existing results and status retained. No automatic retry."
+  }
+}

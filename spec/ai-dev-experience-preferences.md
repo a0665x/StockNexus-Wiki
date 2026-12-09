@@ -1,5 +1,9 @@
 # AI 開發協作與互動驗證偏好
 
+## P-PROJECT-WORKFLOW-20261207 — 操作訪談定案（active）
+
+Scope: Project 文件圖、Wiki 與 Chat。主機資料夾優先；自動偵測而由使用者開始 AI。逐份完成可用，L1 是 Project 文件分類，固定新聞 L1 僅在 L2 合流。同一 Wiki 側欄新聞／Project 模式，保留問題與來源。共同主題淡線與支持／反證分清、點擊看兩端原文；點整棵樹／分支仍可限定 Agent 對話，淡線不擴散所有權。此偏好覆蓋舊上傳優先、混合 Project L1 與整批完成門檻。[行為及 BDD](references/project-workflow-20261207.md)。
+
 ## P-REAL-DOCUMENT-ACCEPTANCE-01 — 使用者實際文件與模型驗收（2026-12-06，active）
 
 Scope: 個人文件上傳、Project Wiki 與 Chat。使用者明確要求使用提供的 PDF、逐一實際操作主要按鈕並生成代表性 Wiki，不能只憑 fixture 或單元測試宣稱可用。需核對模型清單、工具讀到的文件範圍、原文引用、重新開啟與停止狀態；未完成批次、空 Wiki、草稿與真實生成分開報告。按鈕應直接表達目的，離線時提供可執行的設定指令。[本輪證據](../design/project-live-20261205/README.md)。

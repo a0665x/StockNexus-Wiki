@@ -1,3 +1,37 @@
+# 2026-12-09 — 安靜、自適應背景確認
+
+例行 Wiki 工作狀態與目錄讀取不再登記為正在執行的工作。共用排程依操作／閒置、可見性、實際工作與回應品質變頻，涵蓋 Wiki、Project、全局工作及 L2 可用狀態；隱藏無工作暫停，返回補查，失敗退避。明確啟動與就緒防護保留。[契約與驗證](references/adaptive-background-checks.md)。
+
+# 2026-12-08 — 合併專案開啟與建立入口
+
+單一下拉選單以「＋新增專案」為第一項，後續直接開啟已有專案；文件／Wiki 共用，移除額外 radio。保留草稿與已選專案，防止晚回覆覆蓋選擇。7 Node／DOM 檔、24 隔離瀏覽器檢查點及 7 項正式操作通過，部署至 8765 image `18bee4e764b6`。[驗證記錄](../design/project-picker-20261208/README.md)。
+
+# 2026-12-07 — 文件知識樹狀態總覽
+
+文件以樹色合併為總覽 bar，斜線／點狀／純色區分可用、未完工及新增；500ms 提示與可展開小字明細保留逐檔進度／動畫。探索與光暈字型對齊 News。同名替換以已發布內容 hash 核對；等待既有工作完成後部署至 8765，沒有新增模型工作。31 Python、6 Node／DOM 檔、13 隔離瀏覽器與 8 項部署後 UI 檢查通過；14 DB／8 PDF 不變。[結果](../design/project-document-summary-20261207/README.md)。
+
+# 2026-12-07 — Project 工作池與多層語意探索
+
+文件數不再限制 worker：預設 5、上限 10 的單一工作池排程讀取、段落與關聯批次；成功快取、完整文件發布及取消保護保留。段落可按層數／分支／關係／跨檔探索，確認的探索一起加入 Agent；原文件結構選取獨立。新增每 Project 光暈設定，自動計算群落距離，改稱「文件知識樹」，依實際分析／關聯狀態播放生長動畫。
+
+114 Python、23 Chat／語意、11 Node／DOM 檔、13 隔離瀏覽器及正式圖 15 項操作通過。部署至 8765 image `719b86f38ae0`；14 個既有 DB／7 PDF 不變，未新啟動模型。[本輪證據](../design/project-queue-exploration-20261207/README.md)。
+
+# 2026-12-07 — Project 星系選取與可理解 PDF 進度
+
+共用 News 的指標／光暈，保留文件根、章節、段落及邊的 Agent 範圍；明確按鈕可選整份文件樹。修正圖面尺寸變更後命中偏移。PDF 改為階段、進度條及生長樹圖示，單檔完成與跨文件關聯整合分開。8 個 Node／DOM 檔、12 個隔離瀏覽器檢查點及正式圖 11 項操作通過。
+
+已部署 8765 image `1f9d232e30a52`，6 份資產一致，14 個既有 DB／7 PDF 未變。部署前既有 Wiki 因模型連線逾時失敗；沒有中斷、清空或自動重跑。[驗證與範圍](../design/project-focus-20261207/README.md)。
+
+# 2026-12-07 — 8765 真實 PDF 部署驗收與引用修正
+
+授權的 7 PDF／373 頁以真實模型完成，產生 1,013 條跨檔關聯；2,708 段引文及頁碼核對通過，實際點 tree 後的 Agent 對話與 PDF 開啟成功。14 個既有 DB 與原始 PDF 全部未變。已部署 healthy image `3062157a3339`，未 commit／push。[完整結果與範圍](../design/project-live-20261207/README.md)。
+
+實測修正合併段落的引文頁碼、Agent 站內 Markdown 引用連結、超長模型別名的一次格式修正，以及重用文件阻塞 PDF workers。108 Python、23 Node、8 DOM、10 Chromium 及既有 Chat／研究瀏覽器回歸通過。
+
+# 2026-12-07 — Project 漸進工作流程與跨 PDF edge
+
+文件／L1 逐份可用；Project L1 與新聞分離，L2 固定選取的新聞 L1 副本；獨立研究歷史。共用 Wiki 模式、Project 分類改名／合併、跨檔候選與淡線原文、tree／分支 Chat 已實作。107 後端、22 Chat／語意、7 DOM 檔案、10 Chromium 檢查點通過；外部模型均為 fixture。此為初始隔離階段，當時未部署／提交／推送；後續正式驗收見上節。[規格](references/project-workflow-20261207.md) · [驗證與限制](references/project-workflow-validation-20261207.md)。
+
 ## 2026-12-06 — Cross-machine development handoff
 
 - Consolidate recent document, Wiki, model-bridge and Arena changes into [a portable handoff](references/handoff-20261206.md), with startup, test dependencies, source owners and remaining work.

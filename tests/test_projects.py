@@ -185,14 +185,14 @@ class ProjectBDD(unittest.TestCase):
         other = self.projects.create({'name':'Other','mode':'upload'})['id']
         with self.assertRaises(ValueError):self.projects.configure(ident,{'news_sources':['company:Unavailable']})
         self.projects.configure(ident,{'news_sources':['NASDAQ:TSLA','COMPANY:SPACE']})
-        self.assertEqual(self.projects.get(ident)['pending']['news'],2)
+        self.assertEqual(self.projects.get(ident)['pending']['news'],0)
         self.assertEqual(self.projects.get(ident)['source_gaps'],[])
         self.projects.update(ident,{'model':'fixture'})
         self.projects.process(ident)
         self.assertEqual(self.projects.get(ident)['job']['status'],'completed')
         articles=[n for n in self.projects.graph(ident)['nodes'] if n['kind']=='ArticleRevision']
-        self.assertEqual(len(articles),3)
-        self.assertEqual({n['provider'] for n in articles},{'document','google'})
+        self.assertEqual(len(articles),1)
+        self.assertEqual({n['provider'] for n in articles},{'document'})
         self.assertEqual(stock.graph(),before)
         self.assertEqual(self.projects.graph(other)['nodes'],[])
         self.projects.configure(ident,{'news_sources':[]})

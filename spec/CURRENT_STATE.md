@@ -1,4 +1,52 @@
-# Git 與跨電腦交接 — December 6, 2026
+# 自適應背景確認 — December 9, 2026（8765 已部署）
+
+- 例行 Wiki 狀態與目錄確認不再冒充執行工作。操作活躍時 15 秒；閒置 1／5 分鐘後降為 60／180 秒；隱藏無工作暫停、返回補查。有工作時 Wiki／Project 約 2 秒，全局約 6 秒；慢回應／錯誤退避，請求不重疊。[B01–B07 契約](references/adaptive-background-checks.md)。
+- 已通過 14 個 Node／DOM 檔、123 項核心 Python、39 項啟動／合併測試、7 個 Wiki 就緒與 13 個 Project 瀏覽器檢查點，以及 L2／Agent HTTP／MCP 流程。全為隔離測試模型，未新啟動正式 AI。
+- 部署後 7 項 Project 入口操作與實際 Wiki 安靜查詢驗證通過。Healthy image `e88d78b40793`，11 份前端資產一致；Project 成果與狀態、來源新聞／Wiki 與 8 份 PDF 保留。13 份 DB 完整指紋相同，另 1 份 NVDA 可重建圖快取於命中時更新，細節見 [驗證記錄](../design/adaptive-background-checks-20261209/README.md)。
+- 此輪 Git 提交一併收錄先前已完成的 Project 流程、工作池、圖探索、進度總覽及單一下拉入口；`worktrees/` 不納入。
+
+# 單一專案下拉入口 — December 8, 2026（8765 已部署）
+
+- 文件頁與 Project Wiki 移除開啟／建立 radio，改一個原生下拉：第一項「＋新增專案」，其餘直接開啟已有專案。新增只展開表單，明確按建立才寫入；已保存的專案選取照常恢復。
+- 草稿保留，模式／語系／清單重讀不覆蓋；舊專案與慢模型清單回覆不會將新選取切回舊內容。[U01–U03 規格](references/project-workflow-20261207.md)。
+- 7 Node／DOM 檔、13 Project 與 11 上傳瀏覽器流程通過；正式服務另通過 7 項唯讀操作，涵蓋 754px 與桌面、鍵盤、Wiki 切換、草稿和 reload。沒有新模型呼叫。
+- Healthy image `18bee4e764b6`，8 前端檔相符；部署前沒有背景工作，Project 發布及工作狀態保留；14 DB／8 PDF 指紋未變。[驗證與資料比對](../design/project-picker-20261208/README.md)。未 commit／push。
+
+# 文件知識樹總覽與統一字級 — December 7, 2026（8765 已部署）
+
+- 探索／光暈選單與 News 同為 12px、400 字重、18px 行高。文件以原圖顏色組合成等寬總覽 bar；斜線＝當前內容已有圖、點狀＝未完工、純色＝未啟動的新檔。500ms hover、鍵盤與點選可查看完整檔名／階段／進度。
+- 逐檔明細預設收起，展開保留原件、調色、11px 文字、進度與實際工作樹動畫。同名修改以發布 hash 判斷，避免誤標完成；可用舊圖與當次重建進度分開。[V01–V04 契約](references/project-workflow-20261207.md)。
+- 31 Python、6 Node／DOM 檔、13 隔離瀏覽器檢查點及部署後 8 項 UI 操作通過，實測 hover 501ms。先等既有 8 文件工作完成全部 1,714 組關聯核對後才部署；沒有額外啟動模型或取消工作。
+- Healthy image `d73fe146a3cc`，8 前端／4 後端檔案相符；14 個既有 DB、8 原 PDF 未變，Project 發布與工作資料保留。[驗證與邊界](../design/project-document-summary-20261207/README.md)。未 commit／push。
+
+# Project 共用工作池與多層探索 — December 7, 2026（8765 已部署）
+
+- Worker 改成文件讀取／段落分析／關聯批次共用的工作池，預設 5、可設 1–10；單一 PDF 可填多個槽，不再以文件數限制。亂序進度、快取續作與取消晚回都有回歸，沒有額外巢狀關聯池。
+- 段落預設 2 層、每點 6 分支、最多 150 節點的已驗證語意探索，範圍一起加入 Agent；左側可調類型／跨文件／層數與光暈。0 層為單點；文件根／章節與整份文件按鈕仍保留結構所有權。每 Project 偏好獨立，新聞顯示設定不變。
+- 手動群落距離已移除，按平均跨檔連線自動布局；側欄改「文件知識樹」。分析與實際關聯核對時有生長動畫，等待／完成不冒充運算，仍尊重減少動態偏好。
+- 114 Python、23 Chat／語意 tests、11 Node／DOM 檔、13 隔離 Chromium 檢查點通過。正式 986 節點圖另通過 15 項實際操作：文件樹 51 節點；實際點段落可探索至 2 層、8 節點、4 文件並加入 Agent。沒有新模型推論，未宣稱實測模型加速倍數。
+- 單一 healthy image `719b86f38ae0`，8 前端／3 後端檔案與 checkout 一致。14 個既有 DB／7 PDF 未變，Project 發布／L1／工作狀態保留；更新前後沒有背景工作。[結果與邊界](../design/project-queue-exploration-20261207/README.md)。未 commit／push。
+
+# Project 選樹互動與 PDF 進度 — December 7, 2026（前輪）
+
+- 共用 News 指標吸附／拖曳／光暈；選定樹發光、其餘變暗，hover 不改 Chat。維持根／章節／段落分層，另有「選取整份文件樹」。修正展開節點清單後畫布尺寸未更新造成的命中偏移。
+- PDF 改為階段、進度條及處理中的生長樹圖示，移除內部批次分數；「文件樹已可用」與跨文件關聯整合分開，尊重減少動態偏好。[最新 BDD 契約 P14–P17](references/project-workflow-20261207.md)。
+- 8 個 Node／DOM 檔、12 個隔離 Chromium 檢查點通過；正式 986 節點圖另通過 11 項實際操作，包含可見光暈及 51 節點文件樹的 Agent 範圍。本輪沒有新模型推論。
+- 單一 healthy image `1f9d232e30a52`，6 份 served 資產與 checkout 一致。14 個既有 DB、7 份原 PDF 指紋不變，Project 發布與工作狀態保留。[本輪驗證與部署](../design/project-focus-20261207/README.md)。
+- 使用者的 Project Wiki 工作在部署前已因模型連線逾時失敗；確認 tasks 空後才部署，未取消或重跑。既有成果保留；這輪不宣稱修復模型逾時。未 commit／push。
+
+# Project 流程與跨 PDF 關聯 — December 7, 2026（前輪真實模型驗收）
+
+已實作 [22 條 BDD 契約](references/project-workflow-20261207.md)：逐份可用、Project 文件 L1、固定新聞 L1 合流 L2、歷史保存、同一 Wiki 模式、分類維護、淡線與 tree／分支 Chat。實作與隔離驗測見 [本輪驗證](references/project-workflow-validation-20261207.md)；正式服務實測見 [真實 PDF 驗收](../design/project-live-20261207/README.md)。
+
+- 已部署至 `http://127.0.0.1:8765`，保留原有 data 掛載；單一 healthy image `3062157a3339`，7 個 served assets 與 checkout 一致，主機模型橋接版本一致；驗收結束背景工作為空。
+- 授權資料夾 7 PDF／373 頁，以真實 `gpt-6.1-sol` 完成：986 節點、1,354 條語意關聯，其中 1,013 條跨 PDF 關聯讓 7 份文件形成一個連通群。2,708 段引文逐字吻合，畫面引用頁碼與原始位置一致；6,334 原始片段完整且恰好覆蓋一次。
+- 真實滑鼠點線／點 tree 與新 Agent 對話通過；所選文件 51 個節點均在實際工具輸出核對，範圍外為 0；3 段回答引用與 PDF 頁碼正確，實際開啟原件成功。已完成內容在建構中亦可使用。
+- 14 個既有 DB 的 schema、逐表內容指紋及 7 份原 PDF 雜湊全部一致；已備份原有 DB。Project Wiki、新聞來源設定與續作前 450 個節點均保留。本輪未啟動真實 L1／L2，也未更動新聞 DB。
+- 實測修正引用頁碼、Agent 站內連結、模型別名超長與續作工作槽。108 Python、23 Node、8 DOM、10 Chromium，以及既有 Chat 錯誤／研究 Chat 流程通過。候選核對有上限，2 條無法核對引用的候選被略過；不宣稱窮舉或外部事實查核。
+- 完整私有證據與截圖在 `/tmp/stocknexus-live-20261207/`，只將[無原文摘要](../design/project-live-20261207/verification-summary.json)納入工作目錄。尚未 commit／push。下方為歷史部署紀錄。
+
+# Git 與跨電腦交接 — December 6, 2026（歷史）
 
 - 交付分支 `llm_debate_arena`，整合 `6617ad8` 後的新聞→Wiki、文件上傳與左側操作、資訊辯論場、Codex 連線、語意引用、L1/L2 與取消修正。精確版本以 `git log -1 --oneline`／遠端分支為準。
 - 新電腦依 [完整交接](references/handoff-20261206.md) 取得程式、安裝依賴並登入 Codex；入口仍為 `./run.sh up`。Git 不包含既有 PDF／DB、登入資料或真實文件截圖／回答，驗證數字以[可攜摘要](../design/project-live-20261205/verification-summary.json) 保存。
@@ -443,7 +491,7 @@ Git 已從 8285c09 fast-forward 到 f63e896 並部署，24 Python + 12 Node 測�
 | Wiki 閱讀 | 側欄唯一日期入口；互動分類時間圖、按大類／主題漸進展開；星河選取保留全圖並調暗背景；左右及上下分隔可調 | [WIKI_RUNTIME](WIKI_RUNTIME.md) |
 | Chat | News 與 Wiki 各自 session／runtime，共用 UI 語系；重連、晚回應與同來源多視窗同步。模型以允許工具讀目前範圍、引用與操作；輸入框內紙飛機，沒有逐則複製按鈕 | [CHAT_AGENT](CHAT_AGENT.md) |
 | 工作區恢復 | News 與 Wiki 獨立保存於主機工作區；新瀏覽器可恢復資料／控制值，切頁不互相重設；浮動工具位置／大小為同瀏覽器偏好 | [WORKFLOWS](WORKFLOWS.md) |
-| 啟動／合併 | run.sh 管理單一服務、資料位置、橋接與可選代理；啟動後列 USB 合併範例；留服務開啟、先停止被合併 Wiki 的工作／維護；清單約 6 秒內刷新 | [RUNTIME](RUNTIME.md)、[DATA_MERGE](DATA_MERGE.md) |
+| 啟動／合併 | run.sh 管理單一服務、資料位置、橋接與可選代理；啟動後列 USB 合併範例；留服務開啟、先停止被合併 Wiki 的工作／維護；清單自適應刷新，聚焦股票選單可立即更新 | [RUNTIME](RUNTIME.md)、[DATA_MERGE](DATA_MERGE.md) |
 
 ## 不應誤認為已完成
 

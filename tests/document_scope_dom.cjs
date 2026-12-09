@@ -11,7 +11,7 @@ async function fixture(t,workspace,setup=()=>{}){
   w.HTMLDialogElement.prototype.close=function(){this.open=false;};
   Object.assign(w,{AtlasWikiContext:{selection:()=>({articles:[],search:{instrument:'NASDAQ:NVDA',ticker:'NVDA'}}),confirmedSearch:()=>({instrument:'NASDAQ:NVDA',ticker:'NVDA'}),visible:noop},
     AtlasUI:{...stub,labelIcon:n=>n},AtlasWikiTimeline:{initWindow:()=>stub,create:()=>stub},AtlasWikiLayout:{init:()=>stub},requestAnimationFrame:noop});
-  w.eval(read('i18n.js'));w.eval(read('wiki-cache.js'));
+  w.eval(read('i18n.js'));w.eval(read('adaptive-poll.js'));w.eval(read('wiki-cache.js'));
   const catalog={writable:true,bridge_ready:true,news_databases:[{instrument:'NASDAQ:NVDA',articles:1}],document_collections:[{id:'research',sources:{notes:2}},{id:'other',sources:{notes:1}}],instruments:[{instrument:'NASDAQ:NVDA',version:1}]};
   w.fetch=async(url,options)=>{
     const body=options?.body?JSON.parse(options.body):null,p=new w.URL(url,w.location),action=p.pathname.split('/').at(-1),ident=p.searchParams.get('instrument');

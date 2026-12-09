@@ -34,9 +34,10 @@ def handle(handler):
         if handler.command == 'GET':
             ident = params.get('project')
             if action in ('','catalog'):
+                from .project_research import news_catalog
                 result = {'projects':projects.list(),'roots':[str(r) for r in projects.roots],
                           'source_label':os.environ.get('NEWS_ATLAS_PROJECT_SOURCE_LABEL',''),
-                          'news_sources':projects.wiki.news_catalog()}
+                          'news_sources':projects.wiki.news_catalog(), 'news_l1':news_catalog(projects)}
             elif action=='folders':
                 result=projects.wiki.bridge_request('/projects/folders',{'action':'browse','path':params.get('path')})
             elif action=='semantic':
@@ -96,6 +97,7 @@ def handle(handler):
                 if action=='choose-folder':result=projects.wiki.bridge_request('/projects/folders',{'action':'choose','path':body.get('path')})
                 elif action=='create': result=projects.create(body)
                 elif action=='configure': result=projects.configure(ident,body)
+                elif action=='taxonomy': result=projects.edit_taxonomy(ident,body)
                 elif action=='scan': result=projects.scan(ident)
                 elif action=='remove': result=projects.remove_upload(ident,body.get('path'))
                 elif action=='update':

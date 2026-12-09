@@ -1,0 +1,100 @@
+{
+  "date": "2026-12-07",
+  "completed_at": "2026-12-07T06:49:43.661003+00:00",
+  "base_commit": "c6166e6",
+  "branch": "llm_debate_arena",
+  "working_tree_uncommitted": true,
+  "deployed_url": "http://127.0.0.1:8765/#documents",
+  "image": "sha256:3062157a33390d843b197094334620a7bd4ab68ad5fce95573df7a40e3b82963",
+  "healthy": true,
+  "served_assets_match": 7,
+  "host_bridge_matches_checkout": true,
+  "real_model": "gpt-6.1-sol",
+  "source_pdf_count": 7,
+  "source_pdf_pages": 373,
+  "source_bytes": 33401269,
+  "job_status": "completed",
+  "omitted_unverifiable_relations": 2,
+  "graph": {
+    "nodes": 986,
+    "edges": 2333,
+    "semantic": 1354,
+    "cross_pdf": 1013,
+    "cross_types": {
+      "same_topic": 824,
+      "compares": 80,
+      "related": 22,
+      "supports": 64,
+      "explains": 13,
+      "qualifies": 9,
+      "same_entity": 1
+    },
+    "types": {
+      "same_topic": 976,
+      "compares": 91,
+      "supports": 126,
+      "qualifies": 37,
+      "explains": 71,
+      "related": 51,
+      "same_entity": 2
+    },
+    "quotes": 2708,
+    "source_reconstructed_nodes": 869,
+    "cross_pdf_file_count": 7,
+    "document_component_sizes": [
+      7
+    ],
+    "original_pieces_covered_once": 6334,
+    "files_covered": 7
+  },
+  "all_citation_pages_checked": 2708,
+  "actual_canvas_cross_pdf_line_click": true,
+  "actual_canvas_tree_click": true,
+  "tree_scope_nodes": 51,
+  "tree_cross_file_neighbors": 462,
+  "chat": {
+    "model": "gpt-6.1-sol",
+    "tools": [
+      "get_state",
+      "read_wiki"
+    ],
+    "selected_nodes": 51,
+    "observed_read_nodes": 51,
+    "tool_output_truncated": true,
+    "outside_scope_nodes": 0,
+    "projected_nodes_verified_by_exact_content": 20,
+    "all_quotes_match": true,
+    "completed": true
+  },
+  "chat_quotes_verified": 3,
+  "chat_clickable_original_links": 3,
+  "final_agent_citation_clicked_in_browser": true,
+  "final_agent_citation_pages_verified": [
+    7,
+    13,
+    8
+  ],
+  "unchanged_existing_databases": 14,
+  "source_pdfs_unchanged": true,
+  "all_seven_http_originals_verified": true,
+  "completed_nodes_preserved": 450,
+  "project_wiki_unchanged": true,
+  "news_membership_unchanged": true,
+  "regression": {
+    "python": 108,
+    "node": 23,
+    "dom_files": 8,
+    "chromium_checkpoints": 10,
+    "existing_chat_failure_browser": "passed",
+    "existing_research_chat_browser": "passed"
+  },
+  "limits": {
+    "candidate_limit_per_node": 6,
+    "candidate_budget_per_pass": 1000,
+    "candidate_budget_reached": true,
+    "not_exhaustive_pair_search": true,
+    "quotes_do_not_certify_factual_truth": true,
+    "live_project_l1_l2_not_run": true,
+    "private_evidence_directory": "/tmp/stocknexus-live-20261207"
+  }
+}

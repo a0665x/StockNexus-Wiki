@@ -2,17 +2,18 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 const {JSDOM}=require('jsdom');
 test('Graph clicks scope Chat to the uploaded file, chapter, passage or relation without crossing projects',async t=>{
  const dom=new JSDOM(fs.readFileSync('dist/projects.html','utf8'),{url:'http://localhost/#documents',runScripts:'outside-only'});
- t.after(()=>dom.window.close());const w=dom.window,$=id=>w.document.getElementById(id),runtimes=new Map(),handlers={},posts=[];
+ t.after(()=>dom.window.close());const w=dom.window,$=id=>w.document.getElementById(id),runtimes=new Map(),handlers={},accessors={},posts=[];
  const project=id=>({id,name:id,files:[{path:'report.txt',hash:'a',supported:true}],mode:'upload',pending:{added:0,modified:0,removed:0,total:0},news_sources:[],semantic_published:{generation:'g'},published:null});
  const nodes=[{id:'file',kind:'document',title:'Report',file:'report.txt'},{id:'chapter',kind:'section',title:'Chapter',parent_id:'file'},
-  {id:'one',kind:'passage',title:'First evidence',text:'Undated source',parent_id:'chapter'},{id:'two',kind:'passage',title:'Second evidence',parent_id:'file'},
-  {id:'other',kind:'passage',title:'Other file',file:'other.txt'},{id:'news',kind:'news',title:'Old news node'}];
- const edges=[{id:'related',type:'supports',origin:'llm',source:'one',target:'other'},
+  {id:'one',kind:'passage',title:'First evidence',text:'🚀 Opening text\n\nUndated source',parent_id:'chapter',url:'/api/projects/original?hash=a',origins:[{offset:0,locator:{page:5,spans:[{start:0,end:14,page:5}]}},{offset:0,locator:{page:6,spans:[{start:0,end:1,page:6},{start:1,end:14,page:7}]}}]},{id:'two',kind:'passage',title:'Second evidence',parent_id:'file'},
+  {id:'other',kind:'passage',title:'Other file',file:'other.txt',text:'Earlier content\nOther original source',url:'/api/projects/original?hash=b',origins:[{offset:12000,locator:{page:8,spans:[{start:0,end:12000,page:8},{start:12000,end:12015,page:9},{start:12016,end:12037,page:10}]}}]},{id:'news',kind:'news',title:'Old news node'}];
+ const edges=[{id:'related',type:'same_topic',origin:'llm',source:'one',target:'other',rationale:'Shared subject only',citations:[{node:'one',quote:'Undated source'},{node:'other',quote:'Other original source'}]},
   {id:'bad',type:'contains',origin:'structure',source:'file',target:'news'}];
  let generation='g',graphNodes=nodes;
  w.AtlasI18n={language:()=> 'zh-Hant'};w.ResizeObserver=class{observe(){}};w.setInterval=()=>1;
  w.AtlasChatPanel={mount:({runtime,project})=>{runtimes.set(project,runtime);return {setVisible(){}};}};
- const graph=new Proxy({}, {get:(_,key)=>key==='d3Force'?()=>{const f={strength(){return f;},distance(){return f;},distanceMax(){return f;}};return f;}:(...args)=>{if(key.startsWith('on'))handlers[key]=args[0];return graph;}});
+ let pointerHandlers;w.AtlasInteraction={attach:(_element,callbacks)=>{pointerHandlers=callbacks;return {supported:false,clear(){callbacks.onHover(null);}};}};
+ const graph=new Proxy({}, {get:(_,key)=>key==='d3Force'?()=>{const f={strength(){return f;},distance(){return f;},distanceMax(){return f;}};return f;}:(...args)=>{if(key.startsWith('on'))handlers[key]=args[0];if(['nodeColor','linkColor','linkWidth'].includes(key)){if(!args.length)return accessors[key];accessors[key]=args[0];}return graph;}});
  w.ForceGraph3D=()=>()=>graph;
  w.fetch=async(url,options)=>{if(options?.method==='POST')posts.push(url);const id=new URL(url,'http://localhost').searchParams.get('project');let data;
   if(url.includes('/catalog'))data={projects:[project('A'),project('B')],news_sources:[]};
@@ -22,21 +23,48 @@ test('Graph clicks scope Chat to the uploaded file, chapter, passage or relation
   else throw Error(url);
   return {ok:true,json:async()=>data};
  };
- w.eval(fs.readFileSync('dist/projects.js','utf8'));await new Promise(r=>setImmediate(r));await w.AtlasProjects.select('A');
+ w.HTMLCanvasElement.prototype.getContext=()=>null;w.eval(fs.readFileSync('dist/glow.js','utf8'));
+ w.eval(fs.readFileSync('dist/adaptive-poll.js','utf8'));w.eval(fs.readFileSync('dist/projects.js','utf8'));await new Promise(r=>setImmediate(r));await w.AtlasProjects.select('A');
  assert.ok($('projectLeft').contains($('projectModel'))&&$('projectLeft').contains($('updateButton')));
  assert.ok($('projectLeft').contains($('projectProgress'))&&$('projectLeft').contains($('projectProcessingSettings')));
  assert.ok(!$('projectRight').querySelector('#updateProject,#projectWorkers,#researchProject'));
  const runtime=runtimes.get('A');assert.equal(runtime.data().nodes.length,5);assert.equal(runtime.state().counts.scope,5,'a legacy news node is outside custom document scope');
+ assert.equal($('projectWorkers').value,'5');assert.equal($('projectWorkers').options.length,10);assert.equal($('graphTightness'),null);
+ assert.ok($('projectLeft').contains($('projectExplorationSettings'))&&$('projectLeft').contains($('projectGlowSettings')));
+ assert.equal($('projectDepth').value,'2');$('projectDepth').value='0';$('projectDepth').dispatchEvent(new w.Event('input'));
+ pointerHandlers.onHover(nodes[0]);assert.equal($('projectGraph').dataset.focus,'preview');assert.equal($('projectGraph').dataset.focusNodes,'4');assert.equal(runtime.state().scope_kind,'project','hover cannot silently change Agent scope');
+ const unselectedColor=accessors.nodeColor(nodes[4]);
  handlers.onNodeClick(nodes[0]);assert.equal(runtime.state().scope_kind,'galaxy');assert.deepEqual([...runtime.state().scope_ids],['file','chapter','two','one']);
+ assert.notEqual(accessors.nodeColor(nodes[4]),unselectedColor,'selecting a tree must visibly dim unrelated nodes, like News');
+ pointerHandlers.onHover(nodes[4]);assert.equal($('projectGraph').dataset.focus,'selected');assert.equal($('projectGraph').dataset.focusNodes,'4','hovering another PDF cannot replace a confirmed tree');
  assert.equal(runtime.state().scope_label,'Report');assert.match($('projectSelection').textContent,/Report · 4/);
  $('graphSearch').value='First evidence';$('graphSearch').dispatchEvent(new w.Event('input'));assert.equal(runtime.state().counts.scope,4,'a display search cannot silently narrow the selected file');
  handlers.onNodeClick(nodes[1]);assert.deepEqual([...runtime.state().scope_ids],['chapter','one']);
  handlers.onNodeClick(nodes[2]);assert.deepEqual([...runtime.state().scope_ids],['one']);
+ assert.equal($('projectGraph').dataset.focusNodes,'1');
+ $('projectDepth').value='2';$('projectDepth').dispatchEvent(new w.Event('input'));
+ assert.deepEqual([...runtime.state().scope_ids],['one','other']);assert.equal(runtime.state().scope_kind,'exploration');assert.equal($('projectGraph').dataset.focusNodes,'2');assert.match($('projectSelection').textContent,/探索 2 層.*2 份文件/);
+ $('projectExploreCross').checked=false;$('projectExploreCross').dispatchEvent(new w.Event('change'));assert.deepEqual([...runtime.state().scope_ids],['one']);
+ $('projectExploreCross').checked=true;$('projectExploreCross').dispatchEvent(new w.Event('change'));
+ $('projectExploreType').value='evidence';$('projectExploreType').dispatchEvent(new w.Event('change'));assert.deepEqual([...runtime.state().scope_ids],['one']);
+ $('projectExploreType').value='all';$('projectExploreType').dispatchEvent(new w.Event('change'));
+ $('projectReaders').querySelector('.project-select-tree').click();assert.deepEqual([...runtime.state().scope_ids],['file','chapter','two','one']);assert.equal($('projectGraph').dataset.focusNodes,'4');
+ handlers.onNodeClick(nodes[2]);
  handlers.onLinkClick({...edges[0],source:nodes[2],target:nodes[4]});assert.deepEqual([...runtime.state().scope_ids],['one','other']);
  assert.equal(runtime.state().selected_node,null,'relation chat cannot keep the previously selected passage');
+ assert.match($('projectReaders').textContent,/Undated source/);assert.match($('projectReaders').textContent,/Other original source/);
+ assert.deepEqual([...$('projectReaders').querySelectorAll('blockquote a')].map(a=>new URL(a.href).hash),['#page=6','#page=10'],'quote links open the quoted page, including grouped origins and oversized-record offsets');
+ assert.match($('projectReaders').textContent,/探索線索/,'a shared subject is labelled separately from evidence');
+ $('edgeType').value='evidence';$('edgeType').dispatchEvent(new w.Event('change'));
+ $('projectGlowBrightness').value='0.5';$('projectGlowBrightness').dispatchEvent(new w.Event('input'));
+ assert.deepEqual([...runtime.state().scope_ids],['one','other'],'display controls do not change Chat scope');
+ $('expandProjectScope').click();assert.equal(runtime.state().scope_kind,'project');assert.equal(runtime.state().counts.scope,5);
+ assert.equal($('projectGraph').dataset.focus,'none');assert.equal(accessors.nodeColor(nodes[4]),unselectedColor,'explicit clear restores the original graph colors');
+ handlers.onLinkClick(edges[0]);
  handlers.onBackgroundClick({target:$('projectRight')});assert.equal(runtime.state().scope_kind,'relation','clicks in the reader must not clear graph context');handlers.onBackgroundClick({target:$('projectGraph')});assert.equal(runtime.state().counts.scope,5);assert.equal(runtime.state().scope_kind,'project');
  handlers.onNodeClick(nodes[2]);generation='next';graphNodes=[nodes[0]];await w.AtlasProjects.show('documents');
  assert.equal(runtime.state().selected_node,null,'removed evidence is not retained after a graph refresh');
- await w.AtlasProjects.select('B');assert.equal(runtime.state().counts.scope,0);assert.equal(runtime.data().nodes.length,0);await assert.rejects(runtime.act({kind:'read'}),/selection changed/);
+ await w.AtlasProjects.select('B');assert.equal($('projectGlowBrightness').value,'1.55','another project has its own visual preferences');assert.equal(runtime.state().counts.scope,0);assert.equal(runtime.data().nodes.length,0);await assert.rejects(runtime.act({kind:'read'}),/selection changed/);
  assert.equal(runtimes.get('B').state().project,'B');assert.deepEqual(posts,[],'clicks, filters and project switches do not start LLM work');
+ await w.AtlasProjects.select('A');assert.equal($('projectGlowBrightness').value,'0.5','project preferences survive returning');
 });

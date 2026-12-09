@@ -33,7 +33,7 @@ test('Given a child outside the canvas slice, a reader can follow it and return 
   return {ok:true,json:async()=>data};
  };
  try{
-  for(const file of ['wiki-cache','wiki-view'])w.eval(fs.readFileSync('dist/'+file+'.js','utf8'));
+  for(const file of ['adaptive-poll','wiki-cache','wiki-view'])w.eval(fs.readFileSync('dist/'+file+'.js','utf8'));
   await w.AtlasWiki.show();
   await w.AtlasWiki.selectNode(parent.id);
   const detail=w.document.getElementById('wikiDetail');

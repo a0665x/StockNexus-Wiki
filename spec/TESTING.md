@@ -1,3 +1,97 @@
+# 2026-12-09 自適應背景確認
+
+[B01–B07](references/adaptive-background-checks.md) 使用實際 Wiki／cache／標頭事件處理器及可控時鐘，先重現無模型工作卻顯示 checking，再驗證閒置／隱藏／返回、已知工作、退避與請求合併。就緒瀏覽器測試允許 15 秒閒置確認，但保留未知狀態不得啟動、慢圖可先操作與舊回覆不得覆蓋新工作的斷言。
+
+```bash
+node --test tests/adaptive_poll.cjs tests/wiki_polling_dom.cjs tests/wiki-cache.test.mjs tests/research_workbench_dom.cjs
+PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=tests:. python3 tests/browser_wiki_readiness.py --report-dir /tmp/adaptive-checks/readiness
+PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=tests:. PROJECT_BDD_OUTPUT=/tmp/adaptive-checks/projects python3 tests/browser_projects.py
+PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=tests:. python3 tests/browser_research_chat_bdd.py
+# Read-only on deployed 8765; choose an idle NASDAQ:NVDA Wiki, prohibit model submission.
+node tests/browser_adaptive_poll.cjs
+```
+
+完整結果與部署證據見 [驗證記錄](../design/adaptive-background-checks-20261209/README.md)。
+
+# 2026-12-08 專案下拉入口回歸
+
+[U01–U03 契約](references/project-workflow-20261207.md)。`projects_dom.cjs` 驗證新增／已有選取、草稿、語系與舊專案請求晚回；`project_picker_dom.cjs` 額外驗證模型清單晚回不能恢復被放棄的專案。原 Project／upload／Wiki／進度與圖選取共 7 個 Node／DOM 檔通過。隔離 Chromium 通過 13 個 Project 流程及 11 個原生上傳檢查點；模型為 fixture，正式資料不參與建立／上傳。
+
+```bash
+node --test tests/project_picker_dom.cjs tests/projects_dom.cjs tests/project_uploads_dom.cjs tests/project_wiki_mode_dom.cjs tests/project_file_summary_dom.cjs tests/project_progress_dom.cjs tests/project_selection_dom.cjs
+PROJECT_BDD_OUTPUT=/tmp/project-picker/isolated PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=tests:. python3 tests/browser_projects.py
+UPLOAD_BDD_OUTPUT=/tmp/project-picker/uploads PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=tests:. python3 tests/browser_project_uploads.py
+# Playwright + Chrome; block all Project POSTs, check 754px and desktop widths.
+PROJECT_BDD_OUTPUT=/tmp/project-picker node tests/browser_project_picker.cjs --preview
+# Omit --preview after deployment to verify served assets.
+```
+
+瀏覽器檢查包含原生鍵盤 Home 選新增、已有專案直接開啟、文件／Wiki 模式切換、清單重讀、語系及 reload。測試 instrumentation 改在空圖初始化前注入；上傳測試明確展開「其他裝置」入口及逐檔明細，避免沿用歷史 UI。正式模型未額外執行；部署狀態見 CURRENT_STATE。
+
+# 2026-12-07 文件狀態總覽 bar 回歸
+
+[V01–V04 契約](references/project-workflow-20261207.md)。`project_file_summary_dom.cjs` 使用實際事件處理與可控時鐘驗證 499/500ms 邊界、提前離開、可停留提示、鍵盤／點選／Escape、輪詢更新、檔案替換／移除、專案切換及三種狀態。`test_project_semantics` 新增同名文件修改後仍保留舊發布 hash，不能誤標新內容已完成。
+
+```bash
+node --test tests/project_file_summary_dom.cjs tests/project_progress_dom.cjs tests/project_uploads_dom.cjs tests/projects_dom.cjs tests/project_selection_dom.cjs tests/project_wiki_mode_dom.cjs
+PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=tests:. python3 -m unittest test_project_semantics test_projects test_projects_http -q
+PROJECT_BDD_OUTPUT=/tmp/project-summary PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=tests:. python3 tests/browser_projects.py
+# Requires Playwright + Chrome; uses running local service without model submission.
+PROJECT_BDD_OUTPUT=/tmp/project-summary node tests/browser_project_file_summary.cjs --preview
+# After deployment: omit --preview to verify served assets.
+```
+
+31 Python、6 Node／DOM 檔與 13 隔離瀏覽器檢查點通過；3 項 HTTP 測試最初因本機 socket 權限失敗，以允許本機連線的執行方式重跑後通過。正式頁面的 8 項瀏覽器檢查包含 computed typography、真實 pointer 停留、可讀提示、展開明細、三種紋理及 reduced motion；混合狀態在隔離回應 fixture 中驗證，不寫正式 DB、不啟動模型。最新部署結果見 CURRENT_STATE。
+
+# 2026-12-07 Project 共用工作池與多層探索回歸
+
+[Q01–Q03／X01–X03 契約](references/project-workflow-20261207.md)。`test_project_work_queue` 以真實 Project／檔案／SQLite 和工作執行緒驗證：單檔用滿 5 槽、1–10 邊界、亂序進度、失敗快取續作、文件／關聯共用總上限與取消晚回。模型呼叫為 fixture，不以此宣稱真實模型線性加速。
+
+`project_exploration.cjs` 核對圖探索的層數、分支、類型、跨文件、循環和上限；DOM 與瀏覽器核對 Agent 相同範圍、每 Project 光暈偏好、0 層與整份文件樹、工作池選單與生長動畫。`chat-project.test.mjs` 透過真實 Chat HTTP 工具讀取確認選到的跨文件節點可讀、未選節點不混入。
+
+```bash
+PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=tests:. python3 -m unittest test_project_work_queue test_project_workflow test_project_semantics test_projects test_project_folders test_projects_http test_l1_documents_bdd test_research test_wiki_classifier test_wiki_classification_batches test_research_workspaces test_api -q
+node --test tests/project-semantic.test.mjs tests/chat-project.test.mjs tests/chat-wiki.test.mjs
+node --test tests/project_selection_dom.cjs tests/project_progress_dom.cjs tests/projects_dom.cjs tests/project_uploads_dom.cjs tests/project_wiki_mode_dom.cjs tests/research_workbench_dom.cjs tests/chat_citations_dom.cjs tests/project_exploration.cjs tests/test_glow.cjs tests/test_glow_sync.cjs tests/test_interaction.cjs
+PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=tests:. PROJECT_BDD_OUTPUT=/tmp/stocknexus-project-queue python3 tests/browser_projects.py
+python3 spec/scripts/verify_docs.py
+git diff --check
+```
+
+已通過 114 Python、23 Chat／語意 tests、11 Node／DOM 檔與 13 Chromium 檢查點。正式資料只做顯示／選取驗證，不啟動更新／研究／新 Chat turn；部署與資料保存證據見 CURRENT_STATE。受限環境中的 HTTP 測試需本機連線權限；最初四項 socket 權限失敗另留紀錄，重新以正確權限執行後通過。
+
+# 2026-12-07 Project 選樹與 PDF 進度回歸（前輪）
+
+本輪 UI 修正：8 個 Node／DOM 測試檔、12 個隔離 HTTP／SQLite／Chromium 檢查點通過。新增可見光暈像素、真實滑鼠命中、圖面尺寸、處理中樹形動畫與減少動態驗證；DOM 覆蓋分層選取、整份文件按鈕、等待／停止／完成進度及無隱式模型呼叫。正式 986 節點圖另外做 11 項操作核對；預覽與部署後驗證分別紀錄，這輪不重跑真實模型。[本輪證據與邊界](../design/project-focus-20261207/README.md)。
+
+```bash
+node --test tests/project_selection_dom.cjs tests/project_progress_dom.cjs tests/projects_dom.cjs tests/project_uploads_dom.cjs tests/project_wiki_mode_dom.cjs tests/research_workbench_dom.cjs tests/chat_citations_dom.cjs tests/test_interaction.cjs
+PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=tests:. PROJECT_BDD_OUTPUT=/tmp/stocknexus-project-focus python3 tests/browser_projects.py
+python3 spec/scripts/verify_docs.py
+git diff --check
+```
+
+Node 需可用的 `jsdom`；獨立安裝時以 `NODE_PATH` 指向該 `node_modules`，不要依賴歷史 `/tmp`。本輪沒有修改後端，不將先前 108 Python 結果當成此次重跑。
+
+# 2026-12-07 Project 工作流程回歸（前輪）
+
+[BDD 對照與驗測邊界](references/project-workflow-validation-20261207.md)。模型僅在外部邊界使用 fixture；HTTP、SQLite、檔案、工作執行緒與 Chromium 操作為真實執行。需 Node + jsdom、Python 測試依賴與本機 Chrome。若 jsdom 安裝於隔離目錄，將 `NODE_PATH` 指向其 `node_modules`；不要依賴另一台電腦的 `/tmp` 路徑。
+
+最新版回歸結果：108 Python、23 Node、8 組 DOM、10 Chromium 檢查點通過，另通過既有 Chat 錯誤與研究 Chat 瀏覽器流程。授權後的 8765 部署與 7 PDF 真實模型驗收另見[正式驗收報告](../design/project-live-20261207/README.md)及[無原文摘要](../design/project-live-20261207/verification-summary.json)；包含全量引文／頁碼、真實 tree Chat 與既有 DB 內容保存核對，不以以下 fixture 測試取代。
+
+```bash
+PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=tests:. python3 -m unittest test_project_workflow test_project_semantics test_projects test_project_folders test_projects_http test_l1_documents_bdd test_research test_wiki_classifier test_wiki_classification_batches test_research_workspaces test_api -q
+node --test tests/project-semantic.test.mjs tests/chat-project.test.mjs tests/chat-wiki.test.mjs
+node --test tests/chat_citations_dom.cjs tests/project_selection_dom.cjs tests/projects_dom.cjs tests/project_uploads_dom.cjs tests/project_wiki_mode_dom.cjs tests/document_scope_dom.cjs tests/research_workbench_dom.cjs tests/arena_ui.cjs
+PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=tests:. PROJECT_BDD_OUTPUT=/tmp/stocknexus-project-20261207 python3 tests/browser_projects.py
+python3 spec/scripts/verify_docs.py
+git diff --check
+```
+
+瀏覽器與 HTTP 測試需要本機 socket；受限環境應以核准的隔離測試權限執行。`browser_projects.py` 不呼叫真實模型，不修改正式 DB；不要用需要實際模型的 `browser_project_live.cjs` 代替一般回歸。
+
+---
+
 新電腦先依 [跨電腦交接](references/handoff-20261206.md#驗證與測試環境) 安裝 fixture 測試依賴；下方 `/tmp` 是歷史測試位置，不會隨 Git 搬移。真實文件詳細報告保留本機，Git 收錄 [無原文摘要](../design/project-live-20261205/verification-summary.json)。
 
 ## 2026-12-06 真實 PDF / Codex 與 Project 回歸

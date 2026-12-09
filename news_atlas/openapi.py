@@ -160,10 +160,13 @@ def specification():
     project_id={'type':'string','pattern':'^[A-F0-9]{20}$'}
     project_fields={'project':project_id,'name':string(100),'model':string(100),'reasoning_effort':string(),
                     'news_sources':{'type':'array','items':string(100),'maxItems':20},'path':string(4096),
-                    'workers':{'oneOf':[{'const':'auto'},{'type':'integer','minimum':1}]},'cross_document':{'type':'boolean'},'candidate_limit':{'type':'integer','minimum':0,'maximum':5},'colors':{'type':'object','additionalProperties':{'type':'string','pattern':'^#[0-9a-fA-F]{6}$'}},
+                    'workers':{'oneOf':[{'const':'auto'},{'type':'integer','minimum':1,'maximum':10}],'default':5},'cross_document':{'type':'boolean'},'candidate_limit':{'type':'integer','minimum':0,'maximum':12,'default':6},'colors':{'type':'object','additionalProperties':{'type':'string','pattern':'^#[0-9a-fA-F]{6}$'}},
                     'query':string(2000),'scope_mode':{'enum':['project','window'],'default':'project'},
                     'include_background':{'type':'boolean','default':False},'retry_empty':{'type':'boolean','default':False,'description':'Explicitly rebuild a source-only L1 that produced no viewpoints; prior snapshot remains retained.'},
-                    'lookback_days':{'type':'integer','minimum':1,'maximum':3660}}
+                    'lookback_days':{'type':'integer','minimum':1,'maximum':3660},
+                    'news_l1':{'type':'array','maxItems':20,'items':obj({'instrument':string(100),'version':{'type':'integer','minimum':1}},['instrument','version'])},
+                    'excluded_files':{'type':'array','maxItems':1000,'items':string(4096)},
+                    'term':string(120),'expected_revision':string(100),'label':string(120),'merge_into':string(120)}
     for action,keys in [('catalog',[]),('status',['project']),('graph',['project']),('documents',['project']),('progress',['project']),('folders',['path']),('semantic',['project','draft','generation','after']),
                         ('research',['project','kind','id']),('article',['project','id']),('original',['project','hash','name'])]:
         parameters=[{'name':k,'in':'query','required':k not in ('name','id','draft','generation','after','path') or action=='article',
@@ -175,7 +178,7 @@ def specification():
               request=obj({'name':string(100),'mode':{'enum':['host','linked','upload'],'default':'linked'},'folder':string(4096),'folder_grant':string(48),'news_sources':project_fields['news_sources'],
                            'request_id':{'type':'string','pattern':'^[A-Za-z0-9_-]{8,100}$'}},['name']),
               description='Supply matching Origin and Host. The UI creates host Projects using a grant from choose-folder. A duplicate host folder is rejected; open the existing Project. linked/upload remain legacy API modes. request_id deduplicates retries, including upload-mode creation. No AI.')
-    for action,required,optional in [('configure',['project'],['name','news_sources','colors']),('choose-folder',['path'],[]),('wiki-start',['project','model'],['reasoning_effort','news_sources','retry_empty']),('wiki-cancel',['project'],[]),('scan',['project'],[]),
+    for action,required,optional in [('configure',['project'],['name','news_sources','news_l1','excluded_files','colors']),('taxonomy',['project','term','expected_revision'],['label','merge_into']),('choose-folder',['path'],[]),('wiki-start',['project','model'],['reasoning_effort','news_sources','retry_empty']),('wiki-cancel',['project'],[]),('scan',['project'],[]),
                                     ('remove',['project','path'],[]),('update',['project','model'],['workers','cross_document','candidate_limit']),
                                     ('cancel',['project'],[]),('research-preview',['project','query'],['scope_mode','include_background','lookback_days']),
                                     ('research',['project','query','model'],['scope_mode','include_background','lookback_days','reasoning_effort']),
@@ -183,7 +186,7 @@ def specification():
         operation('/api/projects/'+action,'post','write_project_'+action.replace('-','_'),'Project '+action,'Projects',
                   request=obj({k:project_fields[k] for k in required+optional},required),writes=action!='research-preview',
                   network=action in ('update','wiki-start','research'),
-                  description='Supply matching Origin and Host. JSON maximum 200000 bytes. update builds document semantics only; wiki-start explicitly builds L1 from the last completed semantic graph; research explicitly runs L2. workers=auto counts pending files; shared inference capacity queues excess work. choose-folder grants a host folder without inference. Updates freeze source membership and content; existing complete results remain visible until publication. configure selects existing news sources without fetching news or changing stock stores. scan only synchronizes files; remove only applies to upload-mode Projects.')
+                  description='Supply matching Origin and Host. JSON maximum 200000 bytes. update builds document semantics only; wiki-start builds document-only L1 from available verified files excluding excluded_files; research freezes available L1 plus configured news_l1 versions and explicitly runs L2. workers defaults to 5 with a 1–10 shared task pool, independent of document count. Legacy auto maps to 5. Reading, passage batches and relation checks share the cap; shared global inference capacity may queue calls. choose-folder grants a host folder without inference. Updates freeze source membership and content; verified files and L1 groups become usable progressively. configure.news_l1 pins independent copies of selected stock Wiki versions; no automatic tracking or stock writes. taxonomy renames or merges Project-owned categories with expected_revision concurrency control. scan only synchronizes files; remove only applies to upload-mode Projects.')
     operation('/api/projects/upload','post','upload_project_file','上傳 Project 原件','Projects',writes=True,
               parameters=[{'name':k,'in':'query','required':True,'schema':project_fields[k]} for k in ('project','path')],
               description='Matching Origin and Host required. One raw file, 1 byte to 64 MiB, relative path only, upload-mode Projects only. Copies and counts changes; does not start AI.')

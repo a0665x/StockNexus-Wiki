@@ -1,0 +1,39 @@
+{
+  "status": "deployed and browser verified",
+  "image": "sha256:18bee4e764b63d1f803ce29e28ad7048157cf453bca009b0f99d061fde4b4dd1",
+  "healthy": true,
+  "frontend_assets_match": 8,
+  "preserved_project_fields": {
+    "job": true,
+    "semantic_job": true,
+    "published": true,
+    "semantic_published": true,
+    "files": true,
+    "news_sources": true,
+    "l1_files": true,
+    "wiki_opinion_count": true
+  },
+  "background_tasks_at_deploy": [],
+  "tests": {
+    "node_dom_files": 7,
+    "isolated_project_browser_checkpoints": 13,
+    "isolated_upload_browser_checkpoints": 11,
+    "served_browser_checks": [
+      "single Project dropdown: New first, existing project restored, radios removed",
+      "754px Wiki layout keeps Project control within sidebar",
+      "keyboard New reveals form, clears old project scope and does not create",
+      "new-project draft survives Documents/Wiki mode switches and catalog refresh",
+      "existing project opens directly with its saved content",
+      "language changes preserve selection and unsent draft",
+      "reload restores saved project, without a creation form"
+    ]
+  },
+  "project_mutations_in_served_browser_test": [],
+  "model_jobs_started": 0,
+  "private_evidence": "/tmp/stocknexus-project-picker-20261208",
+  "protected_data": {
+    "existing_databases": 14,
+    "source_pdfs": 8,
+    "changed": []
+  }
+}

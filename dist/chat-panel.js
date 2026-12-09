@@ -4,7 +4,23 @@
  // Build safe DOM, never interpret model-provided HTML. Tables stay inside the chat pane.
  function renderMarkdown(parent,text){
   const make=(tag,text)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;return e;};
-  function inline(target,text){const re=/`([^`]+)`|\*\*([^*]+)\*\*|\[([^\]\n]+)\]\((https?:\/\/[^\s<>]+?)\)|https?:\/\/[^\s<>\])]+/g;let last=0;for(const m of text.matchAll(re)){target.append(document.createTextNode(text.slice(last,m.index)));if(m[1])target.append(make('code',m[1]));else if(m[2])target.append(make('strong',m[2]));else{const a=make('a',m[3]||m[0]);a.href=m[4]||m[0];a.target='_blank';a.rel='noopener noreferrer';target.append(a);}last=m.index+m[0].length;}target.append(document.createTextNode(text.slice(last)));}
+  function inline(target,text){
+   const re=/`([^`]+)`|\*\*([^*]+)\*\*|\[([^\]\n]+)\]\(((?:https?:\/\/|\/(?![\/\\]))[^\s<>]+?)\)|https?:\/\/[^\s<>\])]+/g;let last=0;
+   for(const m of text.matchAll(re)){
+    target.append(document.createTextNode(text.slice(last,m.index)));
+    if(m[1])target.append(make('code',m[1]));
+    else if(m[2])target.append(make('strong',m[2]));
+    else{
+     const raw=m[4]||m[0];let url;
+     try{url=new URL(raw,location.href);}catch{}
+     if(url&&['http:','https:'].includes(url.protocol)&&(!raw.startsWith('/')||url.origin===location.origin)){
+      const a=make('a',m[3]||m[0]);a.href=url.href;a.target='_blank';a.rel='noopener noreferrer';target.append(a);
+     }else target.append(document.createTextNode(m[0]));
+    }
+    last=m.index+m[0].length;
+   }
+   target.append(document.createTextNode(text.slice(last)));
+  }
   function cells(line){return line.trim().replace(/^\|/,'').replace(/(?<!\\)\|$/,'').split(/(?<!\\)\|/).map(v=>v.trim().replace(/\\\|/g,'|'));}
   const lines=String(text).replace(/\r\n/g,'\n').split('\n');
   for(let i=0;i<lines.length;i++){
@@ -85,7 +101,7 @@
   const text=state.project?('Project · '+(state.project_name||state.project)+' · '+state.layer+' · '+state.counts.scope+(state.draft?' · '+words('建構中','Draft'):'')+(state.scope_label?'\n'+state.scope_label:'')):wiki?format('Wiki {instrument} · v{version} · {count} 個節點',{instrument:state.instrument+' · '+(state.layer||'L1'),version:state.version,count:state.counts.scope})+
    (state.selected_node?'\n'+(state.selected_node.layer||'L1')+' · '+state.selected_node.title:'')+(state.research_question?'\n'+state.research_question:''):
    format('目前範圍：{scope} · {count} 篇 · {view}',{scope:tr(state.scope_kind==='category'?'分類':state.scope_kind==='roots_and_relations'?'Roots 與關聯':state.scope_kind==='article'?'選定新聞':'目前結果'),count:state.counts.scope,view:tr(state.view_mode==='network'?'3D':'時間軸')});
-  selection.textContent=text;
+  selection.textContent=text+(state.project&&state.scope_kind==='exploration'?'\n'+words('關聯探索','Relation exploration')+' · '+(state.exploration?.depth||0)+words(' 層',' layers')+' · '+(state.scope_files||[]).length+words(' 份文件',' files')+(state.exploration?.truncated?' · '+(state.exploration.limitedBy?.includes('nodes')?words('已達 150 節點上限','150-node limit reached'):words('依每點分支上限展開','Per-node branch limit applied')):''):'');
   contextHelp.setAttribute('aria-label',tr('對話範圍說明'));
   contextNote.textContent=tr(wiki?'依目前選取與日期討論觀點；論述與引用可由工具讀取。':'每次提問跟隨目前選取；回答期間可繼續操作。');
  }

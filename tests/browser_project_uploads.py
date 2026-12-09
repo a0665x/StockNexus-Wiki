@@ -67,8 +67,8 @@ def main():
                     node=page.call('DOM.querySelector',{'nodeId':doc,'selector':selector})['nodeId']
                     page.call('DOM.setFileInputFiles',{'nodeId':node,'files':[str(p) for p in files]})
                 wait(page,"typeof document.querySelector('#modeDocuments')?.onclick==='function'")
-                click(page,'#modeDocuments');wait(page,"!!document.querySelector('#createNew') && !!window.AtlasProjects")
-                click(page,'#createNew');fill(page,'#projectName','Uploaded research')
+                click(page,'#modeDocuments');wait(page,"!!document.querySelector('#projectPicker') && !!window.AtlasProjects")
+                choose(page,'#projectPicker','__new__');click(page,'#uploadAlternative summary');click(page,'#useHostFolder');fill(page,'#projectName','Uploaded research')
                 click(page,'#chooseProjectFiles');page.js('0');assert events[-1]['mode']=='selectMultiple'
                 assert not page.js("document.querySelector('#projectFolderDialog').open")
                 assert projects.list()==[]
@@ -104,7 +104,7 @@ def main():
                 # File removal is explicit; old originals remain independently readable.
                 original_hash=next(f['hash'] for f in projects.get(ident)['files'] if f['path']=='retry.txt')
                 page.js("window.confirm=()=>true")
-                click(page,'#projectFiles [data-path="retry.txt"] .project-file-remove');wait(page,"document.querySelectorAll('#projectFiles .project-file').length===3")
+                click(page,'#projectFileDetails summary');click(page,'#projectFiles [data-path="retry.txt"] .project-file-remove');wait(page,"document.querySelectorAll('#projectFiles .project-file').length===3")
                 assert (projects.folder(ident)/'artifacts/originals'/original_hash).read_text()==text.read_text()
                 checkpoint(page,'06-reopen-and-file-management-without-bridge')
                 # A directory picker uses browser-selected relative paths, not a server grant.
@@ -118,7 +118,7 @@ def main():
                 assert page.js("document.querySelector('#projectLeft').clientHeight>400"),'file manager must not collapse into a tiny nested scroller'
                 checkpoint(page,'07-folder-upload-and-narrow-english')
                 # Reproduce the user's folder-first flow with an empty project name and an offline model service.
-                viewport(page,1393,1000);page.language('zh-Hant');click(page,'#createNew');fill(page,'#projectName','')
+                viewport(page,1393,1000);page.language('zh-Hant');choose(page,'#projectPicker','__new__');click(page,'#uploadAlternative summary');click(page,'#useHostFolder');fill(page,'#projectName','')
                 assert page.js("!document.querySelector('#projectStart').hidden && document.querySelector('#projectLeft').contains(document.querySelector('#projectModel'))")
                 assert page.js("document.querySelector('#projectModel').disabled && !document.querySelector('#projectModelStatus').hidden")
                 select_files('#chooseUploadFolder','#newProjectFolder',[folder])
@@ -137,7 +137,7 @@ def main():
                 assert not model_calls
                 checkpoint(page,'10-folder-project-created-and-uploaded-without-model')
                 # Dropping a directory must traverse its files, not treat the folder itself as an empty file.
-                click(page,'#createNew');fill(page,'#projectName','')
+                choose(page,'#projectPicker','__new__');fill(page,'#projectName','')
                 point=page.js("(()=>{const el=document.querySelector('#projectDropzone');el.scrollIntoView({block:'center'});const r=el.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})()")
                 for kind in ('dragEnter','dragOver','drop'):
                     page.call('Input.dispatchDragEvent',{'type':kind,**point,'data':{'items':[],'files':[str(folder)],'dragOperationsMask':1}})

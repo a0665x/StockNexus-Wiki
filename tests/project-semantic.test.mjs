@@ -31,3 +31,13 @@ test('candidate relation correction can omit an unsupported edge and cancellatio
  let cancelledCalls=0;const cancelled=createProjectSemantic(()=>({run:async()=>{cancelledCalls++;cancelled.cancel(body.parent_job_id);return {items:[],finalResponse:'{}'};}}));
  await assert.rejects(cancelled.run(body,true),/cancelled/);assert.equal(cancelledCalls,1);
 });
+test('oversized aliases are repaired before publication, without dropping group coverage or weakening evidence',async()=>{
+ const body={job_id:'a'.repeat(32),parent_job_id:'b'.repeat(32),model:'fixture',passages:[{index:0,text:'Cash and short-term investments are reported in millions.'}]};
+ const group={end:0,title:'Cash classification',topics:['Cash'],aliases:['x'.repeat(13475)]};let calls=0;const prompts=[];
+ const engine=createProjectSemantic(()=>({run:async prompt=>{prompts.push(prompt);return {items:[],finalResponse:JSON.stringify({groups:[{...group,aliases:++calls===1?group.aliases:['cash equivalents']}],relations:[]})};}}));
+ const result=await engine.run(body);assert.equal(calls,2);assert.equal(result.validation_retries,1);assert.deepEqual(result.groups[0].aliases,['cash equivalents']);assert.match(prompts[1],/aliases.*120/i);
+ const bad=createProjectSemantic(()=>({run:async()=>({items:[],finalResponse:JSON.stringify({groups:[group],relations:[]})})}));
+ await assert.rejects(bad.run(body),/validation failed after correction/);
+ const unicode=createProjectSemantic(()=>({run:async()=>({items:[],finalResponse:JSON.stringify({groups:[{...group,aliases:['🚀'.repeat(120)]}],relations:[]})})}));
+ assert.equal((await unicode.run(body)).validation_retries,0,'character limits agree with the backend Unicode code points');
+});

@@ -1,3 +1,5 @@
+> 2026-12-07 Project 補充：Project L1 僅含使用者納入的文件；L2 才明確引用固定新聞 L1。逐份可用、同一 Wiki 側欄模式與歷史保存見 [目前契約](references/project-workflow-20261207.md)。新聞 Wiki 與 Arena 既有範圍不變。
+
 # 雙層研究 Wiki 契約與 BDD 邊界
 
 文件／混合 Wiki 的資料隔離、未知發布日期與限時 L2 排除說明，依 [2026-12-04 範圍與時間契約](references/document-scope-and-time.md)。匯入時間不得替代發布日期；來源公司標記不會自動授權股票維護。

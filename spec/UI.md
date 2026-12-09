@@ -1,5 +1,7 @@
 # 前端互動與狀態
 
+2026-12-09：例行 Wiki 狀態確認不再顯示為頂部執行工作；全局／Wiki／Project／L2 可用狀態依操作、閒置、分頁可見性、已知工作與連線品質變頻。真正工作與明確讀取提示、未知狀態的啟動保護保留。[自適應確認與 B01–B07](references/adaptive-background-checks.md)。
+
 Project 的最新要求為共用此工作台而非內嵌另一套網站；[13 點修訂契約](references/project-workbench-revision.md) 明定左右面板、唯一語言、PDF workers、即時語意樹與主 Wiki／Chat。此修訂已實作；原生主頁的瀏覽器驗測見 CURRENT_STATE。
 
 將圖形效果帶到其他領域時，先讀 [3D Graph 通用方法](methods/graph-3d/README.md)：資料與 renderer 隔離、星塵光效、同幀投影、相機生命週期與實際操作驗收。本頁繼續維持本專案的具體 UI 契約。
@@ -164,4 +166,16 @@ Chat 自行翻譯完整 UI 模板，晚到的連線／情境／串流更新依�
 
 ## Native Project workbench — 2026-12-04
 
-The 13 browser corrections supersede the nested Project iframe. `document-shell.js` mounts the shared three-column Project fragment; the global language and relationship dialog entry remain unique. Per-file status/colors belong left, incremental 3D trees center, source/semantic evidence and Project-scoped Chat right. Open/create radio controls mutually exclusive forms. Top Wiki preserves Project context and separately starts L1/L2. [Implemented contract and BDD](references/project-workbench-revision.md).
+The 13 browser corrections supersede the nested Project iframe. `document-shell.js` mounts the shared three-column Project fragment; the global language and relationship dialog entry remain unique. Per-file status/colors belong left, incremental 3D trees center, source/semantic evidence and Project-scoped Chat right. As of 2026-12-08, one native Project select replaces the open/create radios: “＋New project” first, then existing project names. New reveals the form without submitting; an existing entry loads directly. Unsent drafts survive surface/language/catalog changes, and stale requests cannot replace the selected entry. Top Wiki preserves Project context and separately starts L1/L2. [Implemented contract and BDD](references/project-workbench-revision.md).
+
+### Project tree focus and PDF progress — 2026-12-07
+
+Project reuses News `AtlasInteraction` and `AtlasGlow` for pointer attraction, dragging, hover preview and confirmed tree glow. Ownership remains structural: document, section, passage and edge scopes are distinct; shared-topic edges never expand ownership. The reader offers an explicit whole-document-tree action from a section/passage. Hover does not alter Agent scope; right-panel actions preserve it. Background click or Escape outside editors/dialogs clears it. The renderer observes `projectGraph` itself so a resized node list cannot leave stale canvas coordinates.
+
+PDF rows show an accessible native progress bar and stage, with a growing-tree SVG only during active processing. Completed/reused documents show a full bar and “Document tree ready”; internal chunk fractions are hidden. Relation integration has its own stage. Reduced-motion users retain the same state information with a static tree. [Current contract and P14–P17 BDD](references/project-workflow-20261207.md).
+
+Later clarification on the same day adds left-side expandable exploration and glow controls. Passage selection defaults to two hops across verified semantic links, six branches per node, maximum 150 nodes; the resulting scope, depth and files are also supplied to Agent. Zero hops restores passage-only selection. Document roots, sections and the explicit whole-file button retain structural ownership. Preferences are stored per Project, separate from News. Relation type/cross-file/depth change confirmed exploration; glow changes never change it. Cluster spacing is now calculated from average cross-file degree; its manual slider is removed. The sidebar is “文件知識樹 / Document knowledge trees”. Active relation work can animate an already-ready tree while its progress remains full and its relation stage is named. Worker controls specify a shared task pool, default 5 and maximum 10, independent of PDF count. [Q01–Q03 / X01–X03](references/project-workflow-20261207.md).
+
+### Compact document overview — 2026-12-07
+
+The knowledge-tree sidebar defaults to one equal-width segment per file, using the tree color. Hatched means a graph is available for the current content; dotted means unfinished (including modified, queued, failed or unsupported); solid means a new file not yet submitted. A labeled/count legend accompanies these patterns. Hover for 500ms reveals filename, stage and percentage; focus/click opens immediately, Escape dismisses without clearing graph selection. Hints remain readable across sidebar scrolling, update during polling and clear on scope/file changes. A collapsed native details section retains original links, color pickers, smaller 11px file text, progress and real-work tree animation. Project exploration/glow summaries match News at 12px/400/18px. [V01–V04 contract](references/project-workflow-20261207.md).

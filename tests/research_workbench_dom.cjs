@@ -6,12 +6,12 @@ async function until(check){const end=Date.now()+4000;while(!check()){assert.ok(
 const read=name=>fs.readFileSync('dist/'+name,'utf8');
 
 test('two selectors resolve independent document and mixed Wikis and use confirmed News as the default on reopen',async()=>{
-  const w=new JSDOM('<button id="modeNetwork"></button><button id="modeTimeline"></button><button id="relationOpen"></button>',{url:'http://fixture.local/',runScripts:'outside-only'}).window;
+  const w=new JSDOM('<button id="modeNetwork"></button><button id="modeTimeline"></button><button id="relationOpen"></button>',{url:'http://fixture.local/',runScripts:'outside-only',pretendToBeVisual:true}).window;
   const $=id=>w.document.getElementById(id),noop=()=>{},stub=new Proxy({},{get:()=>noop});
   w.HTMLDialogElement.prototype.close=function(){this.open=false;};
   Object.assign(w,{AtlasWikiContext:{selection:()=>({articles:[],search:{instrument:'NASDAQ:NVDA',ticker:'NVDA'}}),confirmedSearch:()=>({instrument:'NASDAQ:NVDA',ticker:'NVDA'}),visible:noop},
     AtlasUI:{...stub,labelIcon:n=>n},AtlasWikiTimeline:{initWindow:()=>stub,create:()=>stub},AtlasWikiLayout:{init:()=>stub},requestAnimationFrame:noop});
-  w.eval(read('i18n.js'));w.eval(read('wiki-cache.js'));
+  w.eval(read('i18n.js'));w.eval(read('adaptive-poll.js'));w.eval(read('wiki-cache.js'));
   const calls=[],catalog={writable:true,bridge_ready:true,news_databases:[{instrument:'NASDAQ:NVDA',articles:1}],document_collections:[{id:'research',sources:{notes:2}}],instruments:[{instrument:'NASDAQ:NVDA',version:1,label:'NASDAQ:NVDA'}]};
   w.fetch=async(url,options)=>{
     const body=options?.body?JSON.parse(options.body):null,p=new w.URL(url,w.location),action=p.pathname.split('/').at(-1),ident=p.searchParams.get('instrument');
@@ -47,19 +47,20 @@ test('two selectors resolve independent document and mixed Wikis and use confirm
     assert.equal($('wikiScope').disabled,false);
     assert.deepEqual(calls.filter(c=>c.action==='workspace').map(c=>c.body),[{stock:'',collection:'research'},{stock:'NASDAQ:NVDA',collection:'research'}]);
     assert.ok(calls.every(c=>!['plan','configure'].includes(c.action)),'selection alone cannot start inference');
-    let opened=null;w.AtlasDocuments={openProject:(id,layer,stock)=>{opened={id,layer,stock};}};w.AtlasProjectCatalog=[{id:'A'.repeat(20),name:'Project A'}];w.dispatchEvent(new w.Event('atlas-project-catalog'));change('wikiDocuments','PROJECT:'+'A'.repeat(20));assert.deepEqual(opened,{id:'A'.repeat(20),layer:'wiki',stock:'NASDAQ:NVDA'});assert.equal(w.AtlasWiki.runtime.state().instrument,'NASDAQ:NVDA','Project handoff cannot rewrite stock workspace state');
-  }finally{w.close();}
+    w.AtlasProjectCatalog=[{id:'A'.repeat(20),name:'Project A'}];w.dispatchEvent(new w.Event('atlas-project-catalog'));assert.ok(![...$('wikiDocuments').options].some(o=>o.value.startsWith('PROJECT:')),'Projects have their own explicit Wiki mode, not a news document binding');
+
+  }finally{w.AtlasWiki?.hide();await tick();w.close();}
 });
 
 test('native Project shell shares global modes and keeps the same mounted workbench',async()=>{
- const w=new JSDOM('<div id="workbenchModes"><button id="modeNetwork"></button><button id="modeDocuments"></button><button id="modeWiki"></button><button id="modeArena"></button></div><section id="wikiPanel" hidden></section>',{url:'http://fixture.local/',runScripts:'outside-only'}).window;
+ const w=new JSDOM('<div id="workbenchModes"><button id="modeNetwork"></button><button id="modeDocuments"></button><button id="modeWiki"></button><button id="modeArena"></button></div><section id="wikiPanel" hidden><header class="wiki-header"></header><div class="wiki-layout"><aside id="wikiControls"></aside></div></section><section id="projectWorkbench"><aside id="projectLeft"></aside></section>',{url:'http://fixture.local/',runScripts:'outside-only',pretendToBeVisual:true}).window;
  const $=id=>w.document.getElementById(id),shows=[];
  Object.assign(w,{ResizeObserver:class{observe(){}},AtlasProjects:{context:()=>({id:'A'}),show:async mode=>shows.push(mode),hide(){}},AtlasWiki:{hide(){$('wikiPanel').hidden=true;}},fetch:async()=>({ok:true,json:async()=>({projects:[]})})});
  try{w.eval(read('document-shell.js'));$('modeDocuments').click();await tick();assert.equal($('documentsPanel').querySelector('iframe'),null);assert.equal($('modeDocuments').getAttribute('aria-pressed'),'true');$('modeWiki').click();await tick();assert.deepEqual(shows,['documents']);assert.equal($('documentsPanel').hidden,true,'Wiki click leaves documents and is not hijacked by the selected Project');$('modeNetwork').click();assert.equal($('documentsPanel').hidden,true);}finally{w.close();}
 });
 
 test('global tasks collect all stores, rotate vertically, pause on hover and translate status',async()=>{
-  const w=new JSDOM('<header id="workbenchHeader"><select id="language"></select></header>',{url:'http://fixture.local/',runScripts:'outside-only'}).window;
+  const w=new JSDOM('<header id="workbenchHeader"><select id="language"></select></header>',{url:'http://fixture.local/',runScripts:'outside-only',pretendToBeVisual:true}).window;
   const intervals=new Map();let language='zh-Hant';
   Object.assign(w,{AbortSignal,matchMedia:()=>({matches:false}),setInterval:(fn,ms)=>intervals.set(ms,fn),
     AtlasI18n:{language:()=>language},AtlasRuntime:{activity:()=>({search:true,relations:true,saving:true,ticker:'NVDA'})}});
@@ -68,7 +69,7 @@ test('global tasks collect all stores, rotate vertically, pause on hover and tra
     {id:'d',kind:'documents',status:'running',label:'research',done:1,total:10}
   ]}});
   try{
-    w.eval(read('background-tasks.js'));
+    w.eval(read('adaptive-poll.js'));w.eval(read('background-tasks.js'));
     await until(()=>w.document.querySelectorAll('.task-list li').length===6);
     const box=w.document.querySelector('#backgroundTasks'),rail=box.querySelector('.task-rail');
     assert.match(box.textContent,/整理文件.*1\/10/);

@@ -41,7 +41,7 @@ test('Given a slow date preview, when the slider changes, then only the newest U
    sources:[{collection:'local',source:'interviews',records:3}],passages:[{title:'產能訪談',collection:'local',source:'interviews',
    url:'/documents?collection=local&source=interviews&id=s&revision=2',revision:2,versions:[],opinions:[],outcomes:[],done:false}]}});
   await until(()=>box.textContent.includes('沒有符合範圍'));
-  assert.match(box.textContent,/文件原文 · 全部日期/);
+  assert.match(box.textContent,/所選文件證據 · 不限日期/);
   assert.match(box.textContent,/DB 已匯入 3 個節點/);
   assert.match(box.textContent,/待審視 1/);
   const documents=[...box.querySelectorAll('details')].find(d=>d.textContent.includes('各段原文'));

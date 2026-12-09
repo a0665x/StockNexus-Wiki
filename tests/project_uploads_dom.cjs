@@ -20,9 +20,9 @@ async function fixture(t,offline=false){
   else throw Error('Unexpected '+url);
   return {ok,json:async()=>JSON.parse(JSON.stringify(value))};
  };
- w.eval(fs.readFileSync('dist/projects.js','utf8'));await w.AtlasProjects.show('documents');
+ w.eval(fs.readFileSync('dist/adaptive-poll.js','utf8'));w.eval(fs.readFileSync('dist/projects.js','utf8'));await w.AtlasProjects.show('documents');
  function select(input,files){Object.defineProperty($(input),'files',{value:files,configurable:true});$(input).dispatchEvent(new w.Event('change'));}
- function start(){ $('createNew').checked=true;$('createNew').dispatchEvent(new w.Event('change'));$('projectName').value='My files';$('projectName').dispatchEvent(new w.Event('input'));}
+ function start(){ $('projectPicker').value='__new__';$('projectPicker').dispatchEvent(new w.Event('change'));$('projectName').value='My files';$('projectName').dispatchEvent(new w.Event('input'));}
  const file=(name,text='source')=>new w.File([text],name,{type:'text/plain'});
  return {w,$,calls,records,fail,holds,select,start,file,modelOnline(value){offline=!value;},language(value){lang=value;w.dispatchEvent(new w.Event('atlas-language'));}};
 }
@@ -61,7 +61,7 @@ test('a missing model bridge does not block reopening a project or adding files'
 
 test('folder-first creation supplies a name, exposes LLM settings, and uploads without a model bridge',async t=>{
  const {w,$,calls,records,select,file,modelOnline}=await fixture(t,true);
- $('createNew').checked=true;$('createNew').dispatchEvent(new w.Event('change'));
+ $('projectPicker').value='__new__';$('projectPicker').dispatchEvent(new w.Event('change'));
  assert.equal($('projectName').value,'');assert.equal($('projectStart').hidden,false);
  assert.equal($('projectModel').disabled,true);assert.match($('projectModelStatus').textContent,/未連線/);
  assert.equal($('projectModelHelp').hidden,false);assert.match($('projectModelHelp').textContent,/\.\/run\.sh chat setup/);assert.match($('projectModelError').textContent,/Bridge unavailable/);
@@ -83,7 +83,7 @@ test('folder-first creation supplies a name, exposes LLM settings, and uploads w
  assert.ok(calls.every(c=>!['update','wiki-start','research'].includes(c.action)));
 });
 test('dropped folders read every directory batch and keep nested paths without auto uploading',async t=>{
- const {w,$,calls,file}=await fixture(t);$('createNew').checked=true;$('createNew').dispatchEvent(new w.Event('change'));
+ const {w,$,calls,file}=await fixture(t);$('projectPicker').value='__new__';$('projectPicker').dispatchEvent(new w.Event('change'));
  const leaf=name=>({name,isFile:true,file(resolve){resolve(file(name));}});
  const directory=(name,batches)=>({name,isDirectory:true,createReader(){let index=0;return {readEntries(resolve){setTimeout(()=>resolve(batches[index++]||[]),5);}};}});
  const entry=directory('Research',[[leaf('first.txt')],[directory('nested',[[leaf('second.md')]])]]);

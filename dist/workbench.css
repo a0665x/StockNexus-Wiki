@@ -307,3 +307,5 @@ body.documents-open #newsFloatingTools,body.documents-open #wikiPanel{visibility
 #workbenchHeader[data-stacked] #backgroundTasks{grid-column:3;grid-row:2;min-width:0;width:100%;margin:0}
 #workbenchHeader .task-list button{white-space:normal;height:auto;min-height:32px}
 #workbenchHeader[data-stacked] .task-list{position:fixed;top:var(--workbench-header-height);right:8px}
+
+.wiki-source-toggle{border:0;padding:0;margin:0 0 16px;display:flex;gap:12px;flex-wrap:wrap}.wiki-source-toggle legend{font-weight:600}#wikiControls>.wiki-source-toggle label{display:inline-flex;gap:6px;align-items:center;margin:8px 0}#wikiControls>.wiki-source-toggle input{display:inline-block;width:auto;min-height:0;margin:0;padding:0}

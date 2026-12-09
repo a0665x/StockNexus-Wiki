@@ -104,3 +104,17 @@ All `/api/projects` operations require the existing allowed same-origin/local-ho
 ## Native Project workbench revision — 2026-12-04
 
 `GET /api/projects/folders` browses host folders; `POST choose-folder` grants the selected folder; `create` accepts `mode=host`, `folder_grant`, name and actual `news_sources`. Duplicate folders are opened from the catalog, not implicitly reconfigured by create. `GET semantic` reads complete or explicitly requested draft graphs with generation/cursor deltas; `GET progress` reports current shared model slots. `POST update` now starts only document semantics (`workers`, `cross_document`, `candidate_limit`); `wiki-start` and `wiki-cancel` manage explicit L1; research remains separate L2. `configure.colors` is display-only and allowed while processing. [Contract](references/project-workbench-revision.md).
+
+Project workers default to **5**, accept integer **1–10** regardless of file count, and map legacy `auto` to 5. Reads, passage-analysis batches and relation batches share this one pool; a large PDF can fill multiple slots. No nested relation pool exceeds the selected limit. `semantic_job.work_queue` reports active/queued/done/failed/skipped/total tasks; per-document `done/total` count successful batches, with `active_batches`, `queued_batches`, and `active_relations` for truthful UI activity. `model_calls` maps call IDs to file(s), kind and retry attempt; `GET progress` separately reports global model-slot waits. Settings freeze at Start. Cancel blocks late publication; validated batch caches remain reusable. [Q01–Q03 contract](references/project-workflow-20261207.md).
+
+## Project 漸進工作流程 — 2026-12-07（覆蓋上方 Project 行為）
+
+- `catalog.news_l1` 列既有新聞 Wiki 與可選版本；`configure.news_l1=[{instrument,version}]` 保存獨立固定副本。`news_sources` 只供歷史相容，不再匯入 Project L1。
+- `configure.excluded_files` 改下一次 L1 的納入檔案；原件、文件圖與歷史研究保留。同內容檔案依內容身分映射仍被選取的路徑。
+- `status.available_file_hashes` 是已發布文件圖的 `{relative_path: content_hash}` 唯讀對照；同名檔替換後仍回傳舊發布 hash，前端與當前 `files[].hash` 比對，避免誤標完成。
+- `status.available_files`、`l1_files`、`wiki_opinion_count` 區分文件圖、L1 可用量；文件與 L1 漸進發布，L2 可在其他階段仍運行時固定已完成輸入。
+- `update.candidate_limit` 範圍 0–12，預設 6；大於 6 採深入核對預算。時間未知不建立假時間邊。淡線、緊密度等純顯示不呼叫此 API。
+- `POST taxonomy` 需要 `project,term,expected_revision`，傳 `label` 改名或 `merge_into` 合併；只改 Project 分類與人工歸屬。L1 正在處理時拒絕分類修改。
+- `research?kind=runs` 同時提供 `studies`（按問題分組的 latest/history）；L2 固定副本與歷史存在 Project 獨立研究庫。明確 API `window` 規則對文件及固定新聞均有效；畫面以整個 Project 的已完成 L1 為主，不重複要求新聞期間。
+
+[完整契約與 BDD](references/project-workflow-20261207.md)。本輪部署狀態以 CURRENT_STATE 為準。

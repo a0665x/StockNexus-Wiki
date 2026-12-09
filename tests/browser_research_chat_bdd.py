@@ -36,7 +36,7 @@ def main():
   if not live:ws.ingest([capture(row(title='NEW uncatalogued demand news',day=today.isoformat(),suffix='pending'))])
   count_before=len(calls)
   wiki.bridge_request=lambda *a,**k:{'models':[{'id':'fixture','name':'Fixture','reasoning':[{'reasoningEffort':'low'}]}],'default_model':'fixture','wiki_ready':True}
-  private=folder/'private';private.mkdir();sock=private/'chat.sock';audit=folder/'audit.jsonl';log=(folder/'bridge.log').open('w')
+  private=folder/'private';private.mkdir(exist_ok=True);sock=private/'chat.sock';audit=folder/'audit.jsonl';log=(folder/'bridge.log').open('w')
   bridge=subprocess.Popen([os.environ.get('NODE_BIN','/home/nvidia/.nvm/versions/node/v20.19.1/bin/node'),'tests/chat-research-bdd-bridge.mjs',str(sock),str(audit)],stdout=log,stderr=log)
   class Handler(server.Handler):
    def log_message(self,*a):pass

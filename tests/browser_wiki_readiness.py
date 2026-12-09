@@ -99,8 +99,12 @@ def main():
             page.wait("typeof releaseGraph==='function'&&stateReads>0&&$('wikiModel').value")
             checkpoint('fresh controls while graph held',started,'Continue usable while graph is still pending; top header names the read',"!$('wikiStart').disabled&&$('backgroundTasks').textContent.includes('圖譜')")
             started=time.perf_counter()
-            page.wait("stateReads>=2&&/[1-9][0-9]* 秒/.test($('backgroundTasks').textContent)")
-            checkpoint('progress polling during held graph',started,'Elapsed seconds remain visible, state keeps polling, and graph fetch stays single-flight',"!$('wikiStart').disabled&&reads.length===2&&stateReads>=2")
+            # No model work is running yet: the adaptive idle interval is 15 seconds.
+            deadline=time.monotonic()+25
+            while not page.js("stateReads>=2&&/[1-9][0-9]* 秒/.test($('backgroundTasks').textContent)"):
+                assert time.monotonic()<deadline, 'Idle status did not refresh during the held graph read'
+                time.sleep(.06)
+            checkpoint('progress polling during held graph',started,'Elapsed seconds remain visible, state keeps polling, and graph fetch stays single-flight',"!$('wikiStart').disabled&&reads.length===2&&stateReads>=2&&!$('backgroundTasks').textContent.includes('確認 Wiki 工作狀態')")
             # The new article is in the database, beyond the currently rendered graph.
             news.for_ticker('TSLA').save('massive',query_key('massive','TSLA'),[evidence('TSLA','one'),evidence('TSLA','two')],[])
             started=time.perf_counter();click('wikiStart');click('wikiStart')

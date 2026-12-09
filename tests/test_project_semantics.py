@@ -51,6 +51,20 @@ class SemanticProjects(unittest.TestCase):
         self.assertTrue(self.projects.get(self.ident)['published'])
         self.assertEqual(len(self.l1),1)
 
+    def test_status_keeps_published_hash_when_same_name_file_is_modified(self):
+        self.assertEqual(self.projects.get(self.ident)['available_file_hashes'], {})
+        self.projects.semantic_start(self.ident, {'model':'fixture'})
+        self.projects.semantic_process(self.ident)
+        completed = self.projects.get(self.ident)
+        published_hash = completed['files'][0]['hash']
+        self.assertEqual(completed['available_file_hashes'], {'report.txt': published_hash})
+        self.projects.upload(self.ident, 'report.txt', b'Changed source; graph not rebuilt yet.')
+        pending = self.projects.get(self.ident)
+        self.assertNotEqual(pending['files'][0]['hash'], published_hash)
+        self.assertEqual(pending['available_file_hashes'], completed['available_file_hashes'])
+        self.assertEqual(pending['pending']['modified'], 1)
+        self.assertEqual(pending['semantic_published'], completed['semantic_published'])
+
     def test_empty_l1_blocks_research_and_explicit_retry_reextracts_without_losing_history(self):
         self.projects.semantic_start(self.ident,{'model':'fixture'})
         self.projects.semantic_process(self.ident)
@@ -92,44 +106,25 @@ class SemanticProjects(unittest.TestCase):
         self.assertTrue(any(n['kind']=='passage' for n in graph['nodes']))
         self.assertFalse(any(e['origin']=='llm' for e in graph['edges']))
 
-    def test_news_is_selected_at_l1_and_never_enters_the_document_graph(self):
+    def test_legacy_news_selection_does_not_enter_document_graph_or_project_l1(self):
         stock='NASDAQ:NVDA'
         self.wiki.store(stock)
         self.wiki.news.for_ticker('NVDA').save('google','nvda',[row('google',title='Factory investment news')],[])
-        # A legacy source selection must not bind a stock to document graph processing.
         self.projects.configure(self.ident,{'news_sources':[stock]})
-        self.projects.semantic_start(self.ident,{'model':'fixture'})
-        self.projects.semantic_process(self.ident)
+        self.projects.semantic_start(self.ident,{'model':'fixture'});self.projects.semantic_process(self.ident)
         graph=self.projects.semantic_graph(self.ident)
         self.assertFalse(any(n['kind'] in ('news','news_source') for n in graph['nodes']))
-        self.assertEqual(self.l1,[])
-        first=self.projects.wiki_start(self.ident,{'model':'fixture','news_sources':[]})
-        self.assertEqual(first['news'],[])
-        self.projects.process(self.ident)
+        self.projects.wiki_start(self.ident,{'model':'fixture','news_sources':[stock]});self.projects.process(self.ident)
         self.assertTrue(all(a['provider']=='document' for a in self.l1))
-        previous=self.projects.graph(self.ident)
-        self.projects.configure(self.ident,{'news_sources':[stock]})
-        self.assertTrue(self.projects.get(self.ident)['wiki_stale'])
-        with self.assertRaisesRegex(ValueError,'L1.*outdated'):
-            self.projects.research_preview(self.ident,{'query':'What changed?','scope_mode':'project'})
-        self.assertEqual(self.projects.graph(self.ident),previous)
-        self.assertEqual(self.projects.semantic_start(self.ident,{'model':'fixture'})['status'],'noop')
-        mixed=self.projects.wiki_start(self.ident,{'model':'fixture','news_sources':[stock]})
-        self.assertEqual(mixed['news_sources'],[stock])
-        self.assertEqual(len(mixed['news']),1)
-        self.assertEqual(self.projects.wiki_start(self.ident,{'model':'fixture','news_sources':[stock]})['id'],mixed['id'])
-        with self.assertRaisesRegex(ValueError,'cancel it before changing sources'):
-            self.projects.wiki_start(self.ident,{'model':'fixture','news_sources':[]})
-        self.projects.process(self.ident)
-        self.assertTrue(any(a['provider']=='google' for a in self.l1))
-        self.assertEqual(self.projects.semantic_graph(self.ident),graph)
+        before=self.projects.graph(self.ident)
+        self.projects.configure(self.ident,{'news_sources':[]})
         self.assertFalse(self.projects.get(self.ident)['wiki_stale'])
-        self.projects.wiki_start(self.ident,{'model':'fixture','news_sources':[]})
-        self.projects.process(self.ident)
-        self.assertFalse(any(n.get('provider')=='google' for n in self.projects.graph(self.ident)['nodes']))
+        self.assertTrue(self.projects.research_preview(self.ident,{'query':'overview','scope_mode':'project'})['opinions'])
+        self.assertEqual(self.projects.graph(self.ident),before)
+        self.assertEqual(self.projects.semantic_graph(self.ident),graph)
         self.assertEqual(self.wiki.store(stock).graph()['nodes'],[])
 
-    def test_new_l2_rejects_stale_l1_but_preserves_previous_publication(self):
+    def test_new_l2_uses_available_l1_while_documents_have_new_content(self):
         self.projects.semantic_start(self.ident,{'model':'fixture'})
         self.projects.semantic_process(self.ident)
         self.projects.wiki_start(self.ident,{'model':'fixture'})
@@ -139,12 +134,11 @@ class SemanticProjects(unittest.TestCase):
         self.projects.semantic_start(self.ident,{'model':'fixture'})
         self.projects.semantic_process(self.ident)
         self.assertTrue(self.projects.get(self.ident)['wiki_stale'])
-        with self.assertRaisesRegex(ValueError, 'L1.*outdated'):
-            self.projects.ask(self.ident,{'model':'fixture','query':'What changed?','scope_mode':'project'})
+        self.assertEqual(self.projects.ask(self.ident,{'model':'fixture','query':'What changed?','scope_mode':'project'})['status'],'queued')
         self.assertEqual(self.projects.graph(self.ident),previous)
 
-    def test_pending_document_job_blocks_l2_until_cancelled_without_replacing_l1(self):
-        body={'model':'fixture','query':'What changed?','scope_mode':'project'}
+    def test_pending_document_job_allows_l2_without_replacing_l1(self):
+        body={'model':'fixture','query':'overview','scope_mode':'project'}
         self.projects.semantic_start(self.ident,{'model':'fixture'})
         self.projects.semantic_process(self.ident)
         self.projects.wiki_start(self.ident,{'model':'fixture'})
@@ -152,9 +146,8 @@ class SemanticProjects(unittest.TestCase):
         previous=self.projects.graph(self.ident)
         self.projects.upload(self.ident,'next.txt',b'Additional source for the next document graph.')
         self.projects.semantic_start(self.ident,{'model':'fixture'})
-        for action in (self.projects.research_preview,self.projects.ask):
-            with self.assertRaisesRegex(ValueError,'Wait for the Project update'):
-                action(self.ident,body)
+        self.assertTrue(self.projects.research_preview(self.ident,body)['opinions'])
+        self.assertEqual(self.projects.ask(self.ident,body)['status'],'queued')
         self.projects.semantic_cancel(self.ident)
         self.assertEqual(self.projects.graph(self.ident),previous)
         self.assertEqual(self.projects.ask(self.ident,body)['status'],'queued')
@@ -179,9 +172,15 @@ class SemanticProjects(unittest.TestCase):
             if any(n['kind']=='passage' for n in draft['nodes']):break
             time.sleep(.02)
         self.assertTrue(draft['draft']);self.assertTrue(any(n['kind']=='passage' for n in draft['nodes']))
-        self.assertEqual(self.projects.semantic_graph(self.ident)['nodes'],[])
-        release.set();thread.join(6);self.assertFalse(thread.is_alive())
-        self.assertEqual(self.projects.get(self.ident)['semantic_job']['status'],'failed')
+        try:
+            for _ in range(100):
+                if self.projects.semantic_graph(self.ident)['nodes']:break
+                time.sleep(.02)
+            self.assertTrue(self.projects.semantic_graph(self.ident)['nodes'])
+        finally:
+            release.set();thread.join(6)
+        self.assertFalse(thread.is_alive())
+        self.assertEqual(self.projects.get(self.ident)['semantic_job']['status'],'partial')
         self.assertEqual(len(seen),2)
         before=sum('passages' in c for c in self.calls);self.wiki.bridge_request=original
         self.projects.semantic_start(self.ident,{'model':'fixture','workers':1});self.projects.semantic_process(self.ident)
@@ -207,17 +206,24 @@ class SemanticProjects(unittest.TestCase):
     def test_cross_document_batches_use_selected_capacity_and_count_completed_pairs(self):
         import threading
         for i in range(4):self.projects.upload(self.ident,f'other-{i}.txt',f'Factory investment increases customer demand scenario {i}.'.encode())
-        original=self.bridge;arrived=threading.Barrier(2);calls=[]
+        original=self.bridge;calls=[];active=[0,0];lock=threading.Lock()
         def parallel(path,body=None,**kw):
             if path=='/projects/relations':
-                calls.append(body);arrived.wait(timeout=4)
+                import time
+                with lock:
+                    calls.append(body);active[0]+=1;active[1]=max(active)
+                time.sleep(.01)
+                with lock:active[0]-=1
             return original(path,body,**kw)
         self.wiki.bridge_request=parallel
         self.projects.semantic_start(self.ident,{'model':'fixture','workers':2,'candidate_limit':4})
         self.projects.semantic_process(self.ident)
         state=self.projects.get(self.ident)
         self.assertEqual(state['semantic_job']['status'],'completed',state['semantic_job'])
-        self.assertEqual(len(calls),2)
+        pairs=[frozenset((p['source']['id'],p['target']['id'])) for call in calls for p in call['pairs']]
+        self.assertEqual(len(pairs),10);self.assertEqual(len(set(pairs)),10)
+        self.assertTrue(all(len(call['pairs'])<=6 for call in calls))
+        self.assertLessEqual(active[1],2)
         self.assertEqual(state['semantic_job']['relation_done'],10)
 
 
@@ -241,7 +247,7 @@ class SemanticProjects(unittest.TestCase):
         finally:restarted.close()
 
     def test_colors_are_display_only_workers_bounded_and_wiki_snapshot_frozen(self):
-        with self.assertRaises(ValueError):self.projects.semantic_start(self.ident,{'model':'fixture','workers':2})
+        with self.assertRaises(ValueError):self.projects.semantic_start(self.ident,{'model':'fixture','workers':11})
         self.projects.semantic_start(self.ident,{'model':'fixture'})
         self.projects.configure(self.ident,{'colors':{'tree':'#123456'}})
         self.assertEqual(self.calls,[])
@@ -264,8 +270,9 @@ class SemanticProjects(unittest.TestCase):
             return self.bridge(path,body,**kw)
         self.wiki.bridge_request=related
         self.projects.semantic_start(self.ident,{'model':'fixture'});self.projects.semantic_process(self.ident)
-        self.assertEqual(self.projects.get(self.ident)['semantic_job']['status'],'failed')
-        self.assertFalse(self.projects.get(self.ident).get('semantic_published'))
+        self.assertEqual(self.projects.get(self.ident)['semantic_job']['status'],'partial')
+        self.assertTrue(self.projects.get(self.ident).get('semantic_published'))
+        self.assertFalse(any(e['origin']=='llm' for e in self.projects.semantic_graph(self.ident)['edges']))
         self.wiki.bridge_request=self.bridge
         self.projects.semantic_start(self.ident,{'model':'fixture'});self.projects.semantic_process(self.ident)
         self.projects.remove_upload(self.ident,'second.txt')

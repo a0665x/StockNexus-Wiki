@@ -1,0 +1,55 @@
+{
+  "passed": true,
+  "tests": {
+    "node_dom_files": 14,
+    "core_python_cases": 123,
+    "launcher_merge_cases": 39,
+    "wiki_readiness_checkpoints": 7,
+    "project_browser_checkpoints": 13,
+    "research_chat_http_mcp": "passed",
+    "deployed_picker_checks": 7,
+    "deployed_poll": {
+      "passed": true,
+      "checks": [
+        "actual Wiki status GET stays quiet while held",
+        "idle reads are separated by at least 15 seconds",
+        "routine requests use low priority",
+        "no model submission or page errors"
+      ],
+      "observedGapMs": 17273,
+      "pageErrors": [],
+      "modelWrites": []
+    }
+  },
+  "deployment": {
+    "image": "sha256:e88d78b40793ff426d5a0241fd35c046d0add89dc16ee3c1b6619df59e591191",
+    "health": "healthy",
+    "matching_assets": 11,
+    "matching_backend_files": 4,
+    "project_fields_preserved": {
+      "job": true,
+      "semantic_job": true,
+      "published": true,
+      "semantic_published": true,
+      "files": true,
+      "news_sources": true,
+      "l1_files": true,
+      "wiki_opinion_count": true
+    },
+    "running_tasks": []
+  },
+  "protected_data": {
+    "fully_unchanged_databases": 13,
+    "all_source_news_and_wiki_unchanged": true,
+    "unchanged_source_pdfs": 8,
+    "changed_disposable_cache": {
+      "path": "graph/NVDA/news-atlas.sqlite3.graphs.sqlite3",
+      "schema_unchanged": true,
+      "rows_before_after": 8,
+      "observed_cache_hits": 1,
+      "observed_cache_rebuilds": 0,
+      "explanation": "graph_cache._read updates the used timestamp on a cache hit. The full-row hash therefore changes; no separate pre-run payload hash was captured."
+    }
+  },
+  "model_validation": "Deterministic isolated fixtures only; no new production AI job."
+}

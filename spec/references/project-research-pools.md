@@ -1,3 +1,5 @@
+> 2026-12-07 修訂：Project 的資料範圍、漸進可用、單一 Wiki 入口與固定新聞 L1 合流 L2，以 [目前契約](project-workflow-20261207.md) 為準；下文相關舊規則為歷史。原件隔離、未知日期與 API 明確期間限制仍有效。
+
 # Project 研究池：資料歸屬、增量更新與 BDD 設計
 
 入口：[專案地圖](../PROJECT_MAP.md) · [現行文件／股票隔離契約](document-scope-and-time.md) · [文件功能](../DOCUMENT_IMPORT.md)。

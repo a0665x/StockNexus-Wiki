@@ -26,6 +26,7 @@ class Projects(SemanticProjects):
         self.stop = threading.Event()
         self.thread = None
         self.work_thread = None
+        self.active_stages = {}
         with self.connect() as db:
             db.execute('CREATE TABLE IF NOT EXISTS projects (id TEXT PRIMARY KEY, name TEXT NOT NULL, directory TEXT NOT NULL, source TEXT UNIQUE, mode TEXT NOT NULL)')
             db.execute('CREATE TABLE IF NOT EXISTS create_requests (id TEXT PRIMARY KEY, project TEXT NOT NULL, signature TEXT NOT NULL)')
@@ -38,7 +39,7 @@ class Projects(SemanticProjects):
                 state['job'].update(status='interrupted',error='Service restarted; press Update to retry. The last complete result is retained.')
                 self.save(p['id'],state)
             if state.get('published'):
-                with self.wiki_store(p['id']).connection() as db:
+                with self.research_store(p['id']).connection() as db:
                     db.execute("UPDATE research_jobs SET status='failed',error='Service restarted; retry research explicitly',updated_at=? WHERE status='running'",(now(),))
         if start_worker:
             self.thread = threading.Thread(target=self.loop, daemon=True, name='project-sync')
@@ -143,15 +144,13 @@ class Projects(SemanticProjects):
                   'pending':project_files.differences(state['files'],published.get('files',{}))}
         result.pop('observations',None)
         result.pop('folder_grant',None)
-        wiki_published=state.get('published') or {}
-        prior = {a['revision_id'] for a in wiki_published.get('news',[])}
-        current = {a['revision_id'] for a in state.get('news',[])}
-        result['pending']['news'] = len(prior ^ current)
-        result['pending']['scope_changed'] = state['news_sources'] != wiki_published.get('news_sources',[])
+        result['available_files']=sorted((state.get('semantic_published') or {}).get('files',{}))
+        result['available_file_hashes']={p:f['hash'] for p,f in (state.get('semantic_published') or {}).get('files',{}).items() if f.get('hash')}
+        result['l1_files']=sorted((state.get('published') or {}).get('files',{}))
         if state.get('job') and state['job']['status'] in ('queued','running'):
             frozen=state['job']
             result['pending_next']=project_files.differences(state['files'],frozen['files'])
-            result['pending_next']['news']=len(current ^ {a['revision_id'] for a in frozen['news']})
+            result['pending_next']['news']=0
         result['files'] = [dict(path=p,**r) for p,r in sorted(state['files'].items())]
         result.pop('news',None)
         if result['job']:
@@ -160,6 +159,7 @@ class Projects(SemanticProjects):
             result['published'] = {k:v for k,v in result['published'].items() if k not in ('files','news','generation')}
             with self.wiki_store(ident).connection() as db:
                 result['wiki_opinion_count']=db.execute("SELECT count(*) FROM nodes WHERE kind IN ('Claim','Event','Thesis')").fetchone()[0]
+            with self.research_store(ident).connection() as db:
                 active=db.execute("SELECT id,status FROM research_jobs WHERE status IN ('queued','running') ORDER BY created_at LIMIT 1").fetchone()
             result['research_job']=dict(active) if active else None
         for key in ('semantic_job','semantic_published'):
@@ -167,12 +167,18 @@ class Projects(SemanticProjects):
         result['wiki_stale']=self.wiki_outdated(state)
         if state.get('semantic_job',{}).get('status') in ('queued','running'):
             result['pending_next']=project_files.differences(state['files'],state['semantic_job']['files'])
-            result['pending_next']['news']=len(current ^ {a['revision_id'] for a in state['semantic_job']['news']})
+            result['pending_next']['news']=0
+        result['pending']['news']=0
+        result['pending']['scope_changed']=False
+        result['excluded_files']=state.get('excluded_files',[])
         return result
 
     def configure(self, ident, body):
         with self.lock:
             state = self.state(ident)
+            if 'news_l1' in body:
+                from .project_research import pin_news
+                state['news_l1']=pin_news(self,ident,body['news_l1'])
             if any(k in body for k in ('name','news_sources')) and state.get('job') and state['job']['status'] in ('queued','running'):
                 raise ValueError('Wait for the update to complete or cancel it before changing sources')
             if any(k in body for k in ('name','news_sources')) and state.get('semantic_job',{}).get('status') in ('queued','running'):
@@ -181,6 +187,11 @@ class Projects(SemanticProjects):
                 colors=body['colors']
                 if not isinstance(colors,dict) or len(colors)>1000 or any(not isinstance(k,str) or not isinstance(v,str) or not re.fullmatch('#[a-fA-F0-9]{6}',v) for k,v in colors.items()):raise ValueError('Invalid tree colors')
                 state['colors']=colors
+            if 'excluded_files' in body:
+                excluded=body['excluded_files']
+                if not isinstance(excluded,list) or len(excluded)>1000 or any(not isinstance(p,str) or p not in state['files'] for p in excluded):
+                    raise ValueError('Select existing Project files')
+                state['excluded_files']=sorted(set(excluded))
             if 'news_sources' in body:
                 from .wiki.store import instrument
                 sources = body['news_sources']
@@ -210,8 +221,6 @@ class Projects(SemanticProjects):
     def scan(self, ident):
         with self.lock:
             record, state = self.record(ident), self.state(ident)
-            from .project_compile import news_snapshot
-            state['news'], state['source_gaps'] = news_snapshot(self,state['news_sources'])
             if record['mode'] not in ('linked','host'):
                 self.save(ident,state)
                 return self.get(ident)
@@ -266,9 +275,6 @@ class Projects(SemanticProjects):
             state = self.state(ident)
             if state.get('job') and state['job']['status'] in ('queued','running'):
                 return state['job']
-            with self.wiki_store(ident).connection() as db:
-                if db.execute("SELECT 1 FROM research_jobs WHERE status IN ('queued','running')").fetchone():
-                    raise ValueError('Wait for Project research to finish before updating sources')
             if snapshot is None and state['scan_status'] in ('waiting','syncing','unavailable'):
                 raise ValueError('Wait until the linked folder has finished synchronizing')
             published = state.get('published') or {}
@@ -276,11 +282,9 @@ class Projects(SemanticProjects):
             if type(retry_empty) is not bool:raise ValueError('retry_empty must be boolean')
             if retry_empty and (not published or self.get(ident).get('wiki_opinion_count',0)>0):
                 raise ValueError('Retry empty L1 is only available when the saved L1 has no viewpoints')
-            from .project_compile import news_snapshot
-            news, gaps = news_snapshot(self,state['news_sources']) if snapshot is None else (snapshot['news'],[])
-            if snapshot is None:state.update(news=news,source_gaps=gaps)
-            files=snapshot['files'] if snapshot else state['files']
-            sources=snapshot['news_sources'] if snapshot else state['news_sources']
+            news, gaps, sources = [], [], []
+            files={p:f for p,f in (snapshot['files'] if snapshot else state['files']).items()
+                   if p not in state.get('excluded_files',[])}
             if not published and not news and not any(f.get('supported') for f in files.values()):
                 raise ValueError('Add a supported document or an available news source before updating')
             if not retry_empty and not project_files.differences(files,published.get('files',{}))['total'] and published and news == published.get('news',[]) and sources==published.get('news_sources',[]) and (snapshot is None or published.get('semantic_generation')==snapshot['generation']):
@@ -346,28 +350,29 @@ class Projects(SemanticProjects):
     def graph(self, ident):
         return self.wiki_store(ident).graph()
 
+    def edit_taxonomy(self, ident, body):
+        from .project_taxonomy import edit
+        return edit(self,ident,body)
+
     def document_graph(self, ident):
         store = self.wiki_store(ident)
         path = store.folder/'document-graph.json'
         return {'nodes':json.loads(path.read_text()) if path.exists() else []}
 
+    def research_store(self, ident):
+        from .project_research import history_store
+        return history_store(self, ident)
+
     def research_preview(self, ident, body):
-        from .wiki.research import Research
+        from .project_research import ProjectResearch
         with self.lock:
             self.require_current_l1(ident)
-            return Research(self.wiki_store(ident)).prepare(body)[1]
+            return ProjectResearch(self,ident).prepare(body)[1]
 
     def require_current_l1(self, ident):
-        """Guard the published input, under the same lock as job creation."""
-        state = self.state(ident)
-        published = state.get('published')
-        if not published:
-            raise ValueError('Update this Project to build L1 before asking a research question')
-        if self.wiki_outdated(state):
-            raise ValueError('L1 is outdated; update the selected news and document evidence before starting L2')
-        if any((state.get(key) or {}).get('status') in ('queued','running')
-               for key in ('semantic_job','job')):
-            raise ValueError('Wait for the Project update or cancel it before starting research')
+        state=self.state(ident)
+        if not state.get('published'):
+            raise ValueError('Build at least one L1 viewpoint before starting L2')
         with self.wiki_store(ident).connection() as db:
             if not db.execute("SELECT 1 FROM nodes WHERE kind IN ('Claim','Event','Thesis') LIMIT 1").fetchone():
                 raise ValueError('L1 has no viewpoints yet; retry L1 before starting L2')
@@ -375,28 +380,23 @@ class Projects(SemanticProjects):
     @staticmethod
     def wiki_outdated(state):
         published=state.get('published') or {}
-        head=state.get('semantic_published')
-        return bool((head and published.get('semantic_generation')!=head['generation']) or
-                    (published and (state['news_sources']!=published.get('news_sources',[]) or
-                     {a['revision_id'] for a in state.get('news',[])}!=
-                     {a['revision_id'] for a in published.get('news',[])})))
+        head=state.get('semantic_published') or {}
+        selected={p:f for p,f in head.get('files',{}).items() if p not in state.get('excluded_files',[])}
+        return bool(published and project_files.differences(selected,published.get('files',{}))['total'])
 
     def ask(self, ident, body):
-        from .wiki.research import Research
+        from .project_research import ProjectResearch
         self.wiki.options(body)
         with self.lock:
             self.require_current_l1(ident)
-            return Research(self.wiki_store(ident)).query(body)
+            return ProjectResearch(self,ident).query(body)
 
     def research_read(self, ident, kind, value=None):
-        from .wiki.research import Research
-        result = Research(self.wiki_store(ident)).read(kind,value)
-        if kind=='run':
-            result['stale'] = result['bundle']['manifest']['epochs']['corpus'] != result['current_epochs']['corpus']
-        return result
+        from .project_research import read
+        return read(self,ident,kind,value)
 
     def cancel_research(self, ident):
-        with self.lock, self.wiki_store(ident).connection() as db:
+        with self.lock, self.research_store(ident).connection() as db:
             ids=[row['id'] for row in db.execute("SELECT id FROM research_jobs WHERE status IN ('queued','running')")]
             db.execute("UPDATE research_jobs SET status='cancelled',updated_at=? WHERE status IN ('queued','running')",(now(),))
         for job_id in ids:
@@ -409,19 +409,26 @@ class Projects(SemanticProjects):
         from .project_compile import ProjectCompiler
         with self.lock:
             state = self.state(ident)
-            if not state.get('published') or state.get('job') and state['job']['status'] in ('queued','running'):
+            if not state.get('published'):
                 return
-            store = self.wiki_store(ident)
+            store = self.research_store(ident)
         Research(store).process(ProjectCompiler(self,ident))
 
     def work_loop(self):
-        while not self.stop.wait(1):
+        # Stage inputs are immutable; slow PDF work must not block a requested
+        # L1 or L2 over the files/opinions that are already published.
+        while not self.stop.wait(.5):
             for p in self.list():
-                if self.stop.is_set():
-                    break
-                self.semantic_process(p['id'])
-                self.process(p['id'])
-                self.process_research(p['id'])
+                state=self.state(p['id'])
+                pending={'documents':(state.get('semantic_job') or {}).get('status')=='queued',
+                         'l1':(state.get('job') or {}).get('status')=='queued',
+                         'l2':bool(self.get(p['id']).get('research_job'))}
+                for kind,run in (('documents',self.semantic_process),('l1',self.process),('l2',self.process_research)):
+                    key=(p['id'],kind);worker=self.active_stages.get(key)
+                    if not pending[kind] or worker and worker.is_alive():continue
+                    if self.stop.is_set():return
+                    worker=threading.Thread(target=run,args=(p['id'],),daemon=True,name='project-'+kind)
+                    self.active_stages[key]=worker;worker.start()
 
     def loop(self):
         while not self.stop.wait(2):
@@ -440,3 +447,5 @@ class Projects(SemanticProjects):
             self.thread.join(timeout=5)
         if self.work_thread:
             self.work_thread.join(timeout=2)
+        for worker in list(self.active_stages.values()):
+            worker.join(timeout=2)

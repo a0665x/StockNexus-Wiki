@@ -1,0 +1,70 @@
+{
+  "date": "2026-12-07",
+  "baseline": "c6166e6",
+  "scope": "uncommitted working tree; not deployed",
+  "external_models": "fixtures only",
+  "backend_tests": {
+    "passed": 107
+  },
+  "chat_and_semantic_tests": {
+    "passed": 22
+  },
+  "dom_test_files": {
+    "passed": 7
+  },
+  "browser_checkpoints": [
+    {
+      "scenario": "native-shell-radio-folder-picker-seven-pdfs-no-ai",
+      "status": "passed",
+      "elapsed_seconds": 5.446
+    },
+    {
+      "scenario": "document-galaxy-click-scopes-chat-and-left-processing",
+      "status": "passed",
+      "elapsed_seconds": 9.857
+    },
+    {
+      "scenario": "parallel-document-trees-sources-and-shared-chat",
+      "status": "passed",
+      "elapsed_seconds": 10.052
+    },
+    {
+      "scenario": "pale-edge-exact-sources-and-explicit-chat-expansion",
+      "status": "passed",
+      "elapsed_seconds": 10.533
+    },
+    {
+      "scenario": "explicit-top-wiki-l1-then-l2-isolated-to-project",
+      "status": "passed",
+      "elapsed_seconds": 14.451
+    },
+    {
+      "scenario": "pinned-news-l1-leaves-project-l1-and-document-graph-independent",
+      "status": "passed",
+      "elapsed_seconds": 14.771
+    },
+    {
+      "scenario": "latest-research-and-expandable-history",
+      "status": "passed",
+      "elapsed_seconds": 15.874
+    },
+    {
+      "scenario": "incremental-changes-frozen-snapshot-and-next-batch",
+      "status": "passed",
+      "elapsed_seconds": 24.966
+    },
+    {
+      "scenario": "cancel-late-result-preserves-completed-graph-and-retry",
+      "status": "passed",
+      "elapsed_seconds": 32.45
+    },
+    {
+      "scenario": "reopen-restores-sources-global-language-responsive",
+      "status": "passed",
+      "elapsed_seconds": 33.105
+    }
+  ],
+  "screenshots": "local only; /tmp/stocknexus-project-20261207/",
+  "production_data_modified": false,
+  "real_model_quality_verified": false
+}

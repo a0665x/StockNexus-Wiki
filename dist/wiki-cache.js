@@ -34,20 +34,20 @@
    }
    return pending.get(key);
   }
-  function catalog(path,ttl){
+  function catalog(path,ttl,options){
    const hit=catalogs.get(path);
    if(hit&&Date.now()-hit.at<ttl)return Promise.resolve(hit.value);
    return share(path,async()=>{
-    const value=await api(path);catalogs.set(path,{value,at:Date.now()});return value;
+    const value=await api(path,undefined,options);catalogs.set(path,{value,at:Date.now()});return value;
    });
   }
-  function state(instrument){
+  function state(instrument,options){
    const key='state:'+instrument;
    const flight=share(key,async()=>{
     const previous=states.get(instrument);
     const query=new URLSearchParams({instrument,view:'compact'});
     if(previous?.config_token)query.set('config_token',previous.config_token);
-    const fresh=await api('jobs?'+query);
+    const fresh=await api('jobs?'+query,undefined,options);
     if(fresh.instrument&&fresh.instrument!==instrument)throw Error('Wiki instrument mismatch');
     if(!fresh.config&&fresh.config_token&&fresh.config_token!==previous?.config_token)throw Error('Missing Wiki configuration');
     const value={...fresh,config:fresh.config||previous?.config||{}};

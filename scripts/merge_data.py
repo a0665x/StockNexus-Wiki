@@ -443,7 +443,7 @@ def run(source,target,dry_run=False):
                     os.chmod(ready,0o600)
                     os.link(ready,dstpath)
             report['committed'].append(str(rel));report['pending_database']=None;save_report()
-        report['ui_refresh']='Saved Wikis refreshes automatically within 6 seconds. Select an imported stock; current selections are preserved.'
+        report['ui_refresh']='Saved Wiki choices refresh based on activity. Focus the stock selector to refresh now; current selections are preserved.'
         save_report()
         return report
 

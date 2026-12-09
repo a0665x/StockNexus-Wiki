@@ -26,7 +26,7 @@ def assignments(db,revision,cutoff=None):
     out={}
     for r in db.execute("SELECT payload FROM research_objects WHERE kind='classification' AND owner='' ORDER BY created_at,id"):
         a=json.loads(r[0]);source=a.get('taxonomy_revision')
-        if a.get('classifier_version')!='llm-v1' or source not in compatible:continue
+        if a.get('classifier_version') not in ('llm-v1','user-category-edit') or source not in compatible:continue
         if cutoff and instant(a['available_at'])>cutoff:continue
         previous=out.get(a['opinion_revision'])
         if previous and previous['taxonomy_revision']==revision and source!=revision:continue
