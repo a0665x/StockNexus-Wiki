@@ -4,6 +4,7 @@ const fs = require('node:fs');
 class Element {
   constructor() { this.value=''; this.children=[]; this.handlers={}; this.style={}; this.className=''; this.disabled=false; this.classList={add(){},remove(){},toggle(){},contains(){return false}}; }
   reportValidity(){return true}
+  closest(){return null}
   setAttribute(name,value){this[name]=value}
   append(...e){this.children.push(...e)} replaceChildren(...e){this.children=e}
   addEventListener(name,cb){this.handlers[name]=cb} getBoundingClientRect(){return {width:900,height:600,left:0,top:0}} click(){}
@@ -12,7 +13,7 @@ const elements = new Map();
 const get = id => {if(!elements.has(id))elements.set(id,new Element());return elements.get(id)};
 get('wikiPanel').hidden=true;
 get('query').value='TSLA';get('ticker').value='NASDAQ:TSLA';get('start').value='2026-01-01';get('end').value='2026-01-07';
-let data={nodes:[],links:[]};const graph=new Proxy(function(){},{get(t,k){if(k==='graphData')return x=>{if(x){data=x;return graph}return data};if(k==='d3Force')return ()=>({strength(){return this},distance(){return this}});return ()=>graph},apply(){return graph}});
+let data={nodes:[],links:[]},onNodeClick;const graph=new Proxy(function(){},{get(t,k){if(k==='onNodeClick')return callback=>{onNodeClick=callback;return graph};if(k==='graphData')return x=>{if(x){data=x;return graph}return data};if(k==='d3Force')return ()=>({strength(){return this},distance(){return this}});return ()=>graph},apply(){return graph}});
 const article={id:'one',title:'Tesla launches product',source:{provider:'massive',publisher:'Publisher'},symbols:['TSLA'],url:'https://example.com/a',published_at:'2026-01-01T00:00:00Z',summary:''};
 let finish;const wait=new Promise(resolve=>finish=resolve);let reads=0;
 const document={getElementById:get,createElement:()=>new Element(),createElementNS:()=>new Element(),querySelectorAll:()=>[{value:'massive'},{value:'google'}],body:new Element()};
@@ -163,5 +164,24 @@ vm.createContext(context);vm.runInContext(fs.readFileSync('dist/i18n.js','utf8')
     if(separate){const restored=data.nodes.find(n=>n.id==='google::group-118');assert.ok(restored);assert.deepEqual([restored.x,restored.y,restored.z],[118,236,354],'off-screen coordinates are reused without copying their old id');}
   }
   assert.equal(JSON.stringify(groupingSaved),savedBeforeGrouping,'grouping cannot rewrite the saved graph or DB payload');
+  // Category mode deliberately opens details without acquiring a tree. Switching
+  // back to single-root mode must highlight the same article's linked tree and
+  // expose that tree to Agent, with or without source-prefixed node IDs.
+  for(const separate of [false,true]){
+    get('separateSources').checked=separate;get('separateSources').handlers.change();
+    vm.runInContext("clearFocus();graphChannel='';setHighlightMode('category')",context);
+    const clicked=vm.runInContext("focusView.articles.find(n=>n.article_id==='group-100')",context);
+    onNodeClick(clicked);
+    assert.equal(vm.runInContext('selected',context),clicked.id,'category clicks still open article details');
+    assert.equal(vm.runInContext('focusRoot()',context),null,'category clicks cannot silently change the selected tree');
+    assert.equal(vm.runInContext('graphHasHighlight()',context),false,'an empty category has no highlighted nodes');
+    get('highlightModeSwitch').checked=false;get('highlightModeSwitch').onchange();onNodeClick(clicked);
+    assert.equal(vm.runInContext('focusRoot()',context),clicked.id);
+    assert.equal(vm.runInContext('graphHasHighlight()',context),true);
+    const ids=['group-100','group-118'].map(id=>separate?'google::'+id:id);
+    assert.deepEqual(new Set(vm.runInContext('[...glowState().trace.nodes.keys()]',context)),new Set(ids),'single-root glow includes the linked article');
+    const state=context.AtlasRuntime.state();assert.equal(state.scope_kind,'roots_and_relations');
+    assert.deepEqual(new Set(state.scope_ids),new Set(ids),'Agent scope matches the highlighted tree');
+  }
   console.log('PASS: offline runtime search, zero-match preservation, Enter isolation, locked roots; live stream, source toggles, progress composition, grouping, timeline mode, position continuity and save payload');
 })().catch(e=>{finish();console.error(e);process.exitCode=1});
