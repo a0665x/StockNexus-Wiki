@@ -56,7 +56,9 @@ def wiki_book(db, version, cutoff):
                             text=op['statement'], layer='L1', kind='L1', citations=op.get('evidence', [])))
                         links.add((key, parent))
                 nodes[key] = dict(id=key, label=claim['statement'], text=claim['statement'],
-                    kind='L2', layer='L2', parents=parents, question=bundle.get('lens', {}).get('query', ''))
+                    kind='L2', layer='L2', parents=parents, question=bundle.get('lens', {}).get('query', ''),
+                    claim_type=claim.get('type'),assumptions=claim.get('assumptions',[]),
+                    invalidating_conditions=claim.get('invalidating_conditions',[]))
     for n in nodes.values():
         for citation in n.get('citations', []):
             ref = citation.get('article_revision_id')

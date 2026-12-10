@@ -1,4 +1,4 @@
-"""Bounded view-only relation work. Never persisted as a complete graph cache."""
+"""Progressive relation work; collection scope is independent of GPU budgets."""
 import contextlib
 import itertools
 import queue
@@ -10,20 +10,24 @@ from .relation_settings import settings, DEFAULTS
 
 
 def validate(body, store):
+    scope = body.get('scope', 'view')
+    if scope not in ('view', 'collection'):
+        raise ValueError('無效關聯範圍')
+    limit = 50000 if scope == 'collection' else 2400
     groups = body.get('source_graphs')
-    if not isinstance(groups, dict) or sum(len(g.get('articles', [])) for g in groups.values() if isinstance(g, dict)) > 7200:
-        raise ValueError('視圖最多 2400 個節點（每個來源各一份）')
+    if not isinstance(groups, dict) or sum(len(g.get('articles', [])) for g in groups.values() if isinstance(g, dict)) > limit * 3:
+        raise ValueError(f'關聯工作最多 {limit} 則新聞（每個來源各一份）；請縮小日期範圍，不會默默截斷')
     # Reuse the public build endpoint's complete article/settings validation.
     rows = api.dispatch('/api/graph/build', body, store, lambda rows, channels, relation_settings: rows)
-    if len({r['id'] for r in rows}) > 2400:
-        raise ValueError('視圖最多 2400 個節點')
+    if len({r['id'] for r in rows}) > limit:
+        raise ValueError(f'關聯工作最多 {limit} 則新聞；請縮小日期範圍，不會默默截斷')
     stage = body.get('stage', 'complete')
     if stage not in ('strict', 'complete'):
         raise ValueError('無效計算階段')
     return {p: deduplicate([r for r in rows if r['source']['provider'] == p]) for p in groups}, settings(body.get('relation_settings')), stage
 
 
-def stream(groups, cfg, stage, cache_path=None, include_cross=True):
+def stream(groups, cfg, stage, cache_path=None, include_cross=True, scope='view'):
     events = queue.Queue(maxsize=16)
     stopped = threading.Event()
 
@@ -54,6 +58,7 @@ def stream(groups, cfg, stage, cache_path=None, include_cross=True):
                     rules[key] = max(cfg[key], DEFAULTS[key])
             output = {p: {'relations': []} for p in groups}
             cross = {}
+            completed_sources = []
             tasks = [(p, rows, False) for p, rows in groups.items()]
             tasks += [(a+'_'+b, deduplicate(groups[a]+groups[b]), True) for a,b in itertools.combinations(groups,2) if include_cross and groups[a] and groups[b]]
             for index, (label, rows, cross_only) in enumerate(tasks):
@@ -74,9 +79,14 @@ def stream(groups, cfg, stage, cache_path=None, include_cross=True):
                         cross[tuple(sorted((edge['source'],edge['target'])))] = {**edge, 'cross_sources':label.split('_')}
                 else:
                     output[label] = {'relations':result}
+                    completed_sources.append(label)
+                if scope == 'collection' and index + 1 < len(tasks):
+                    emit({'type':'partial','partial':True,'stage':stage,'pairs_checked':checked,
+                          'source_graphs':dict(output),'cross_relations':list(cross.values()),
+                          'relation_settings':cfg,'scope':scope,'tasks_done':index+1,'tasks_total':len(tasks),'completed_sources':list(completed_sources)})
             emit({'type':'result','stage':stage,'pairs_checked':checked,'source_graphs':output,
                   'pairs_computed':cache.computed if cache else checked,'pairs_reused':cache.hits if cache else 0,
-                  'cross_relations':list(cross.values()),'relation_settings':cfg,'scope':'view'})
+                  'cross_relations':list(cross.values()),'relation_settings':cfg,'scope':scope})
         except InterruptedError:
             pass
         except Exception:

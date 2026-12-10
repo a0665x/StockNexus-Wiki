@@ -158,7 +158,9 @@ class Projects(SemanticProjects):
         if result['published']:
             result['published'] = {k:v for k,v in result['published'].items() if k not in ('files','news','generation')}
             with self.wiki_store(ident).connection() as db:
-                result['wiki_opinion_count']=db.execute("SELECT count(*) FROM nodes WHERE kind IN ('Claim','Event','Thesis')").fetchone()[0]
+                from .wiki.grounding import membership, inactive_nodes
+                excluded=inactive_nodes(db,membership(db)[0])
+                result['wiki_opinion_count']=sum(r[0] not in excluded for r in db.execute("SELECT id FROM nodes WHERE kind IN ('Claim','Event','Thesis')"))
             with self.research_store(ident).connection() as db:
                 active=db.execute("SELECT id,status FROM research_jobs WHERE status IN ('queued','running') ORDER BY created_at LIMIT 1").fetchone()
             result['research_job']=dict(active) if active else None

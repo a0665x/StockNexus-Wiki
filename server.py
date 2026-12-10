@@ -364,7 +364,7 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_header('Cache-Control','no-store')
                 self.send_header('X-Accel-Buffering','no')
                 self.end_headers()
-                events = stream(groups, cfg, stage, scoped.path.with_name(scoped.path.name+'.pairs.sqlite3'), include_cross=include_cross)
+                events = stream(groups, cfg, stage, scoped.path.with_name(scoped.path.name+'.pairs.sqlite3'), include_cross=include_cross, scope=body.get('scope','view'))
                 try:
                     for event in events:
                         self.wfile.write((json.dumps(event,ensure_ascii=False)+'\n').encode())

@@ -59,7 +59,7 @@ class ArenaGatewayTests(unittest.TestCase):
         self.assertEqual(len({n['id'] for n in result['nodes']}), 171)
         self.assertEqual(result['links'], [])
 
-    def test_reproducible_graph_sources_and_bound_document_before_wiki(self):
+    def test_reproducible_graph_sources_and_stock_document_isolation(self):
         a, b = self.rows
         sample = {
             "id": "edge-a",
@@ -117,8 +117,9 @@ class ArenaGatewayTests(unittest.TestCase):
             2,
         )
         docs = [s for s in packet["sources"] if s["layer"] == "document"]
-        self.assertEqual([s["text"] for s in docs], ["Original own"])
-        self.assertIn("revision=1", docs[0]["url"])
+        # Historical stock bindings do not opt a personal collection into a stock hearing.
+        # Documents are selected through their independent research workspace.
+        self.assertEqual(docs, [])
         self.assertFalse((self.root / "llm_wiki" / "TSLA" / "wiki.sqlite3").exists())
         self.assertEqual(evidence_packet(self.root, "")["sources"], [])
         with self.assertRaises(ValueError):
@@ -163,7 +164,7 @@ class ArenaGatewayTests(unittest.TestCase):
                     "snapshot": snapshot,
                     "result": {
                         "claims": [
-                            {"statement": "Hypothesis", "derived_from": ["old-claim"]}
+                            {"statement": "Hypothesis", "derived_from": ["old-claim"],"type":"inference","assumptions":["Input costs stay flat"],"invalidating_conditions":["Input costs increase"]}
                         ]
                     },
                 },
@@ -172,7 +173,10 @@ class ArenaGatewayTests(unittest.TestCase):
         l2 = next(n for n in wiki['nodes'] if n['layer']=='L2')
         self.assertIn((l2['id'], 'archived-view-v1'), wiki['links'])
         selected = evidence_packet(self.root,self.stock,topic="Earlier",picks=[{'book':'wiki','id':l2['id']}])
-        self.assertTrue(next(c for c in selected['context'] if c['id']==l2['id'])['sources'])
+        selected_claim=next(c for c in selected['context'] if c['id']==l2['id'])
+        self.assertTrue(selected_claim['sources'])
+        self.assertEqual(selected_claim['assumptions'],['Input costs stay flat'])
+        self.assertEqual(selected_claim['invalidating_conditions'],['Input costs increase'])
         with self.assertRaises(ValueError):
             evidence_packet(self.root,self.stock,picks=[{'book':'wiki','id':'foreign'}])
         before = store.path.read_bytes()
@@ -183,6 +187,9 @@ class ArenaGatewayTests(unittest.TestCase):
         self.assertEqual(evidence["text"], self.rows[0]["title"])
         interpretation = next(c for c in packet["context"] if c["layer"] == "L2")
         self.assertEqual(interpretation["statement"], "Hypothesis")
+        self.assertEqual(interpretation["claim_type"],"inference")
+        self.assertEqual(interpretation["assumptions"],["Input costs stay flat"])
+        self.assertEqual(interpretation["invalidating_conditions"],["Input costs increase"])
         self.assertEqual(interpretation["parents"], ["archived-view-v1"])
         older = next(c for c in packet["context"] if c["id"] == "archived-view-v1")
         self.assertTrue(older["sources"])

@@ -11,9 +11,9 @@
     "view": "graphify-out/spec-graph.html"
   },
   "notes": {
-    "summary": "同份圖譜的規格視圖與自動保存維護流程已完成驗證；本機與遠端 onboarding skill 已同步更新",
-    "next": "新 session 先執行 resume；依 PROJECT_MAP 選定修改範圍，完成後更新語意並 finalize",
-    "validation": "16 Python checks; DOM search/selection/focus/depth/inference/language checks; IAB desktop screenshot and original-evidence disclosure"
+    "summary": "Global relations, progressive results and time-aware evidence chains deployed to 8765; specs and both graph views refreshed.",
+    "next": "Uncommitted implementation; no push requested this turn. Legacy Wiki labels require explicit review; no bulk model job launched. Existing unrelated image deletions and worktrees preserved.",
+    "validation": "140 Python tests; 40 Chat/Arena Node tests; 7 DOM files; 35 Chromium fixture checks; authorized two-source model sample: 4 exact quotes, bilingual evidence; 15 DB / 212 table fingerprints unchanged."
   },
   "history": [
     {
@@ -198,28 +198,154 @@
         "next": "新 session 先執行 resume；依 PROJECT_MAP 選定修改範圍，完成後更新語意並 finalize",
         "validation": "16 Python checks; DOM search/selection/focus/depth/inference/language checks; IAB desktop screenshot and original-evidence disclosure"
       }
+    },
+    {
+      "at": "2026-12-10T06:50:00.043644+00:00",
+      "action": "update",
+      "phase": "running",
+      "git": {
+        "branch": "llm_debate_arena",
+        "head": "9cb2f46c6b1a85118369a89b87aa03b2420635bb"
+      },
+      "observation": {
+        "status": "stale",
+        "files": 502,
+        "pending": {
+          "code": [
+            "chat/arena.mjs",
+            "chat/wiki.mjs",
+            "dist/app.js",
+            "dist/view-relations.js",
+            "dist/wiki-view.js",
+            "news_atlas/arena.py",
+            "news_atlas/arena_library.py",
+            "news_atlas/openapi.py",
+            "news_atlas/preview.py",
+            "news_atlas/project_compile.py",
+            "news_atlas/project_research.py",
+            "news_atlas/projects.py",
+            "news_atlas/snapshots.py",
+            "news_atlas/wiki/classifier.py",
+            "news_atlas/wiki/grounding.py",
+            "news_atlas/wiki/http.py",
+            "news_atlas/wiki/opinions.py",
+            "news_atlas/wiki/research.py",
+            "news_atlas/wiki/store.py",
+            "news_atlas/wiki/workbench.py",
+            "server.py",
+            "tests/browser_view_relations.py",
+            "tests/test_arena.py",
+            "tests/test_evidence_chain.py",
+            "tests/test_global_relation_scope.cjs",
+            "tests/test_progressive_relations.cjs",
+            "tests/test_view_relations.py",
+            "tests/wiki_evidence_chain_dom.cjs"
+          ],
+          "semantic": [
+            "dist/index.html",
+            "spec/CHANGELOG.md",
+            "spec/CURRENT_STATE.md",
+            "spec/PROJECT_MAP.md",
+            "spec/references/global-relations-evidence-20261210.md"
+          ],
+          "removed": [],
+          "display_review": []
+        },
+        "graph": "graphify-out/graph.json",
+        "views": {
+          "status": "fresh",
+          "graph_match": true,
+          "changed": []
+        }
+      },
+      "graph_sha256": "e37c4874a76258a251eb9b40bb2e9af5136e6d6d4a8dfcadb04761393c9030e5"
+    },
+    {
+      "at": "2026-12-10T06:50:15.113328+00:00",
+      "action": "update",
+      "phase": "pending",
+      "git": {
+        "branch": "llm_debate_arena",
+        "head": "9cb2f46c6b1a85118369a89b87aa03b2420635bb"
+      },
+      "observation": {
+        "status": "stale",
+        "files": 502,
+        "pending": {
+          "code": [],
+          "semantic": [
+            "dist/index.html",
+            "spec/CHANGELOG.md",
+            "spec/CURRENT_STATE.md",
+            "spec/PROJECT_MAP.md",
+            "spec/references/global-relations-evidence-20261210.md"
+          ],
+          "removed": [
+            "package-lock.json"
+          ],
+          "display_review": []
+        },
+        "graph": "graphify-out/graph.json",
+        "views": {
+          "status": "fresh",
+          "graph_match": true,
+          "changed": []
+        }
+      },
+      "graph_sha256": "d9d3e3746f96c4e341e617dc54b4187a59b65c5843c89e99414112b842c68cb4"
+    },
+    {
+      "at": "2026-12-10T06:58:05.084682+00:00",
+      "action": "finalize",
+      "phase": "complete",
+      "git": {
+        "branch": "llm_debate_arena",
+        "head": "9cb2f46c6b1a85118369a89b87aa03b2420635bb"
+      },
+      "observation": {
+        "status": "fresh",
+        "files": 502,
+        "pending": {
+          "code": [],
+          "semantic": [],
+          "removed": [],
+          "display_review": []
+        },
+        "graph": "graphify-out/graph.json",
+        "views": {
+          "status": "fresh",
+          "graph_match": true,
+          "changed": []
+        }
+      },
+      "graph_sha256": "57c9c149a1d65f8d4b402f43307dc2d1cd956378529d71b76e51d2276a2937df",
+      "notes": {
+        "summary": "Global relations, progressive results and time-aware evidence chains deployed to 8765; specs and both graph views refreshed.",
+        "next": "Uncommitted implementation; no push requested this turn. Legacy Wiki labels require explicit review; no bulk model job launched. Existing unrelated image deletions and worktrees preserved.",
+        "validation": "140 Python tests; 40 Chat/Arena Node tests; 7 DOM files; 35 Chromium fixture checks; authorized two-source model sample: 4 exact quotes, bilingual evidence; 15 DB / 212 table fingerprints unchanged."
+      }
     }
   ],
   "views": {
-    "graph_sha256": "e37c4874a76258a251eb9b40bb2e9af5136e6d6d4a8dfcadb04761393c9030e5",
+    "graph_sha256": "57c9c149a1d65f8d4b402f43307dc2d1cd956378529d71b76e51d2276a2937df",
     "source_status": "fresh",
-    "at": "2026-12-10T03:53:44.546796+00:00",
+    "at": "2026-12-10T06:58:05.084682+00:00",
     "files": {
-      "graph.html": "2c85407c1ff38a432c4259560f76644f66010ba20386fe413fb047b4810a538c",
-      "spec-graph.html": "ce7e730ecdb40c1d7921c6bd4ab76f8cff0069346cecaac93f26d23c338fd146"
+      "graph.html": "f63e52661193043e65c55bcf956834fe3eaada783a62c6198e4af37198cc6cd8",
+      "spec-graph.html": "38eeb7d226322b7f39481f0972b5d4da7c06e23cb766905e2e462b1c9f6ef1ef"
     }
   },
   "latest": {
-    "at": "2026-12-10T03:53:44.546796+00:00",
+    "at": "2026-12-10T06:58:05.084682+00:00",
     "action": "finalize",
     "phase": "complete",
     "git": {
       "branch": "llm_debate_arena",
-      "head": "ced9ad1e50b75c0868a9e65e9929429ecda260c3"
+      "head": "9cb2f46c6b1a85118369a89b87aa03b2420635bb"
     },
     "observation": {
       "status": "fresh",
-      "files": 496,
+      "files": 502,
       "pending": {
         "code": [],
         "semantic": [],
@@ -233,11 +359,11 @@
         "changed": []
       }
     },
-    "graph_sha256": "e37c4874a76258a251eb9b40bb2e9af5136e6d6d4a8dfcadb04761393c9030e5",
+    "graph_sha256": "57c9c149a1d65f8d4b402f43307dc2d1cd956378529d71b76e51d2276a2937df",
     "notes": {
-      "summary": "同份圖譜的規格視圖與自動保存維護流程已完成驗證；本機與遠端 onboarding skill 已同步更新",
-      "next": "新 session 先執行 resume；依 PROJECT_MAP 選定修改範圍，完成後更新語意並 finalize",
-      "validation": "16 Python checks; DOM search/selection/focus/depth/inference/language checks; IAB desktop screenshot and original-evidence disclosure"
+      "summary": "Global relations, progressive results and time-aware evidence chains deployed to 8765; specs and both graph views refreshed.",
+      "next": "Uncommitted implementation; no push requested this turn. Legacy Wiki labels require explicit review; no bulk model job launched. Existing unrelated image deletions and worktrees preserved.",
+      "validation": "140 Python tests; 40 Chat/Arena Node tests; 7 DOM files; 35 Chromium fixture checks; authorized two-source model sample: 4 exact quotes, bilingual evidence; 15 DB / 212 table fingerprints unchanged."
     }
   }
 }

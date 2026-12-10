@@ -109,6 +109,10 @@ def enqueue(store,model,effort,date_range=None):
     with store.connection() as db:
         db.execute('BEGIN IMMEDIATE');tax=taxonomy(db);done=assignments(db,tax['revision_id'])
         graph={'nodes':[json.loads(r[0]) for r in db.execute('SELECT payload FROM nodes ORDER BY created_version,id')],'edges':[json.loads(r[0]) for r in db.execute('SELECT payload FROM edges')]}
+        from .grounding import inactive_nodes, membership
+        inactive=inactive_nodes(db,membership(db)[0])
+        graph['nodes']=[n for n in graph['nodes'] if n['id'] not in inactive]
+        graph['edges']=[e for e in graph['edges'] if e['source']['stable_id'] not in inactive and e['target']['stable_id'] not in inactive]
         superseded={e['target']['stable_id'] for e in graph['edges'] if e['relation_type']=='UPDATES'}
         roots=groups(graph)
         eligible=set(roots)

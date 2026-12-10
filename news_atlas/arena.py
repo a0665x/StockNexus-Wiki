@@ -168,12 +168,16 @@ def evidence_packet(root, stock, cutoff=None, *, topic="", picks=()):
                 (cutoff.isoformat(),),
             ).fetchone()[0]
             packet["wiki_version"] = version
+            from .wiki.grounding import load as evidence_chains
+            chains = evidence_chains(db, version=version, as_of=cutoff)
             for row in db.execute(
                 """SELECT payload FROM nodes WHERE kind IN ('Thesis','Claim','Event')
                     AND created_version<=? ORDER BY created_version DESC,id LIMIT 6""",
                 (version,),
             ):
                 node = json.loads(row[0])
+                if chains.get(node['id'], {}).get('status') == 'superseded':
+                    continue
                 packet["context"].append(
                     dict(
                         layer="L1",
@@ -238,6 +242,9 @@ def evidence_packet(root, stock, cutoff=None, *, topic="", picks=()):
                                 + "/"
                                 + claim.get("id", f"c{number}"),
                                 statement=claim["statement"][:600],
+                                claim_type=claim.get('type'),
+                                assumptions=claim.get('assumptions',[]),
+                                invalidating_conditions=claim.get('invalidating_conditions',[]),
                                 derived_from=claim["derived_from"],
                                 parents=parents,
                                 sources=list(dict.fromkeys(refs)),
@@ -301,6 +308,8 @@ def evidence_packet(root, stock, cutoff=None, *, topic="", picks=()):
                                     sources=list(dict.fromkeys(ref for ref in refs if ref)))
                         if parents:
                             item["parents"] = parents
+                        if n['layer']=='L2':
+                            item.update({key:n.get(key,[] if key!='claim_type' else None) for key in ('claim_type','assumptions','invalidating_conditions')})
                         packet["context"].append(item)
                         existing[n["id"]] = item
                     return existing[n["id"]]
@@ -314,6 +323,14 @@ def evidence_packet(root, stock, cutoff=None, *, topic="", picks=()):
                     (packet["wiki_version"], keys, keys))]
         packet["material_scope"] = {"catalog_counts": {book: data["total"] for book,data in books.items()},
                                     "selected": list(picks), "method": "topic_and_selected"}
+    if entry["wiki_available"]:
+        for item in packet['context']:
+            if item.get('layer') == 'L1':
+                item['evidence_chain'] = chains.get(item['id'],{'status':'historical_snapshot','debate_use':'historical_only'})
+            elif item.get('layer') == 'L2':
+                parents = item.get('parents', [])
+                changed = [key for key in parents if key not in chains or chains.get(key, {}).get('status') in ('superseded', 'needs_review') or chains.get(key, {}).get('review_causes')]
+                item['dependency_review'] = changed
     return packet
 
 

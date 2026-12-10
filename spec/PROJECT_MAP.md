@@ -11,6 +11,7 @@
 | 文件資料夾、文件知識樹 | [Project 操作契約](references/project-workflow-20261207.md)：偵測不呼叫 AI，按更新才執行、逐份發布 | `news_atlas/projects.py`、`project_semantics.py`、`dist/projects.js` |
 | 文件工作池與跨檔探索 | [工作池與探索](references/project-workflow-validation-20261207.md)：預設 5／上限 10，共用任務池；段落探索包含 Agent 範圍 | `news_atlas/project_work_queue.py`、`dist/projects.js` |
 | Wiki 新聞／Project | [研究層次](RESEARCH_LAYERS.md)：入口切換、Project L1 獨立；L2 明確引用新聞 L1 固定版本 | `news_atlas/wiki/`、`project_compile.py`、`dist/wiki-view.js` |
+| 全局關聯與可用證據 | [範圍／時間／證據鏈](references/global-relations-evidence-20261210.md)：GPU 不限縮關聯；先呈現可用結果；修訂／反證／依賴與辯論條件可追溯 | `dist/view-relations.js`、`news_atlas/wiki/grounding.py`、`research.py`、`chat/wiki.mjs` |
 | 背景 checking | [自適應確認](references/adaptive-background-checks.md)：可見性、操作與忙碌狀態調整確認頻率 | `dist/adaptive-poll.js`、`dist/background-tasks.js` |
 | Arena 席位／黑板／辯論 | [Arena](DEBATE_ARENA.md)、[互動所有權](codegraph/QUERIES.md)：左右立牌、中英語系、保留手寫與封存題目 | `dist/arena.html`、`arena.css`、`arena.js`、`news_atlas/arena.py`、`chat/arena.mjs` |
 | 互動操作指南 | [操作指南](references/operation-guide.md)：原架構示意圖連至中英指南 | `docs/guide/` |
@@ -60,7 +61,7 @@
 - 左側搜尋草稿不能被圖譜操作、還原快照覆寫；快照不是日期覆蓋憑證。
 - REST/OpenAPI 已存在；Chat Agent 另有工作階段專用 MCP 工具，見 [CHAT_AGENT](CHAT_AGENT.md)。
 
-- 文章快取、完整圖譜快取、快照與 GPU 預算是不同層。3D 預設 800／最高 2400，不裁切完整結果。
+- 文章快取、完整圖譜快取、快照與 GPU 預算是不同層。3D 預設 800／最高 2400，不裁切完整結果；新關聯工作以目前已載入的來源／日期全集計算，先顯示最多 160 筆的優先結果，再分批補完。
 - Edge settings 成功套用後保存；圖譜快取必須匹配當前文章與規則。
 
 ## Level 3 與既有文件

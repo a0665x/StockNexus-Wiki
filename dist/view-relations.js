@@ -1,4 +1,4 @@
-/* View-scoped server work; rendering and background admission stay on the browser. */
+/* Full-scope server work with a small priority preview; rendering stays on the browser. */
 (function(root){
   const en=()=>root.AtlasI18n?.language()==='en';
   const say=(zh,english)=>en()?english:zh;
@@ -27,16 +27,29 @@
       try{
         // First pass starts promptly, independently of the source-fetch stream.
         await wait(40);if(mine!==ticket)return;
-        const stages=scope.cfg.adaptive?['strict','complete']:['complete'];
+        let pending=null,painting=null,paintError=null;
+        const paint=result=>{
+          pending=result;
+          if(painting)return;
+          painting=(async()=>{
+            while(pending&&mine===ticket){
+              if(!await idle(mine))return;
+              const next=pending;pending=null;hooks.put(next,scope);
+            }
+          })().catch(error=>{paintError=error;}).finally(()=>{painting=null;});
+        };
+        const collection=scope.scope==='collection';
+        const stages=collection?(scope.ids.length>160||scope.cfg.adaptive?['strict','complete']:['complete']):scope.cfg.adaptive?['strict','complete']:['complete'];
         for(const stage of stages){
-          if(stage==='complete'&&stages.length>1){publish({phase:'idle-fill'});if(!await idle(mine))return;}
+          // Network/CPU completion proceeds while the user interacts. Only painting waits.
+          if(!collection&&stage==='complete'&&stages.length>1){publish({phase:'idle-fill'});if(!await idle(mine))return;}
           publish({phase:'calculating',stage,pairs_checked:0,pairs_computed:0,pairs_reused:0,cache_hit:false,group:null});
           const request=new AbortController();abort=request;
           const timeout=setTimeout(()=>request.abort(),300000);
           let result=null,finished=false;
           try{
             const response=await fetch('/api/graph/preview',{method:'POST',headers:{'Content-Type':'application/json'},signal:request.signal,
-              body:JSON.stringify({ticker:scope.ticker||'',source_graphs:scope.groups,relation_settings:scope.cfg,include_cross:!scope.separate,stage})});
+              body:JSON.stringify({ticker:scope.ticker||'',source_graphs:collection&&stage==='strict'?scope.previewGroups:scope.groups,scope:collection&&stage==='complete'?'collection':'view',relation_settings:scope.cfg,include_cross:!scope.separate,stage})});
             if(!response.ok||!response.body)throw Error(`HTTP ${response.status}`);
             const reader=response.body.getReader(),decoder=new TextDecoder();let buffer='';
             while(true){
@@ -48,6 +61,7 @@
                 const event=JSON.parse(line);
                 if(event.type==='progress')publish(event);
                 if(event.type==='result')result=event;
+                if(event.type==='partial')paint(event);
                 if(event.type==='error')throw Error(event.message);
                 if(event.type==='done')finished=true;
               }
@@ -56,12 +70,13 @@
           }finally{clearTimeout(timeout);if(abort===request)abort=null;}
           if(!finished||!result)throw Error(say('關聯串流中斷','Relation stream interrupted'));
           publish({phase:'render-wait',pairs_checked:result.pairs_checked,pairs_computed:result.pairs_computed,pairs_reused:result.pairs_reused});
-          if(!await idle(mine))return;
           if(stage==='complete')remember(scope.key,result);
-          hooks.put(result,scope);
+          paint(result);
           if(mine!==ticket)return;
         }
-        publish({phase:'ready'});
+        if(painting)await painting;
+        if(paintError)throw paintError;
+        if(mine===ticket)publish({phase:'ready'});
       }catch(error){if(mine===ticket)publish({phase:'error',error:error.name==='AbortError'?say('計算逾時，請重試','Calculation timed out; retry'):error.message});}
     }
     return {
@@ -81,9 +96,9 @@
   }
   const help={
     nodes:()=>say('目前顯示的新聞節點／符合篩選的新聞總數。優先選取項目與分類，再依發布時間由新到舊；3D 最多 2,400 個，時間軸保留全部篩選結果。未顯示的新聞仍可搜尋。','Displayed news / filtered news. Selected items and categories first, then newest publication time; at most 2,400 in 3D; the timeline retains all filtered news. Hidden news remains searchable.'),
-    calculation:()=>say('候選配對是待檢查關聯的兩則新聞。先依發布時間找出啟用規則日期窗口內的配對，再比對公司／代碼、主題與標題。計數是本階段已檢查的組數，不是連線數；快取命中會重用已檢查的結果（包括無關聯），新計算只處理缺少或內容／規則已改變的配對。連線排名仍依目前視圖重新選擇。','A candidate pair is two news items awaiting a relation check. Publication-time windows select pairs, then company/ticker, topic and title rules test them. Counts are checks in this pass, not edges; source tasks or adaptive stages may revisit a pair. Only the current view is computed.'),
+    calculation:()=>say('候選配對是待檢查關聯的兩則新聞。先依發布時間找出啟用規則日期窗口內的配對，再比對公司／代碼、主題與標題。計數是本階段已檢查的組數，不是連線數；快取命中會重用已檢查的結果（包括無關聯），新計算只處理缺少或內容／規則已改變的配對。連線排名依完整篩選範圍選擇，不受 3D 顯示數量影響。','A candidate pair is two news items awaiting a relation check. Publication-time windows select pairs, then company/ticker, topic and title rules test them. Counts are checks in this pass, not edges; source tasks or adaptive stages may revisit a pair. All filtered news is considered, independently of the GPU budget.'),
     edges:()=>say('已繪製連線／目前視圖已找到且通過顯示門檻的關聯。兩端都必須在可見節點內；連線預算為節點預算的 3 倍。這不是全部新聞的關聯總數。','Drawn edges / discovered relations passing display thresholds in this view. Both endpoints must be visible; edge budget is 3× the node budget. This is not a whole-dataset relation count.'),
-    status:()=>say('先建立目前視圖的嚴格關聯，讓你操作；閒置時再補算自適應關聯。操作期間延後套用新結果；切換範圍會取消舊請求，已完成的配對保留，近期相同視圖直接重用。預算外新聞暫不計算，不代表沒有關聯。','Strict relations arrive first. Adaptive completion starts when idle; new results wait during interaction. Scope changes cancel stale requests but retain completed pair work; recent identical views are reused. News outside the budget is deferred, not deemed unrelated.')
+    status:()=>say('先計算選取內容與近期新聞，讓你開始探索；同時補算完整篩選範圍。背景計算不必等滑鼠停止，只有畫面更新等操作暫歇。切換股票／日期／來源會取消過期工作並保留配對快取；改顯示數量不重算。暫停或失敗時保留已完成結果，未完成部分不代表沒有關聯。','Priority news arrives first while the full filtered collection is computed. Computation continues during interaction; painting waits for a pause. Stock/date/source changes cancel stale work and retain pair caches. GPU budget changes do not restart work. Pausing or failure retains partial results; pending relations are not negative evidence.')
   };
   function tooltip(container){
     const box=document.createElement('div');box.id='activityHelp';box.className='activity-help raw';box.setAttribute('role','tooltip');box.hidden=true;document.body.append(box);

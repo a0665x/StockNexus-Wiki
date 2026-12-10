@@ -57,6 +57,11 @@ def handle(handler):
                     data=json.loads(row[0])
                     if data['kind']!='ArticleRevision':
                         data.update(node_evidence_and_lineage(db,data,cutoff))
+                        from .grounding import load
+                        # The UI explicitly distinguishes live scope from a frozen
+                        # version, including a pinned version that is still latest.
+                        at=db.execute('SELECT created_at FROM versions WHERE version=?',(cutoff,)).fetchone() if version and params.get('live',['0'])[0]!='1' else None
+                        data['evidence_chain']=load(db,version=cutoff,as_of=at[0] if at else None).get(data['id'])
                 from .evidence import cached_market
                 refs=[c['article_revision_id'] for c in data.get('citations',[])]
                 with store.connection() as db:articles=[json.loads(r[0]) for r in db.execute('SELECT payload FROM articles WHERE id IN (SELECT value FROM json_each(?))',(json.dumps(refs),))]

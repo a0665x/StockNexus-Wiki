@@ -134,7 +134,7 @@ def validate_snapshot(body):
     relation_scope=view.get('relation_scope','complete')
     scope_ids=view.get('relation_scope_ids',[])
     pending=view.get('relations_pending',False)
-    if relation_scope not in ('complete','view') or not isinstance(pending,bool) or not isinstance(scope_ids,list) or len(scope_ids)>2400 or any(not isinstance(i,str) or i not in valid_view_ids for i in scope_ids):
+    if relation_scope not in ('complete','view','collection') or not isinstance(pending,bool) or not isinstance(scope_ids,list) or len(scope_ids)>(150000 if relation_scope=='collection' else 2400) or any(not isinstance(i,str) or i not in valid_view_ids for i in scope_ids):
         raise ValueError('無效關聯計算範圍')
     selected_id=view.get('selected_id')
     highlight_mode=view.get('highlight_mode','root')
@@ -158,12 +158,13 @@ def validate_snapshot(body):
         raise ValueError('最多保存12組已完成視圖')
     for item in raw_views:
         if not isinstance(item,dict): raise ValueError('無效已完成視圖')
+        if item.get('scope','view') not in ('view','collection'):raise ValueError('無效已完成關聯範圍')
         ps=item.get('sources'); ids=item.get('ids'); separate=item.get('separate')
         gs=item.get('source_graphs')
         if not isinstance(ps,list) or not ps or len(ps)>3 or any(not isinstance(p,str) or p not in normalized for p in ps) or len(set(ps))!=len(ps) or not isinstance(separate,bool) or not isinstance(gs,dict) or set(gs)!=set(ps):
             raise ValueError('無效已完成視圖來源')
         allowed={f'{p}::{a["id"]}' if separate else a['id'] for p in ps for a in normalized[p]['articles']}
-        if not isinstance(ids,list) or len(ids)>2400 or any(not isinstance(i,str) or i not in allowed for i in ids) or len(set(ids))!=len(ids):
+        if not isinstance(ids,list) or len(ids)>(150000 if item.get('scope')=='collection' else 2400) or any(not isinstance(i,str) or i not in allowed for i in ids) or len(set(ids))!=len(ids):
             raise ValueError('無效已完成視圖節點')
         ids_set=set(ids); clean_groups={}; raw_ids=set()
         for p in ps:
@@ -173,7 +174,7 @@ def validate_snapshot(body):
             raw_ids.update(permitted)
         cross_edges=validate_edges(item.get('cross_relations',[]),raw_ids)
         if separate and cross_edges: raise ValueError('分組視圖不能包含跨來源連線')
-        relation_views.append({'ids':sorted(ids),'sources':sorted(ps),'separate':separate,'relation_settings':relation_settings(item.get('relation_settings')),'source_graphs':clean_groups,'cross_relations':cross_edges})
+        relation_views.append({'scope':item.get('scope','view'),'ids':sorted(ids),'sources':sorted(ps),'separate':separate,'relation_settings':relation_settings(item.get('relation_settings')),'source_graphs':clean_groups,'cross_relations':cross_edges})
     search = body.get('search', {})
     if not isinstance(search,dict):
         raise ValueError('搜尋資訊格式錯誤')

@@ -111,24 +111,15 @@ def evidence(projects, ident, files):
     return rows, graph
 
 
-def prune(store, active):
-    """Invalidate dependent conclusions in the private copy; retain cited originals."""
+def prune(store, active, *, known_at=None):
+    """Retire removed inputs from live views; keep immutable evidence and opinions."""
+    from .wiki.grounding import record_membership, inactive_nodes
     with store.connection() as db:
         nodes = {r['id']:json.loads(r['payload']) for r in db.execute('SELECT id,payload FROM nodes')}
-        removed = {key for key,n in nodes.items() if
-                   (n['kind']=='ArticleRevision' and key not in active) or
-                   any(c['article_revision_id'] not in active for c in n.get('citations',[]))}
-        edges = list(db.execute('SELECT source,target FROM edges'))
-        while True:
-            more = {r['source'] for r in edges if r['target'] in removed and r['source'] in nodes and nodes[r['source']]['kind']!='ArticleRevision'}-removed
-            if not more:
-                break
-            removed.update(more)
+        removed = inactive_nodes(db,set(active))
         retry = {c['article_revision_id'] for key in removed for c in nodes[key].get('citations',[]) if c['article_revision_id'] in active}
-        db.execute('DELETE FROM edges WHERE source IN (SELECT value FROM json_each(?)) OR target IN (SELECT value FROM json_each(?))',(encode(sorted(removed)),encode(sorted(removed))))
-        db.execute('DELETE FROM nodes WHERE id IN (SELECT value FROM json_each(?))',(encode(sorted(removed)),))
         db.execute('DELETE FROM extractions WHERE revision IN (SELECT value FROM json_each(?))',(encode(sorted(retry)),))
-        db.execute('INSERT OR REPLACE INTO metadata VALUES (?,?)',('project_active_revisions',encode(sorted(active))))
+        record_membership(db,active,known_at)
 
 
 def build(projects, ident, job):

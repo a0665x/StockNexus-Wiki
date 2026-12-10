@@ -53,7 +53,7 @@ function updateActivity(){
   if(controller)messages.push(AtlasI18n.t(searchPhase==='relations'?'新聞已載入，正在計算關聯；可切換視圖。':pendingSearchMeta&&focusView.articles.length?'搜尋中，暫時保留上一張圖。':'正在讀取新聞；可切換視圖。')+' '+Math.floor((Date.now()-searchStarted)/1000)+'s');
   if(controller&&basePayload.relations_pending&&relations.length)messages.push(AtlasI18n.t('已保留既有關聯；新資料的關聯仍在更新。'));
   if(relationActivity.busy)messages.push(AtlasI18n.t('套用關聯中；目前圖譜保留，可繼續操作。')+' '+Math.floor((Date.now()-relationActivity.started)/1000)+'s');
-  if(!controller&&!relationActivity.busy){if(relationActivity.error)messages.push(relationActivity.error);else if(operationNotice)messages.push(operationNotice);else if(basePayload.relation_scope==='view')messages.push(AtlasI18n.language()==='en'?'View-scoped relations; hidden news is retained.':'依目前視圖計算關聯；未顯示新聞仍保留。');else if(basePayload.relations_pending)messages.push(AtlasI18n.t('新聞已保留，關聯尚未完成；可在設定中重新套用。'));else if(!focusView.articles.length)messages.push(AtlasI18n.t(!viewSources().length?'所有來源已隱藏；請勾選顯示來源。':pendingSearchMeta?'正在等待搜尋結果。':exportMeta.query||exportMeta.ticker?'此搜尋目前沒有可顯示結果；請檢查來源狀態。':'此頁尚未載入搜尋結果；可搜尋或開啟已儲存圖譜。'));else messages.push(AtlasI18n.t(graphFailure?'新聞與關聯已載入':'圖譜已就緒'));}
+  if(!controller&&!relationActivity.busy){if(relationActivity.error)messages.push(relationActivity.error);else if(operationNotice)messages.push(operationNotice);else if(['view','collection'].includes(basePayload.relation_scope))messages.push(AtlasI18n.language()==='en'?'Relations cover all filtered news; rendering is limited separately.':'關聯涵蓋完整篩選範圍；畫面另外限制顯示數量。');else if(basePayload.relations_pending)messages.push(AtlasI18n.t('新聞已保留，關聯尚未完成；可在設定中重新套用。'));else if(!focusView.articles.length)messages.push(AtlasI18n.t(!viewSources().length?'所有來源已隱藏；請勾選顯示來源。':pendingSearchMeta?'正在等待搜尋結果。':exportMeta.query||exportMeta.ticker?'此搜尋目前沒有可顯示結果；請檢查來源狀態。':'此頁尚未載入搜尋結果；可搜尋或開啟已儲存圖譜。'));else messages.push(AtlasI18n.t(graphFailure?'新聞與關聯已載入':'圖譜已就緒'));}
 
   $('activityText').textContent=messages.join(' · ');
   updateViewCounters();
@@ -172,7 +172,7 @@ function showArticle(n,pin=true) {
   if(pin&&wikiRootPreview){wikiRootPreview=null;lockedRoots=[];keywordLocked=false;}
   if(pin)globalThis.AtlasRuntime?.record('article',n.id);
   selected = n.id;
-  if(pin&&viewMode==='timeline'&&basePayload.relation_scope==='view'){
+  if(pin&&viewMode==='timeline'&&['view','collection'].includes(basePayload.relation_scope)){
     timelineRelationAnchor=n.id;
     scheduleViewRelations();
   }
@@ -200,7 +200,7 @@ function showArticle(n,pin=true) {
     item.append(el('div', `${edge.scope==='cross'?'跨來源 · ':''}${relationNames[edge.type] || edge.type} · 相隔 ${edge.days_apart ?? '—'} 天`, 'meta'), button, el('p', evidenceText(edge), 'muted raw'));
     root.append(item);
   }
-  if (!related.length) root.append(el('p',basePayload.relation_scope==='view'?'目前視圖尚無此新聞的連線；未完成計算或不在視圖內，不代表沒有關聯。':'目前沒有足夠文字依據建立關聯，保留為獨立節點。','muted'));
+  if (!related.length) root.append(el('p',['view','collection'].includes(basePayload.relation_scope)?'目前視圖尚無此新聞的連線；未完成計算或不在視圖內，不代表沒有關聯。':'目前沒有足夠文字依據建立關聯，保留為獨立節點。','muted'));
   renderNodeJson(n);
   $('detail').classList.add('open');if(pin&&viewMode==='timeline')renderTimeline();
 }
@@ -385,7 +385,7 @@ function acceptSearchGraph(payload,final=false){
     exportMeta=pendingSearchMeta;pendingSearchMeta=null;articleListPage=0;clearFocus();timelineCutoff=null;
     networkPositions.clear();internalLengths.clear();selected=null;$('nodeJson').replaceChildren();$('article').replaceChildren();
   }
-  if(globalThis.AtlasViewRelations)payload={...payload,relation_scope:'view'};
+  if(globalThis.AtlasViewRelations)payload={...payload,relation_scope:'collection'};
   rebuild(payload);
 }
 function handleEvent(msg) {
@@ -482,7 +482,7 @@ $('cancel').onclick=()=>{
   relationUI?.setSearchBusy(false);$('submit').disabled=false;$('cancel').hidden=true;syncSnapshotButton();
   operationNotice=AtlasI18n.t('已停止等待；已載入資料保留，伺服器可能繼續處理。');updateGraphMessage();
 };
-$('export').onclick = () => { const data = { schema_version: '2.0', search: exportMeta, articles:focusView.articles, relations:focusView.relations, view: {sources:viewSources(),separate:isSeparate(),highlight_mode:highlightMode,graph_channel:graphChannel,...(highlightTarget()?{highlight_target:highlightTarget()}:{}),mode:viewMode,channel_filter:channelFilter,cutoff:timelineCutoff,timeline_style:timelineStyle,exploration,glow:glowConfig,time_focus:timeFocus,price_focus:priceLens?.snapshot(),relation_settings:basePayload.relation_settings||relationUI?.applied(),focus:{mode:lockedRoots.length?(keywordLocked?'keyword':'single'):'overview',root_ids:wikiRootPreview?[]:lockedRoots,query:keywordLocked?rootSearchState?.query||'':'',limit:rootSearchState?.limit||3},channel_definitions:channelDefinitions}, relation_scope:basePayload.relation_scope||'complete',relation_scope_ids:basePayload.relation_scope_ids||null,relations_pending:basePayload.relation_scope==='view'?viewRelationState.phase!=='ready':!!basePayload.relations_pending, relation_note: '關聯來自明確代碼、文字實體、主題與標題相似規則；分數不是機率，連線不是因果。' }; const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })); const a = el('a'); a.href = url; a.download = 'news-atlas.json'; a.click(); setTimeout(() => URL.revokeObjectURL(url), 10000); };
+$('export').onclick = () => { const data = { schema_version: '2.0', search: exportMeta, articles:focusView.articles, relations:focusView.relations, view: {sources:viewSources(),separate:isSeparate(),highlight_mode:highlightMode,graph_channel:graphChannel,...(highlightTarget()?{highlight_target:highlightTarget()}:{}),mode:viewMode,channel_filter:channelFilter,cutoff:timelineCutoff,timeline_style:timelineStyle,exploration,glow:glowConfig,time_focus:timeFocus,price_focus:priceLens?.snapshot(),relation_settings:basePayload.relation_settings||relationUI?.applied(),focus:{mode:lockedRoots.length?(keywordLocked?'keyword':'single'):'overview',root_ids:wikiRootPreview?[]:lockedRoots,query:keywordLocked?rootSearchState?.query||'':'',limit:rootSearchState?.limit||3},channel_definitions:channelDefinitions}, relation_scope:basePayload.relation_scope||'complete',relation_scope_ids:basePayload.relation_scope_ids||null,relations_pending:['view','collection'].includes(basePayload.relation_scope)?viewRelationState.phase!=='ready':!!basePayload.relations_pending, relation_note: '關聯來自明確代碼、文字實體、主題與標題相似規則；分數不是機率，連線不是因果。' }; const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })); const a = el('a'); a.href = url; a.download = 'news-atlas.json'; a.click(); setTimeout(() => URL.revokeObjectURL(url), 10000); };
 $('fit').onclick = () => {
   if(viewMode==='timeline'){$('timelineZoom').value=1;$('timeline').scrollLeft=0;renderTimeline();}
   else if(graph&&newsVisible()){
@@ -500,7 +500,7 @@ function savedPayload() {
   rememberNetwork();for(const [id,pos] of restoredPositions)networkPositions.set(id,pos);const ids=new Set(focusView.articles.map(a=>a.id));
   const positions=[...networkPositions].filter(([id])=>ids.has(id)).map(([id,p])=>({id,...p}));
   const payload=AtlasView.snapshot(basePayload,AtlasView.select(basePayload,viewSources(),isSeparate()),viewSources(),isSeparate(),exportMeta,positions);
-  Object.assign(payload.view,{selected_id:ids.has(selected)?selected:null,highlight_mode:highlightMode,graph_channel:graphChannel,...(highlightTarget()?{highlight_target:highlightTarget()}:{}),render_budget:renderBudget,relation_cache_version:basePayload.relation_cache_version||0,relation_scope_sources:basePayload.relation_scope_sources||[],relation_scope:basePayload.relation_scope||'complete',relation_scope_ids:(basePayload.relation_scope_ids||[]).filter(id=>ids.has(id)),relations_pending:basePayload.relation_scope==='view'?viewRelationState.phase!=='ready':!!basePayload.relations_pending,mode:viewMode,channel_filter:channelFilter,cutoff:timelineCutoff,timeline_zoom:Number($('timelineZoom').value)||1,timeline_style:timelineStyle,exploration,glow:glowConfig,time_focus:timeFocus,price_focus:priceLens?.snapshot(),relation_settings:basePayload.relation_settings||relationUI?.applied(),focus:{mode:lockedRoots.length?(keywordLocked?'keyword':'single'):'overview',root_ids:lockedRoots,query:keywordLocked?rootSearchState?.query||'':'',limit:rootSearchState?.limit||3},channel_definitions:channelDefinitions});
+  Object.assign(payload.view,{selected_id:ids.has(selected)?selected:null,highlight_mode:highlightMode,graph_channel:graphChannel,...(highlightTarget()?{highlight_target:highlightTarget()}:{}),render_budget:renderBudget,relation_cache_version:basePayload.relation_cache_version||0,relation_scope_sources:basePayload.relation_scope_sources||[],relation_scope:basePayload.relation_scope||'complete',relation_scope_ids:(basePayload.relation_scope_ids||[]).filter(id=>ids.has(id)),relations_pending:['view','collection'].includes(basePayload.relation_scope)?viewRelationState.phase!=='ready':!!basePayload.relations_pending,mode:viewMode,channel_filter:channelFilter,cutoff:timelineCutoff,timeline_zoom:Number($('timelineZoom').value)||1,timeline_style:timelineStyle,exploration,glow:glowConfig,time_focus:timeFocus,price_focus:priceLens?.snapshot(),relation_settings:basePayload.relation_settings||relationUI?.applied(),focus:{mode:lockedRoots.length?(keywordLocked?'keyword':'single'):'overview',root_ids:lockedRoots,query:keywordLocked?rootSearchState?.query||'':'',limit:rootSearchState?.limit||3},channel_definitions:channelDefinitions});
   const sources=new Set(viewSources());
   payload.view.relation_views=[...restoredRelationViews,...completedRelationViews.values()].filter(v=>v.sources.every(p=>sources.has(p))).slice(-12);
   return payload;
@@ -633,7 +633,7 @@ function renderNodeJson(n){
   AtlasUI.jsonTree($('nodeJson'),{schema_version:'2.0',article,relations:related,visible_exploration:{root:n.id,settings:exploration,paths}});
 }
 function showBucket(bucket){
-  if(basePayload.relation_scope==='view'&&bucket.articles.length){
+  if(['view','collection'].includes(basePayload.relation_scope)&&bucket.articles.length){
     timelineRelationAnchor=bucket.articles[0].id;
     scheduleViewRelations();
   }
@@ -736,7 +736,7 @@ if(globalThis.AtlasRelations)relationUI=AtlasRelations.init($,{
   get:()=>basePayload,
   ticker:()=>exportMeta.ticker||'',
   put:payload=>{rememberNetwork(true);rebuild(payload,true);},
-  ...(globalThis.AtlasViewRelations?{applyView:cfg=>{viewRelationJob?.cancel();viewRequestedSettings=cfg;basePayload={...basePayload,relation_scope:'view',relations_pending:true};viewRevision++;scheduleViewRelations();}}:{}),
+  ...(globalThis.AtlasViewRelations?{applyView:cfg=>{viewRelationJob?.cancel();viewRequestedSettings=cfg;basePayload={...basePayload,relation_scope:'collection',relations_pending:true};viewRevision++;scheduleViewRelations();}}:{}),
   view:payload=>{const view=AtlasView.select(payload,viewSources(),isSeparate());return {...view,relations:AtlasView.filterEdges(view.relations,exploration)};}
 });
 
@@ -819,27 +819,33 @@ if(globalThis.AtlasPrice)priceLens=AtlasPrice.init($,{articles:()=>focusView.art
 globalThis.addEventListener?.('atlas-dock',layoutTimeBar);
 
 function viewPriority(){
-  return [selected,...lockedRoots,...(wikiRootPreview?wikiRootPreview.ids:[]),...(highlightMode==='category'?categoryTrace.nodes.keys():basePayload.relation_scope==='view'?[]:focusTraceCache(focusView.relations,lockedRoots,exploration).nodes.keys())].filter(Boolean);
+  return [selected,...lockedRoots,...(wikiRootPreview?wikiRootPreview.ids:[]),...(highlightMode==='category'?categoryTrace.nodes.keys():focusTraceCache(focusView.relations,lockedRoots,exploration).nodes.keys())].filter(Boolean);
 }
 function scheduleViewRelations(){
   if(!viewRelationJob||restoringRelations)return;
-  if(basePayload.relation_scope!=='view'||!currentView.articles.length){viewRelationJob.schedule(null);return;}
+  if(!['view','collection'].includes(basePayload.relation_scope)||!currentView.articles.length){viewRelationJob.schedule(null);return;}
   const priority=viewMode==='timeline'&&timelineRelationAnchor
     ?AtlasTimeline.relationPriority(currentView.articles,timelineRelationAnchor,viewPriority()):viewPriority();
-  const slice=AtlasView.renderSlice(currentView,readingRenderBudget(),priority);
-  const byProvider=new Map();
-  for(const row of slice.articles)for(const p of row.display_sources||[row.source.provider]){
-    if(!byProvider.has(p))byProvider.set(p,new Set());byProvider.get(p).add(row.article_id||row.id);
-  }
-  const groups={};for(const [p,g] of Object.entries(AtlasView.groups(basePayload))){const ids=byProvider.get(p);if(ids)groups[p]={articles:g.articles.filter(a=>ids.has(a.id))};}
+  // Rendering is a projection. Relation admission covers the entire selected dataset.
+  const groupRows=rows=>{
+    const byProvider=new Map();
+    for(const row of rows)for(const p of row.display_sources||[row.source.provider]){
+      if(!byProvider.has(p))byProvider.set(p,new Set());byProvider.get(p).add(row.article_id||row.id);
+    }
+    const groups={};for(const [p,g] of Object.entries(AtlasView.groups(basePayload))){const ids=byProvider.get(p);if(ids)groups[p]={articles:g.articles.filter(a=>ids.has(a.id))};}
+    return groups;
+  };
+  const groups=groupRows(currentView.articles);
+  // This is a first-result latency budget, independent of the GPU control.
+  const previewGroups=groupRows(AtlasView.renderSlice(currentView,160,priority).articles);
   const cfg=viewRequestedSettings||basePayload.relation_settings||AtlasRelations.defaults;
-  const ids=slice.articles.map(a=>a.id).sort();
+  const ids=currentView.articles.map(a=>a.id).sort();
   const sources=Object.keys(groups).sort(),separate=isSeparate();
-  const scope={key:JSON.stringify([viewRevision,ids,cfg,separate,sources,exportMeta.ticker]),ticker:exportMeta.ticker||'',groups,cfg,ids,separate};
-  const remembered=restoredRelationViews.find(v=>JSON.stringify([ids,sources,cfg,separate])===JSON.stringify([v.ids,v.sources,v.relation_settings,v.separate]));
+  const scope={key:JSON.stringify([viewRevision,ids,cfg,separate,sources,exportMeta.ticker]),ticker:exportMeta.ticker||'',groups,previewGroups,cfg,ids,separate,scope:'collection'};
+  const remembered=restoredRelationViews.find(v=>v.scope==='collection'&&JSON.stringify([ids,sources,cfg,separate])===JSON.stringify([v.ids,v.sources,v.relation_settings,v.separate]));
   if(remembered)viewRelationJob.seed(scope.key,{...remembered,stage:'complete',pairs_checked:0});
   const saved=restoredRelationSeed;
-  if(saved&&JSON.stringify([ids,sources,cfg,separate])===JSON.stringify([saved.view.relation_scope_ids.slice().sort(),saved.view.relation_scope_sources.slice().sort(),saved.view.relation_settings,saved.view.separate])){
+  if(saved&&saved.view.relation_scope==='collection'&&JSON.stringify([ids,sources,cfg,separate])===JSON.stringify([saved.view.relation_scope_ids.slice().sort(),saved.view.relation_scope_sources.slice().sort(),saved.view.relation_settings,saved.view.separate])){
     viewRelationJob.seed(scope.key,{stage:'complete',source_graphs:saved.source_graphs,cross_relations:saved.cross_relations,relation_settings:cfg,pairs_checked:0});
     restoredRelationSeed=null;
   }
@@ -847,13 +853,13 @@ function scheduleViewRelations(){
 }
 function updateViewCounters(){
   if(!globalThis.AtlasViewRelations||!$('activityNodesValue'))return;
-  const say=AtlasViewRelations.say,s=viewRelationState,scoped=basePayload.relation_scope==='view';
+  const say=AtlasViewRelations.say,s=viewRelationState,scoped=['view','collection'].includes(basePayload.relation_scope);
   $('activityNodesValue').textContent=`${viewMode==='network'?renderedCount:currentView.articles.length} / ${focusView.articles.length}`;
   $('activityCalculationValue').textContent=scoped&&s.cache_hit?say('已重用完整視圖','Reused complete view'):scoped&&Number.isFinite(s.pairs_computed)?`${say('新算','New')} ${s.pairs_computed} · ${say('重用','Reused')} ${s.pairs_reused||0}`:scoped?`${s.pairs_checked||0} ${say('組已檢查','pairs checked')}${s.group&&s.phase==='calculating'?` · ${s.group} ${s.nodes_checked}/${s.nodes_total}`:''}`:say('既有圖譜','Existing graph');
   const visibleIds=new Set((lastNetworkRender?.slice.articles||[]).map(a=>a.id));
   const eligible=viewMode==='network'?currentView.relations.filter(e=>visibleIds.has(e.source)&&visibleIds.has(e.target)).length:currentView.relations.length;
   $('activityEdgesValue').textContent=`${viewMode==='network'?renderedEdges:eligible} / ${eligible}`;
-  const phases={idle:say('等待資料','Waiting for news'),queued:say('準備目前視圖','Preparing view'),calculating:s.stage==='strict'?say('計算嚴格關聯','Computing strict relations'):say('背景補算關聯','Computing relations'), 'idle-fill':say('可互動，等待閒置補算','Interactive; waiting for idle'), 'render-wait':say('結果已備妥，等待閒置顯示','Results ready; waiting for idle'),ready:s.cache_hit?say('已重用完成結果，可互動','Completed view reused; interactive'):say('目前視圖完成，範圍外未計算','View complete; outside scope deferred'),error:s.error,stopped:say('已停止，可重試','Stopped; retry available')};
+  const phases={idle:say('等待資料','Waiting for news'),queued:say('準備目前視圖','Preparing view'),calculating:s.stage==='strict'?say('先算關注內容','Preparing priority relations'):say('補算完整範圍關聯','Completing full-scope relations'), 'idle-fill':say('可互動，等待閒置補算','Interactive; waiting for idle'), 'render-wait':say('結果已備妥，等待閒置顯示','Results ready; waiting for idle'),ready:s.cache_hit?say('已重用完成結果，可互動','Completed view reused; interactive'):say('完整篩選範圍關聯已完成','Relations complete for all filtered news'),error:s.error,stopped:say('已停止，可重試','Stopped; retry available')};
   $('activityStateValue').textContent=scoped?phases[s.phase]||s.phase:say('既有圖譜','Existing graph');
   for(const [id,zh,english] of [['Nodes','節點','Nodes'],['Calculation','關聯計算','Relation checks'],['Edges','連線渲染','Drawn edges'],['State','狀態','Status']])$('activity'+id+'Label').textContent=say(zh,english);
   $('viewRelationsRetry').textContent=say('重試關聯','Retry relations');$('viewRelationsStop').textContent=say('暫停補算','Pause completion');
@@ -864,17 +870,18 @@ if(globalThis.AtlasViewRelations){
 viewRelationJob=AtlasViewRelations.create({
   status:state=>{viewRelationState=state;updateActivity();},retry:scheduleViewRelations,
   put:(result,scope)=>{
-    if(result.stage==='complete'){
-      const entry={ids:scope.ids,sources:Object.keys(scope.groups).sort(),separate:scope.separate,relation_settings:result.relation_settings,source_graphs:Object.fromEntries(Object.entries(result.source_graphs).map(([p,g])=>[p,{relations:g.relations}])),cross_relations:result.cross_relations};
+    if(result.stage==='complete'&&!result.partial){
+      const entry={scope:'collection',ids:scope.ids,sources:Object.keys(scope.groups).sort(),separate:scope.separate,relation_settings:result.relation_settings,source_graphs:Object.fromEntries(Object.entries(result.source_graphs).map(([p,g])=>[p,{relations:g.relations}])),cross_relations:result.cross_relations};
       completedRelationViews.delete(scope.key);completedRelationViews.set(scope.key,entry);
       while(completedRelationViews.size>12)completedRelationViews.delete(completedRelationViews.keys().next().value);
     }
     const groups=AtlasView.groups(basePayload),source_graphs={};
-    for(const [p,g] of Object.entries(groups))source_graphs[p]={...g,relations:result.source_graphs[p]?.relations||[]};
-    const scoped={...basePayload,source_graphs,cross_relations:result.cross_relations,
-      relations:[...Object.values(result.source_graphs).flatMap(g=>g.relations),...result.cross_relations],
-      relation_cache_version:1,relation_scope_sources:Object.keys(scope.groups),relations_pending:result.stage==='strict',relation_scope:'view',relation_scope_ids:scope.ids,relation_settings:result.relation_settings};
-    rememberNetwork();rebuild(scoped,true);if(result.stage==='complete')relationUI?.onViewResult(result.relation_settings);
+    for(const [p,g] of Object.entries(groups))source_graphs[p]={...g,relations:result.partial&&!result.completed_sources?.includes(p)?g.relations:result.source_graphs[p]?.relations||[]};
+    const cross=result.partial?[...new Map([...(basePayload.cross_relations||[]),...result.cross_relations].map(e=>[e.id,e])).values()]:result.cross_relations;
+    const scoped={...basePayload,source_graphs,cross_relations:cross,
+      relations:[...Object.values(source_graphs).flatMap(g=>g.relations),...cross],
+      relation_cache_version:1,relation_scope_sources:Object.keys(scope.groups),relations_pending:result.stage==='strict'||!!result.partial,relation_scope:'collection',relation_scope_ids:scope.ids,relation_settings:result.relation_settings};
+    rememberNetwork();rebuild(scoped,true);if(result.stage==='complete'&&!result.partial)relationUI?.onViewResult(result.relation_settings);
   }
 });
 $('viewRelationsRetry').onclick=()=>viewRelationJob.retry();$('viewRelationsStop').onclick=()=>viewRelationJob.cancel();

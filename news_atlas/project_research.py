@@ -57,7 +57,8 @@ def pin_news(projects, ident, selections):
                             target.execute('DELETE FROM '+table)
                         target.execute("DELETE FROM research_objects WHERE kind IN ('run','snapshot','lens_revision','model_receipt')")
                         revisions=sorted({c['article_revision_id'] for n in target.execute('SELECT payload FROM nodes') for c in json.loads(n[0]).get('citations',[])})
-                        target.execute('INSERT OR REPLACE INTO metadata VALUES (?,?)',('project_active_revisions',encode(revisions)))
+                        from .wiki.grounding import record_membership
+                        record_membership(target,revisions,created)
                         target.execute('DELETE FROM articles WHERE id NOT IN (SELECT value FROM json_each(?))',(encode(revisions),))
                     os.replace(temporary,path)
                 finally:

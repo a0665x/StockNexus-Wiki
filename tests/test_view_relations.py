@@ -11,6 +11,24 @@ import server
 
 
 class ViewRelationsTests(HTTPTests):
+    def test_collection_validation_is_separate_from_legacy_gpu_scope(self):
+        rows=[row('google',suffix=str(i)) for i in range(2401)]
+        body={'scope':'collection','source_graphs':{'google':{'articles':rows}}}
+        groups,_,_=validate(body,self.store)
+        self.assertEqual(len(groups['google']),2401)
+        with self.assertRaises(ValueError):validate({**body,'scope':'view'},self.store)
+
+    def test_collection_stream_publishes_completed_sources_before_final(self):
+        groups={p:deduplicate([row(p,suffix=p+'a'),row(p,suffix=p+'b')]) for p in ('google','yahoo')}
+        events=list(stream(groups,settings(),'complete',scope='collection'))
+        partials=[e for e in events if e['type']=='partial']
+        self.assertEqual(len(partials),2)
+        final=next(e for e in events if e['type']=='result')
+        self.assertEqual(final['scope'],'collection')
+        self.assertTrue(partials[0]['source_graphs']['google']['relations'])
+        self.assertEqual(partials[0]['source_graphs']['yahoo']['relations'],[])
+        self.assertLess(events.index(partials[0]),events.index(final))
+
     def test_preview_matches_existing_rules_and_counts_checks(self):
         rows = [row('google',suffix=str(i),symbols=['TSLA']) for i in range(5)]
         groups={'google':{'articles':rows}}

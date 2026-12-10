@@ -66,7 +66,7 @@
  const treeOpen=new Set();let initialized=false,restoringUI=false,viewReload=null,focusRoot=null,focusIds=null;
  const runtimeKeys=['wikiLayer','wikiScope','wikiModel','wikiOperation','wikiRange','wikiStartDate','wikiEndDate','wikiRangeStart','wikiRangeEnd','wikiVersion','wikiKind','wikiRelation','wikiBudget','wikiAssessment','wikiConnectedOnly','wikiLanguages','wikiEvidenceSize','wikiStrategy','wikiWorkers','wikiContinuous'];
  const topicNames=()=>({revenue:t('營收與獲利','Revenue and earnings'),operations:t('生產與營運','Production and operations'),costs:t('成本與投資','Costs and investment'),market:t('市場與股價','Market and price'),trading:t('交易觀點','Trading views'),other:t('其他／待分類','Other / unclassified')});
- const copy=(node)=>{const fields=node.translations?.[language()];return fields?{...node,title:fields.title||node.title,summary:fields.summary||node.summary,rationale:fields.rationale||node.rationale,assessment:{...node.assessment,rationale:fields.rationale}}:node;};
+ const copy=(node)=>{const fields=node.translations?.[language()];return fields?{...node,title:fields.title||node.title,summary:fields.summary||node.summary,rationale:fields.rationale||node.rationale,assessment:{...node.assessment,rationale:fields.rationale},evidence_chain:node.evidence_chain?{...node.evidence_chain,support_reason:fields.support_reason||node.evidence_chain.support_reason,missing_evidence:fields.missing_evidence||node.evidence_chain.missing_evidence}:undefined}:node;};
  const status=(text,error=false,working=false)=>{$('wikiStatus').textContent=text;$('wikiStatus').classList.toggle('error',error);$('wikiStatus').classList.toggle('wiki-working',working);$('wikiStatus').setAttribute('aria-busy',String(working));};
  const current=()=>{
   const saved=savedInstrument;
@@ -862,7 +862,30 @@
  function chartTerms(){const rows=viewpoints(),chosen=$('wikiAssessment').value;return classificationTerms().filter(c=>(!chosen||chosen===c.id)&&rows.some(n=>classificationTags(n).includes(c.id)));}
 
  let followedViewpoint=null;
- async function openViewpoint(item,follow=false){const mine=++detailRequest,ident=current(),version=data.version;try{const n=await api('node?'+new URLSearchParams({instrument:ident,id:item.id,version,price_horizon:selection().price_horizon||3}));if(mine===detailRequest&&!panel.hidden&&ident===current()&&data?.version===version){followedViewpoint=follow?{id:n.id,instrument:ident,version}:null;details(n);}}catch(e){if(mine===detailRequest&&!panel.hidden&&ident===current())status(e.message,true);}}
+ function evidenceChainDetails(box,n){
+  const chain=n.evidence_chain;if(!chain)return;
+  const states={current:t('目前版本','Current revision'),superseded:t('已有修訂版本','Superseded'),disputed:t('存在相反證據','Contested evidence'),needs_review:t('證據已變動，待重評','Evidence changed; review needed')};
+  const uses={attributed_report:t('可引用的來源報導','Attributable reporting'),conditional_argument:t('可作條件式論據','Conditional argument'),contested_argument:t('可用於爭點對照','Contested argument'),source_only:t('可引用原文；上層解讀待查證','Quote the source; interpretation needs checking'),historical_only:t('僅供歷史比較；不沿用為當前結論','Historical context; not a current conclusion'),unresolved:t('原文引用待補足','Source citation needs repair')};
+  box.append(el('p',(states[chain.status]||chain.status)+' · '+(uses[chain.debate_use]||chain.debate_use),'wiki-note'));
+  const detail=el('details');detail.className='wiki-evidence-chain';detail.append(el('summary',t('證據與查證鏈','Evidence and verification chain')));
+  detail.append(el('p',t('原文 → 命題與前提 → 支持／反證 → 待查證項目','Source → proposition and premises → support / counterevidence → open checks')));
+  detail.append(el('p',t('逐字引用已核對：','Exact quotes checked: ')+chain.verified_quotes+' / '+chain.total_quotes));
+  detail.append(el('small',t('核對引用不等於證實來源所說的事，也不代表已證明因果或股價影響。','Quote fidelity does not establish source truth, causality or price impact.')));
+  detail.append(el('p',t('適用期間：','Applicable period: ')+(chain.applicable_period==='unknown'?t('尚未明示','Not specified'):chain.applicable_period)));
+  detail.append(el('p',t('來源發布時間：','Source publication: ')+(chain.published_at?.join(' · ')||t('未標日期','Undated'))));
+  if(chain.available_at)detail.append(el('p',t('此觀點建立時間：','Opinion recorded: ')+chain.available_at));
+  if(chain.support_reason)detail.append(el('p',t('命題支持說明：','Proposition support: ')+chain.support_reason));
+  else detail.append(el('p',t('舊版尚未分開記錄引用支持與影響判斷；可用「重新檢視既有觀點」重評。','This older revision has no separate support explanation. Use “Review existing viewpoints” to reassess it.')));
+  for(const condition of chain.conditions||[])detail.append(el('p',t('成立前提：','Assumption: ')+condition));
+  for(const gap of chain.missing_evidence||[])detail.append(el('p',t('待查證：','Open check: ')+gap));
+  for(const [field,label] of [['dependencies',t('依賴觀點','Premise')],['conflicts',t('相反證據','Counterevidence')],['superseded_by',t('修訂版本','New revision')],['review_causes',t('需重評的前提','Changed premise')]]){
+   for(const id of chain[field]||[]){const target=data?.nodes?.find(n=>n.id===id);const b=el('button',target?label+'：'+copy(target).title:t('查看','View ')+label);b.onclick=()=>openViewpoint({id},true);detail.append(b);}
+  }
+  if(chain.membership_status==='unknown_historical_membership')detail.append(el('p',t('此歷史時間的 Project 成員紀錄尚未保存，不能確認當時範圍。','Project membership at this historical cutoff was not recorded; its scope cannot be confirmed.')));
+  if(chain.outdated_sources?.length)detail.append(el('p',t('部分引文已更正、撤回或退出目前資料範圍；舊內容保留供歷史比較。','Some citations were corrected, withdrawn or removed from the current scope; originals remain available for historical comparison.')));
+  box.append(detail);
+ }
+ async function openViewpoint(item,follow=false){const mine=++detailRequest,ident=current(),version=data.version;try{const n=await api('node?'+new URLSearchParams({instrument:ident,id:item.id,version,live:$('wikiVersion').value?'0':'1',price_horizon:selection().price_horizon||3}));if(mine===detailRequest&&!panel.hidden&&ident===current()&&data?.version===version){followedViewpoint=follow?{id:n.id,instrument:ident,version}:null;details(n);}}catch(e){if(mine===detailRequest&&!panel.hidden&&ident===current())status(e.message,true);}}
  function viewpointButtons(box,items){let shown=0;const more=el('button',t('顯示更多','Show more'));function append(){const chunk=items.slice(shown,shown+20);shown+=chunk.length;for(const n of chunk){const button=el('button',copy(n).title,'wiki-viewpoint');button.onclick=()=>buttonAction(button,t('正在讀取觀點…','Loading opinion…'),()=>openViewpoint(n));box.insertBefore(button,more);}more.hidden=shown>=items.length;}more.onclick=append;box.append(more);append();}
  function categoryDetail(key,start,end){
   filterTerm(key,false);detailRequest++;selectedDetail=null;
@@ -920,7 +943,7 @@
  function details(item,edge=false){selectedDetail=item;selectedEdge=edge;const n=copy(item.argument_role?data?.nodes.find(x=>x.id===item.id)||item:item),box=$('wikiDetail');box.replaceChildren(el('small',edge?t('模型關係提案','Model-proposed relation'):kindNames()[n.kind]),el('h3',edge?relationName(n.relation_type):n.title),el('p',edge?n.rationale:n.summary===n.title?'':n.summary||''));if(!edge){box.firstChild.replaceWith(nodeHeading(n));}if(!edge&&n.layer==='L2'){box.append(el('p',t('研究問題：','Research question: ')+n.research_question),(()=>{const d=el('details');d.append(el('summary',t('研究版本','Research snapshot')),el('small',n.snapshot));return d;})(),...(n.argument_role?[]:[el('p',t('假設：','Assumptions: ')+(n.assumptions||[]).join('；')),el('p',t('失效條件：','Invalidating conditions: ')+(n.invalidating_conditions||[]).join('；'))]));}
   if(!edge&&n.kind!=='ArticleRevision'&&n.layer!=='L2'){if(!n.translations?.[language()])box.append(el('small',t('此舊節點尚無此語系版本，顯示原始內容。','This older node has no selected-language variant; showing its original content.')));box.append(el('h4',t('財務影響屬性：','Financial impact: ')+categoryNames()[n.assessment?.category||'uncertain']),el('p',n.assessment?.rationale||t('尚未分類','Not yet classified')),el('p',t('模型質性觀點；尚未驗證與未來股價的關聯。','Qualitative model interpretation; not validated against future stock returns.'),'wiki-note'));}
   if(!edge&&n.unassessed_term_ids?.length)box.append(el('small',t('沿用既有分類；新增術語尚未評估。','Existing labels retained; additional terms have not been evaluated.')));
-  if(!edge&&n.kind!=='ArticleRevision'&&n.layer!=='L2'){const labels={supported:t('引文支持此說法','Quotes support this statement'),mixed:t('引文對此說法有分歧','Sources differ on this statement'),insufficient:t('引文不足以支撐此說法','Quotes give limited support for this statement')};box.append(el('p',(topicNames()[n.assessment?.topic]||t('主題待重審','Topic pending review'))+' · '+(labels[n.assessment?.evidence]||t('引文支持程度尚未標記','Quote support not yet labeled'))));marketDetails(box,n);}
+  if(!edge&&n.kind!=='ArticleRevision'&&n.layer!=='L2'){const labels={supported:t('引文支持此說法','Quotes support this statement'),mixed:t('引文對此說法有分歧','Sources differ on this statement'),insufficient:n.evidence_chain?.citation_status==='verified'?t('原解讀仍有待查證之處','Interpretation has unresolved checks'):t('引文不足以支撐此說法','Quotes give limited support for this statement')};box.append(el('p',(topicNames()[n.assessment?.topic]||t('主題待重審','Topic pending review'))+' · '+(labels[n.assessment?.evidence]||t('引文支持程度尚未標記','Quote support not yet labeled'))));marketDetails(box,n);evidenceChainDetails(box,n);}
 
   if(!edge&&n.kind==='Thesis'&&(n.lineage||n.lineage_links?.length)){
    const section=el('section');section.append(el('h4',t('觀點鏈','Viewpoint lineage')));

@@ -175,7 +175,7 @@ def epochs(db):
     nodes=[tuple(r) for r in db.execute('SELECT id,created_version FROM nodes ORDER BY id')]
     edges=[tuple(r) for r in db.execute('SELECT id FROM edges ORDER BY id')]
     tax=taxonomy(db)
-    status_events=[tuple(r) for r in db.execute("SELECT id FROM research_objects WHERE kind IN ('source_status','classification') ORDER BY id")]
+    status_events=[tuple(r) for r in db.execute("SELECT id FROM research_objects WHERE kind IN ('source_status','classification','project_membership') ORDER BY id")]
     consumed_prefix=0
     for source in sources:
         if source[0] not in done:break
@@ -184,6 +184,9 @@ def epochs(db):
 
 def bundle(db,lens):
     cutoff=instant(lens['time_spec']['as_of']);start=instant(lens['time_spec']['start']);tax=taxonomy(db,cutoff)
+    from .grounding import load, membership
+    current_membership=lens['time_policy'].get('cutoff_mode')!='fixed'
+    chains=load(db,as_of=cutoff,current_membership=current_membership)
     articles={r['id']:{**json.loads(r['payload']),'available_at':r['captured_at']} for r in db.execute('SELECT * FROM articles') if instant(r['captured_at'])<=cutoff}
     latest={}
     document_versions={}
@@ -202,8 +205,8 @@ def bundle(db,lens):
         e=json.loads(r[0])
         if instant(e['known_at'])<=cutoff:statuses[e['revision_id']]=e['status']
     current={r for r in current if statuses.get(r,'active')=='active'}
-    active=db.execute("SELECT value FROM metadata WHERE key='project_active_revisions'").fetchone()
-    if active:current.intersection_update(json.loads(active[0]))
+    active,membership_status=membership(db,as_of=cutoff,live=current_membership)
+    if active is not None:current.intersection_update(active)
     nodes={}
     for r in db.execute("SELECT n.*,v.created_at FROM nodes n JOIN versions v ON v.version=n.created_version WHERE n.kind IN ('Claim','Event','Thesis') ORDER BY n.created_version,n.id"):
         n=json.loads(r['payload']);available=n.get('available_at') or r['created_at']
@@ -225,16 +228,20 @@ def bundle(db,lens):
     for root,members in membership.items():
         for member in members:
             if member!=root:inherited[member].extend(classified.get(root,{}).get('assignments',[]))
-    candidates=[];excluded={'outdated_source':0,'outside_window':0,'unknown_date':0,'hard_filter':0,'unresolved_source':0};assignments=[]
+    candidates=[];excluded={'outdated_source':0,'outside_window':0,'unknown_date':0,'hard_filter':0,'unresolved_source':0,'dependency_review':0};assignments=[]
     for n in nodes.values():
         if n['id'] in superseded:continue
         cites=n.get('citations',[])
         if not cites or any(c.get('article_revision_id') not in articles for c in cites):excluded['unresolved_source']+=1;continue
         if any(c['article_revision_id'] not in current for c in cites):excluded['outdated_source']+=1;continue
+        chain=chains.get(n['id'],{})
+        if chain.get('review_causes') or chain.get('status')=='needs_review':excluded['dependency_review']+=1;continue
         cites=[*cites,*[c for c in supplements.get(n['id'],[]) if c['article_revision_id'] in current
                       and articles[c['article_revision_id']].get('published_at')
                       and instant(articles[c['article_revision_id']]['published_at'])<cutoff]]
         sources=[articles[c['article_revision_id']] for c in cites]
+        if any(a.get('published_at') and instant(a['published_at'])>=cutoff for a in sources):
+            excluded['outside_window']+=1;continue
         whole=lens['time_policy'].get('scope_mode')=='project'
         in_period=any(a.get('published_at') and start<=instant(a['published_at'])<cutoff for a in sources)
         background=not whole and not in_period
@@ -258,6 +265,7 @@ def bundle(db,lens):
             evid[-1]['evidence_role']='project' if whole else 'period' if a.get('published_at') and start<=instant(a['published_at'])<cutoff else 'background'
         candidates.append({'opinion_id':logical(n['id']),'revision_id':n['id'],'kind':n['kind'],'claim_id':n['id']+':claim','claim_type':n.get('opinion_metadata',{}).get('claim_type','inference' if n['kind']=='Thesis' else 'reported_claim'),'statement':n['summary'],'title':n['title'],'scope':n['scope'],'available_at':n['available_at'],'conditions':n.get('opinion_metadata',{}).get('conditions',[]),'horizon':n.get('opinion_metadata',{}).get('horizon'),'change_reason':n.get('opinion_metadata',{}).get('change_reason','legacy wrapper'),'legacy':'opinion_metadata' not in n,'evidence':evid,'labels':labels,'score':score,'selection_reason':'分類／全文相關' if score else '同股票時間窗內背景觀點'})
         candidates[-1]['evidence_role']='project' if whole else 'background' if background else 'period'
+        candidates[-1]['evidence_chain']=chain
     # Keep contrary connected opinions only when they passed the same filters and time checks.
     candidates.sort(key=lambda n:(-n['score'],n['revision_id']))
     pool={n['revision_id']:n for n in candidates}
@@ -281,7 +289,7 @@ def bundle(db,lens):
     selected=bounded;selected_ids={n['revision_id'] for n in selected}
     relations=[e for e in edges if e['source']['stable_id'] in selected_ids and e['target']['stable_id'] in selected_ids][:100]
     state=epochs(db)
-    manifest={'schema':SCHEMA,'instrument':lens['instrument'],'cutoff':lens['time_spec']['as_of'],'epochs':state,'taxonomy_revision':tax['revision_id'],'source_revisions':sorted({e['revision_id'] for n in selected for e in n['evidence']}),'opinion_revisions':sorted(selected_ids),'enabled_retrieval_channels':['classification','full_text'],'classification_state':'partial','unassessed_term_ids':sorted({term for a in classified.values() for term in a.get('unassessed_term_ids',[])}),'market_state':'unavailable','index_state':'transactional_scan','candidate_count':len(candidates),'selected_count':len(selected),'truncated':len(candidates)>len(selected),'excluded':excluded,'baseline':'unavailable','graph_expansion':{'hops':1,'max_nodes':24,'max_edges':100}}
+    manifest={'schema':SCHEMA,'instrument':lens['instrument'],'cutoff':lens['time_spec']['as_of'],'epochs':state,'taxonomy_revision':tax['revision_id'],'source_revisions':sorted({e['revision_id'] for n in selected for e in n['evidence']}),'opinion_revisions':sorted(selected_ids),'enabled_retrieval_channels':['classification','full_text'],'classification_state':'partial','unassessed_term_ids':sorted({term for a in classified.values() for term in a.get('unassessed_term_ids',[])}),'market_state':'unavailable','index_state':'transactional_scan','membership_status':membership_status,'candidate_count':len(candidates),'selected_count':len(selected),'truncated':len(candidates)>len(selected),'excluded':excluded,'baseline':'unavailable','graph_expansion':{'hops':1,'max_nodes':24,'max_edges':100}}
     manifest['period_count']=sum(n.get('evidence_role')=='period' for n in selected)
     manifest['background_count']=sum(n.get('evidence_role')=='background' for n in selected)
     result={'lens':lens,'manifest':manifest,'opinions':selected,'relations':relations,'assignments':[a for a in assignments if a['opinion_revision'] in selected_ids],'features':[],'outcomes':[], 'computed_at':now(), 'gaps':['價格資料缺少可驗證的歷史可知性，價格動能 unavailable','沒有可比歷史敘事基線，不推斷敘事轉強','僅引用已取得的標題與摘要；新聞來源取得可能不完整','既有觀點採相容包裝，成立條件及展望未知','分類採模型標籤；未分類仍可由全文召回，新增術語尚未評估時沿用原版本標籤']}
@@ -289,6 +297,10 @@ def bundle(db,lens):
         result['gaps'].append('背景資料不是期間內事件，不納入期間事件數；無日期不得以匯入時間補成事件日期。')
     if excluded['unknown_date']:
         result['gaps'].append('部分觀點的來源發布日期未知，未納入本次時間範圍；可切回 L1 的全部日期閱讀，匯入時間不代表發布日期。')
+    if excluded['dependency_review']:
+        result['gaps'].append('部分觀點的依賴證據已變動或無法確認，暫不作為本次結論依據；需要重新檢視相關 L1 觀點。')
+    if membership_status=='unknown_historical_membership':
+        result['gaps'].append('此歷史時間點尚無 Project 文件歸屬紀錄，無法確定當時哪些文件在研究範圍內。')
     manifest['snapshot_id']='snapshot-'+digest(result)
     # Exclude clock/observation timestamp from content fingerprint. Time eligibility itself is included.
     effective={'opinions':selected,'relations':relations,'taxonomy':tax,'query':lens['query'],'filter':lens['filter_ast'],'dimensions':lens['dimensions'],'time_policy':lens['time_policy'],'gaps':result['gaps']}

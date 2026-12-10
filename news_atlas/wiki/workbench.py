@@ -71,7 +71,7 @@ def batches(rows,config):
         yield group
 
 
-def enrich_graph(db,version,start=None,end=None):
+def enrich_graph(db,version,start=None,end=None,*,excluded=()):
     for value in (start,end):
         if value:dt.date.fromisoformat(value)
     if start and end and start>end:raise ValueError('開始日期不得晚於結束日期')
@@ -90,7 +90,7 @@ def enrich_graph(db,version,start=None,end=None):
         return [news_day(articles.get(c['article_revision_id'],{}).get('published_at')) for c in [*n.get('citations',[]),*supplements.get(n['id'],[])]]
     def visible(n):
         return not(start or end) or any(d and (not start or d[:10]>=start) and (not end or d[:10]<=end) for d in dates(n))
-    visible_ids={k for k,n in nodes.items() if visible(n)}
+    visible_ids={k for k,n in nodes.items() if k not in excluded and visible(n)}
     # UPDATES is directional new -> previous; preserve branches and group latest by actual publish batch.
     parent=defaultdict(set);children=defaultdict(set)
     for e in edges:

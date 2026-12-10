@@ -11,7 +11,7 @@ import uuid
 
 from .opinions import keywords, timestamp, vix_sources, consolidate, validate_lineage, VIX
 
-PROMPT_VERSION = 'wiki-extract-v9'
+PROMPT_VERSION = 'wiki-extract-v10'
 KINDS = ('Claim', 'Event', 'Thesis')
 RELATIONS = ('SUPPORTS', 'CONTRADICTS', 'UPDATES', 'EXTENDS', 'DEPENDS_ON', 'RELATED_TO', 'TEMPORALLY_PRECEDES')
 
@@ -214,6 +214,8 @@ class WikiStore:
         news_words.discard(self.instrument.split(':')[1].lower())
         dates=[timestamp(a['published_at']) for a in group if a.get('published_at')]
         with self.connection() as db:
+            from .grounding import inactive_nodes, membership
+            inactive=inactive_nodes(db,membership(db)[0])
             source_id=article['provider']+':'+article['id']
             prior={r[0] for r in db.execute("SELECT e.target FROM edges e JOIN articles a ON a.id=e.source WHERE a.source_id=?",(source_id,))}
             if article.get('document') and prior:
@@ -231,7 +233,7 @@ class WikiStore:
             def candidates():
                 for row in db.execute("SELECT payload FROM nodes WHERE kind!='ArticleRevision'"):
                     n=json.loads(row[0])
-                    if n['id'] in superseded:continue
+                    if n['id'] in superseded or n['id'] in inactive:continue
                     citations=n.get('citations',[])
                     direct=scope is None or any(c['article_revision_id'] in allowed for c in citations)
                     if direct:
@@ -259,17 +261,22 @@ class WikiStore:
         # atomic claims from the current tree match the same headline.
         closest=[entry[-1] for entry in heapq.nlargest(4,thesis_candidates,key=lambda e:e[:4])]
         direct_prior = [n for n in selected if n['id'] in prior] if article.get('document') else []
-        selected=list({n['id']:n for n in [*direct_prior,*closest,*dependent,*selected]}.values())[:12]
+        selected=list({n['id']:n for n in [*direct_prior,*closest,*dependent,*selected] if n['id'] not in inactive}.values())[:12]
         with self.connection() as db:
             current={a['revision_id'] for a in article.get('_evidence',[article])}
             candidates=[]
             for row in db.execute("SELECT payload FROM nodes WHERE kind='ArticleRevision'"):
                 n=json.loads(row[0])
+                if n['id'] in inactive:continue
                 if article.get('_context_revisions') is not None and n['id'] not in article['_context_revisions']:continue
                 score=len(words & terms(n['title']))
                 if n['id'] not in current and score:candidates.append((score,n['id'],n))
             related=[n for _,_,n in heapq.nlargest(4,candidates,key=lambda x:x[:2])]
-        return [{k:n[k] for k in ('id','kind','title','scope','summary','assessment','opinion_metadata','content_hash','url','published_at','provider') if k in n} for n in [*selected[:12-len(related)],*related]]
+        from .grounding import load
+        with self.connection() as db:
+            chains=load(db)
+        return [{**{k:n[k] for k in ('id','kind','title','scope','summary','assessment','opinion_metadata','content_hash','url','published_at','provider') if k in n},
+                 **({'evidence_chain':chains[n['id']]} if n['id'] in chains else {})} for n in [*selected[:12-len(related)],*related]]
 
     def prepare_segment(self,job,article):
         group=article['_evidence']
@@ -434,8 +441,12 @@ class WikiStore:
                 if chosen<0 or (chosen and chosen not in {v['version'] for v in versions}): raise ValueError('只保留最近 10 個可切換版本')
             else: chosen=versions[0]['version'] if versions else 0
             from .workbench import enrich_graph
-            extra=enrich_graph(db,chosen,start,end)
-            allowed=encode(extra.pop('visible_ids')) if start or end else None
+            from .grounding import load, membership, inactive_nodes
+            cutoff=dt.datetime.fromisoformat(stamp) if as_of else (dt.datetime.fromisoformat(next(v['created_at'] for v in versions if v['version']==chosen)) if version and chosen else None)
+            active,_=membership(db,as_of=cutoff,live=cutoff is None)
+            excluded=inactive_nodes(db,active,version=chosen)
+            extra=enrich_graph(db,chosen,start,end,excluded=excluded)
+            allowed=encode(extra.pop('visible_ids')) if start or end or excluded else None
             extra.pop('visible_ids',None)
             supplements=extra.pop('additional_sources')
             nodes=[json.loads(r[0]) for r in db.execute('SELECT payload FROM nodes WHERE created_version<=? AND (? IS NULL OR id IN (SELECT value FROM json_each(?))) ORDER BY created_version DESC,id LIMIT ?',(chosen,allowed,allowed,limit))]
@@ -446,10 +457,12 @@ class WikiStore:
             total=db.execute('SELECT count(*) FROM nodes WHERE created_version<=? AND (? IS NULL OR id IN (SELECT value FROM json_each(?)))',(chosen,allowed,allowed)).fetchone()[0]
             count=db.execute('SELECT count(*) FROM articles').fetchone()[0]
             from .classifier import enrich
-            cutoff=dt.datetime.fromisoformat(stamp) if as_of else (dt.datetime.fromisoformat(next(v['created_at'] for v in versions if v['version']==chosen)) if version and chosen else None)
             for n in nodes:
                 if n['id'] in supplements:n['corroborating_citations']=supplements[n['id']]
             classification=enrich(db,{'nodes':nodes,'edges':edges},cutoff)
+            chains=load(db,version=chosen,as_of=cutoff)
+            for n in [*nodes,*extra['filtered_perspectives']['theses']]:
+                if n['id'] in chains:n['evidence_chain']=chains[n['id']]
             activity = {}
             if include_activity:
                 classification_jobs=[{**dict(r),'payload':json.loads(r['payload'])} for r in db.execute("SELECT * FROM research_jobs WHERE json_extract(payload,'$.operation')='classify_l1' ORDER BY created_at DESC LIMIT 1")]
@@ -582,6 +595,14 @@ def validate_proposal(article,proposal,context):
                 if key in assessment:
                     if assessment[key] not in allowed:raise ValueError('無效觀點證據／主題')
                     node['assessment'][key]=assessment[key]
+            if 'support_reason' in assessment:
+                if not isinstance(assessment['support_reason'],str) or not 1<=len(assessment['support_reason'])<=1500:raise ValueError('Invalid quote support reason')
+                node['assessment']['support_reason']=assessment['support_reason']
+            if 'missing_evidence' in assessment:
+                gaps=assessment['missing_evidence']
+                if not isinstance(gaps,list) or len(gaps)>8 or any(not isinstance(g,str) or not 1<=len(g)<=500 for g in gaps):raise ValueError('Invalid evidence gaps')
+                if assessment.get('evidence')=='insufficient' and not gaps:raise ValueError('Insufficient support needs a specific evidence gap')
+                node['assessment']['missing_evidence']=gaps
             observations=[{'revision_id':r,**article['_market'][r]} for r in dict.fromkeys(c['article_revision_id'] for c in refs) if r in article.get('_market',{})]
             if observations:
                 node['market_evidence']=observations
@@ -591,7 +612,9 @@ def validate_proposal(article,proposal,context):
         if localized is not None:
             if not isinstance(localized,dict) or set(localized)-{'en','zh-Hant'}:raise ValueError('無效語系')
             for lang,fields in localized.items():
-                if not isinstance(fields,dict) or set(fields) not in ({'title','summary','rationale'},{'title','summary','rationale','change_reason'}) or any(not isinstance(fields[k],str) or not 1<=len(fields[k])<=cap for k,cap in [('title',250),('summary',2000),('rationale',1500)]):raise ValueError('無效翻譯內容')
+                if not isinstance(fields,dict) or not {'title','summary','rationale'}<=set(fields) or set(fields)-{'title','summary','rationale','change_reason','support_reason','missing_evidence'} or any(not isinstance(fields[k],str) or not 1<=len(fields[k])<=cap for k,cap in [('title',250),('summary',2000),('rationale',1500)]):raise ValueError('無效翻譯內容')
+                if 'support_reason' in fields and (not isinstance(fields['support_reason'],str) or not 1<=len(fields['support_reason'])<=1500):raise ValueError('Invalid translated support reason')
+                if 'missing_evidence' in fields and (not isinstance(fields['missing_evidence'],list) or len(fields['missing_evidence'])>8 or any(not isinstance(g,str) or not 1<=len(g)<=500 for g in fields['missing_evidence'])):raise ValueError('Invalid translated evidence gap')
                 if 'change_reason' in fields and (not isinstance(fields['change_reason'],str) or not 1<=len(fields['change_reason'])<=500):raise ValueError('Invalid translated change reason')
             node['translations']=localized
             node['id']='node-'+digest([node['id'],localized]);ident=node['id']

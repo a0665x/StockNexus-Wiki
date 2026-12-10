@@ -54,6 +54,23 @@ def same_proposition(a,b):
 
 def consolidate(db,nodes,edges):
     """Run under the same write lock as publication, including competing workers."""
+    from .grounding import inactive_nodes, membership
+    from .store import digest
+    inactive=inactive_nodes(db,membership(db)[0])
+    # An identical statement with new Project evidence is a new recorded
+    # assertion when its former evidence was retired. Never overwrite history
+    # or silently attach it to a hidden, invalidated assertion.
+    renamed={}
+    for node in nodes:
+        if node['id'] in inactive:
+            old=node['id'];node['id']='node-'+digest([old,node['citations']]);renamed[old]=node['id']
+            if node.get('_classification'):
+                node['_classification']['opinion_revision']=node['id']
+                for assignment in node['_classification']['assignments']:
+                    assignment['opinion_revision']=node['id'];assignment['claim_ids']=[node['id']+':claim']
+    for edge in edges:
+        for end in ('source','target'):
+            edge[end]=renamed.get(edge[end],edge[end])
     revisions = {e['source'] for e in edges if e['type']=='UPDATES'}
     parents = {e['source']:e['target'] for e in edges if e['type']=='EXTENDS'}
     canonical = {}
@@ -67,7 +84,7 @@ def consolidate(db,nodes,edges):
                 (SELECT 1 FROM edges e WHERE e.source=nodes.id AND e.target=? AND json_extract(e.payload,'$.relation_type')='EXTENDS'))
                 ORDER BY created_version DESC,id""",(node['kind'],node['title'],node['scope'],parent,parent))
             prior_nodes = (json.loads(row[0]) for row in candidates)
-            previous = next((old for old in prior_nodes if same_proposition(node,old)), None)
+            previous = next((old for old in prior_nodes if old['id'] not in inactive and same_proposition(node,old)), None)
             if previous is None:
                 previous = next((old for old in kept if parents.get(old['id'])==parent and same_proposition(node,old)),None)
             if previous:
