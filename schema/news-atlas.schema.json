@@ -189,6 +189,23 @@
               }
             }
           }
+        },
+        "highlight_target": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "id"
+          ],
+          "properties": {
+            "kind": {
+              "const": "source_tag"
+            },
+            "id": {
+              "type": "string",
+              "pattern": "^tag-[a-f0-9]{24}$"
+            }
+          }
         }
       }
     },
@@ -429,6 +446,13 @@
         "channel_version": {
           "type": "string",
           "pattern": "^[a-f0-9]{16}$"
+        },
+        "source_tags": {
+          "type": "array",
+          "maxItems": 192,
+          "items": {
+            "$ref": "#/$defs/source_tag"
+          }
         }
       }
     },
@@ -718,6 +742,44 @@
         "adaptive": {
           "type": "boolean",
           "default": false
+        }
+      }
+    },
+    "source_tag": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "label",
+        "provider",
+        "field"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^tag-[a-f0-9]{24}$"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "provider": {
+          "enum": [
+            "google",
+            "yahoo",
+            "massive"
+          ]
+        },
+        "field": {
+          "enum": [
+            "category",
+            "keywords"
+          ]
+        },
+        "domain": {
+          "type": "string",
+          "maxLength": 512
         }
       }
     }

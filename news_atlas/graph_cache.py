@@ -8,6 +8,7 @@ import sqlite3
 import threading
 import time
 import zlib
+from .source_tags import without_tags,overlay
 
 # Bump whenever normalization, classification or relation semantics change.
 VERSION = 'graph-v1'
@@ -66,7 +67,7 @@ def _write(path, key, payload):
 
 
 def _identity(store, rows, channels, cfg):
-    key = hashlib.sha256(_encode([VERSION, rows, channels, cfg])).hexdigest()
+    key = hashlib.sha256(_encode([VERSION, without_tags(rows), channels, cfg])).hexdigest()
     path = str(Path(str(store.path) + '.graphs.sqlite3').resolve())
     return path, key
 
@@ -83,7 +84,7 @@ def lookup_cached(store, rows, channels=None, relation_settings=None):
         cached = None
     _log.info('graph_lookup %s', json.dumps({'status':'hit' if cached else 'miss',
               'articles':len(rows), 'total_ms':round((time.perf_counter()-started)*1000,2)}))
-    return cached[1] if cached else None
+    return overlay(cached[1],rows) if cached else None
 
 
 def build_cached(store, build, rows, channels=None, relation_settings=None, include_relations=True):
@@ -111,7 +112,7 @@ def build_cached(store, build, rows, channels=None, relation_settings=None, incl
     status = 'shared'
     try:
         if not owner:
-            return json.loads(zlib.decompress(future.result()))
+            return overlay(json.loads(zlib.decompress(future.result())),rows)
         tick = time.perf_counter()
         try:
             cached = _read(path, key)
@@ -123,7 +124,7 @@ def build_cached(store, build, rows, channels=None, relation_settings=None, incl
             payload, result = cached
         else:
             tick = time.perf_counter()
-            result = build(rows, channels, relation_settings=cfg)
+            result = build(without_tags(rows), channels, relation_settings=cfg)
             timings['compute_ms'] = round((time.perf_counter()-tick)*1000, 2)
             tick = time.perf_counter()
             payload = zlib.compress(_encode(result), level=1)
@@ -136,7 +137,7 @@ def build_cached(store, build, rows, channels=None, relation_settings=None, incl
                 status = 'uncached'
             timings['write_ms'] = round((time.perf_counter()-tick)*1000, 2)
         future.set_result(payload)
-        return result
+        return overlay(result,rows)
     except BaseException as error:
         if owner:
             future.set_exception(error)

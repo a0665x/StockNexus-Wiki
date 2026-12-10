@@ -31,6 +31,9 @@ def graph_input(value):
         if not isinstance(row.get('source'),dict) or row['source'].get('provider') not in ('google','yahoo','massive'): raise ValueError('文章來源不正確')
         if row.get('published_at') is not None and not isinstance(row['published_at'],str): raise ValueError('無效 published_at')
         if row.get('primary_channel') is not None and not isinstance(row['primary_channel'],str): raise ValueError('無效 primary_channel')
+        if 'source_tags' in row:
+            from .source_tags import validate
+            validate(row['source_tags'])
         if 'display_sources' in row and (not isinstance(row['display_sources'],list) or any(p not in ('google','yahoo','massive') for p in row['display_sources'])): raise ValueError('無效 display_sources')
         if 'origins' in row and (not isinstance(row['origins'],list) or any(not isinstance(p,dict) or p.get('provider') not in ('google','yahoo','massive') for p in row['origins'])): raise ValueError('無效 origins')
         for key in ('entities','topics','channels'):

@@ -20,6 +20,25 @@ class ForestTests(unittest.TestCase):
         return dict(instrument='NASDAQ:TSLA',model='fixture',strategy='root',evidence_size=5,scope='global',date_range=dates,
             graph_universe={'ticker':'TSLA','articles':[{'id':a['id'],'provider':a['source']['provider']} for a in rows]},
             graph_settings={'relation_settings':{'entity':False,'topic':False,'title':True,'title_days':366,'title_similarity':.1,'title_terms_min':2},'exploration':{'depth':2,'branchLimit':4,'maxNodes':150}})
+
+    def test_tags_reuse_forest_and_leave_l1_coverage_and_model_calls_unchanged(self):
+        from unittest.mock import patch
+        from news_atlas.wiki.forest import prepare
+        from news_atlas.source_tags import parse
+        rows=[row(suffix='food',title='Restaurant earnings'),row(suffix='jobs',title='Employment report')]
+        body=self.body(rows)
+        args=(self.news,'NASDAQ:TSLA',body['graph_universe'],body['graph_settings'],None)
+        targets,context,forest=prepare(*args)
+        plan=self.service.plan(body);self.service.start({'plan_id':plan['plan_id']})
+        self.service.tick();self.service.tick()
+        before=self.store.graph();coverage=self.service.coverage(self.store);calls=len(self.calls)
+        rows[0]['source_tags']=parse(['Food'],'massive','keywords');self.body(rows)
+        with patch('news_atlas.wiki.forest.build_cached',side_effect=AssertionError('tag-only change must reuse forest')):
+            self.assertEqual(prepare(*args,cached=forest),(targets,context,forest))
+        next_plan=self.service.plan(body)
+        self.assertEqual(next_plan['pending'],0)
+        self.assertEqual(self.service.coverage(self.store),coverage)
+        self.assertEqual(self.store.graph(),before);self.assertEqual(len(self.calls),calls)
     def test_no_clicked_root_full_tree_context_and_date_only_coverage(self):
         rows=[row(title='Tesla factory production earnings update',day='2026-01-02',suffix='old'),row(title='Tesla factory production earnings followup',day='2026-02-02',suffix='new'),row(title='Unrelated litigation court',day='2026-02-03',suffix='solo')]
         body=self.body(rows,{'start':'2026-02-01','end':'2026-02-28'})

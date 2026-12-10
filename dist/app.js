@@ -15,7 +15,9 @@ const focusTraceCache=AtlasView.createTraceCache(),previewTraceCache=AtlasView.c
 let graphFailure=null,webglCreationReason='',graphRetryBusy=false;
 let relationActivity={busy:false},searchPhase='',searchStarted=0,operationNotice='',pendingSearchMeta=null,searchClock=null;
 let wikiRootPreview=null;
-let highlightMode='root',graphChannel='',categoryTrace={nodes:new Map(),edges:new Set(),roots:[]};
+let highlightMode='root',graphChannel='',graphTag='',categoryTrace={nodes:new Map(),edges:new Set(),roots:[]};
+const highlightTarget=()=>graphTag?{kind:'source_tag',id:graphTag}:null;
+const tagText=(zh,en)=>AtlasI18n.language()==='en'?en:zh;
 let basePayload = {articles:[],relations:[]}, currentView = {articles:[],relations:[]}, sourceStates = {}, saving = false, restoredPositions = new Map();
 const providers = ['google','yahoo','massive'];
 const viewSources = () => providers.filter(p => $('view-'+p).checked !== false);
@@ -135,7 +137,7 @@ $('cancelOperation').onclick=()=>{if(controller)$('cancel').onclick();else relat
 function graphTrace(){return highlightMode==='category'&&viewMode==='network'?categoryTrace:activeTrace;}
 function graphHasHighlight(){return highlightMode==='category'&&viewMode==='network'?categoryTrace.nodes.size>0:focusRoot()!==null;}
 function refreshCategory(){
-  const nodes=new Map(focusView.articles.filter(a=>graphChannel&&(a.channels||[]).some(c=>c.id===graphChannel)).map(a=>[a.id,{depth:0,parents:[],strength:1}]));
+  const nodes=new Map(focusView.articles.filter(a=>graphTag?(a.source_tags||[]).some(t=>t.id===graphTag):graphChannel&&(a.channels||[]).some(c=>c.id===graphChannel)).map(a=>[a.id,{depth:0,parents:[],strength:1}]));
   categoryTrace={nodes,edges:new Set(focusView.relations.filter(e=>nodes.has(AtlasView.endpoint(e.source))&&nodes.has(AtlasView.endpoint(e.target))).map(AtlasView.identity)),roots:[]};
 }
 function syncHighlightUI(){
@@ -143,13 +145,13 @@ function syncHighlightUI(){
   $('highlightModeSwitch').checked=category;
   $('graphChannelLabel').hidden=!category;
   for(const id of ['rootQuery','rootLimit','rootSearchSubmit'])$(id).disabled=category&&viewMode==='network'||rootSearchBusy;
-  $('highlightStatus').textContent=AtlasI18n.t(category?(viewMode!=='network'?'分類亮光僅套用 3D；root 選取保留。':!graphChannel?'選擇分類；點擊新聞只查看詳情。':categoryTrace.nodes.size?'分類模式：點擊只查看新聞，不改 root。':'此分類在目前來源沒有新聞。'):'點擊新聞或搜尋 roots');
-  if(category&&viewMode==='network'&&graphChannel)$('highlightStatus').textContent+=' '+categoryTrace.nodes.size;
+  $('highlightStatus').textContent=AtlasI18n.t(category?(viewMode!=='network'?'分類亮光僅套用 3D；root 選取保留。':!(graphChannel||graphTag)?'選擇分類；點擊新聞只查看詳情。':categoryTrace.nodes.size?'分類模式：點擊只查看新聞，不改 root。':'此分類在目前來源沒有新聞。'):'點擊新聞或搜尋 roots');
+  if(category&&viewMode==='network'&&(graphChannel||graphTag))$('highlightStatus').textContent+=' '+categoryTrace.nodes.size;
 }
 function setHighlightMode(mode){wikiRootPreview=null;highlightMode=mode;hovered=null;interaction?.clear();idleFocus?.stop();refreshCategory();syncHighlightUI();renderNetwork();refreshFocus();if(mode==='root')touchFocus();}
-function clearGraphSelection(){if(highlightMode==='category'&&viewMode==='network'){graphChannel='';$('graphChannel').value='';refreshCategory();syncHighlightUI();refreshFocus();}else clearFocus();}
+function clearGraphSelection(){if(highlightMode==='category'&&viewMode==='network'){graphChannel='';graphTag='';$('graphChannel').value='';refreshCategory();syncHighlightUI();refreshFocus();}else clearFocus();}
 $('highlightModeSwitch').onchange=()=>setHighlightMode($('highlightModeSwitch').checked?'category':'root');
-$('graphChannel').onchange=()=>{graphChannel=$('graphChannel').value;refreshCategory();syncHighlightUI();renderNetwork();refreshFocus();};
+$('graphChannel').onchange=()=>{const value=$('graphChannel').value;graphTag=value.startsWith('tag-')?value:'';graphChannel=graphTag?'':value;refreshCategory();syncHighlightUI();renderNetwork();refreshFocus();};
 function nodeColor(n){const base=colors[n.display_provider||n.source.provider]||'#b9d8df';if(!graphHasHighlight())return base;const hit=graphTrace().nodes.get(n.id);if(!hit)return AtlasGlow.tint(base,glowConfig.background);return AtlasGlow.tint(base,Math.max(.12,Math.pow(glowConfig.decay,hit.depth)));}
 function edgeLight(l){const id=typeof l.target==='object'?l.target.id:l.target,other=typeof l.source==='object'?l.source.id:l.source;return Math.pow(glowConfig.decay,Math.max(graphTrace().nodes.get(id)?.depth||0,graphTrace().nodes.get(other)?.depth||0));}
 function linkColor(l){if(!graphHasHighlight())return l.scope==='cross'?'rgba(244,205,132,.45)':'rgba(130,200,210,.4)';return graphTrace().edges.has(AtlasView.identity(l))?`rgba(140,255,220,${Math.max(.05,edgeLight(l))})`:`rgba(120,155,180,${glowConfig.background*.25})`;}
@@ -182,7 +184,11 @@ function showArticle(n,pin=true) {
   if(n.source.country)card.append(el('p',AtlasI18n.t('RSS 搜尋版本')+': '+n.source.country+' · '+(n.source.language||''),'muted raw'));
   if (n.source.via) card.append(el('p', '取得途徑：' + n.source.via, 'muted'));
   const priceNote=priceLens?.describe(n);if(priceNote)card.append(el('p',priceNote,'raw price-detail'));
-  root.append(card, el('h3', 'Channel 分類依據'));
+  root.append(card,el('h3',tagText('來源標籤','Source tags'),'raw'));
+  const tags=el('div',null,'raw');
+  for(const tag of n.source_tags||[]){const badge=el('span',tag.label,'tag raw');badge.title=[sourceNames[tag.provider]||tag.provider,tag.field,tag.domain].filter(Boolean).join(' · ');tags.append(badge);}
+  if(!n.source_tags?.length)tags.append(el('p',n.source_tags===undefined?tagText('舊資料未保存來源標籤','Source tags were not saved in this older record'):tagText('來源未提供標籤','The source supplied no tags'),'muted raw'));
+  root.append(tags,el('h3','Channel 分類依據'));
   if(pin){const page=$('newsPage');if(page)page.scrollTop=0;else $('detail').scrollTop=0;}
   for(const c of n.channels||[]){const block=el('div',null,'channel-evidence');block.append(el('strong',c.name+(c.id===n.primary_channel?' · 主要分類':''),c.id.startsWith('custom-')?'raw':''),el('p',c.evidence.length?c.evidence.map(e=>`${e.field==='title'?AtlasI18n.t('標題'):AtlasI18n.t('摘要')}：${e.match}`).join('；'):'未命中目前分類規則',c.evidence.length?'raw':''));root.append(block);}
   root.append(el('h3', '與這篇新聞的關聯'));
@@ -204,8 +210,8 @@ function rebuild(payload,relationUpdate=false) {
   const previousCount = articles.length;
   if (payload) {if(!relationUpdate){wikiRootPreview=null;timelineRelationAnchor=null;}globalThis.scheduleNewsWorkspace?.();basePayload = payload;classificationEpoch++;if(!relationUpdate){viewRevision++;viewRequestedSettings=null;completedRelationViews.clear();if(!restoringRelations){restoredRelationSeed=null;restoredRelationViews=[];}}}
   if(basePayload.channel_definitions)channelDefinitions=basePayload.channel_definitions;
-  renderChannelFilter();
   currentView = AtlasView.select(basePayload, viewSources(), isSeparate());
+  renderChannelFilter();
   currentView.relations=AtlasView.filterEdges(currentView.relations,exploration);
   focusView=currentView;if(wikiRootPreview&&[...wikiRootPreview.ids].some(id=>!focusView.articles.some(a=>a.id===id)))wikiRootPreview=null;refreshCategory();syncHighlightUI();
   syncTimelineRange(currentView.articles);
@@ -273,8 +279,15 @@ function renderChannelFilter(){
   if(channelFilter!=='all'&&!channelDefinitions.some(c=>c.id===channelFilter))channelFilter='all';
   select.value=channelFilter;
   const graphSelect=$('graphChannel');graphSelect.replaceChildren();const placeholder=el('option','選擇分類');placeholder.value='';graphSelect.append(placeholder);
-  for(const c of channelDefinitions){const option=el('option',c.name,c.id.startsWith('custom-')?'raw':'');option.value=c.id;graphSelect.append(option);}
-  if(!channelDefinitions.some(c=>c.id===graphChannel))graphChannel='';graphSelect.value=graphChannel;
+  const sourceTags=AtlasView.sourceTagGroups(currentView.articles),sourceGroup=el('optgroup'),systemGroup=el('optgroup');
+  sourceGroup.label=tagText('來源標籤','Source tags');systemGroup.label=tagText('系統分類','System categories');
+  for(const tag of sourceTags){const option=el('option',`${tag.label}${tag.domain?' ['+tag.domain+']':''} · ${tag.count}`,'raw');option.value=tag.id;sourceGroup.append(option);}
+  if(!sourceTags.length){const note=el('option',currentView.articles.some(a=>a.source_tags===undefined)?tagText('舊資料未保存來源標籤','Source tags were not saved in older records'):tagText('來源未提供標籤','The source supplied no tags'),'raw');note.disabled=true;sourceGroup.append(note);}
+  graphSelect.append(sourceGroup);
+  for(const c of channelDefinitions){const option=el('option',c.name,c.id.startsWith('custom-')?'raw':'');option.value=c.id;systemGroup.append(option);}
+  graphSelect.append(systemGroup);
+  if(!channelDefinitions.some(c=>c.id===graphChannel))graphChannel='';
+  if(!sourceTags.some(t=>t.id===graphTag))graphTag='';graphSelect.value=graphTag||graphChannel;
 }
 function syncTimelineRange(rows){
   const range=AtlasTimeline.range(rows,{start:exportMeta.start,end:exportMeta.end});timelineBounds=range;
@@ -469,7 +482,7 @@ $('cancel').onclick=()=>{
   relationUI?.setSearchBusy(false);$('submit').disabled=false;$('cancel').hidden=true;syncSnapshotButton();
   operationNotice=AtlasI18n.t('已停止等待；已載入資料保留，伺服器可能繼續處理。');updateGraphMessage();
 };
-$('export').onclick = () => { const data = { schema_version: '2.0', search: exportMeta, articles:focusView.articles, relations:focusView.relations, view: {sources:viewSources(),separate:isSeparate(),mode:viewMode,channel_filter:channelFilter,cutoff:timelineCutoff,timeline_style:timelineStyle,exploration,glow:glowConfig,time_focus:timeFocus,price_focus:priceLens?.snapshot(),relation_settings:basePayload.relation_settings||relationUI?.applied(),focus:{mode:lockedRoots.length?(keywordLocked?'keyword':'single'):'overview',root_ids:wikiRootPreview?[]:lockedRoots,query:keywordLocked?rootSearchState?.query||'':'',limit:rootSearchState?.limit||3},channel_definitions:channelDefinitions}, relation_scope:basePayload.relation_scope||'complete',relation_scope_ids:basePayload.relation_scope_ids||null,relations_pending:basePayload.relation_scope==='view'?viewRelationState.phase!=='ready':!!basePayload.relations_pending, relation_note: '關聯來自明確代碼、文字實體、主題與標題相似規則；分數不是機率，連線不是因果。' }; const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })); const a = el('a'); a.href = url; a.download = 'news-atlas.json'; a.click(); setTimeout(() => URL.revokeObjectURL(url), 10000); };
+$('export').onclick = () => { const data = { schema_version: '2.0', search: exportMeta, articles:focusView.articles, relations:focusView.relations, view: {sources:viewSources(),separate:isSeparate(),highlight_mode:highlightMode,graph_channel:graphChannel,...(highlightTarget()?{highlight_target:highlightTarget()}:{}),mode:viewMode,channel_filter:channelFilter,cutoff:timelineCutoff,timeline_style:timelineStyle,exploration,glow:glowConfig,time_focus:timeFocus,price_focus:priceLens?.snapshot(),relation_settings:basePayload.relation_settings||relationUI?.applied(),focus:{mode:lockedRoots.length?(keywordLocked?'keyword':'single'):'overview',root_ids:wikiRootPreview?[]:lockedRoots,query:keywordLocked?rootSearchState?.query||'':'',limit:rootSearchState?.limit||3},channel_definitions:channelDefinitions}, relation_scope:basePayload.relation_scope||'complete',relation_scope_ids:basePayload.relation_scope_ids||null,relations_pending:basePayload.relation_scope==='view'?viewRelationState.phase!=='ready':!!basePayload.relations_pending, relation_note: '關聯來自明確代碼、文字實體、主題與標題相似規則；分數不是機率，連線不是因果。' }; const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })); const a = el('a'); a.href = url; a.download = 'news-atlas.json'; a.click(); setTimeout(() => URL.revokeObjectURL(url), 10000); };
 $('fit').onclick = () => {
   if(viewMode==='timeline'){$('timelineZoom').value=1;$('timeline').scrollLeft=0;renderTimeline();}
   else if(graph&&newsVisible()){
@@ -487,7 +500,7 @@ function savedPayload() {
   rememberNetwork();for(const [id,pos] of restoredPositions)networkPositions.set(id,pos);const ids=new Set(focusView.articles.map(a=>a.id));
   const positions=[...networkPositions].filter(([id])=>ids.has(id)).map(([id,p])=>({id,...p}));
   const payload=AtlasView.snapshot(basePayload,AtlasView.select(basePayload,viewSources(),isSeparate()),viewSources(),isSeparate(),exportMeta,positions);
-  Object.assign(payload.view,{selected_id:ids.has(selected)?selected:null,highlight_mode:highlightMode,graph_channel:graphChannel,render_budget:renderBudget,relation_cache_version:basePayload.relation_cache_version||0,relation_scope_sources:basePayload.relation_scope_sources||[],relation_scope:basePayload.relation_scope||'complete',relation_scope_ids:(basePayload.relation_scope_ids||[]).filter(id=>ids.has(id)),relations_pending:basePayload.relation_scope==='view'?viewRelationState.phase!=='ready':!!basePayload.relations_pending,mode:viewMode,channel_filter:channelFilter,cutoff:timelineCutoff,timeline_zoom:Number($('timelineZoom').value)||1,timeline_style:timelineStyle,exploration,glow:glowConfig,time_focus:timeFocus,price_focus:priceLens?.snapshot(),relation_settings:basePayload.relation_settings||relationUI?.applied(),focus:{mode:lockedRoots.length?(keywordLocked?'keyword':'single'):'overview',root_ids:lockedRoots,query:keywordLocked?rootSearchState?.query||'':'',limit:rootSearchState?.limit||3},channel_definitions:channelDefinitions});
+  Object.assign(payload.view,{selected_id:ids.has(selected)?selected:null,highlight_mode:highlightMode,graph_channel:graphChannel,...(highlightTarget()?{highlight_target:highlightTarget()}:{}),render_budget:renderBudget,relation_cache_version:basePayload.relation_cache_version||0,relation_scope_sources:basePayload.relation_scope_sources||[],relation_scope:basePayload.relation_scope||'complete',relation_scope_ids:(basePayload.relation_scope_ids||[]).filter(id=>ids.has(id)),relations_pending:basePayload.relation_scope==='view'?viewRelationState.phase!=='ready':!!basePayload.relations_pending,mode:viewMode,channel_filter:channelFilter,cutoff:timelineCutoff,timeline_zoom:Number($('timelineZoom').value)||1,timeline_style:timelineStyle,exploration,glow:glowConfig,time_focus:timeFocus,price_focus:priceLens?.snapshot(),relation_settings:basePayload.relation_settings||relationUI?.applied(),focus:{mode:lockedRoots.length?(keywordLocked?'keyword':'single'):'overview',root_ids:lockedRoots,query:keywordLocked?rootSearchState?.query||'':'',limit:rootSearchState?.limit||3},channel_definitions:channelDefinitions});
   const sources=new Set(viewSources());
   payload.view.relation_views=[...restoredRelationViews,...completedRelationViews.values()].filter(v=>v.sources.every(p=>sources.has(p))).slice(-12);
   return payload;
@@ -556,7 +569,7 @@ async function restoreSnapshot(id,workspaceSaved=null) {
     // data in the current 3D workspace without rewriting the stored snapshot.
     timelineFocusRequested=true;viewMode='network';channelFilter=saved.view.channel_filter||'all';timelineCutoff=saved.view.cutoff||null;$('timelineZoom').value=saved.view.timeline_zoom||1;
     clearFocus();timeFocus=AtlasTimeline.timeSettings(saved.view.time_focus||{enabled:false});AtlasUI.write('timeFocus',timeFocus);glowConfig=AtlasGlow.settings(saved.view.glow||{});syncGlowControls();exploration=AtlasView.settings(saved.view.exploration||{});syncRelationControls();
-    highlightMode=saved.view.highlight_mode||'root';graphChannel=saved.view.graph_channel||'';
+    highlightMode=saved.view.highlight_mode||'root';graphChannel=saved.view.graph_channel||'';graphTag=saved.view.highlight_target?.kind==='source_tag'?saved.view.highlight_target.id:'';
     renderBudget=AtlasView.renderLimit(saved.view.render_budget||800);$('renderBudget').value=String(renderBudget);
     restoredRelationViews=saved.view.relation_views||[];
     restoredRelationSeed=saved.view.relation_cache_version===1&&!saved.view.relations_pending? saved : null;
@@ -751,7 +764,7 @@ syncSourceColors();
   function state(){
     if(lastArticles!==focusView.articles||lastEdges!==focusView.relations){dataset++;lastArticles=focusView.articles;lastEdges=focusView.relations;}
     const scope=highlightMode==='category'&&viewMode==='network'?Array.from(categoryTrace.nodes.keys()):lockedRoots.length?Array.from(new Set([...lockedRoots,...activeTrace.nodes.keys()])):selected?[selected]:currentView.articles.map(a=>a.id);
-    const state={dataset,language:AtlasI18n.language(),view_mode:viewMode,highlight_mode:highlightMode,selected_article:selected,root_ids:[...lockedRoots],category:graphChannel,channel_filter:channelFilter,scope_ids:scope,scope_kind:highlightMode==='category'&&viewMode==='network'?'category':lockedRoots.length?'roots_and_relations':selected?'article':'visible_results',visible_ids:currentView.articles.map(a=>a.id),counts:{loaded:focusView.articles.length,visible:currentView.articles.length,scope:scope.length,edges:focusView.relations.length,rendered:renderedCount},sources:viewSources(),search:{query:exportMeta.query||'',ticker:exportMeta.ticker||'',start:exportMeta.start||'',end:exportMeta.end||''},cutoff:timelineCutoff,render_budget:renderBudget,exploration:{...exploration},glow:{...glowConfig},time_focus:{...timeFocus},price_focus:priceLens?.state(),tool_dock:globalThis.AtlasDock?.state(),relation_settings:basePayload.relation_settings||{},search_progress:sourceStates,busy:{search:!!controller,saving,relations:!!relationActivity.busy,root_search:rootSearchBusy},graph_error:graphFailure?.message||null,controls:[...clickIds.map(id=>control(id,'click')),...setIds.map(id=>control(id,'set'))].filter(Boolean),recent_actions:recent.slice()};
+    const state={dataset,language:AtlasI18n.language(),view_mode:viewMode,highlight_mode:highlightMode,highlight_target:highlightTarget(),selected_article:selected,root_ids:[...lockedRoots],category:graphChannel,channel_filter:channelFilter,scope_ids:scope,scope_kind:highlightMode==='category'&&viewMode==='network'?'category':lockedRoots.length?'roots_and_relations':selected?'article':'visible_results',visible_ids:currentView.articles.map(a=>a.id),counts:{loaded:focusView.articles.length,visible:currentView.articles.length,scope:scope.length,edges:focusView.relations.length,rendered:renderedCount},sources:viewSources(),search:{query:exportMeta.query||'',ticker:exportMeta.ticker||'',start:exportMeta.start||'',end:exportMeta.end||''},cutoff:timelineCutoff,render_budget:renderBudget,exploration:{...exploration},glow:{...glowConfig},time_focus:{...timeFocus},price_focus:priceLens?.state(),tool_dock:globalThis.AtlasDock?.state(),relation_settings:basePayload.relation_settings||{},search_progress:sourceStates,busy:{search:!!controller,saving,relations:!!relationActivity.busy,root_search:rootSearchBusy},graph_error:graphFailure?.message||null,controls:[...clickIds.map(id=>control(id,'click')),...setIds.map(id=>control(id,'set'))].filter(Boolean),recent_actions:recent.slice()};
     const fingerprint=JSON.stringify(state);if(fingerprint!==previous){previous=fingerprint;revision++;}return {...state,revision};
   }
   function data(){return {articles:focusView.articles.map(a=>({id:a.id,title:a.title,summary:a.summary||'',url:a.url,published_at:a.published_at,source:{provider:a.source?.provider,publisher:a.source?.publisher},channels:a.channels,entities:a.entities})),edges:focusView.relations.map(e=>({id:AtlasView.identity(e),source:AtlasView.endpoint(e.source),target:AtlasView.endpoint(e.target),type:e.type,score:e.score,evidence:e.evidence}))};}
@@ -798,7 +811,7 @@ syncSourceColors();
     }
     return state();
   }
-  globalThis.AtlasRuntime={state,data,act,record:note,activity:()=>({search:!!controller,saving,relations:!!relationActivity.busy,root_search:rootSearchBusy,ticker:exportMeta.ticker||''})};
+  globalThis.AtlasRuntime={state,data,act,record:note,activity:()=>({search:!!controller,saving,relations:!!relationActivity.busy,root_search:rootSearchBusy,ticker:exportMeta.ticker||'',search_ticker:controller?(pendingSearchMeta||exportMeta).ticker||'':''})};
 })();
 
 if(globalThis.AtlasPrice)priceLens=AtlasPrice.init($,{articles:()=>focusView.articles,ticker:()=>$('ticker').value.split(':').at(-1),focus:()=>({bounds:sizeBounds(),date:timeFocus.date}),onDate:date=>updateTimeCurve({date}),onChange:()=>{syncTimeFocus();if(viewMode==='timeline')renderTimeline();const n=articles.find(a=>a.id===selected);if(n)showArticle(n,false);}});
@@ -921,7 +934,7 @@ globalThis.AtlasWikiContext={
   confirmedSearch:()=>({instrument:exportMeta.instrument||'',ticker:exportMeta.ticker||''}),
   selection(mode){
     const groups=AtlasView.groups(basePayload),visibleSources=mode==='global'?providers:viewSources();
-    const focus=new Set([selected,...lockedRoots,...graphTrace().nodes.keys()].filter(Boolean));
+    const focus=new Set(highlightMode==='category'&&viewMode==='network'?[...categoryTrace.nodes.keys()]:[selected,...lockedRoots,...graphTrace().nodes.keys()].filter(Boolean));
     const rows=visibleSources.flatMap(p=>(groups[p]?.articles||[]).filter(a=>mode!=='focus'||focus.has(a.id)||focus.has(p+'::'+a.id)));
     return {graph_universe:{ticker:(exportMeta.ticker||'').toUpperCase(),separate:isSeparate(),articles:viewSources().flatMap(p=>(groups[p]?.articles||[]).map(a=>({id:a.id,provider:p})))},graph_selection:highlightMode!=='category'?{ticker:(exportMeta.ticker||'').toUpperCase(),trees:(activeTrace.trees||[]).map(tree=>({root_id:tree.root,title:focusView.articles.find(a=>a.id===tree.root)?.title||tree.root,articles:[...tree.nodes.keys()].map(id=>focusView.articles.find(a=>a.id===id)).filter(Boolean).map(a=>({id:a.id.split('::').at(-1),provider:a.source.provider}))}))}:{ticker:(exportMeta.ticker||'').toUpperCase(),trees:[]},graph_settings:{relation_settings:basePayload.relation_settings||relationUI?.applied()||{},exploration:{...exploration}},price_horizon:priceLens?.state().horizon||3,graph_edges:relations.slice(0,30000).map(e=>({source:AtlasView.endpoint(e.source),target:AtlasView.endpoint(e.target),weight:Math.max(0,Math.min(100,Number(e.weight||e.score||1)))})),articles:rows.map(a=>({id:a.id,title:a.title,summary:a.summary||'',url:a.url,published_at:a.published_at,source:{provider:a.source.provider}})),sources:visibleSources,search:{instrument:exportMeta.instrument||'',query:exportMeta.query||'',ticker:exportMeta.ticker||'',rss_region:exportMeta.rss_region||'TW'}};
   },

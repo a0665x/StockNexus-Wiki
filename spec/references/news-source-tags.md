@@ -1,6 +1,6 @@
 # News 來源標籤與 Wiki 相容契約 — 2026-12-10
 
-狀態：需求與實作前接點查核。尚未加入解析器、修改產品分類或部署。下列 BDD 是交付門檻，不是已通過紀錄。
+狀態：已完成實作及隔離驗測；8765 部署與正式資料比對結果見 CURRENT_STATE 最新段落。
 
 ## 使用者需求與範圍
 
@@ -52,3 +52,15 @@ News 分群需要涵蓋餐飲、就業等非科技題材。第一階段直接解
 在記憶體建立兩篇有一條真實規則 edge 的隔離測試文章，只加建議的 `source_tags` 欄位：目前 graph builder 的新聞 ID、channels、edge，以及 Wiki `capture()` 的完整輸出皆相同；含完整 rows 的指紋則改變。這只驗證現有隔離邊界和快取接點，未驗證尚未實作的來源解析、UI 或儲存 round trip。
 
 CodeGraph CLI 在本環境不可用；本次以範圍限定的當前原始碼查核上述入口，未宣稱索引已更新。
+
+
+## 2026-12-10 實作與驗證
+
+- `news_atlas/source_tags.py` 統一解析／驗證／合併來源標籤；RSS `category`、Massive `keywords` → DB payload → graph display → snapshot／workspace／JSON schema。跨電腦 merge 對同一內容合併標籤；內容衝突沿用原有保留／封存規則，Wiki 合併路徑不變。
+- 分群選單分為「來源標籤／系統分類」，沒有 tag 時顯示舊資料未保存或來源未提供。原文面板保留來源、原欄位與 domain；標籤透過 textContent 顯示，不能執行 HTML。語言切換不翻譯來源原始標籤。
+- 選取 tag 的高亮、Agent scope、Wiki 明確 focus 使用同一集合；修正 category focus 夾帶先前 root 的問題。全圖 universe、已有工作及分類保持原契約。
+- 83 項後端測試通過：source_tags、graph_cache、wiki_forest、merge_data、workspace、wiki；另 65 項 API／Channels／Wiki classifier／taxonomy view／Project workflow／semantics／snapshots／progressive search 通過。另 40 項 News Model／HTTP／source workflow／graph storage／relation cache 通過，共 188 項。11 個 Node／DOM 測試檔通過（含既有 source-grouping／高亮回歸）。測試均使用隔離資料，模型以 fixture 驗證，未呼叫付費模型。
+- T01–T05、T09：`tests/test_source_tags.py`、`tests/test_stream.cjs`、`tests/test_merge_data.py` 覆蓋解析、缺值、去重、來源切換、儲存／重開、schema／API／workspace、現有規則 edge 不變及 metadata cache overlay。
+- T06–T07：`test_wiki_forest.py` 驗證 forest 重用、L1 graph／coverage／pending=0／model call count 不變；`test_stream.cjs` 驗證 focus 及完整 universe。T08 的獨立分類／固定 News L1／L2 契約由 `test_project_workflow.py` P04／P06／P07／P11 回歸覆蓋；正式成果另外用部署前後指紋查核。
+- 真實來源：一次 Google News RSS（restaurants employment、US、2026-12-03 至 12-11）回應 58 篇，category 為零；全部正確得到 `source_tags: []`。只用記憶體解析及暫存統計，沒有寫入正式 DB。Massive keywords 使用契約 fixture，本輪沒有呼叫真實 Massive API；不能宣稱其實際標籤覆蓋率。
+- CUA 在 8766 隔離服務驗證中英分組、Restaurants 2 篇高亮計數、原文及 Chat Agent 2 篇範圍。內建瀏覽器仍回報無 WebGL，未宣稱完成 GPU 外觀驗收；現有 Chrome 3D 渲染修復由原回歸測試保護。

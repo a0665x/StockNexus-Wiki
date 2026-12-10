@@ -52,7 +52,8 @@ def _prepare(news,ident,universe,graph_settings,dates,*,cached=None):
     raw=universe_rows(news,ident,universe);store=select(news,ident.split(':')[1])
     channels=store.list_channels()
     from ..graph_cache import VERSION
-    fingerprint=digest(['forest-v1',VERSION,ident,raw,channels,graph_settings,dates,universe.get('separate',False)])
+    from ..source_tags import without_tags
+    fingerprint=digest(['forest-v1',VERSION,ident,without_tags(raw),channels,graph_settings,dates,universe.get('separate',False)])
     rows=[capture(a) for a in raw];targets=[a for a in rows if in_range(a,dates)]
     if len(targets)>10000:raise ValueError('範圍超過10000篇，請縮小日期範圍')
     if cached and cached.get('fingerprint')==fingerprint and cached.get('target_revisions')==[a['revision_id'] for a in targets]:

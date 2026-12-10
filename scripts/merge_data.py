@@ -65,7 +65,7 @@ def archive(db,t,old,new,stats):
     n=db.execute('INSERT OR IGNORE INTO merge_conflicts VALUES (?,?,?,?)',(key,t,encoded(old),encoded(new))).rowcount
     stats['conflicts']+=n
 
-def union_row(db,t,row,stats,ignore=()):
+def union_row(db,t,row,stats,ignore=(),news_tags=False):
     cols=schema(db,t);keys=[c['name'] for c in sorted(cols,key=lambda c:c['pk']) if c['pk']]
     keys=keys or list(row)
     where=' AND '.join(ident(k)+' IS ?' for k in keys)
@@ -77,6 +77,17 @@ def union_row(db,t,row,stats,ignore=()):
             archive(db,t,{'reason':'secondary unique constraint'},row,stats)
         return
     old=dict(old)
+    if news_tags:
+        from news_atlas.source_tags import validate,merge,without_tags
+        local,incoming=json.loads(old['payload']),json.loads(row['payload'])
+        comparable=lambda x:{k:v for k,v in without_tags([x])[0].items() if k!='fetched_at'}
+        if ('source_tags' in local or 'source_tags' in incoming) and comparable(local)==comparable(incoming):
+            merged={**local,'source_tags':merge(validate(local.get('source_tags',[])),validate(incoming.get('source_tags',[])))}
+            if merged!=local:
+                db.execute('UPDATE articles SET payload=? WHERE provider=? AND id=?',(encoded(merged),row['provider'],row['id']))
+                stats['metadata_updated']=stats.get('metadata_updated',0)+1
+            else:stats['duplicates']+=1
+            return
     a={k:v for k,v in old.items() if k not in ignore};b={k:v for k,v in row.items() if k not in ignore}
     if a!=b: archive(db,t,old,row,stats)
     else:stats['duplicates']+=1
@@ -299,7 +310,7 @@ def merge(src,dst,kind,stamp):
                     row['snapshot_id']=snapshot_map.get(row['snapshot_id'],row['snapshot_id'])
                 pk=[c for c in schema(src,t) if c['pk']]
                 if len(pk)==1 and pk[0]['name']=='id' and pk[0]['type'].upper()=='INTEGER':auto_row(dst,t,row,stats)
-                else:union_row(dst,t,row,stats)
+                else:union_row(dst,t,row,stats,news_tags=kind=='news' and t=='articles')
     if 'merge_conflicts' in tables(src):
         for r in src.execute('SELECT * FROM merge_conflicts'):union_row(dst,'merge_conflicts',dict(r),stats)
     if dst.execute('PRAGMA quick_check').fetchone()[0]!='ok':raise ValueError('SQLite integrity failure')

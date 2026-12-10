@@ -36,6 +36,10 @@ def dispatch(path,body,store,build):
         for index,row in enumerate(rows):
             if not isinstance(row,dict) or row.get('provider') not in ('google','yahoo','massive') or not isinstance(row.get('title'),str) or not isinstance(row.get('url'),str) or not isinstance(row.get('published_at'),str) or not isinstance(row.get('symbols',[]),list): raise ValueError('無效原始文章格式')
             normalized=article(row['provider'],row['title'],row['url'],row['published_at'],row.get('publisher',''),row.get('summary',''),row.get('symbols',[]))
+            if 'source_tags' in row:
+                from .source_tags import validate
+                tags=validate(row['source_tags'])
+                if normalized:normalized['source_tags']=tags
             if normalized and normalized['published_at']: result.append(normalized)
             else: rejected.append({'index':index,'reason':'標題、網址或日期無效'})
         from .model import deduplicate

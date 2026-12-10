@@ -111,6 +111,9 @@ def massive_window(ticker, key, start, end, budget, batch, progress):
                 continue
             row = article('massive', item.get('title'), item.get('article_url', ''), item.get('published_utc'),
                           (item.get('publisher') or {}).get('name', ''), item.get('description', ''), item.get('tickers', []))
+            if row:
+                from .source_tags import parse
+                row['source_tags']=parse(item.get('keywords',[]),'massive','keywords')
             if not row or not row['published_at']:
                 invalid += 1
             elif in_range(row, start, end):
@@ -149,6 +152,9 @@ def rss_window(provider, query, start, end, budget, batch, progress, rss_region=
         source = item.find('source')
         row = article(provider, item.findtext('title'), item.findtext('link', ''), item.findtext('pubDate'),
                       source.text if source is not None else '', item.findtext('description', ''))
+        if row:
+            from .source_tags import parse
+            row['source_tags']=parse([(c.text or '',c.get('domain','')) for c in item.findall('category')],provider,'category')
         if in_range(row, start, end):
             row['source'].update(via='google_news_rss',country=selected['country'],language=selected['language'])
             if selected['sites']:row['source']['sites']=selected['sites'][:]

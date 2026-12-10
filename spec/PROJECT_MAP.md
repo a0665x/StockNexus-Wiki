@@ -1,8 +1,8 @@
 # StockNexus-Wiki — 專案入口
 
-## 2026-12-09 目前契約
+## 2026-12-10 目前契約
 
-2026-12-10 來源標籤提案：解析 RSS category／Massive keywords，保留 News 系統分類、edge、Wiki L1 分類及 Project L2 固定版本。尚未實作；[接點查核與 T01–T09 BDD 門檻](references/news-source-tags.md)。
+2026-12-10 News 來源標籤：RSS category／Massive keywords 與系統分類分開顯示；維持原 edge、Wiki L1 分類及 Project L2 固定版本。[實作與 T01–T09 驗證](references/news-source-tags.md)。同批修正[搜尋工作股票標的與 Arena 白板語言](references/task-identity-board-language-20261210.md)；部署以 CURRENT_STATE 為準。
 
 操作教學入口：README → `/guide/`。繁中／English 各 17 張真實介面／隔離教學資料截圖，整頁位置＋參數放大＋資料流跳轉；獨立唯讀靜態頁，不呼叫模型。[契約與重現](references/operation-guide.md)。
 

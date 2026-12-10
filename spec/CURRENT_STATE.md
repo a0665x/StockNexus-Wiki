@@ -1,3 +1,9 @@
+# News 來源標籤、搜尋工作標的與 Arena 語言 — December 10, 2026（待部署）
+
+- 新聞來源標籤獨立保留，與系統分類分組顯示；snapshot／workspace／跨電腦合併保留 metadata，ArticleRevision、Wiki L1、Project L2 固定來源不變。[契約、BDD 與來源覆蓋限制](references/news-source-tags.md)。
+- 修正 NVDA 舊圖顯示時新搜尋工作仍寫 NVDA，以及 Arena 既有系統預設命題不跟隨英文切換。[原因與回歸案例](references/task-identity-board-language-20261210.md)。
+- 188 項 Python 測試、11 個 Node／DOM 測試檔通過。隔離瀏覽器確認標籤／討論範圍及白板中英切換；本次內建瀏覽器無 WebGL，未宣稱 GPU 畫面驗收完成。真實 RSS 一次 58 篇均未帶 category；缺標籤會明示。
+
 # News 點擊高亮模式確認 — December 10, 2026
 
 - 使用者回報點擊無星系高亮；唯讀工作區顯示「分群渲染」且分類空白，依既有規則點擊只開原文。切回「單一指定」的實際 app callback 測試通過，涵蓋來源分組開／關、連線節點光暈及 Agent 同一討論範圍；使用者已確認 Chrome 切回單一指定後恢復高亮。

@@ -23,6 +23,7 @@
         if (!nodes.has(id)) nodes.set(id, { ...a, id, article_id: a.id, display_provider: p, display_sources: [p] });
         else {
           const existing=nodes.get(id);existing.display_sources.push(p);
+          if(a.source_tags!==undefined)existing.source_tags=mergeTags(existing.source_tags||[],a.source_tags);
           existing.symbols=[...new Set([...(existing.symbols||[]),...(a.symbols||[])])];
           const entities=new Map((existing.entities||[]).map(e=>[e.id,e]));
           for(const e of a.entities||[])if(!entities.has(e.id)||e.method==='provider_ticker')entities.set(e.id,e);
@@ -66,6 +67,13 @@
     const cross=edge.scope==='cross';
     const fallback=edge.type==='shared_entity'?45:80;
     return {distance:cross?Math.max(120,fallback*2):Number.isFinite(measuredLength)?Math.max(10,Math.min(1000,measuredLength)):fallback,strength:cross?.025:.14};
+  }
+  function mergeTags(...groups){return [...new Map(groups.flat().map(t=>[JSON.stringify([t.id,t.provider,t.field,t.domain||'']),t])).values()];}
+  function sourceTagGroups(rows){
+    const tags=new Map();for(const row of rows)for(const tag of new Map((row.source_tags||[]).map(t=>[t.id,t])).values()){
+      if(!tags.has(tag.id))tags.set(tag.id,{...tag,count:0});tags.get(tag.id).count++;
+    }
+    return [...tags.values()].sort((a,b)=>a.label.localeCompare(b.label)||a.id.localeCompare(b.id));
   }
   const DEFAULT_SETTINGS={internalMin:.5,crossMin:.5,depth:2,branchLimit:6,pathMin:.4,maxNodes:150};
   function settings(value={}) {
@@ -164,7 +172,7 @@
     const relations=[];for(const edge of view.relations){if(ids.has(endpoint(edge.source))&&ids.has(endpoint(edge.target)))relations.push(edge);if(relations.length>=limit*3)break;}
     return {articles,relations};
   }
-  const api = { select, snapshot, groups, linkStyle, settings, filterEdges, trace, traceMany, rankRoots, identity, endpoint, renderSlice, renderLimit, createTraceCache };
+  const api = { select, snapshot, groups, linkStyle, settings, filterEdges, trace, traceMany, rankRoots, identity, endpoint, renderSlice, renderLimit, createTraceCache, mergeTags, sourceTagGroups };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.AtlasView = api;
 })(globalThis);

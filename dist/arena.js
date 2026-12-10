@@ -33,6 +33,15 @@
   const write = (key,data) => { try {localStorage.setItem(key,JSON.stringify(data));} catch { $('notice').textContent='瀏覽器無法儲存本機草稿。';} };
   const prefix='stocknexus.arena.v1.';
   const language=()=>window.AtlasI18n?.language()||'zh-Hant';
+  const defaultTopic=(lang=language())=>lang==='en'?`Does the stored evidence support ${stock.split(':')[1]}'s growth thesis?`:`現有新聞與 Wiki 觀點，是否支持 ${stock.split(':')[1]} 的成長論點？`;
+  function syncDefaultTopic(){
+    if(observed||writing||!stock)return;
+    if(draft.topicOrigin==='default'||(!draft.topicOrigin&&(!draft.topic||['en','zh-Hant'].some(lang=>draft.topic===defaultTopic(lang))))){
+      const next=defaultTopic();if(draft.topic!==next)delete draft.requestId;
+      draft.topic=next;draft.topicOrigin='default';remember();
+      $('topic').value=next;
+    }
+  }
   const auth={
     codex:{kind:'ChatGPT 帳號登入',hint:'在執行橋接服務的主機上，從專案目錄執行下列指令，在瀏覽器完成帳號授權後回來檢查連線。',command:'npx --no-install codex login',missing:'目前無法取得 Codex 模型清單。請檢查橋接主機上的登入狀態。',ready:'已取得 Codex 模型清單。',link:'Codex 登入文件 ↗',url:'https://developers.openai.com/codex/auth/'},
     claude:{kind:'Claude 帳號登入',hint:'在橋接主機以執行服務的使用者登入 Claude Code，依終端機提示完成瀏覽器授權。',command:'claude auth login',ready:'已偵測到 Claude Code 登入狀態。請填入要指派的模型 ID。',link:'Claude Code 登入文件 ↗',url:'https://code.claude.com/docs/en/authentication'},
@@ -50,7 +59,7 @@
   }
   function restore() {
     draft=read(prefix+stock,{seats:{},topic:''});
-    if(!draft.topic&&stock){draft.topic=language()==='en'?`Does the stored evidence support ${stock.split(':')[1]}'s growth thesis?`:`現有新聞與 Wiki 觀點，是否支持 ${stock.split(':')[1]} 的成長論點？`;remember();}
+    syncDefaultTopic();
     $('topic').value=draft.topic;
     paintBoard();
     selected=null;
@@ -205,7 +214,7 @@
     }));
   }
   function paintBoard(edit=false){
-    const value=$('topic').value;$('topicInk').textContent=value||'寫下雙方可以辯論的研究命題…';
+    const value=$('topic').value;$('topicInk').textContent=value||(language()==='en'?'Write a research question for both sides to debate…':'寫下雙方可以辯論的研究命題…');
     $('editTopic').textContent=observed?'閱讀封存命題':'編輯命題';
   }
   function openBoard(){
@@ -215,9 +224,9 @@
   }
   function closeBoard(commit,focus=true){
     if(!writing)return;
-    if(commit&&!observed&&writing.stock===stock){draft.topic=$('topic').value;markChanged();readiness();}
+    if(commit&&!observed&&writing.stock===stock){draft.topic=$('topic').value;draft.topicOrigin='custom';markChanged();readiness();}
     else $('topic').value=writing.value;
-    writing=null;$('boardEditor').hidden=true;paintBoard();
+    writing=null;$('boardEditor').hidden=true;syncDefaultTopic();paintBoard();
     document.querySelector('.court').dispatchEvent(new CustomEvent('arena-board-editor',{detail:false}));if(focus)(document.querySelector('.court>canvas:not([hidden])')||$('editTopic')).focus({preventScroll:true});
   }
   function selectStock(ident){
@@ -395,7 +404,7 @@
     admit(zone,p,point);
   });
   court.addEventListener('arena-transfer',e=>{const {seat,zone}=e.detail,p=currentSeats()[seat];if(p)admit(zone,{...p,from:seat});});
-  $('reuseRun').onclick=async()=>{if(!observed)return;const clone={topic:observed.topic,seats:JSON.parse(JSON.stringify(observed.seats))};await view('');draft=clone;markChanged();$('topic').value=draft.topic;paintBoard();drawSeats();$('notice').textContent='已複製成本機草稿。可換席、提回預備區或修改模型；原庭次保持封存。';};
+  $('reuseRun').onclick=async()=>{if(!observed)return;const clone={topic:observed.topic,topicOrigin:'custom',seats:JSON.parse(JSON.stringify(observed.seats))};await view('');draft=clone;markChanged();$('topic').value=draft.topic;paintBoard();drawSeats();$('notice').textContent='已複製成本機草稿。可換席、提回預備區或修改模型；原庭次保持封存。';};
   $('draftMode').onclick=()=>{ $('history').value='';view(''); };
   $('history').onchange=()=>view($('history').value);
   $('gavel').onclick=async()=>{
@@ -424,6 +433,6 @@
     else if(parent!==window)parent.postMessage({arenaStock:stock,arenaRun:new URLSearchParams(location.search).get('run')||undefined},location.origin);
     if(stock)$('instrument').querySelector('option[value=""]').disabled=true;
   }).catch(()=>{});
-  window.addEventListener('atlas-language',()=>history().catch(()=>{}));
+  window.addEventListener('atlas-language',()=>{syncDefaultTopic();if(!writing)paintBoard();history().catch(()=>{});});
   history().then(runs=>{const requested=new URLSearchParams(location.search).get('run');if(requested&&runs.some(r=>r.id===requested&&r.instrument===stock)){ $('history').value=requested;view(requested); }}).catch(()=>{$('record').textContent='連上主機橋接後即可讀取庭次紀錄。';});
 })();

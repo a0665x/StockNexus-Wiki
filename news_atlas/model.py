@@ -116,6 +116,9 @@ def deduplicate(rows):
             unique[key] = {**raw, 'symbols': list(raw.get('symbols', [])), 'origins': list(raw.get('origins', [raw['source']]))}
         else:
             existing = unique[key]
+            if 'source_tags' in raw:
+                from .source_tags import merge
+                existing['source_tags']=merge(existing.get('source_tags',[]),raw['source_tags'])
             existing['symbols'] = sorted(set(existing['symbols']) | set(raw.get('symbols', [])))
             for origin in raw.get('origins', [raw['source']]):
                 if origin not in existing['origins']:
@@ -135,7 +138,8 @@ def build_relations(rows, max_neighbors=None, cross_only=False, relation_setting
     from .relation_settings import settings
     # Repeated cache/source updates must not repeat the same large calculation.
     # Copy cached evidence so callers cannot mutate another graph's rules or scores.
-    encoded=json.dumps(rows,sort_keys=True,ensure_ascii=False,separators=(',',':'))
+    from .source_tags import without_tags
+    encoded=json.dumps(without_tags(rows),sort_keys=True,ensure_ascii=False,separators=(',',':'))
     cfg=json.dumps(settings(relation_settings),sort_keys=True)
     return copy.deepcopy(_cached_relations(encoded,max_neighbors,cross_only,cfg))
 

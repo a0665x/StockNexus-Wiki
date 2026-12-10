@@ -37,6 +37,13 @@ test('idle Wiki checks stay quiet, back off, and catch up on interaction without
   hidden=true;w.document.dispatchEvent(new w.Event('visibilitychange'));const before=jobs().length;await advance(240000);assert.equal(jobs().length,before,'hidden and idle stops status checks');
   hidden=false;w.document.dispatchEvent(new w.Event('visibilitychange'));await advance(0);assert.equal(jobs().length,before+1,'return catches up once');
   for(let i=0;i<20;i++)w.document.dispatchEvent(new w.Event('pointerdown',{bubbles:true}));await advance(0);assert.equal(jobs().length,before+1,'input burst does not flood requests');
+  let runtime={search:true,ticker:'NVDA',search_ticker:'SNXX'};w.AtlasRuntime={activity:()=>runtime};
+  w.AtlasBackgroundTasks.set({id:'wiki-fixture',kind:'wiki',label:'NVDA',status:'running'});
+  const taskText=()=>w.document.querySelector('.task-list').textContent;
+  assert.match(taskText(),/搜尋新聞 · SNXX/);assert.match(taskText(),/LLM Wiki · NVDA/);
+  assert.doesNotMatch(taskText(),/搜尋新聞 · NVDA/,'retained graph must not name the new search');
+  runtime={search:false,ticker:'NVDA',search_ticker:''};w.AtlasBackgroundTasks.remove('wiki-fixture');
+  assert.doesNotMatch(taskText(),/搜尋新聞/,'cancelled or completed search is removed');
   assert.ok(calls.every(c=>!c.options?.method||c.url.endsWith('range-counts')),'automatic checks never start model work');
  }finally{w.close();}
 });

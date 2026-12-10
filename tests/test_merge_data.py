@@ -62,6 +62,22 @@ class MergeDataTests(unittest.TestCase):
         self.assertTrue((Path(result['backup'])/'before/graph/_unassigned/news-atlas.sqlite3').exists())
         self.assertTrue((Path(result['backup'])/'source/graph/_unassigned/news-atlas.sqlite3').exists())
 
+    def test_source_tags_union_without_rewriting_news_or_wiki(self):
+        from news_atlas.source_tags import parse
+        shared=row(suffix='tagged');local={**shared,'source_tags':parse(['Food'],'massive','keywords')}
+        incoming={**shared,'source_tags':parse(['Jobs'],'massive','keywords')}
+        self.sa.save('massive','query',[incoming],[]);self.sb.save('massive','query',[local],[])
+        with sqlite3.connect(self.sb.path) as db:before_news=json.loads(db.execute('SELECT payload FROM articles WHERE id=?',(shared['id'],)).fetchone()[0])
+        before_news.pop('source_tags')
+        wiki=self.wiki(self.sb,[local]);before=wiki.graph()
+        run(self.a,self.b);run(self.a,self.b)
+        with sqlite3.connect(self.sb.path) as db:
+            merged=json.loads(db.execute('SELECT payload FROM articles WHERE id=?',(shared['id'],)).fetchone()[0])
+            self.assertEqual({t['label'] for t in merged.pop('source_tags')},{'Food','Jobs'})
+            self.assertEqual(merged,before_news)
+            self.assertEqual(db.execute('SELECT count(*) FROM merge_conflicts').fetchone()[0],0)
+        self.assertEqual(wiki.graph(),before)
+
     def test_wiki_diverged_versions_union_and_repeat(self):
         a=self.wiki(self.sa,[row(title='Source article',suffix='source')])
         b=self.wiki(self.sb,[row(title='Target article',suffix='target')])

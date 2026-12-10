@@ -7,7 +7,7 @@ from .regions import validate_region
 from .relation_settings import settings as relation_settings
 
 PROVIDERS = ('google', 'yahoo', 'massive')
-ARTICLE_FIELDS = ('id','title','summary','url','published_at','source','symbols','language','fetched_at','entities','topics','analysis_version','origins','channels','primary_channel','channel_version')
+ARTICLE_FIELDS = ('id','title','summary','url','published_at','source','symbols','language','fetched_at','entities','topics','analysis_version','origins','channels','primary_channel','channel_version','source_tags')
 EDGE_FIELDS = ('id','source','target','type','weight','method','evidence','days_apart','cross_sources')
 
 def validate_snapshot(body):
@@ -37,6 +37,9 @@ def validate_snapshot(body):
                 raise ValueError('文章缺少標題或有效網址')
             ids.add(row['id'])
             articles.append({k: row[k] for k in ARTICLE_FIELDS if k in row})
+            if 'source_tags' in row:
+                from .source_tags import validate
+                articles[-1]['source_tags']=validate(row['source_tags'])
         relations = validate_edges(group.get('relations', []), ids)
         normalized[provider] = {'articles': articles, 'relations': relations, 'total_articles': len(articles)}
         all_ids.update(ids)
@@ -136,6 +139,10 @@ def validate_snapshot(body):
     selected_id=view.get('selected_id')
     highlight_mode=view.get('highlight_mode','root')
     graph_channel=view.get('graph_channel','')
+    highlight_target=view.get('highlight_target')
+    if highlight_target is not None:
+        tags={t['id'] for g in normalized.values() for a in g['articles'] for t in a.get('source_tags',[])}
+        if not isinstance(highlight_target,dict) or set(highlight_target)!={'kind','id'} or highlight_target['kind']!='source_tag' or not isinstance(highlight_target['id'],str) or highlight_target['id'] not in tags or graph_channel:raise ValueError('Invalid source tag focus')
     if selected_id is not None and (not isinstance(selected_id,str) or selected_id not in valid_view_ids): raise ValueError('無效選取節點')
     if highlight_mode not in ('root','category') or not isinstance(graph_channel,str) or (graph_channel and graph_channel not in {d['id'] for d in frozen_defs}): raise ValueError('無效圖譜分類焦點')
     render_budget=view.get('render_budget',800)
@@ -175,7 +182,7 @@ def validate_snapshot(body):
     search = {k: str(search[k])[:200] for k in ('query','ticker','instrument','start','end') if k in search}
     if rss_region is not None:search['rss_region']=rss_region
     return {'name': str(body.get('name') or search.get('query') or search.get('ticker') or '新聞圖譜')[:120],
-            'search': search, 'view': {'selected_id':selected_id,'highlight_mode':highlight_mode,'graph_channel':graph_channel,'relation_views':relation_views,'render_budget':render_budget,'relation_cache_version':cache_version,'relation_scope_sources':scope_sources,'relation_scope':relation_scope,'relation_scope_ids':scope_ids,'relations_pending':pending,'sources': sources, 'separate': view['separate'], 'positions': positions, 'mode':mode, 'channel_filter':channel_filter, 'cutoff':cutoff, 'timeline_zoom':zoom, 'channel_definitions':frozen_defs, 'timeline_style':timeline_style, 'exploration':exploration, 'glow':normalized_glow, 'focus':focus, 'time_focus':time_focus, 'price_focus':validate_price_focus(view.get('price_focus'),valid_view_ids), 'relation_settings':relation_settings(view.get('relation_settings'))},
+            'search': search, 'view': {**({'highlight_target':highlight_target} if highlight_target is not None else {}),'selected_id':selected_id,'highlight_mode':highlight_mode,'graph_channel':graph_channel,'relation_views':relation_views,'render_budget':render_budget,'relation_cache_version':cache_version,'relation_scope_sources':scope_sources,'relation_scope':relation_scope,'relation_scope_ids':scope_ids,'relations_pending':pending,'sources': sources, 'separate': view['separate'], 'positions': positions, 'mode':mode, 'channel_filter':channel_filter, 'cutoff':cutoff, 'timeline_zoom':zoom, 'channel_definitions':frozen_defs, 'timeline_style':timeline_style, 'exploration':exploration, 'glow':normalized_glow, 'focus':focus, 'time_focus':time_focus, 'price_focus':validate_price_focus(view.get('price_focus'),valid_view_ids), 'relation_settings':relation_settings(view.get('relation_settings'))},
             'source_graphs': normalized, 'cross_relations': cross}
 
 def validate_edges(edges, ids):

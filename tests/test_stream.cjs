@@ -27,7 +27,12 @@ context.document.querySelector=()=>new Element();
 vm.createContext(context);vm.runInContext(fs.readFileSync('dist/i18n.js','utf8'),context);vm.runInContext(fs.readFileSync('dist/explorer-ui.js','utf8'),context);vm.runInContext(fs.readFileSync('dist/graph-view.js','utf8'),context);vm.runInContext(fs.readFileSync('dist/timeline.js','utf8'),context);vm.runInContext(fs.readFileSync('dist/glow.js','utf8'),context);vm.runInContext(fs.readFileSync('dist/date-range.js','utf8'),context);vm.runInContext(fs.readFileSync('dist/interaction.js','utf8'),context);vm.runInContext(fs.readFileSync('dist/time-lens.js','utf8'),context);vm.runInContext(fs.readFileSync('dist/app.js','utf8'),context);
 (async()=>{
   get('start').value='2026-01-01';get('end').value='2026-01-07';
+  vm.runInContext("exportMeta={ticker:'NVDA',instrument:'NASDAQ:NVDA'}",context);
   const pending=get('form').handlers.submit({preventDefault(){}});
+  assert.equal(context.AtlasRuntime.activity().search_ticker||context.AtlasRuntime.activity().ticker,'TSLA','running search belongs to its submitted stock, not the retained NVDA graph');
+  get('ticker').value='NASDAQ:SNXX';
+  assert.equal(context.AtlasRuntime.activity().search_ticker,'TSLA','editing the next draft does not rename an active search');
+  get('ticker').value='NASDAQ:TSLA';
   await new Promise(resolve=>setImmediate(resolve));
   assert.equal(data.nodes.length,1,'Massive results must render before the slower Google source finishes');
   let attempts=0;
@@ -183,5 +188,34 @@ vm.createContext(context);vm.runInContext(fs.readFileSync('dist/i18n.js','utf8')
     const state=context.AtlasRuntime.state();assert.equal(state.scope_kind,'roots_and_relations');
     assert.deepEqual(new Set(state.scope_ids),new Set(ids),'Agent scope matches the highlighted tree');
   }
+  // Source labels are a display scope, independent of Channels and prior roots.
+  const tag={id:'tag-'+ 'a'.repeat(24),label:'Restaurants',provider:'google',field:'category'};
+  const tagged=structuredClone(groupingSaved);
+  tagged.source_graphs.google.articles[0].source_tags=[tag];
+  tagged.source_graphs.yahoo.articles[0].source_tags=[{...tag,provider:'yahoo'}];
+  context.tagged=tagged;await vm.runInContext('restoreSnapshot(null,tagged)',context);
+  const tagIds=['group-000','group-001'];
+  for(const separate of [false,true,false]){
+    get('separateSources').checked=separate;get('separateSources').handlers.change();
+    vm.runInContext("setHighlightMode('root');showArticle(focusView.articles.find(n=>n.article_id==='group-100'));setHighlightMode('category')",context);
+    get('graphChannel').value=tag.id;get('graphChannel').onchange();
+    const ids=tagIds.map((id,i)=>separate?(i?'yahoo':'google')+'::'+id:id);
+    assert.deepEqual(new Set(vm.runInContext('[...categoryTrace.nodes.keys()]',context)),new Set(ids));
+    assert.deepEqual(new Set(context.AtlasRuntime.state().scope_ids),new Set(ids),'Agent scope equals highlighted tag members');
+    assert.equal(context.AtlasRuntime.state().highlight_target.id,tag.id);
+    const focus=context.AtlasWikiContext.selection('focus');
+    assert.deepEqual(new Set(focus.articles.map(a=>a.id)),new Set(tagIds),'Wiki focus excludes a previously selected root');
+    assert.equal(context.AtlasWikiContext.selection('global').articles.length,120,'tag does not shrink full Wiki universe');
+    assert.equal(focus.graph_universe.articles.length,120);
+    assert.ok(focus.articles.every(a=>!('source_tags' in a)),'provider labels are not Wiki evidence');
+    const snapshot=vm.runInContext('savedPayload()',context);assert.equal(snapshot.view.graph_channel,'');assert.equal(snapshot.view.highlight_target.id,tag.id);
+    context.tagSnapshot=snapshot;await vm.runInContext('restoreSnapshot(null,tagSnapshot)',context);
+    assert.deepEqual(new Set(context.AtlasRuntime.state().scope_ids),new Set(ids),'save/restore preserves the same scope');
+  }
+  assert.deepEqual(get('graphChannel').children.slice(1).map(e=>e.label),['來源標籤','系統分類']);
+  get('view-yahoo').checked=false;get('view-yahoo').handlers.change();
+  assert.deepEqual([...context.AtlasRuntime.state().scope_ids],['group-000'],'disabled sources are excluded from tag scope');
+  await vm.runInContext('restoreSnapshot(null,groupingSaved)',context);
+  assert.equal(context.AtlasRuntime.state().highlight_target,null,'a new snapshot without tags cannot retain an old tag target');
   console.log('PASS: offline runtime search, zero-match preservation, Enter isolation, locked roots; live stream, source toggles, progress composition, grouping, timeline mode, position continuity and save payload');
 })().catch(e=>{finish();console.error(e);process.exitCode=1});

@@ -25,7 +25,7 @@
   function draw(){
     items=[...local.values(),...remote,...arena];
     const runtime=window.AtlasRuntime?.activity?.();
-    if(runtime?.search)items.push({id:'news',kind:'news',label:runtime.ticker,status:'running'});
+    if(runtime?.search)items.push({id:'news',kind:'news',label:runtime.search_ticker||runtime.ticker,status:'running'});
     if(runtime?.relations||runtime?.root_search)items.push({id:'graph',kind:'graph',label:runtime.ticker,status:'running'});
     if(runtime?.saving)items.push({id:'saving',kind:'saving',label:runtime.ticker,status:'running'});
     const signature=JSON.stringify([window.AtlasI18n.language(),items,unavailable,items.some(x=>x.started_at)?Math.floor(Date.now()/1000):0]);
