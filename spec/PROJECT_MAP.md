@@ -2,6 +2,8 @@
 
 ## 2026-12-09 目前契約
 
+2026-12-10 來源標籤提案：解析 RSS category／Massive keywords，保留 News 系統分類、edge、Wiki L1 分類及 Project L2 固定版本。尚未實作；[接點查核與 T01–T09 BDD 門檻](references/news-source-tags.md)。
+
 操作教學入口：README → `/guide/`。繁中／English 各 17 張真實介面／隔離教學資料截圖，整頁位置＋參數放大＋資料流跳轉；獨立唯讀靜態頁，不呼叫模型。[契約與重現](references/operation-guide.md)。
 
 背景 checking／閒置負載：`dist/adaptive-poll.js` → Wiki／全局／Project／L2 可用狀態。例行確認安靜、忙閒變頻、隱藏暫停及恢復補查，保留工作安全門檻。[契約與 BDD](references/adaptive-background-checks.md)。
