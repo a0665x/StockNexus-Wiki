@@ -64,3 +64,12 @@ CodeGraph CLI 在本環境不可用；本次以範圍限定的當前原始碼查
 - T06–T07：`test_wiki_forest.py` 驗證 forest 重用、L1 graph／coverage／pending=0／model call count 不變；`test_stream.cjs` 驗證 focus 及完整 universe。T08 的獨立分類／固定 News L1／L2 契約由 `test_project_workflow.py` P04／P06／P07／P11 回歸覆蓋；正式成果另外用部署前後指紋查核。
 - 真實來源：一次 Google News RSS（restaurants employment、US、2026-12-03 至 12-11）回應 58 篇，category 為零；全部正確得到 `source_tags: []`。只用記憶體解析及暫存統計，沒有寫入正式 DB。Massive keywords 使用契約 fixture，本輪沒有呼叫真實 Massive API；不能宣稱其實際標籤覆蓋率。
 - CUA 在 8766 隔離服務驗證中英分組、Restaurants 2 篇高亮計數、原文及 Chat Agent 2 篇範圍。內建瀏覽器仍回報無 WebGL，未宣稱完成 GPU 外觀驗收；現有 Chrome 3D 渲染修復由原回歸測試保護。
+
+
+## 8765 部署記錄
+
+Runtime `902d10b` → healthy image `e6f9a879ae1d`。首頁、app、graph-view、background-tasks、arena JS／HTML 與 schema 七份實際回應逐一相符；部署前後 `/api/tasks` 無活動工作，部署前 Arena 也無執行中庭次。正式來源未重抓、未啟動模型。
+
+保護查核涵蓋 574 份 DB（News／Wiki／Project 管理／歷次成果，排除 disposable graph cache、private session 及 Arena）及 8 份原始 PDF。573 份 DB 完全一致、PDF 完全一致；Project 管理 `state` row 因既有背景掃描而不同。該表有一筆 JSON state，schema／其餘表不變；另取兩份相隔 6 秒的即時樣本，差異只有 `scanned_at`，files／news sources／jobs／published pointers 相等。所有 semantic／Wiki artifact DB 完全一致。這是研究成果保護驗證，不是宣稱整個資料目錄逐位元不變。
+
+本機詳細統計：`/tmp/stocknexus-source-tags-20261210/`（python-regression／integration／news-regression／js-regression、live-rss、runtime、before／after-protected、monitor-verification）；暫存檔不作為跨機器持久依賴。英文白板 screenshot 在同目錄 `arena-english.jpg`；來源標籤瀏覽器測試使用 8766 隔離 fixture，未把示例資料加入正式 DB。

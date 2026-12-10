@@ -1,8 +1,9 @@
-# News 來源標籤、搜尋工作標的與 Arena 語言 — December 10, 2026（待部署）
+# News 來源標籤、搜尋工作標的與 Arena 語言 — December 10, 2026（8765 已部署）
 
 - 新聞來源標籤獨立保留，與系統分類分組顯示；snapshot／workspace／跨電腦合併保留 metadata，ArticleRevision、Wiki L1、Project L2 固定來源不變。[契約、BDD 與來源覆蓋限制](references/news-source-tags.md)。
 - 修正 NVDA 舊圖顯示時新搜尋工作仍寫 NVDA，以及 Arena 既有系統預設命題不跟隨英文切換。[原因與回歸案例](references/task-identity-board-language-20261210.md)。
 - 188 項 Python 測試、11 個 Node／DOM 測試檔通過。隔離瀏覽器確認標籤／討論範圍及白板中英切換；本次內建瀏覽器無 WebGL，未宣稱 GPU 畫面驗收完成。真實 RSS 一次 58 篇均未帶 category；缺標籤會明示。
+- Runtime commit `902d10b`，healthy image `e6f9a879ae1d`；7 個正式資產／Schema 一致。部署前後沒有活動模型工作。573／574 DB 的 schema 與所有表內容指紋完全相同，8 份原 PDF 相同；唯一變動是 Project 管理 DB 的 state row。其既有 2 秒資料夾監測持續寫入 `scanned_at`；另外連續取樣確認只改此欄位，來源／檔案／job／成果指標穩定，所有已發布語意／Wiki 成果 DB 指紋一致。原始全庫比對因此不是全綠，不能宣稱所有 DB 位元完全不變。
 
 # News 點擊高亮模式確認 — December 10, 2026
 
