@@ -17,7 +17,7 @@
 
 ## Graphify 共享索引
 
-使用者已指定 Graphify；[索引與更新契約](references/project-graph.md) 說明範圍、版本、程式／語意 freshness 與 1200-token 查詢。先執行 `python scripts/project_graph.py status`；新／變更 spec 必須完成語意更新，不能用程式 AST 更新代替。`graphify-out/graph.html` 是導覽視圖，`graph.json` 才是查詢資料。原 [CodeGraph 路線](codegraph/INDEX.md) 保留相容說明與實用的 state-owner/test 對照。
+使用者已指定 Graphify；[索引與更新契約](references/project-graph.md) 說明範圍、版本、程式／語意 freshness 與 1200-token 查詢。新 session 先執行 `python scripts/project_graph.py resume`，核對內容並保存本次觀察；只讀時加 `--read-only`。`graphify-out/maintenance.json` 保存最近維護狀態與後續事項；新／變更 spec 必須完成語意更新，不能用程式 AST 更新代替。`graphify-out/graph.html` 與 [spec-graph.html](../graphify-out/spec-graph.html) 都衍生自同一份 `graph.json`。`update` 連帶輸出兩個視圖並保存狀態；文件語意完成後用 `finalize` 收尾。方向見本頁，修改歷程見 CHANGELOG；HTML 快照不能取代當下 freshness 核對。原 [CodeGraph 路線](codegraph/INDEX.md) 保留相容說明與實用的 state-owner/test 對照。
 
 ## 新 session 的最短閱讀路徑
 

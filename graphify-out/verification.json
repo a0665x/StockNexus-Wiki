@@ -1,72 +1,111 @@
 {
+  "checked_at": "2026-12-10T03:55:56.832495+00:00",
   "tests": {
-    "graph_freshness": {
-      "passed": 7
-    },
-    "arena_board_language_dom": "passed",
-    "ui_language_toggle": [
-      "zh-Hant",
-      "en"
-    ],
-    "css_geometry": {
-      "court_widths": [
-        720,
-        580,
-        320
-      ],
-      "seat_controls": [
-        "open",
-        "closed"
-      ],
-      "within_court": true,
-      "overlap": false
-    },
-    "full_webgl_visual": "unavailable in IAB",
-    "screenshots": "capture API unavailable",
-    "deployment": {
-      "port": 8765,
-      "runtime_commit": "9000e29",
-      "served_css_and_html_match": true
+    "project_python": 16,
+    "spec_graph_dom": "passed",
+    "skill_freshness_helper": 11,
+    "skill_schema": "valid",
+    "browser": "IAB bilingual search, selection, original evidence and fresh snapshot visually observed",
+    "relocated_checkout": {
+      "relocated_checkout": "passed",
+      "read_only_checkpoint_unchanged": "passed",
+      "changed_spec_saved_pending": "passed"
     }
   },
   "graph": {
-    "nodes": 4198,
-    "edges": 12283,
+    "nodes": 4254,
+    "edges": 12452,
     "exported_endpoints_resolve": true,
-    "raw_health_warning": "health.json",
-    "semantic_documents": 108
+    "raw_health_warning": "health.json"
   },
-  "queries": [
-    {
-      "result": "query-placards-final.txt",
-      "utf8_bytes": 2416,
-      "output": "Graph: graphify-out/graph.json (4198 nodes) | Traversal: BFS depth=1 | Start: ['Support and opposition side placards', 'December 10 Arena placards and shared Graphify release', 'Bilingual For / Against side placards'] | 9 nodes found\n\nNODE Support and opposition side placards [src=dist/arena.html loc=L21 community=Arena Scene Labels]\nNODE December 10 Arena placards and shared Graphify release [src=spec/CURRENT_STATE.md loc=L3 community=News and Project graph recovery]\nNODE Bilingual For / Against side placards [src=spec/DEBATE_ARENA.md loc=L218 community=Current Architecture Entry]\nNODE Shared source and spec graph maintenance contract [src=spec/references/project-graph.md loc=L1 community=News and Project graph recovery]\nNODE Evidence-sealed Information Debate Arena [src=spec/DEBATE_ARENA.md loc=L33 community=Current Architecture Entry]\nNODE Current release and historical handoff ledger [src=spec/CURRENT_STATE.md loc=L1 community=Current Architecture Entry]\nNODE Arena hearing workbench [src=dist/arena.html loc=L15 community=Arena Scene Labels]\nNODE Dated implementation and verification history [src=spec/CHANGELOG.md loc=L1 community=News and Project graph recovery]\nNODE arena-i18n.js [src=dist/arena-i18n.js loc=L1 community=Arena Scene Labels]\nEDGE Arena hearing workbench --references [EXTRACTED]--> Support and opposition side placards at=dist/arena.html:L15\nEDGE Support and opposition side placards --references [EXTRACTED]--> arena-i18n.js at=dist/arena.html:L6\nEDGE Dated implementation and verification history --references [EXTRACTED]--> December 10 Arena placards and shared Graphify release at=spec/CHANGELOG.md:L3\nEDGE December 10 Arena placards and shared Graphify release --references [EXTRACTED]--> Shared source and spec graph maintenance contract at=spec/CURRENT_STATE.md:L7\nEDGE Current release and historical handoff ledger --references [EXTRACTED]--> December 10 Arena placards and shared Graphify release at=spec/CURRENT_STATE.md:L3\nEDGE Evidence-sealed Information Debate Arena --references [EXTRACTED]--> Bilingual For / Against side placards at=spec/DEBATE_ARENA.md:L218\nEDGE Dated implementation and verification history --references [EXTRACTED]--> Shared source and spec graph maintenance contract at=spec/CHANGELOG.md:L7\nEDGE Evidence-sealed Information Debate Arena --references [EXTRACTED]--> Current release and historical handoff ledger at=spec/DEBATE_ARENA.md:L15\n"
-    },
-    {
-      "result": "query-project-final.txt",
-      "utf8_bytes": 7158,
-      "output": "Graph: graphify-out/graph.json (4198 nodes) | Traversal: BFS depth=1 | Start: ['exploration', 'project()', 'Project multilevel exploration and Agent scope', 'scopeProgress()', 'AgentWorkflowTests', 'News multilevel root exploration'] | 27 nodes found\n\n[i] Complete answer over budget: all 27 nodes and 37 edges shown (~2175 tokens vs the requested ~1200-token budget). Edges are never dropped once every node fits, so this is already the full answer — raising --budget further will not shrink it. Narrow with context_filter=['call'] or use get_node for a specific symbol to reduce size instead.\n\nNODE exploration [src=dist/app.js loc=L36 community=News Workbench Controls]\nNODE project() [src=dist/arena-scene.js loc=L117 community=Arena Scene Module]\nNODE Project multilevel exploration and Agent scope [src=CONTEXT.md loc=L27 community=Project Exploration Scope]\nNODE scopeProgress() [src=dist/wiki-view.js loc=L281 community=Wiki View Lifecycle]\nNODE News multilevel root exploration [src=dist/index.html loc=L75 community=Background Task Identity]\nNODE AgentWorkflowTests [src=tests/test_agent_workflow.py loc=L21 community=Test Agent Workflow Module]\nNODE Document multilevel exploration and Agent context [src=dist/projects.html loc=L24 community=Project Exploration Scope]\nNODE News graph workbench [src=dist/index.html loc=L75 community=Background Task Identity]\nNODE test_agent_workflow.py [src=tests/test_agent_workflow.py loc=L1 community=Wiki Evidence Storage]\nNODE .request() [src=tests/test_agent_workflow.py loc=L42 community=Test Agent Workflow Module]\nNODE .test_download_progress_publish_correct_and_read_saved_research() [src=tests/test_agent_workflow.py loc=L69 community=Test Agent Workflow Module]\nNODE .runner() [src=tests/test_agent_workflow.py loc=L30 community=Test Agent Workflow Module]\nNODE .setUp() [src=tests/test_agent_workflow.py loc=L22 community=Test Agent Workflow Module]\nNODE .test_graph_pages_after_render_limit() [src=tests/test_agent_workflow.py loc=L108 community=Test Agent Workflow Module]\nNODE .test_stop_from_http_disables_watcher_and_cancels_queued_l1() [src=tests/test_agent_workflow.py loc=L59 community=Test Agent Workflow Module]\nNODE 獨立 Project 文件研究流程 [src=README.zh-TW.md loc=L52 community=Project Exploration Scope]\nNODE WikiService [src=news_atlas/wiki/compiler.py loc=L33 community=Wiki Job Readiness]\nNODE app.js [src=dist/app.js loc=L1 community=News Workbench Controls]\nNODE GraphRepository [src=news_atlas/graph_storage.py loc=L128 community=Wiki Evidence Storage]\nNODE wiki-view.js [src=dist/wiki-view.js loc=L1 community=Wiki View Lifecycle]\nNODE mount() [src=dist/arena-scene.js loc=L52 community=Arena Scene Module]\nNODE activity() [src=dist/wiki-view.js loc=L337 community=Wiki View Lifecycle]\nNODE paintLivePanel() [src=dist/wiki-view.js loc=L369 community=Wiki View Lifecycle]\nNODE Batch [src=news_atlas/providers.py loc=L50 community=Test Server Module]\nNODE interaction.js [src=dist/interaction.js loc=L1 community=Graph Pointer Interaction]\nNODE place() [src=dist/arena-scene.js loc=L118 community=Arena Scene Module]\nNODE meter() [src=dist/wiki-view.js loc=L221 community=Wiki View Lifecycle]\nEDGE app.js --contains [EXTRACTED]--> exploration at=dist/app.js:L36\nEDGE place() --calls [EXTRACTED context=call]--> project() at=dist/arena-scene.js:L120\nEDGE mount() --indirect_call [INFERRED context=collection]--> project() at=dist/arena-scene.js:L113\nEDGE 獨立 Project 文件研究流程 --conceptually_related_to [INFERRED]--> Project multilevel exploration and Agent scope at=README.zh-TW.md:L52\nEDGE Document multilevel exploration and Agent context --semantically_similar_to [INFERRED]--> Project multilevel exploration and Agent scope at=dist/projects.html:L24\nEDGE activity() --calls [EXTRACTED context=call]--> scopeProgress() at=dist/wiki-view.js:L367\nEDGE paintLivePanel() --calls [EXTRACTED context=call]--> scopeProgress() at=dist/wiki-view.js:L374\nEDGE scopeProgress() --calls [EXTRACTED context=call]--> meter() at=dist/wiki-view.js:L284\nEDGE wiki-view.js --contains [EXTRACTED]--> scopeProgress() at=dist/wiki-view.js:L281\nEDGE test_agent_workflow.py --contains [EXTRACTED]--> AgentWorkflowTests at=tests/test_agent_workflow.py:L21\nEDGE AgentWorkflowTests --method [EXTRACTED]--> .test_graph_pages_after_render_limit() at=tests/test_agent_workflow.py:L108\nEDGE AgentWorkflowTests --method [EXTRACTED]--> .setUp() at=tests/test_agent_workflow.py:L22\nEDGE AgentWorkflowTests --method [EXTRACTED]--> .runner() at=tests/test_agent_workflow.py:L30\nEDGE AgentWorkflowTests --method [EXTRACTED]--> .request() at=tests/test_agent_workflow.py:L42\nEDGE AgentWorkflowTests --method [EXTRACTED]--> .test_stop_from_http_disables_watcher_and_cancels_queued_l1() at=tests/test_agent_workflow.py:L59\nEDGE AgentWorkflowTests --method [EXTRACTED]--> .test_download_progress_publish_correct_and_read_saved_research() at=tests/test_agent_workflow.py:L69\nEDGE AgentWorkflowTests --uses [INFERRED]--> GraphRepository at=tests/test_agent_workflow.py:L25\nEDGE AgentWorkflowTests --uses [INFERRED]--> WikiService at=tests/test_agent_workflow.py:L26\nEDGE AgentWorkflowTests --uses [INFERRED]--> Batch at=tests/test_agent_workflow.py:L76\nEDGE News multilevel root exploration --references [EXTRACTED]--> interaction.js at=dist/index.html:L75\nEDGE News graph workbench --references [EXTRACTED]--> News multilevel root exploration at=dist/index.html:L75\nEDGE News graph workbench --references [EXTRACTED]--> app.js at=dist/index.html:L75\nEDGE mount() --contains [EXTRACTED]--> place() at=dist/arena-scene.js:L118\nEDGE News graph workbench --references [EXTRACTED]--> wiki-view.js at=dist/index.html:L75\nEDGE wiki-view.js --contains [EXTRACTED context=call]--> activity() at=dist/wiki-view.js:L337\nEDGE wiki-view.js --contains [EXTRACTED]--> meter() at=dist/wiki-view.js:L221\nEDGE wiki-view.js --contains [EXTRACTED]--> paintLivePanel() at=dist/wiki-view.js:L369\nEDGE activity() --calls [EXTRACTED context=call]--> paintLivePanel() at=dist/wiki-view.js:L344\nEDGE .setUp() --calls [EXTRACTED context=call]--> GraphRepository at=tests/test_agent_workflow.py:L25\nEDGE test_agent_workflow.py --imports [EXTRACTED context=import]--> GraphRepository at=tests/test_agent_workflow.py:L13\nEDGE .test_download_progress_publish_correct_and_read_saved_research() --calls [EXTRACTED context=call]--> Batch at=tests/test_agent_workflow.py:L76\nEDGE test_agent_workflow.py --imports [EXTRACTED context=import]--> Batch at=tests/test_agent_workflow.py:L14\nEDGE .setUp() --calls [EXTRACTED context=call]--> WikiService at=tests/test_agent_workflow.py:L26\nEDGE test_agent_workflow.py --imports [EXTRACTED context=import]--> WikiService at=tests/test_agent_workflow.py:L15\nEDGE .test_download_progress_publish_correct_and_read_saved_research() --calls [EXTRACTED context=call]--> .request() at=tests/test_agent_workflow.py:L73\nEDGE .test_graph_pages_after_render_limit() --calls [EXTRACTED context=call]--> .request() at=tests/test_agent_workflow.py:L113\nEDGE .test_stop_from_http_disables_watcher_and_cancels_queued_l1() --calls [EXTRACTED context=call]--> .request() at=tests/test_agent_workflow.py:L61\n"
-    },
-    {
-      "result": "explain-symbol.txt",
-      "utf8_bytes": 675,
-      "output": "Node: display_hashes()\n  ID:        scripts_project_graph_display_hashes\n  Source:    scripts/project_graph.py L44\n  Type:      code\n  Community: Graphify Maintenance Workflow\n  Degree:    5\n\nConnections (5):\n  --> hashlib [calls] [EXTRACTED] scripts/project_graph.py:L46\n  <-- project_graph.py [contains] [EXTRACTED] scripts/project_graph.py:L44\n  <-- status() [calls] [EXTRACTED] scripts/project_graph.py:L58\n  <-- .test_css_changes_require_layout_review_even_without_ast_nodes() [calls] [EXTRACTED] tests/test_project_graph.py:L60\n  <-- CSS is not parsed by Graphify; track its bytes as a layout review dependency. [rationale_for] [EXTRACTED] scripts/project_graph.py:L45\n"
-    },
-    {
-      "result": "explain-project.txt",
-      "utf8_bytes": 438,
-      "output": "Node: Project multilevel exploration and Agent scope\n  ID:        context_project_exploration\n  Source:    CONTEXT.md L27\n  Type:      concept\n  Community: Project Exploration Scope\n  Degree:    2\n\nConnections (2):\n  <-- Document multilevel exploration and Agent context [semantically_similar_to] [INFERRED 0.95] dist/projects.html:L24\n  <-- 獨立 Project 文件研究流程 [conceptually_related_to] [INFERRED 0.95] README.zh-TW.md:L52\n"
-    }
-  ],
   "freshness": {
     "status": "fresh",
-    "files": 491,
+    "files": 496,
     "pending": {
       "code": [],
       "semantic": [],
       "removed": [],
       "display_review": []
     },
-    "graph": "graphify-out/graph.json"
+    "graph": "graphify-out/graph.json",
+    "views": {
+      "status": "fresh",
+      "graph_match": true,
+      "changed": []
+    }
+  },
+  "runtime": "No production change in this batch; 8765 remains 9000e29",
+  "skill_commit": "e9628de465bad098dd0b3d9a3f5485171163ca54",
+  "previous_release_evidence": {
+    "tests": {
+      "graph_freshness": {
+        "passed": 7
+      },
+      "arena_board_language_dom": "passed",
+      "ui_language_toggle": [
+        "zh-Hant",
+        "en"
+      ],
+      "css_geometry": {
+        "court_widths": [
+          720,
+          580,
+          320
+        ],
+        "seat_controls": [
+          "open",
+          "closed"
+        ],
+        "within_court": true,
+        "overlap": false
+      },
+      "full_webgl_visual": "unavailable in IAB",
+      "screenshots": "capture API unavailable",
+      "deployment": {
+        "port": 8765,
+        "runtime_commit": "9000e29",
+        "served_css_and_html_match": true
+      }
+    },
+    "graph": {
+      "nodes": 4198,
+      "edges": 12283,
+      "exported_endpoints_resolve": true,
+      "raw_health_warning": "health.json",
+      "semantic_documents": 108
+    },
+    "queries": [
+      {
+        "result": "query-placards-final.txt",
+        "utf8_bytes": 2416,
+        "output": "Graph: graphify-out/graph.json (4198 nodes) | Traversal: BFS depth=1 | Start: ['Support and opposition side placards', 'December 10 Arena placards and shared Graphify release', 'Bilingual For / Against side placards'] | 9 nodes found\n\nNODE Support and opposition side placards [src=dist/arena.html loc=L21 community=Arena Scene Labels]\nNODE December 10 Arena placards and shared Graphify release [src=spec/CURRENT_STATE.md loc=L3 community=News and Project graph recovery]\nNODE Bilingual For / Against side placards [src=spec/DEBATE_ARENA.md loc=L218 community=Current Architecture Entry]\nNODE Shared source and spec graph maintenance contract [src=spec/references/project-graph.md loc=L1 community=News and Project graph recovery]\nNODE Evidence-sealed Information Debate Arena [src=spec/DEBATE_ARENA.md loc=L33 community=Current Architecture Entry]\nNODE Current release and historical handoff ledger [src=spec/CURRENT_STATE.md loc=L1 community=Current Architecture Entry]\nNODE Arena hearing workbench [src=dist/arena.html loc=L15 community=Arena Scene Labels]\nNODE Dated implementation and verification history [src=spec/CHANGELOG.md loc=L1 community=News and Project graph recovery]\nNODE arena-i18n.js [src=dist/arena-i18n.js loc=L1 community=Arena Scene Labels]\nEDGE Arena hearing workbench --references [EXTRACTED]--> Support and opposition side placards at=dist/arena.html:L15\nEDGE Support and opposition side placards --references [EXTRACTED]--> arena-i18n.js at=dist/arena.html:L6\nEDGE Dated implementation and verification history --references [EXTRACTED]--> December 10 Arena placards and shared Graphify release at=spec/CHANGELOG.md:L3\nEDGE December 10 Arena placards and shared Graphify release --references [EXTRACTED]--> Shared source and spec graph maintenance contract at=spec/CURRENT_STATE.md:L7\nEDGE Current release and historical handoff ledger --references [EXTRACTED]--> December 10 Arena placards and shared Graphify release at=spec/CURRENT_STATE.md:L3\nEDGE Evidence-sealed Information Debate Arena --references [EXTRACTED]--> Bilingual For / Against side placards at=spec/DEBATE_ARENA.md:L218\nEDGE Dated implementation and verification history --references [EXTRACTED]--> Shared source and spec graph maintenance contract at=spec/CHANGELOG.md:L7\nEDGE Evidence-sealed Information Debate Arena --references [EXTRACTED]--> Current release and historical handoff ledger at=spec/DEBATE_ARENA.md:L15\n"
+      },
+      {
+        "result": "query-project-final.txt",
+        "utf8_bytes": 7158,
+        "output": "Graph: graphify-out/graph.json (4198 nodes) | Traversal: BFS depth=1 | Start: ['exploration', 'project()', 'Project multilevel exploration and Agent scope', 'scopeProgress()', 'AgentWorkflowTests', 'News multilevel root exploration'] | 27 nodes found\n\n[i] Complete answer over budget: all 27 nodes and 37 edges shown (~2175 tokens vs the requested ~1200-token budget). Edges are never dropped once every node fits, so this is already the full answer — raising --budget further will not shrink it. Narrow with context_filter=['call'] or use get_node for a specific symbol to reduce size instead.\n\nNODE exploration [src=dist/app.js loc=L36 community=News Workbench Controls]\nNODE project() [src=dist/arena-scene.js loc=L117 community=Arena Scene Module]\nNODE Project multilevel exploration and Agent scope [src=CONTEXT.md loc=L27 community=Project Exploration Scope]\nNODE scopeProgress() [src=dist/wiki-view.js loc=L281 community=Wiki View Lifecycle]\nNODE News multilevel root exploration [src=dist/index.html loc=L75 community=Background Task Identity]\nNODE AgentWorkflowTests [src=tests/test_agent_workflow.py loc=L21 community=Test Agent Workflow Module]\nNODE Document multilevel exploration and Agent context [src=dist/projects.html loc=L24 community=Project Exploration Scope]\nNODE News graph workbench [src=dist/index.html loc=L75 community=Background Task Identity]\nNODE test_agent_workflow.py [src=tests/test_agent_workflow.py loc=L1 community=Wiki Evidence Storage]\nNODE .request() [src=tests/test_agent_workflow.py loc=L42 community=Test Agent Workflow Module]\nNODE .test_download_progress_publish_correct_and_read_saved_research() [src=tests/test_agent_workflow.py loc=L69 community=Test Agent Workflow Module]\nNODE .runner() [src=tests/test_agent_workflow.py loc=L30 community=Test Agent Workflow Module]\nNODE .setUp() [src=tests/test_agent_workflow.py loc=L22 community=Test Agent Workflow Module]\nNODE .test_graph_pages_after_render_limit() [src=tests/test_agent_workflow.py loc=L108 community=Test Agent Workflow Module]\nNODE .test_stop_from_http_disables_watcher_and_cancels_queued_l1() [src=tests/test_agent_workflow.py loc=L59 community=Test Agent Workflow Module]\nNODE 獨立 Project 文件研究流程 [src=README.zh-TW.md loc=L52 community=Project Exploration Scope]\nNODE WikiService [src=news_atlas/wiki/compiler.py loc=L33 community=Wiki Job Readiness]\nNODE app.js [src=dist/app.js loc=L1 community=News Workbench Controls]\nNODE GraphRepository [src=news_atlas/graph_storage.py loc=L128 community=Wiki Evidence Storage]\nNODE wiki-view.js [src=dist/wiki-view.js loc=L1 community=Wiki View Lifecycle]\nNODE mount() [src=dist/arena-scene.js loc=L52 community=Arena Scene Module]\nNODE activity() [src=dist/wiki-view.js loc=L337 community=Wiki View Lifecycle]\nNODE paintLivePanel() [src=dist/wiki-view.js loc=L369 community=Wiki View Lifecycle]\nNODE Batch [src=news_atlas/providers.py loc=L50 community=Test Server Module]\nNODE interaction.js [src=dist/interaction.js loc=L1 community=Graph Pointer Interaction]\nNODE place() [src=dist/arena-scene.js loc=L118 community=Arena Scene Module]\nNODE meter() [src=dist/wiki-view.js loc=L221 community=Wiki View Lifecycle]\nEDGE app.js --contains [EXTRACTED]--> exploration at=dist/app.js:L36\nEDGE place() --calls [EXTRACTED context=call]--> project() at=dist/arena-scene.js:L120\nEDGE mount() --indirect_call [INFERRED context=collection]--> project() at=dist/arena-scene.js:L113\nEDGE 獨立 Project 文件研究流程 --conceptually_related_to [INFERRED]--> Project multilevel exploration and Agent scope at=README.zh-TW.md:L52\nEDGE Document multilevel exploration and Agent context --semantically_similar_to [INFERRED]--> Project multilevel exploration and Agent scope at=dist/projects.html:L24\nEDGE activity() --calls [EXTRACTED context=call]--> scopeProgress() at=dist/wiki-view.js:L367\nEDGE paintLivePanel() --calls [EXTRACTED context=call]--> scopeProgress() at=dist/wiki-view.js:L374\nEDGE scopeProgress() --calls [EXTRACTED context=call]--> meter() at=dist/wiki-view.js:L284\nEDGE wiki-view.js --contains [EXTRACTED]--> scopeProgress() at=dist/wiki-view.js:L281\nEDGE test_agent_workflow.py --contains [EXTRACTED]--> AgentWorkflowTests at=tests/test_agent_workflow.py:L21\nEDGE AgentWorkflowTests --method [EXTRACTED]--> .test_graph_pages_after_render_limit() at=tests/test_agent_workflow.py:L108\nEDGE AgentWorkflowTests --method [EXTRACTED]--> .setUp() at=tests/test_agent_workflow.py:L22\nEDGE AgentWorkflowTests --method [EXTRACTED]--> .runner() at=tests/test_agent_workflow.py:L30\nEDGE AgentWorkflowTests --method [EXTRACTED]--> .request() at=tests/test_agent_workflow.py:L42\nEDGE AgentWorkflowTests --method [EXTRACTED]--> .test_stop_from_http_disables_watcher_and_cancels_queued_l1() at=tests/test_agent_workflow.py:L59\nEDGE AgentWorkflowTests --method [EXTRACTED]--> .test_download_progress_publish_correct_and_read_saved_research() at=tests/test_agent_workflow.py:L69\nEDGE AgentWorkflowTests --uses [INFERRED]--> GraphRepository at=tests/test_agent_workflow.py:L25\nEDGE AgentWorkflowTests --uses [INFERRED]--> WikiService at=tests/test_agent_workflow.py:L26\nEDGE AgentWorkflowTests --uses [INFERRED]--> Batch at=tests/test_agent_workflow.py:L76\nEDGE News multilevel root exploration --references [EXTRACTED]--> interaction.js at=dist/index.html:L75\nEDGE News graph workbench --references [EXTRACTED]--> News multilevel root exploration at=dist/index.html:L75\nEDGE News graph workbench --references [EXTRACTED]--> app.js at=dist/index.html:L75\nEDGE mount() --contains [EXTRACTED]--> place() at=dist/arena-scene.js:L118\nEDGE News graph workbench --references [EXTRACTED]--> wiki-view.js at=dist/index.html:L75\nEDGE wiki-view.js --contains [EXTRACTED context=call]--> activity() at=dist/wiki-view.js:L337\nEDGE wiki-view.js --contains [EXTRACTED]--> meter() at=dist/wiki-view.js:L221\nEDGE wiki-view.js --contains [EXTRACTED]--> paintLivePanel() at=dist/wiki-view.js:L369\nEDGE activity() --calls [EXTRACTED context=call]--> paintLivePanel() at=dist/wiki-view.js:L344\nEDGE .setUp() --calls [EXTRACTED context=call]--> GraphRepository at=tests/test_agent_workflow.py:L25\nEDGE test_agent_workflow.py --imports [EXTRACTED context=import]--> GraphRepository at=tests/test_agent_workflow.py:L13\nEDGE .test_download_progress_publish_correct_and_read_saved_research() --calls [EXTRACTED context=call]--> Batch at=tests/test_agent_workflow.py:L76\nEDGE test_agent_workflow.py --imports [EXTRACTED context=import]--> Batch at=tests/test_agent_workflow.py:L14\nEDGE .setUp() --calls [EXTRACTED context=call]--> WikiService at=tests/test_agent_workflow.py:L26\nEDGE test_agent_workflow.py --imports [EXTRACTED context=import]--> WikiService at=tests/test_agent_workflow.py:L15\nEDGE .test_download_progress_publish_correct_and_read_saved_research() --calls [EXTRACTED context=call]--> .request() at=tests/test_agent_workflow.py:L73\nEDGE .test_graph_pages_after_render_limit() --calls [EXTRACTED context=call]--> .request() at=tests/test_agent_workflow.py:L113\nEDGE .test_stop_from_http_disables_watcher_and_cancels_queued_l1() --calls [EXTRACTED context=call]--> .request() at=tests/test_agent_workflow.py:L61\n"
+      },
+      {
+        "result": "explain-symbol.txt",
+        "utf8_bytes": 675,
+        "output": "Node: display_hashes()\n  ID:        scripts_project_graph_display_hashes\n  Source:    scripts/project_graph.py L44\n  Type:      code\n  Community: Graphify Maintenance Workflow\n  Degree:    5\n\nConnections (5):\n  --> hashlib [calls] [EXTRACTED] scripts/project_graph.py:L46\n  <-- project_graph.py [contains] [EXTRACTED] scripts/project_graph.py:L44\n  <-- status() [calls] [EXTRACTED] scripts/project_graph.py:L58\n  <-- .test_css_changes_require_layout_review_even_without_ast_nodes() [calls] [EXTRACTED] tests/test_project_graph.py:L60\n  <-- CSS is not parsed by Graphify; track its bytes as a layout review dependency. [rationale_for] [EXTRACTED] scripts/project_graph.py:L45\n"
+      },
+      {
+        "result": "explain-project.txt",
+        "utf8_bytes": 438,
+        "output": "Node: Project multilevel exploration and Agent scope\n  ID:        context_project_exploration\n  Source:    CONTEXT.md L27\n  Type:      concept\n  Community: Project Exploration Scope\n  Degree:    2\n\nConnections (2):\n  <-- Document multilevel exploration and Agent context [semantically_similar_to] [INFERRED 0.95] dist/projects.html:L24\n  <-- 獨立 Project 文件研究流程 [conceptually_related_to] [INFERRED 0.95] README.zh-TW.md:L52\n"
+      }
+    ],
+    "freshness": {
+      "status": "fresh",
+      "files": 491,
+      "pending": {
+        "code": [],
+        "semantic": [],
+        "removed": [],
+        "display_review": []
+      },
+      "graph": "graphify-out/graph.json"
+    }
   }
 }

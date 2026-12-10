@@ -1,0 +1,33 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const {JSDOM} = require('jsdom');
+const html = fs.readFileSync('graphify-out/spec-graph.html', 'utf8');
+const dom = new JSDOM(html, {runScripts: 'dangerously', pretendToBeVisual: true, url: 'http://localhost/graphify-out/spec-graph.html'});
+const w = dom.window, $ = id => w.document.getElementById(id);
+try {
+  assert.equal(w.document.querySelectorAll('.lane').length, 4);
+  assert.ok(w.document.querySelectorAll('.card').length > 0);
+  assert.equal($('selection').textContent, 'spec/references/project-graph.md');
+  $('language').value = 'en'; $('language').dispatchEvent(new w.Event('change'));
+  assert.equal(w.document.documentElement.lang, 'en');
+  assert.equal(w.document.querySelector('h1').textContent, 'Trace intent to verification');
+  $('search').value = 'project_graph.py'; $('search').dispatchEvent(new w.Event('input'));
+  assert.ok($('results').querySelector('button'));
+  [...$('results').querySelectorAll('button')].find(b => b.textContent === 'Code · scripts/project_graph.py').click();
+  assert.equal($('selection').textContent, 'scripts/project_graph.py');
+  assert.equal(w.document.activeElement.dataset.id, 'code:scripts/project_graph.py');
+  $('depth').value = '1'; $('depth').dispatchEvent(new w.Event('change'));
+  const small = w.document.querySelectorAll('.card').length;
+  $('depth').value = '2'; $('depth').dispatchEvent(new w.Event('change'));
+  assert.ok(w.document.querySelectorAll('.card').length >= small);
+  $('inferred').checked = false; $('inferred').dispatchEvent(new w.Event('change'));
+  for (const summary of $('evidence').querySelectorAll('summary')) assert.match(summary.textContent, /^EXTRACTED/);
+  assert.ok($('members').querySelector('a').href.endsWith('/scripts/project_graph.py'));
+  $('reset').click(); assert.equal($('selection').textContent, 'spec/references/project-graph.md');
+  $('search').value = '<script>window.injected=1</script>';
+  $('search').dispatchEvent(new w.Event('input'));
+  assert.equal(w.injected, undefined);
+  assert.match($('results').textContent, /No matches/);
+  assert.ok($('history').textContent.length > 0);
+  console.log('PASS spec graph: four lanes, selection, search, depth, evidence filter, language, source links and saved state');
+} finally { w.close(); }

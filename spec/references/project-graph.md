@@ -2,7 +2,9 @@
 
 2026-12-10 user decision: **Graphify-first**. The shared lookup index is
 `graphify-out/graph.json`; `graph.html` is its interactive view and
-`GRAPH_REPORT.md` records analysis. Existing `codegraph.json` and the ignored
+`GRAPH_REPORT.md` records analysis. `spec-graph.html` is a second derived view
+of that same graph: intent/decisions, specs, code and tests, with original endpoint
+IDs, confidence and evidence locations retained. No second index is created. Existing `codegraph.json` and the ignored
 local CodeGraph database are retained, but are not refreshed by this workflow.
 
 ## Scope and evidence
@@ -34,7 +36,7 @@ hook, external model provider or cloud sync is enabled by this setup.
 ## Start a change
 
 ```sh
-python scripts/project_graph.py status
+python scripts/project_graph.py resume
 python scripts/project_graph.py query 'Arena side placards' --budget 1200
 python scripts/project_graph.py query 'Project multilevel exploration Agent scope' --budget 1200
 ```
@@ -58,7 +60,9 @@ python scripts/project_graph.py update
 python scripts/project_graph.py status
 ```
 
-`update` refreshes structural evidence only. It must preserve untouched semantic
+`update` refreshes structural evidence and automatically exports both HTML views
+and saves a checkpoint. It refreshes AST only; a view is labeled pending when
+its document semantics or display review remains stale. It must preserve untouched semantic
 nodes and must not certify edited Markdown as semantically refreshed. If
 semantic files remain pending, run the Graphify skill's host-agent incremental
 extraction/coverage/cache/replace pipeline for those files using this script's
@@ -67,9 +71,10 @@ actual file hash before merging; do not mark unread or truncated files complete.
 Prune intentional deletions through the tool's documented merge process and
 review a shrink warning before overriding it.
 
-After both tiers are fresh, regenerate HTML with
-`python scripts/project_graph.py export html`, verify one changed symbol and one
-changed spec concept, and commit the shared artifacts with the source change.
+After both tiers are fresh, run `python scripts/project_graph.py finalize`,
+verify one changed symbol and one changed spec concept, and commit the shared
+artifacts with the source change. `views` and `export html` also regenerate both
+HTML views, but do not certify pending semantic work.
 Build cost and retrieval cost are separate. The upstream benchmark estimates
 retrieval context reduction; it is not a measurement of session tokens saved.
 Host-agent token usage is recorded as unavailable when the host does not expose it.
@@ -98,3 +103,52 @@ Evidence owners: `dist/app.js` and `graph-view.js` (News rendering),
 | A scan includes authored dist and vendor/data | Authored source included; vendor/data excluded | scan integration test |
 | Code and spec are both fresh | Bounded symbol and concept queries return grounded paths | build verification |
 | Browser cannot create WebGL | Native Arena signs can be checked; do not claim a real 3D frame was tested | browser evidence |
+
+
+## Spec view and session maintenance
+
+The project maintenance entrypoint is `scripts/project_graph.py`; shared state
+is `graphify-out/maintenance.json`. It links back to PROJECT_MAP, CURRENT_STATE,
+CHANGELOG and this contract. No transcript or runtime DB content is stored.
+
+```sh
+# New session: compare current bytes with the previous handoff, then save observation.
+python scripts/project_graph.py resume
+# Explicit read-only session; does not write a checkpoint.
+python scripts/project_graph.py resume --read-only
+# Preserve known intent/results at a meaningful work boundary.
+python scripts/project_graph.py checkpoint --summary "What changed" --next "Remaining work"
+# AST update + both views + saved pending/complete state.
+python scripts/project_graph.py update
+# After the host agent has refreshed pending document semantics:
+python scripts/project_graph.py finalize --summary "Completed batch" --validation "Actual checks" --next "Next action"
+```
+
+`finalize` refuses stale sources. If CSS changed, check its layout and related
+contract before using `finalize --review-display --validation "Actual layout check"`.
+That explicit flag records the checked display hashes; it is not an automatic
+visual test. `status` stays read-only. Maintenance commands use a single-writer
+lock and atomic JSON replacement; failures and incomplete running batches remain
+visible. The last 20 events are kept; long history remains in CHANGELOG and Git.
+Saved phases and validation notes describe observations, not implicit test success.
+
+The spec view is self-contained and can open from disk without a web server.
+Search original paths/symbols, choose one/two hops, filter inferred edges, inspect
+original endpoint IDs and source locations, or follow direction/history links.
+Cards group original nodes by source and reading category. Concept/rationale
+nodes include intent clues, not only approved requirements; empty lanes do not
+prove a feature is missing. Edge details are evidence links, not test coverage.
+The HTML shows its generation snapshot and fingerprint; opening it does not scan
+later edits. The next agent must run `resume` and read pending work first.
+
+Automatic saving occurs when maintenance commands run. This setup adds no
+background watcher, Git hook, scheduled task, automatic commit or automatic push.
+The reusable onboarding skill discovers these commands from PROJECT_MAP rather
+than assuming every project uses the same paths or provider.
+
+BDD coverage: `tests/test_spec_graph.py` checks source-preserving projection,
+no invented test edge, script-safe embedding, stale semantics, interrupted/atomic
+saves, concurrent writers, and coupled update/view output. `tests/spec_graph_dom.cjs`
+checks search, selection/focus, exploration, inference filter, bilingual controls,
+source links and saved history. Graph view assets are authored under
+`scripts/graph_view/`; the CSS participates in display-review freshness.

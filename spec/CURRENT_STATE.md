@@ -1,5 +1,13 @@
 # News 來源標籤、搜尋工作標的與 Arena 語言 — December 10, 2026（8765 已部署）
 
+
+## 2026-12-10 — Spec graph view and resumable maintenance
+
+- `graphify-out/spec-graph.html` derives intent/spec/code/test lanes from the shared graph; preserves original IDs, provenance and confidence without manufacturing coverage edges.
+- `scripts/project_graph.py resume|checkpoint|update|views|finalize` saves atomic, bounded maintenance state; update/export produce both views, while pending document semantics prevents finalization.
+- Project direction/history and maintenance routes live in PROJECT_MAP and [project-graph](references/project-graph.md). Onboarding skill now discovers those routes and saved handoffs before checking current hashes.
+- Validation: 16 Python checks and spec-view DOM interactions passed; browser observed bilingual search, selection and original-evidence disclosure. This is tooling/documentation work; production 8765 remains the Arena placard runtime `9000e29`.
+
 ## 2026-12-10 — Arena 立牌與共享查碼索引
 
 - 8765 已部署 `9000e29`：支持／反對改為左右席位旁立牌，雙語與原生備援保留，移開右上席位控制。

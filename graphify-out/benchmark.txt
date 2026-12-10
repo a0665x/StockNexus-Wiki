@@ -1,16 +1,16 @@
-Upstream modeled retrieval estimate; NOT measured session token savings.
-Build usage is not exposed by this host.
+Modeled retrieval context, NOT measured session token savings. Host-agent build/refresh usage unavailable.
+
 
 graphify token reduction benchmark
 ──────────────────────────────────────────────────
-  Corpus:          209,900 words → ~279,866 tokens (naive)
-  Graph:           4,198 nodes, 12,283 edges
-  Avg query cost:  ~1,630 tokens
-  Reduction:       171.7x fewer tokens per query
+  Corpus:          212,700 words → ~283,600 tokens (naive)
+  Graph:           4,254 nodes, 12,452 edges
+  Avg query cost:  ~1,635 tokens
+  Reduction:       173.5x fewer tokens per query
 
   Per question:
-    [172.1x] how does authentication work
-    [172.4x] what is the main entry point
-    [171.0x] how are errors handled
-    [170.3x] what connects the data layer to the api
-    [172.3x] what are the core abstractions
+    [172.3x] how does authentication work
+    [175.1x] what is the main entry point
+    [172.4x] how are errors handled
+    [172.9x] what connects the data layer to the api
+    [174.4x] what are the core abstractions

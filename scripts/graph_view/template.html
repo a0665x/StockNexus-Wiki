@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spec Graph · StockNexus Wiki</title><style>/*VIEW_CSS*/</style></head>
+<body>
+<header><div><p class="eyebrow">STOCKNEXUS WIKI / SOURCE ATLAS</p><h1 data-i18n="title">從需求追到驗證</h1><p data-i18n="intro">同一份圖譜，四個閱讀角度。點選卡片查看關係與原始依據。</p></div>
+<label><span data-i18n="language">語言</span> <select id="language"><option value="zh">繁體中文</option><option value="en">English</option></select></label></header>
+<main>
+<section class="overview"><div><span class="eyebrow" data-i18n="snapshot">索引快照</span><p id="status" role="status"></p><small id="stamp"></small></div>
+<div><span class="eyebrow" data-i18n="direction">方向與歷程</span><nav><a href="../spec/PROJECT_MAP.md" data-i18n="map">專案方向</a><a href="../spec/CURRENT_STATE.md" data-i18n="current">目前狀態</a><a href="../spec/CHANGELOG.md" data-i18n="history">修改歷程</a><a href="graph.html" data-i18n="full">完整圖譜</a></nav></div>
+<div><span class="eyebrow" data-i18n="handoff">下一步與維護</span><p id="next"></p><a href="../spec/references/project-graph.md" data-i18n="maintenance">更新流程</a></div></section>
+<p class="notice" data-i18n="caution">這是產生當下的快照。開啟 HTML 不會掃描檔案；新 session 請先執行 resume。連線表示圖譜中的關係，不代表功能已完成或測試已通過。</p>
+<section class="toolbar"><label><span data-i18n="search">搜尋需求、路徑或符號</span><input type="search" id="search" autocomplete="off"></label><label><span data-i18n="depth">探索層數</span><select id="depth"><option value="1">1</option><option value="2" selected>2</option></select></label><label class="check"><input id="inferred" type="checkbox" checked><span data-i18n="inferred">包含推論關係</span></label><button id="reset" data-i18n="reset">回到維護入口</button></section>
+<p id="counts" role="status"></p><div id="results" class="results"></div>
+<div class="workspace"><section class="map"><div class="legend"><span data-i18n="solid">實線：EXTRACTED</span><span data-i18n="dashed">虛線：INFERRED／AMBIGUOUS</span></div><div id="diagram"><svg id="connections" aria-hidden="true"></svg><div id="lanes"></div></div></section>
+<aside><h2 data-i18n="evidence">原始依據</h2><p id="selection"></p><div id="members"></div><h3 data-i18n="relations">關係明細</h3><p data-i18n="relationHint">以下保留原始端點、關係種類、信心與來源位置；欄位排列不代表因果或執行順序。</p><div id="evidence"></div></aside></div>
+<details><summary data-i18n="saved">最近保存的維護狀態</summary><div id="history"></div></details>
+<footer id="provenance"></footer>
+</main><script id="graph-data" type="application/json">/*GRAPH_DATA*/</script><script>/*VIEW_JS*/</script>
+</body></html>
