@@ -18,10 +18,10 @@
 <div class="court" data-renderer="loading" aria-busy="true">
 <button id="toggleSeats" class="mobile-seat-toggle" type="button" aria-expanded="false" aria-controls="jury pro con">角色席位</button>
 <div class="jury"><h2>評審席</h2><div id="jury"></div></div>
-<section class="bench pro"><h2>支持方</h2><div id="pro"></div></section>
+<section class="bench pro"><h2 class="side-placard">支持方</h2><div id="pro"></div></section>
 <div class="archives" aria-label="本庭資料索引">
 <button class="book-stack news-book" id="newsBook" type="button"><i aria-hidden="true"></i><span>新聞節點</span><small id="newsBookCount">尚無封存圖譜</small></button>
-<button class="book-stack wiki-book" id="wikiBook" type="button"><i aria-hidden="true"></i><span>LLM Wiki</span><small id="wikiBookCount">尚無封存圖譜</small></button></div><section class="bench con"><h2>反對方</h2><div id="con"></div></section>
+<button class="book-stack wiki-book" id="wikiBook" type="button"><i aria-hidden="true"></i><span>LLM Wiki</span><small id="wikiBookCount">尚無封存圖譜</small></button></div><section class="bench con"><h2 class="side-placard">反對方</h2><div id="con"></div></section>
 <button id="editTopic" class="topic-fallback" type="button">編輯命題</button>
 <form id="boardEditor" class="board-editor" hidden aria-label="在黑板上書寫">
 <label for="topic">研究命題</label><textarea id="topic" maxlength="360" rows="4" placeholder="寫下雙方可以辯論的研究命題…"></textarea>

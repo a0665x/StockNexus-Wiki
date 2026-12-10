@@ -258,3 +258,12 @@ dialog:modal{overscroll-behavior:contain}dialog::backdrop{overflow:hidden;oversc
 #constellation canvas.book-overview{display:block;width:100%;height:240px}
 
 .topic-fallback{display:none}.court[data-renderer=fallback] .topic-fallback{display:block}.scene-status:empty{display:none}
+
+/* Side placards stay beside the benches, below the seat-control toolbar. */
+.court .bench h2.side-placard{position:relative;display:table;min-width:88px;margin:0 auto 30px;padding:7px 13px;border:1px solid var(--ink);border-bottom:3px solid var(--ink);border-radius:4px;background:#202b29;color:var(--ink);font-size:13px;line-height:1.4;font-weight:600;white-space:nowrap;box-shadow:0 4px 10px #0004;pointer-events:none}
+.court .side-placard::before{content:'';position:absolute;top:100%;left:calc(50% - 3px);width:6px;height:20px;background:#a99b79;border-inline:1px solid #d2c7aa}
+.court .side-placard::after{content:'';position:absolute;top:calc(100% + 18px);left:20%;width:60%;height:5px;border-radius:50%;background:#a99b79;box-shadow:0 3px 5px #0006}
+.court.is-3d .bench h2.side-placard{position:absolute;top:calc(46% - 74px);margin:0;z-index:1}
+.court.is-3d .pro h2.side-placard{left:20px;right:auto}
+.court.is-3d .con h2.side-placard{right:20px;left:auto}
+.court.woodland[data-compact=true] .bench h2.side-placard{top:344px}
