@@ -1,5 +1,7 @@
 # L1 viewpoint lineage
 
+Current override (2026-12-04): the VIX control described below is historical. The UI no longer offers it and new requests use `include_vix:false`; stored history and compatibility APIs remain. See [worker settings contract](bugfix-20261204-wiki-worker-settings.md).
+
 An L1 thesis records an interpretation of the news available for one instrument. A quote can establish that a supplier reported a delay while the revenue effect remains open. The reader displays operating impact and quote support separately. For a conditional thesis the model states its mechanism, conditions and an observable development that could change the interpretation.
 
 ## What a new report changes

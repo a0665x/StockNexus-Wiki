@@ -22,7 +22,7 @@
 
 **Project（研究池）**：使用者持續維護的一組文件、明確選用的外部來源，以及共同研究範圍下的 L1 與 L2。來源增減或改名不改變研究池身分；「通用線索」指對此研究池的不同問題通用，不必限於單一股票。
 
-**Project 文件語意圖**：文件原文經模型分組及引文核對後形成的樹與關聯；逐份驗證完成後即可使用；語意邊不是已證明的因果。客製化先明確處理文件圖，頂部同一 Wiki 入口切換新聞／Project，Project L1 只分類選取文件；L2 固定已完成 Project L1 與明確選取的新聞 L1 副本。無日期文件不借用匯入時間。共同主題淡線不代表支持，選樹／分支的 Chat 範圍只沿文件結構；點線才取兩端證據。詳見 spec/references/project-workflow-20261207.md。
+**Project 文件語意圖**：文件原文經模型分組及引文核對後形成的樹與關聯；逐份驗證完成後即可使用；語意邊不是已證明的因果。客製化先明確處理文件圖，頂部同一 Wiki 入口切換新聞／Project，Project L1 只分類選取文件；L2 固定已完成 Project L1 與明確選取的新聞 L1 副本。無日期文件不借用匯入時間。共同主題淡線不代表支持。文件根／章節的 Chat 依結構選取；段落依下述「Project 關聯探索」包含已亮起的跨文件節點，介面明示範圍；點線取兩端證據。詳見 spec/references/project-workflow-20261207.md。
 
 **Project 關聯探索**：點段落後沿已核對語意邊擴展，預設 2 層、每節點 6 分支、最多 150 節點；可跨文件，所選探索範圍一起加入 Agent，介面明示層數／文件數。這與文件根／章節的結構所有權分開；不是推論範圍，也不重新建立 edge。光暈設定只影響視覺。
 
@@ -49,3 +49,7 @@
 **Evidence quality（證據品質）**：當時來源、引文與可驗證內容的品質；不等於情緒、預測勝率或可交易性。
 
 **Causal hypothesis（因果假說）**：尚待識別策略與反事實檢查的影響機制；時間先後或超額報酬不足以證實。
+
+## Source and spec lookup
+
+2026-12-10 使用者指定 Graphify 作為共享程式／文件索引：`graphify-out/graph.json`。先讀 `spec/PROJECT_MAP.md`，再用 `python scripts/project_graph.py status` 確認 hash；fresh 才做 budget 1200 的限定 query，回到命中原始碼／測試核對。程式結構與 Markdown 語意分開更新，程式更新不代表 spec 語意已更新。詳見 `spec/references/project-graph.md`。既有 CodeGraph 設定保留為歷史相容入口，不與 Graphify 同步自動維護。

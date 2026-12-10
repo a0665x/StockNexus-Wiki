@@ -1,4 +1,8 @@
-# CodeGraph access
+# Graph lookup route
+
+2026-12-10 使用者明確指定 **Graphify-first**，共享圖位於 `graphify-out/`。先看 [索引維護契約](../references/project-graph.md)，使用 `python scripts/project_graph.py status` 及 bounded query。下方 CodeGraph 設定保留作歷史相容，不代表本次已同步該索引。[QUERIES](QUERIES.md) 的 owner/test 對照仍可使用。
+
+## Legacy CodeGraph access
 
 The indexed root is the StockNexus-Wiki checkout. It includes the Python service, JavaScript frontend under `dist/`, Chat bridge and tests. Runtime databases, vendor scripts and minified bundles are excluded. The local SQLite index stays in the checkout's ignored `.codegraph/` directory. [Project configuration](../../codegraph.json)
 

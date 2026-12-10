@@ -1,5 +1,12 @@
 # News 來源標籤、搜尋工作標的與 Arena 語言 — December 10, 2026（8765 已部署）
 
+## 2026-12-10 — Arena 立牌與共享查碼索引
+
+- 8765 已部署 `9000e29`：支持／反對改為左右席位旁立牌，雙語與原生備援保留，移開右上席位控制。
+- 驗證：真實介面切換中英；3D CSS 排版 fixture 在 720／580／320px 各開／關席位無重疊；黑板語言 DOM 回歸通過。內建瀏覽器無 WebGL、截圖 API 亦無法擷取，因此不宣稱完整 3D 視覺驗收。無模型請求，部署沿用原資料掛載。
+- 使用者指定 Graphify-first，見 [共享索引維護](references/project-graph.md)。目前功能入口已依 source 修正時間軸降級、Project L1／L2、段落探索、Wiki 輪詢／工作槽／deadline／checkpoint 等舊描述；歷史提案保留歷史身分。
+- 索引 freshness 比對內容 bytes，程式 AST 與文件語意分開；7 項邊界測試通過。實際圖範圍、hash、擷取覆蓋及健康診斷以 `graphify-out/build-info.json` 為準；圖不能代替全部功能驗測。
+
 - 新聞來源標籤獨立保留，與系統分類分組顯示；snapshot／workspace／跨電腦合併保留 metadata，ArticleRevision、Wiki L1、Project L2 固定來源不變。[契約、BDD 與來源覆蓋限制](references/news-source-tags.md)。
 - 修正 NVDA 舊圖顯示時新搜尋工作仍寫 NVDA，以及 Arena 既有系統預設命題不跟隨英文切換。[原因與回歸案例](references/task-identity-board-language-20261210.md)。
 - 188 項 Python 測試、11 個 Node／DOM 測試檔通過。隔離瀏覽器確認標籤／討論範圍及白板中英切換；本次內建瀏覽器無 WebGL，未宣稱 GPU 畫面驗收完成。真實 RSS 一次 58 篇均未帶 category；缺標籤會明示。

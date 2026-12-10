@@ -6,7 +6,7 @@
 
 ## Workbench navigation and seat assignment
 
-News, LLM Wiki and Debate Arena share the same mode bar below the resizable header. Switching views preserves the mounted renderers. The News channel timeline remains available for WebGL fallback and older snapshots. Custom channel rules are managed in the News search sidebar, and the category highlight selector uses those rules in 3D.
+News, LLM Wiki and Debate Arena share the same mode bar below the resizable header. Switching views preserves the mounted renderers. News keeps its 3D view and exposes retry/status on rendering failure; it never automatically switches to the historical channel timeline. Arena retains its own native seat/book fallback when WebGL is unavailable. Custom channel rules are managed in the News search sidebar, and the category highlight selector uses those rules in 3D.
 
 In a seat's configuration dialog, choose an agent provider, check the bridge connection, then select or enter a model. Codex and Claude Code use their host accounts. Ollama lists local completion models. Google seats use the bridge user's Antigravity CLI account session. The connection check reads the adapter catalog. A successful model turn also depends on model access and quota.
 
@@ -214,3 +214,9 @@ The room is now a self-contained GLB, with an open astronomical cloister and tre
 Desktop labels leave the models visible. Compact layouts put 44px native seating controls below the 3D preview. Explicit pause, reduced motion, idle/hidden stopping, model-load failure and lost WebGL preserve the original research and seating flows. Every seat/archive route is checked in both directions with per-frame speed and obstacle assertions; the browser exercises an actual short visit, independent skeleton motion, dwell, return and pause.
 
 This visual work does not restart the completed NVDA hearing, run another model, modify the merge policy or change provider authentication. Hardware FPS/power and shared-aisle avoidance remain separate follow-up checks; software WebGL acceptance is not a hardware benchmark.
+
+## Side placards — December 10, 2026
+
+The two `h2.side-placard` headings in `dist/arena.html` identify For / Against (支持方／反對方). `dist/arena.css` renders a post and base beside each bench, below the top seat-control toolbar. Labels remain real translated DOM text, do not receive pointer input, and remain visible with seat controls open or closed. Compact courts place both signs above the expandable controls. The native fallback uses the same headings in document flow. No changes to seats, saved hearings, model calls or evidence.
+
+BDD: open Arena → both side signs visible; open/close seat controls → neither label overlaps the toggle or seats; switch Chinese/English → both labels change; compact and desktop layouts → labels stay within the court; existing seat actions remain clickable.

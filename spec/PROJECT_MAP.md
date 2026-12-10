@@ -1,87 +1,23 @@
-# StockNexus-Wiki — 專案入口
+# StockNexus-Wiki — Project map
 
-## 2026-12-10 目前契約
+截至 2026-12-10，此頁是**目前程式的查找入口**；部署／實測結果看 [CURRENT_STATE](CURRENT_STATE.md)，舊提案與歷史驗收不是最新功能契約。工作分支 `llm_debate_arena`；開始前確認當下 Git 狀態。
 
-2026-12-10 News 來源標籤：RSS category／Massive keywords 與系統分類分開顯示；維持原 edge、Wiki L1 分類及 Project L2 固定版本。[實作與 T01–T09 驗證](references/news-source-tags.md)。同批修正[搜尋工作股票標的與 Arena 白板語言](references/task-identity-board-language-20261210.md)；部署以 CURRENT_STATE 為準。
+## 目前功能與查碼路線
 
-操作教學入口：README → `/guide/`。繁中／English 各 17 張真實介面／隔離教學資料截圖，整頁位置＋參數放大＋資料流跳轉；獨立唯讀靜態頁，不呼叫模型。[契約與重現](references/operation-guide.md)。
+| 使用者操作 | 目前行為及 spec | 程式入口 |
+| --- | --- | --- |
+| 搜尋新聞、分類、高亮 | [來源標籤](references/news-source-tags.md)：RSS category／Massive keywords 保留來源；不同於規則 channels、Wiki AI 分類 | `news_atlas/source_tags.py`、`graph_payload.py`、`dist/index.html` |
+| News 星系與來源分組 | [渲染恢復](references/news-source-grouping-20261209.md)：重建 mesh 後維持動畫；單一指定與分群高亮是不同模式 | `dist/app.js`、`dist/index.html` |
+| 文件資料夾、文件知識樹 | [Project 操作契約](references/project-workflow-20261207.md)：偵測不呼叫 AI，按更新才執行、逐份發布 | `news_atlas/projects.py`、`project_semantics.py`、`dist/projects.js` |
+| 文件工作池與跨檔探索 | [工作池與探索](references/project-workflow-validation-20261207.md)：預設 5／上限 10，共用任務池；段落探索包含 Agent 範圍 | `news_atlas/project_work_queue.py`、`dist/projects.js` |
+| Wiki 新聞／Project | [研究層次](RESEARCH_LAYERS.md)：入口切換、Project L1 獨立；L2 明確引用新聞 L1 固定版本 | `news_atlas/wiki/`、`project_compile.py`、`dist/wiki-view.js` |
+| 背景 checking | [自適應確認](references/adaptive-background-checks.md)：可見性、操作與忙碌狀態調整確認頻率 | `dist/adaptive-poll.js`、`dist/background-tasks.js` |
+| Arena 席位／黑板／辯論 | [Arena](DEBATE_ARENA.md)、[互動所有權](codegraph/QUERIES.md)：左右立牌、中英語系、保留手寫與封存題目 | `dist/arena.html`、`arena.css`、`arena.js`、`news_atlas/arena.py`、`chat/arena.mjs` |
+| 互動操作指南 | [操作指南](references/operation-guide.md)：原架構示意圖連至中英指南 | `docs/guide/` |
 
-背景 checking／閒置負載：`dist/adaptive-poll.js` → Wiki／全局／Project／L2 可用狀態。例行確認安靜、忙閒變頻、隱藏暫停及恢復補查，保留工作安全門檻。[契約與 BDD](references/adaptive-background-checks.md)。
+## Graphify 共享索引
 
-最新入口修訂 U01–U03：文件／Wiki 共用「＋新增專案／已有專案」單一下拉，取代開啟／建立 radio；草稿、專案恢復與晚回覆隔離已驗證。入口在 `dist/projects.html/js`。[8765 部署結果](../design/project-picker-20261208/README.md)。
-
-最新視覺修訂 V01–V04：文件知識樹以顏色分段 bar 和斜線／點狀／純色表示狀態，500ms 提示、可展開小字明細；選單字型對齊 News。`projects.js/css/html` 實作，`status.available_file_hashes` 核對當前內容是否已有圖。[已部署及回歸結果](../design/project-document-summary-20261207/README.md)。
-
-最新修訂 Q01–Q03／X01–X03：Project 共用工作池（預設 5／上限 10）、段落多層語意探索與 Agent 同範圍、左側光暈及自動群落布局已部署。後端排程入口 `project_semantics.py`，執行協調者 `project_work_queue.py`；前端仍在 `projects.js`。[驗收、資料保存與模型測試邊界](../design/project-queue-exploration-20261207/README.md)。
-
-後續 UI 修正已部署：文件樹共用 News 指標／光暈，保留分層 Chat，提供選整份文件樹；PDF 階段進度條與生長圖示。先前只驗證 scope 不代表看得見選樹，現已補真實命中、canvas 像素與尺寸回歸。[本輪結果與部署](../design/project-focus-20261207/README.md)。
-
-先讀 [Project 操作／漸進發布／獨立 Wiki 與 BDD](references/project-workflow-20261207.md)。使用者已確認新聞與文件只在 **L2 引用新聞 L1 固定版本**合流、逐份可用、主機同步優先及 tree／分支 Chat；覆蓋下方歷史的混合 Project L1 與整批門檻。[實作、BDD 對照及驗測限制](references/project-workflow-validation-20261207.md)。已部署 8765 並完成指定 7 PDF 的真實模型、跨檔引用與選樹 Chat 驗收；[結果與資料保存證據](../design/project-live-20261207/README.md)。
-
-**換電腦接續開發：先讀 [2026-12-06 交接](references/handoff-20261206.md)**，包含最近修改、程式位置、clone／pull、Codex 設定、測試依賴、資料移轉邊界與下一步。工作分支為 `llm_debate_arena`。
-
-2026-12-06 真實 PDF / Codex 驗收：模型連線、關聯引用修正、空 L1 重試與 L2 條件／缺口。[真實文件、模型與驗收範圍](../design/project-live-20261205/README.md)。
-
-2026-12-05 修正先選資料夾時名稱空白導致無法建立；自動帶入名稱、說明停用原因，建立階段顯示左側 LLM 設定，個人文件移除新聞期間選項。[修正與證據](../design/project-create-fix-20261205/README.md)。
-
-2026-12-05 文件 LLM 操作移左，右側以文件／章節／節點指定 Chat；資訊辯論場移除視角工具列與操作導覽。[目前互動與驗測](../design/workbench-interactions-20261205/README.md)。
-
-
-2026-12-05 建立專案改用原生檔案／資料夾選擇與拖放；檔案管理不依賴模型橋接。[上傳流程與 Wiki 合流建議](references/unified-wiki-source-plan.md)。
-
-2026-12-05 新聞選股 → Wiki 與文件 L1 選取修正：[狀態持有者、查碼路徑、授權與剩餘範圍](references/unified-wiki-source-plan.md)。移除已建立 Wiki 選單及客製文件綁股；來源在 LLM Wiki 明確選取。
-
-Wiki 選 workers 後繼續整理、VIX 選項退場及跨樹同步邊界：[設定提交與並行修復](references/bugfix-20261204-wiki-worker-settings.md)。先比對可見 draft、實際 plan 與 frozen job；完整語意收尾複核尚未實作。
-
-Wiki 切頁久等、繼續整理鎖住、全局背景讀取提示：[讀取延遲根因、就緒狀態與基準](references/bugfix-20261204-wiki-read-latency.md)。
-
-待實作修改見 [Spec 待辦清單](TODO.md)；統一 Wiki 入口、來源及文件上傳的交接請讀 [修改計畫與 13 條 BDD](references/unified-wiki-source-plan.md)。
-
-最新 Project 介面方向以使用者 13 點修正為準：[共用 3D 工作台、PDF workers、即時語意樹與 BDD 修訂](references/project-workbench-revision.md)。已實作原生三欄工作台與分階段處理；本次驗測／部署證據見 CURRENT_STATE，使用者視覺驗收另計。
-
-Project 資料夾研究池、Tesla／SpaceX 多來源、增量更新與 L1／L2：[Project 設計與 BDD 規格](references/project-research-pools.md)。2026-12-04 已開發並通過隔離驗測；自動偵測、按更新才執行 AI。實際部署以 CURRENT_STATE 為準。
-
-文件沒有日期、與 NVDA 新聞共同研究、資料庫隔離及防誤操作：[文件範圍／時間契約與 BDD](references/document-scope-and-time.md)。2026-12-04 修正 AI 標記自動綁定、混合選擇失敗時誤指向股票，以及建庫／切頁狀態問題；實測與部署邊界見 CURRENT_STATE。
-
-跨專案可重用的方法：[開發方法目錄](methods/README.md)，分為 [星塵 3D Graph](methods/graph-3d/README.md) 與 [3D 場景／角色／切片動畫](methods/scene-characters/README.md)。核心是與業務無關的架構、製作流程、踩坑與 BDD；[原專案來源附錄](methods/source-notes.md) 才包含本庫程式及歷史證據。
-
-一般使用者連續點擊／切換／拖放與逐步等待紀錄：[Arena 使用者旅程 BDD](references/arena-user-journeys.md)。包含可重播 seed、HTML／JSON／截圖報告、真實 HTTP／SQLite／SSE 和外部模型 fixture 的邊界；最新結果見 CURRENT_STATE。
-
-Arena 最新五項修正：[切頁鏡頭、連通落點、模型／進度與事件視窗](references/arena-viewport-controls.md)。部署與驗測以 CURRENT_STATE 最新段落為準。
-
-Arena 最新要求為 **C 系列毛絨角色＋透明玻璃下流動星河**：移除地磚、主場景連線與虛線空位；左右各四個固定位置，拖走角色後恢復原任務，缺席仍可討論，評審分階段加入。[重新規劃、資產樣本與 BDD](../design/arena-cosmos-v4/replan/BRIEF.md)。**玻璃星河與延遲調校已部署驗收**；固定步長、背景圖譜排版／快取、自適應解析度及庭次事件推送見 [延遲調校證據](../design/arena-cosmos-v4/latency/README.md)，實際程式、驗測與部署狀態以 [CURRENT_STATE](CURRENT_STATE.md) 為準。保留真實 Graph 書堆、股票／語系連動與直接黑板編輯。
-
-Arena 語系／股票連動、真實圖譜庫、模型登入、銀河場景與實際 NVDA 討論：[Debate Arena](DEBATE_ARENA.md#7-galaxy-forum-and-connected-research--november-28-follow-up)。目前工作分支為 `llm_debate_arena`；本次使用者指定分支優先於下方歷史 main 指引。
-
-L1 新聞如何補引文、修訂或延伸舊觀點、建立新主題，以及日期範圍、舊新聞連線與 NVDA × VIX 的分組驗收，見 [L1 觀點鏈](references/l1-opinion-lineage.md)。
-
-Continue a `project-spec-graph-onboarding` session on the user's requested branch; verify the current branch and working tree before changing anything. The November 20 `main` / `llm_wiki_unslop` handoff is historical. Read the latest section of [CURRENT_STATE](CURRENT_STATE.md), then choose one feature and its test. [CodeGraph access](codegraph/INDEX.md) · [Arena query / state-owner / test map](codegraph/QUERIES.md)
-
-The shared News and Wiki tool contract covers the resizable header, centered launcher icons, chart gestures, split restoration and the path for replacing the logo. [Window behavior and browser acceptance](references/wiki-timeline-workbench.md)
-
-For on-demand UI guidance and functional colors, open the [contextual help contract](references/unslop-20261120.md#contextual-help-and-tool-colors). Its source and test links lead directly to the shared controller and browser acceptance journey.
-
-The current News-to-Wiki navigation, incremental reads, classifier recovery and their acceptance scenarios are covered in the [cache and classifier contract](references/wiki-cache-classifier-20261120.md).
-
-全圖原始碼查核：2026-11-06；2026-11-09 對 `8285c09` 核對 Wiki 分組／分類統計、研究恢復與空資料啟動契約（不是全庫重新查核）。這是目前工作目錄的實作地圖，不代表 GitHub main 或正在執行的 server 已同步。
-
-真實新聞搜尋與可解釋關聯圖：Google RSS、Yahoo 地區新聞（經 Google RSS）、Massive → 標準化／規則關聯 → SQLite 快取 → 3D 星系及時間軸。Python 標準函式庫後端、原生 JavaScript 前端，支援 Docker／Compose、無前端建置程序。
-
-展示名稱 **StockNexus-Wiki**；GitHub slug **stocknexus-wiki**。現有 runtime／DB／偏好識別沿用，改名邊界見 [WORKFLOWS.md](WORKFLOWS.md)。
-
-空資料驗收入口：[SMOKE_TEST.md](SMOKE_TEST.md)。先核對 CURRENT_STATE 的最新本機交接；歷史主機與舊工作數字不是目前資料。
-
-本輪年度資料／L1 更新及市場報告交接：[2026-11-14 批次](references/annual-research-batch-20261114.md)。讀取即時 private ledger 後再續作，不沿用歷史工作數字。
-
-文件知識庫從 [英文功能與本機測試契約](DOCUMENT_IMPORT.md) 或 [外部 agent 匯入規格與範例](../skills/stocknexus-document-import/SKILL.md) 開始。使用獨立的 documents.sqlite3，由首頁進入 `/documents`。2026-12-05 起取消股票綁定；在 LLM Wiki 明確選取集合後，獨立研究 L1 透過 `news_atlas/wiki/document_evidence.py` 讀取版本化原文。最新 Git／實測／部署差異見 CURRENT_STATE 頂部。
-
-2026-11-20 Web UI、Wiki 選股、準備快取與 Chat 歷史：[unslop 改版契約](references/unslop-20261120.md)。
-
-Wiki 耗時與錯誤追查：[執行 Log 與診斷](WIKI_OBSERVABILITY.md)。
-
-## Using this checkout's CodeGraph index
-
-Use this checkout's existing index first. Pass the repository root as `projectPath` to `codegraph_explore`, or ask one scoped question with the CLI. The access guide covers the watcher, CLI fallback and the scope of the index. [CodeGraph access](codegraph/INDEX.md)
+使用者已指定 Graphify；[索引與更新契約](references/project-graph.md) 說明範圍、版本、程式／語意 freshness 與 1200-token 查詢。先執行 `python scripts/project_graph.py status`；新／變更 spec 必須完成語意更新，不能用程式 AST 更新代替。`graphify-out/graph.html` 是導覽視圖，`graph.json` 才是查詢資料。原 [CodeGraph 路線](codegraph/INDEX.md) 保留相容說明與實用的 state-owner/test 對照。
 
 ## 新 session 的最短閱讀路徑
 
@@ -90,7 +26,7 @@ Use this checkout's existing index first. Pass the repository root as `projectPa
 3. 編輯前回到文件列出的原始碼核對；文件不取代當下程式、測試或使用者指示。
 4. 修改前查看 [變更紀錄](CHANGELOG.md) 及相關事故／避坑紀錄；依 [TESTING.md](TESTING.md) 選擇回歸檢查；有新行為時更新對應 spec。
 
-`project-spec-graph-onboarding` 共用此入口：先確認 Git 現況，再選任務文件與核對原始碼。有 `.codegraph/` 時遵循 CodeGraph-first；否則可使用既有且可用的 Graphify 索引。沒有可用圖時使用範圍限定的 `rg`，不自動建立索引。已知能力缺口見 [文件盤點](references/DOCUMENT_INVENTORY.md)，驗收依據見 [TESTING.md](TESTING.md)。
+`project-spec-graph-onboarding` 共用此入口：先確認 Git 現況，再選任務文件與核對原始碼。依本次使用者指示使用 Graphify-first；圖過期先更新相關內容，無法更新時明示 stale 並使用範圍限定的 `rg`。已知能力缺口見 [文件盤點](references/DOCUMENT_INVENTORY.md)，驗收依據見 [TESTING.md](TESTING.md)。
 
 | 任務／領域 | Level 2 入口 | 優先原始碼 |
 | --- | --- | --- |

@@ -1,0 +1,31 @@
+# Authored runtime source, tests and Markdown; dist/ contains first-party code here.
+!dist/
+data/
+worktrees/
+design/
+node_modules/
+.venv/
+.codegraph/
+.codex/
+.agents/
+dist/vendor/
+dist/*.min.js
+dist/arena-assets/
+docs/guide/screenshots/
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.gif
+*.svg
+*.pdf
+*.glb
+*.gltf
+*.mp4
+*.webm
+*.mp3
+*.wav
+
+# Generated visual bundles / conversation capture, not authored source.
+docs/guide/dataflow*.html
+codex-chat.html

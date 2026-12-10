@@ -20,7 +20,7 @@ The News source filters, News time and size focus, and Wiki citation timeline sh
 
 News initially places its tools below the graph controls. A user-positioned tool can use the entire News workbench. If tools collide, the active tool gets priority. An expanded tool can still resize from an edge or corner. Minimizing a docked tool temporarily releases its split space. Reopening returns it to the same split with the saved ratio. Switching to Wiki hides News tools. L2 reports retain their own reading pane.
 
-Replace the active file `dist/stocknexus-wiki.png` and run `./run.sh up` from the project root. Reload the browser to see the replacement. Both surfaces use the same header and asset URL. The HTTP handler serves the PNG with revalidation, and the normal launcher rebuilds the image from `dist/`. The release includes the broader wordmark at the active path and the earlier ribbon as `dist/stocknexus-wiki_v2.png`. Both original PNGs retain their transparent padding.
+Replace the active file `dist/stocknexus-wiki.png` and run `./run.sh up` from the project root. Reload the browser to see the replacement. Both surfaces use the same header and asset URL. The HTTP handler serves the PNG with revalidation, and the normal launcher rebuilds the image from `dist/`. The current runtime reads only the active path. Earlier ribbon filenames and padding describe a historical release, not required runtime assets; see [asset cleanup](arena-asset-cleanup.md).
 
 ## Resizing the shared header
 

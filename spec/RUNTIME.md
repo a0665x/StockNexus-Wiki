@@ -68,7 +68,7 @@ curl -fsS http://127.0.0.1:8765/api/capabilities
 
 ## 有新聞但 3D 空白
 
-WebGL 初始化失敗或使用中 context lost 時，前端自動改用時間軸，診斷提示可展開；資料與 roots 搜尋保留。恢復 context 後可手動返回 3D。Chrome 的 GPU 必須在瀏覽器所在裝置上排查，不能以 server GPU 取代；先查 chrome://gpu 與原始 Console 錯誤。詳見 [WebGL 降級與驗證紀錄](references/bugfix-20261029-webgl-fallback.md)。
+WebGL 初始化失敗或使用中 context lost 時，News 保留 3D 畫面、資料與 roots，顯示診斷及重試；不自動切成時間軸。來源分組重建物件後需恢復動畫，詳見 [目前恢復契約](references/news-3d-recovery.md) 與 [分組修復](references/news-source-grouping-20261209.md)。Chrome 的 GPU 需在瀏覽器所在裝置排查，server GPU 無法代替。舊 [時間軸降級紀錄](references/bugfix-20261029-webgl-fallback.md) 只保留歷史事故背景。
 
 ### Docker 啟動器驗證與 Tailscale
 

@@ -11,7 +11,7 @@ The optional graph sync and compact jobs query parameters are documented alongsi
 - `/api/schema` 與 `/schema/news-atlas.schema.json`：canonical JSON Schema。
 - `/api/status` 與 `/api/capabilities`：DB／功能資訊，不回傳 key。
 
-目前 29 個 API 操作（含 6 個本機 Chat 操作），分為新聞（串流／單 JSON 搜尋、唯讀快取、article observations）、純圖譜轉換（normalize/build/filter/explore/timeline）、channels/classify、snapshots/view validate。實際 dispatch 在 [server.py](../server.py)、[api.py](../news_atlas/api.py)。
+早期核心新聞／Chat API 分為新聞（串流／單 JSON 搜尋、唯讀快取、article observations）、純圖譜轉換（normalize/build/filter/explore/timeline）、channels/classify、snapshots/view validate。實際 dispatch 在 [server.py](../server.py)、[api.py](../news_atlas/api.py)。
 
 ## 合約要點
 
@@ -33,7 +33,7 @@ OpenAPI operationId 與 x-mcp annotations 提供候選 tools 提示，一般新�
 
 增加 API 時同步 server 路由、api dispatch、OpenAPI request/response、驗證測試；涉及 schema 改動再更新 canonical schema 與舊快照相容性。不要只改 Swagger 畫面而未實作路由。
 
-`POST /api/settings/massive-key`（key writeOnly）與 DELETE 用於主機明確記住／忘記，僅回 configured。SearchRequest／快照 metadata 支援 rss_region；`/api/capabilities` 提供 regions 對照。完整 OpenAPI 現有 29 個 operationId。
+`POST /api/settings/massive-key`（key writeOnly）與 DELETE 用於主機明確記住／忘記，僅回 configured。SearchRequest／快照 metadata 支援 rss_region；`/api/capabilities` 提供 regions 對照。完整 operation 清單以目前 `/openapi.json` 為準，另含下述 Wiki／Project／Arena 路由。
 
 `POST /api/graph/build` 可傳 `articles`（全部已提供）或 `source_graphs`（google/yahoo/massive，各全部已提供，二選一），並帶可選 relation_settings。重算只讀傳入文章，不外連／不寫 DB；未知日期 null 保留為孤立點。返回 GraphPayload.relation_settings，預設 rules-v1，自訂 rules-v2，schema 同時接受兩者。快照 view.relation_settings 經同一驗證器清理並持久化；省略時 defaults。具體欄位見 OpenAPI 的 relation_settings schema。
 
@@ -96,7 +96,7 @@ All `/api/projects` operations require the existing allowed same-origin/local-ho
 - POST `create`: `name`, `mode=linked|upload`, optional `folder`, and a creation `request_id` for retry deduplication. Linked folders must be inside configured roots.
 - POST `configure`: `project`, optional `name`, `news_sources`. Missing company sources are explicit gaps; no implicit fetch or stock binding.
 - POST `scan`: synchronize the allowed linked folder; no model. POST `upload?project=…&path=…` copies one file, at most 64 MiB. POST `remove` stages removal from an uploaded pool. Relative paths cannot escape the Project.
-- POST `update`: `project`, explicit `model`. Freezes current source content, reuses active work on duplicate submission, and publishes only a complete result. POST `cancel` rejects later publication.
+- POST `update`: `project`, explicit `model`. Freezes current source content, reuses active work on duplicate submission, and publishes each validated file as it becomes available; pending files remain explicit. POST `cancel` rejects later publication.
 - POST `research-preview`, `research`: `project`, `query`, `scope_mode=project|window`, optional `lookback_days` and `include_background`; research additionally requires `model`. POST `research-cancel` retains previous results.
 
 [Source ownership, time policy and BDD](references/project-research-pools.md). Source folder scanning continues with the page closed. News fetching remains a separate existing News operation. The Project UI does not expose internal generations as selectable versions.

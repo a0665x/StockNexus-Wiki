@@ -1,5 +1,12 @@
 # 2026-12-09 — 修正 News 來源分組後節點消失
 
+## 2026-12-10 — Arena 立牌與共享查碼索引
+
+- 8765 已部署 `9000e29`：支持／反對改為左右席位旁立牌，雙語與原生備援保留，移開右上席位控制。
+- 驗證：真實介面切換中英；3D CSS 排版 fixture 在 720／580／320px 各開／關席位無重疊；黑板語言 DOM 回歸通過。內建瀏覽器無 WebGL、截圖 API 亦無法擷取，因此不宣稱完整 3D 視覺驗收。無模型請求，部署沿用原資料掛載。
+- 使用者指定 Graphify-first，見 [共享索引維護](references/project-graph.md)。目前功能入口已依 source 修正時間軸降級、Project L1／L2、段落探索、Wiki 輪詢／工作槽／deadline／checkpoint 等舊描述；歷史提案保留歷史身分。
+- 索引 freshness 比對內容 bytes，程式 AST 與文件語意分開；7 項邊界測試通過。實際圖範圍、hash、擷取覆蓋及健康診斷以 `graphify-out/build-info.json` 為準；圖不能代替全部功能驗測。
+
 快照座標只保存及套用 XYZ，避免分組切換時舊 ID 覆蓋目前節點，導致 force-graph 連線找不到端點並停止繪圖。重設視角先重啟動畫，保留資料與選取。新增超出顯示上限座標、反覆分組及重設視角的回歸測試。[原因與 BDD](references/news-source-grouping-20261209.md)。
 
 # 2026-12-09 — Project 圖形失敗不再中斷資料開啟

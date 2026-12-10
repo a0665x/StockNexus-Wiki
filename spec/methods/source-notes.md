@@ -49,7 +49,7 @@
 
 ## 下次定位與本次文件驗證
 
-以 [CodeGraph 查詢表](../codegraph/QUERIES.md) 找程式 owner，再回這兩套方法理解邊界。先用精確檔名、`maxFiles: 1–2`；圖不回傳 CSS、JSON 或 Markdown 需要的細節時，再範圍限定讀檔。不新增另一份圖索引、不把圖的即時統計寫進固定文件。
+以 [狀態持有者查詢表](../codegraph/QUERIES.md) 找程式 owner，再回這兩套方法理解邊界。先用精確檔名、`maxFiles: 1–2`；圖不回傳 CSS、JSON 或 Markdown 需要的細節時，再範圍限定讀檔。目前使用者指定 Graphify-first，依 [維護契約](../references/project-graph.md) 檢查 freshness；舊 CodeGraph 保留相容。不把圖的即時統計寫進固定文件。
 
 本次方法範例是從上述經驗重新寫的通用 ESM，不是從應用複製出的 runtime 模組。用 [verify.mjs](examples/verify.mjs) 驗證資料隔離、端點／預算錯誤、晚回應、投影、方向、UV 與時間行為；本機文件連結由 [verify_docs.py](../scripts/verify_docs.py) 查核。應用 BDD 的完成狀態仍以上述歷史報告與最新 CURRENT_STATE 為準。
 

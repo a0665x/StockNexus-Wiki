@@ -4,7 +4,7 @@
 
 從 [PROJECT_MAP](../PROJECT_MAP.md)、[CURRENT_STATE 最新交接](../CURRENT_STATE.md) 和 [Arena 契約](../DEBATE_ARENA.md) 決定這次要改的行為。先核對目前分支、HEAD 與未提交變更；部署來源以交接與部署證據為準，不能從 HEAD 推定線上版本。
 
-使用現有 `.codegraph/`，MCP 的 `codegraph_explore` 指定此 checkout 的絕對 `projectPath`。下表字串可直接作為 `query`，每次只選相關的一列，`maxFiles` 設為 1–2；需要追下一個邊界時再展開。
+目前使用共享 `graphify-out/`；先執行 `python scripts/project_graph.py status`。下表檔名或概念可作為 query，先用 `--depth 1 --budget 1200`，再以精確 node ID 的 explain 查看必要關聯；預算為上游估算，完整邊集可能超出，避免直接加大輸出。舊 CodeGraph 指令只供仍有該索引的環境相容使用。
 
 | 要修改的行為 | 第一個查詢 | 狀態／資料由誰持有；接著追哪裡 | 驗證入口 |
 | --- | --- | --- | --- |
@@ -34,7 +34,7 @@
 
 | 問題 | 精確查詢 | 狀態與不變量 | 驗證 |
 | --- | --- | --- | --- |
-| 新文件圖完成後舊 L1 仍能開 L2 | `news_atlas/projects.py` | `require_current_l1` 在 `research_preview`／`ask` 的同一 `Projects.lock` 內比對 `semantic_published.generation` 與 `published.semantic_generation`；歷史閱讀不受這個寫入防線阻擋。 | [HTTP](../../tests/test_projects_http.py)、[語意工作](../../tests/test_project_semantics.py)、[瀏覽器](../../tests/browser_projects.py) |
+| 有新文件待辦時，以已發布 L1 開 L2 | `news_atlas/projects.py` | `require_current_l1` 在 `research_preview`／`ask` 中要求 published 且至少一個 Claim/Event/Thesis；新圖／待處理文件不阻止以已發布 L1 提問。L2 凍結所選 Project L1 與新聞 L1 版本，來源待辦另行呈現。 | [HTTP](../../tests/test_projects_http.py)、[語意工作](../../tests/test_project_semantics.py)、[瀏覽器](../../tests/browser_projects.py) |
 | 關聯設定未變卻顯示待套用／L1 狀態誤導 | `dist/projects.js` | `render` 比較欄位值；無文件圖、未建 L1、過期 L1 分開。不要以 JSON 鍵順序判定設定差異。 | [瀏覽器等待／畫面紀錄](../../design/unified-wiki-fixes-20261204/project-report.json) |
 | 一個壞 PDF 讓好檔預覽消失 | `dist/document-preview.js` | `prepare` 逐檔收集；`retryFile` 只重試指定檔並檢查 monitor／draft identity；IndexedDB 保存失敗 File，成功匯入後仍保留未完成檔。原件上傳與正式圖譜發布是不同步驟。 | [文件瀏覽器](../../tests/browser_documents.py)、[修復證據](../../design/unified-wiki-fixes-20261204/README.md) |
 
@@ -42,7 +42,7 @@
 
 ## 可直接使用的查詢
 
-在 repo 根目錄執行；CLI 與 MCP 使用同一個既有索引。
+以下 CodeGraph 指令為歷史相容流程；目前使用 `python scripts/project_graph.py query "<本表精確檔名或概念>" --budget 1200`。狀態持有者與測試對照仍適用。
 
 ```sh
 git status --short
@@ -54,7 +54,7 @@ codegraph explore 'chat/arena-stream.mjs' --max-files 1
 codegraph explore 'dist/arena-performance.js tests/arena_performance.test.cjs' --max-files 2
 ```
 
-圖返回的是定位線索與當前原始碼，仍需核對未提交變更及相關測試。遇到缺漏／過時結果，先用範圍限定的 `rg` 查已知檔案；既有索引維護方式見 [INDEX](INDEX.md#index-health)。不要把沒有節點解讀成沒有功能，也不要因查詢失敗自行建立另一份 Graphify 索引。
+圖返回的是定位線索與當前原始碼，仍需核對未提交變更及相關測試。遇到缺漏／過時結果，先用範圍限定的 `rg` 查已知檔案；既有索引維護方式見 [INDEX](INDEX.md#index-health)。不要把沒有節點解讀成沒有功能；Graphify 與舊 CodeGraph 不自動互相同步。
 
 ## 動態邊界與不可破壞的行為
 

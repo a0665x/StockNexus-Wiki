@@ -1,5 +1,7 @@
 # LLM Wiki 執行與維護
 
+目前新聞與 Project 在 Wiki 入口切換，Project L1 只分類文件；L2 可明確引用已發布 Project L1 與固定新聞 L1 版本。逐份成果可用，不以新文件待辦阻止閱讀或對已發布 L1 提問。[目前操作契約](references/project-workflow-20261207.md)
+
 2026-12-05：進入 Wiki 先依 News graph 已確認股票讀取 DB；移除「已建立的 Wiki」選單。文件只在 Wiki 明確選取後加入獨立研究 L1，客製文件圖不綁股、不含新聞。[來源與狀態契約](references/unified-wiki-source-plan.md)。
 
 ## 2026-12-04：繼續整理使用目前 workers 設定
@@ -76,7 +78,7 @@ Validation: 94 Wiki tests (including six threaded/checkpoint/merge tests), 13 No
 
 整理日期上方輸入是滑桿的固定全局邊界；兩個 thumb 共用一條軌道，在邊界內選取包含起訖日的 UTC 日期。下方顯示所選新聞的抽取覆蓋與待辦。全局來源是目前查詢 memberships＋已載入文章；重新開啟時可用已存查詢與文章，不是所有股票的全 DB。日期先過濾再套 10000 篇單次選取安全上限；不是每日限制。
 
-固定即時區每兩秒同步 queued/running、編譯／修正／發布階段、文章日期、標題、工作進度及停止。動畫只隨真實工作狀態；離線顯示狀態未知。歷史 jobs/calls/rejected_proposals 留 DB/log，不在頁面列出。兩側／下方邊界支援拖拉及方向鍵調整，儲存於本地與主機 Wiki 工作區。
+即時區依可見性、使用者操作及是否有活動工作自適應同步（`dist/adaptive-poll.js`／`wiki-view.js`；見 [輪詢契約](references/adaptive-background-checks.md)），內容包含 queued/running、編譯／修正／發布階段、文章日期、標題、工作進度及停止。動畫只隨真實工作狀態；離線顯示狀態未知。歷史 jobs/calls/rejected_proposals 留 DB/log，不在頁面列出。兩側／下方邊界支援拖拉及方向鍵調整，儲存於本地與主機 Wiki 工作區。
 
 ## 固定整理範圍、進度與停止
 
@@ -106,13 +108,13 @@ Wiki 頂部設定獨立於新聞 edge 設定。每次推論選項為 5／10／15
 
 新設定不必點選 root；有同股票完整圖譜即可 Apply。保存 universe／規則可供重開、續跑；新搜尋範圍須重新 Apply。舊版只有 graph_selection 的工作仍按原範圍續跑，不自動擴大；重新 Apply Graph 後採用全範圍模式。
 
-Graph 每組大小由自動採樣樹決定；依每段最多 12 篇（含共用 anchor）及約 65000 個 JSON 字元的雙界限自動分段，不截斷文章，runtime 顯示組別／段數。每棵樹全部分段發布成功後才將其目標記入 extractions／done；中斷時保留已發布知識，但不把未完成整樹計為完成，續跑會重新處理該樹。區間外脈絡不記 extractions。單次模型總輸入仍受橋接的 200000 字元上限保護，內部 `_covered_articles` 記帳資料不送入模型。
+Graph 每組大小由自動採樣樹決定；依每段最多 12 篇（含共用 anchor）及約 65000 個 JSON 字元的雙界限自動分段，不截斷文章，runtime 顯示組別／段數。每棵樹全部分段發布成功後才將其目標記入 extractions／done；中斷時保留已發布知識，但不把未完成整樹計為完成，續跑重用匹配的已提交分段，只處理尚未完成／已失效的段。區間外脈絡不記 extractions。單次模型總輸入仍受橋接的 200000 字元上限保護，內部 `_covered_articles` 記帳資料不送入模型。
 
 設定順序為語系、分組方法、篇數；draft 不影響正在跑的工作。Apply 與已套用值不同時才出現。後端先驗證新範圍，再取消舊 job、停止 bridge、保留已發布版本、排入剩餘證據。舊回覆只能在 job 仍 running 時發布；被取消的舊錯誤不能停用新 config。重審續跑會略過舊工作已重審的 revision。settings_version 與完整設定保存在 config/job，切換記錄留 log。
 
 ## 模型、語系與用量
 
-模型及 reasoning 選項來自 Codex `model/list` 的 supportedReasoningEfforts；同一下拉列出 model＋effort，主機再驗證支援度，SDK `modelReasoningEffort` 實際接收選值。無工具、唯讀 thread；不得執行新聞中的指令。所有 Wiki 推論最多 600 秒，不依思考深度縮短（2026-11-09 修正 medium root 於 120 秒提前中止）；Python socket 上限 640 秒。使用者取消可即時中斷，逾時與取消分開記錄。背景只有一個模型槽；2026-11-07 起每支股票完成一棵 root 樹（含其全部分段）或一般一組證據後，即保存進度、排回 queued 並輪到下一支。queued 是等待輪替，不是停滯；running 才表示目前正在推論。重用已完成 revision／本工作 review 記錄，已凍結工作的每次輪替不重建圖譜。驗證失敗最多修正一次；缺失關聯端點會明確指出關聯序號、source／target 與原始 ID，要求只使用已提供端點或刪除該無依據關聯，保留其他有效內容。不能把缺失 target 誤報為 source 方向錯誤，也不自動猜測／補造節點。修正仍失敗則停用該股補足。重啟中斷不自動重試已開始的付費呼叫。
+模型及 reasoning 選項來自 Codex `model/list` 的 supportedReasoningEfforts；同一下拉列出 model＋effort，主機再驗證支援度，SDK `modelReasoningEffort` 實際接收選值。無工具、唯讀 thread；不得執行新聞中的指令。一般 Wiki 呼叫上限 600 秒／socket 640 秒；root update 以 600 秒無模型事件與 1200 秒總上限雙重限制，socket 1240 秒（`chat/wiki.mjs`、`compiler.py`）。使用者取消可即時中斷，逾時與取消分開記錄。Bridge 最多接納 10 個並行呼叫；root workers 可選 1／3／5／10。各工作按上方平行樹調度契約保存進度與公平輪替。queued 是等待輪替，不是停滯；running 才表示目前正在推論。重用已完成 revision／本工作 review 記錄，已凍結工作的每次輪替不重建圖譜。驗證失敗最多修正一次；缺失關聯端點會明確指出關聯序號、source／target 與原始 ID，要求只使用已提供端點或刪除該無依據關聯，保留其他有效內容。不能把缺失 target 誤報為 source 方向錯誤，也不自動猜測／補造節點。修正仍失敗則停用該股補足。重啟中斷不自動重試已開始的付費呼叫。
 
 預設在同一次結構輸出保存 zh-Hant＋en 的 title/summary/assessment rationale、關係 rationale；設定可只保存其中一種。它們是同一命題的語言版本，不是重複節點。引用原文永不翻譯。介面語言只切換顯示，不觸發推論或翻譯。舊節點沒有翻譯時顯示原內容並註明，不能虛構已完成翻譯。`data-own-i18n` 避開主頁片段替換，避免混合「News／新增／articles」。Wiki Chat 因此必須自行完整翻譯其控制、情境與連線／回覆狀態，不能依賴主頁掃描。News／Wiki runtime 共用 `AtlasI18n.language()` 作介面語言，但 session、圖譜狀態及生成保存語系仍獨立；重連、晚回應和多視窗同步見 [CHAT_AGENT](CHAT_AGENT.md)。
 
@@ -216,9 +218,9 @@ Root 連結以完整已載入新聞集合核對成員，不以 graph.graphData �
 
 L1 的 `WikiStore.publish` 在單一交易中保存版本、節點、連線、分類及已完成 extraction；增量 update 透過 `known`／extractions 跳過已完成來源 revision。L2 在驗證通過後，以單一交易保存 run、snapshot 引用、SavedLens 更新及 completed 狀態；「保存研究」是另存追蹤規則，不是一次查詢結果第一次落庫。
 
-目前停止是立即取消模型工作，不是等待當前段完成後才停止。已提交成果保留；未提交推論可能需要重跑。Graph coverage 大樹各段可發布觀點，但只有末段成功才標記整樹目標 coverage；中途停止後，未完成樹的先前分段仍可能重算。L2 未完成的新 run 不對外取代最後完整結果；重新發起時可能重新推論。不得宣稱「中斷後完全零重算」。
+目前停止是立即取消模型工作，不是等待當前段完成後才停止。已提交成果保留；未提交推論可能需要重跑。Graph coverage 大樹各段可發布觀點，但只有末段成功才標記整樹目標 coverage；中途停止後，匹配的已提交 wiki_segments 會重用；未提交、舊格式無 checkpoint 或輸入變更的分段仍可能重算。L2 未完成的新 run 不對外取代最後完整結果；重新發起時可能重新推論。不得宣稱「中斷後完全零重算」。
 
-使用者期望完成當前段再停、下次從下一段接續。安全暫停與持久分段 checkpoint 尚未實作，本次只記錄經核對的現況，不改執行中的工作。後續若實作，BDD 必須驗證：已提交段不再呼叫模型、checkpoint 與發布同交易、末段前不提前記 coverage、停止期間不排下一段、重啟與重試不重複提交，並保留既有 L2 完整結果。
+使用者期望完成當前段再停、下次從下一段接續。持久分段 checkpoint 已實作；等待當前段完成的安全暫停尚未實作。目前仍即時取消。checkpoint 的 BDD 必須維持：已提交段不再呼叫模型、checkpoint 與發布同交易、末段前不提前記 coverage、停止期間不排下一段、重啟與重試不重複提交，並保留既有 L2 完整結果。
 
 原始碼定位：[store.py](../news_atlas/wiki/store.py) `publish`、[compiler.py](../news_atlas/wiki/compiler.py) `process/_cancel`、[forest.py](../news_atlas/wiki/forest.py) `groups`、[research.py](../news_atlas/wiki/research.py) `query/process`。
 

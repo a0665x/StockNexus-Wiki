@@ -1,0 +1,223 @@
+{
+  "node_count": 4111,
+  "unverified_node_count": 0,
+  "raw_edge_count": 13261,
+  "non_object_edges": 0,
+  "missing_endpoint_edges": 0,
+  "dangling_endpoint_edges": 1646,
+  "external_reference_edges": 297,
+  "self_loop_edges": 54,
+  "valid_candidate_edges": 11318,
+  "exact_duplicate_edges": 0,
+  "directed_unique_endpoint_pairs": 10371,
+  "directed_same_endpoint_collapsed_edges": 947,
+  "undirected_unique_endpoint_pairs": 10346,
+  "undirected_same_endpoint_collapsed_edges": 972,
+  "same_endpoint_group_count": 897,
+  "relation_variant_groups": 881,
+  "source_file_variant_groups": 0,
+  "source_location_variant_groups": 17,
+  "context_variant_groups": 1,
+  "post_build_graph_type": "Graph",
+  "post_build_node_count": 4198,
+  "post_build_edge_count": 12283,
+  "post_build_error": "",
+  "producer_suppression": {
+    "path": "<graphifyy>/graphify/extract.py",
+    "total_sites": 12,
+    "sites": [
+      {
+        "line": 1901,
+        "name": "seen_ids",
+        "tuple_arity": 0,
+        "sample": "seen_ids = {n[\"id\"] for n in nodes}"
+      },
+      {
+        "line": 2596,
+        "name": "seen_ids",
+        "tuple_arity": 0,
+        "sample": "seen_ids = {n[\"id\"] for n in nodes}"
+      },
+      {
+        "line": 2598,
+        "name": "seen_doc_refs",
+        "tuple_arity": 0,
+        "sample": "seen_doc_refs: set[str] = set()"
+      },
+      {
+        "line": 3265,
+        "name": "seen_ids",
+        "tuple_arity": 0,
+        "sample": "seen_ids: set[str] = {n[\"id\"] for n in nodes}"
+      },
+      {
+        "line": 3412,
+        "name": "seen_ids",
+        "tuple_arity": 0,
+        "sample": "seen_ids = {n.get(\"id\") for n in nodes}"
+      },
+      {
+        "line": 5147,
+        "name": "seen_keys",
+        "tuple_arity": 0,
+        "sample": "seen_keys: set[tuple] = set()"
+      },
+      {
+        "line": 5333,
+        "name": "seen_keys",
+        "tuple_arity": 0,
+        "sample": "seen_keys: set[tuple] = set()"
+      },
+      {
+        "line": 10022,
+        "name": "seen_ids",
+        "tuple_arity": 0,
+        "sample": "seen_ids: set[str] = set()"
+      },
+      {
+        "line": 10130,
+        "name": "seen_ids",
+        "tuple_arity": 0,
+        "sample": "seen_ids: set[str] = set()"
+      },
+      {
+        "line": 10209,
+        "name": "seen_ids",
+        "tuple_arity": 0,
+        "sample": "seen_ids: set[str] = set()"
+      },
+      {
+        "line": 10734,
+        "name": "seen_ids",
+        "tuple_arity": 0,
+        "sample": "seen_ids: set[str] = set()"
+      },
+      {
+        "line": 10735,
+        "name": "seen_edges",
+        "tuple_arity": 4,
+        "sample": "seen_edges: set[tuple[str, str, str, str | None]] = set()"
+      }
+    ],
+    "error": ""
+  },
+  "examples": [
+    {
+      "source": "tests_arena_test",
+      "target": "tests_arena_test_turn",
+      "edge_count": 11,
+      "relations": [
+        "contains"
+      ],
+      "source_files": [
+        "tests/arena.test.mjs"
+      ],
+      "source_locations": [
+        "L106",
+        "L131",
+        "L141",
+        "L235",
+        "L260",
+        "L276",
+        "L295",
+        "L316",
+        "L36",
+        "L67",
+        "L82"
+      ],
+      "contexts": [
+        ""
+      ]
+    },
+    {
+      "source": "tests_test_stream",
+      "target": "tests_test_stream_preventdefault",
+      "edge_count": 9,
+      "relations": [
+        "contains"
+      ],
+      "source_files": [
+        "tests/test_stream.cjs"
+      ],
+      "source_locations": [
+        "L103",
+        "L107",
+        "L110",
+        "L113",
+        "L114",
+        "L115",
+        "L145",
+        "L31",
+        "L96"
+      ],
+      "contexts": [
+        ""
+      ]
+    },
+    {
+      "source": "chat_arena_stream_streamarena",
+      "target": "chat_arena_stream_streamarena_send",
+      "edge_count": 3,
+      "relations": [
+        "calls",
+        "contains",
+        "indirect_call"
+      ],
+      "source_files": [
+        "chat/arena-stream.mjs"
+      ],
+      "source_locations": [
+        "L19",
+        "L26",
+        "L28"
+      ],
+      "contexts": [
+        "",
+        "argument",
+        "call"
+      ]
+    },
+    {
+      "source": "chat_mcp",
+      "target": "ref_modelcontextprotocol_sdk",
+      "edge_count": 3,
+      "relations": [
+        "imports_from"
+      ],
+      "source_files": [
+        "chat/mcp.mjs"
+      ],
+      "source_locations": [
+        "L2",
+        "L3",
+        "L4"
+      ],
+      "contexts": [
+        "import"
+      ]
+    },
+    {
+      "source": "dist_arena_characters",
+      "target": "dist_arena_characters_wake",
+      "edge_count": 3,
+      "relations": [
+        "calls",
+        "contains",
+        "indirect_call"
+      ],
+      "source_files": [
+        "dist/arena-characters.js"
+      ],
+      "source_locations": [
+        "L17",
+        "L22",
+        "L29"
+      ],
+      "contexts": [
+        "",
+        "argument",
+        "call"
+      ]
+    }
+  ]
+}

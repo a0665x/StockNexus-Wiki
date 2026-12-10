@@ -25,7 +25,7 @@ flowchart LR
 
 ## 後端
 
-Documents enter through PDF preparation or JSONL import and retain their own collection SQLite, originals and revisions. They can feed a separate document-only Wiki, a separate stock-plus-collection Wiki, or an existing stock L1 through an explicit source binding. Source databases are never physically merged. Company tags alone do not establish bindings. See [DOCUMENT_IMPORT](DOCUMENT_IMPORT.md) and [document scope/time BDD](references/document-scope-and-time.md) for the input identities, unknown dates and misuse boundaries.
+Documents enter through PDF preparation or JSONL import and retain their own collection SQLite, originals and revisions. The current Project flow publishes document-only L1; L2 explicitly pins that Project L1 and a selected news L1 version. Legacy collection research remains readable; binding a document source into stock L1 is retired (410). Source databases are never physically merged. Company tags alone do not establish bindings. See [DOCUMENT_IMPORT](DOCUMENT_IMPORT.md) and [document scope/time BDD](references/document-scope-and-time.md) for the input identities, unknown dates and misuse boundaries.
 
 | 檔案 | 職責／關鍵入口 |
 | --- | --- |
@@ -86,4 +86,4 @@ Documents enter through PDF preparation or JSONL import and retain their own col
 
 ## Project semantic pipeline revision
 
-`project_host.py` + `chat/project-folders.mjs` browse/grant/scan folders on the service host through the private bridge. `project_semantics.py` owns per-file semantic jobs, original-text grouping, quotation-validated relations, durable graph events and atomic publication. `chat/project-semantic.mjs` supplies tool-free structured proposals and shared inference admission. `project_compile.py` consumes a frozen complete semantic generation only when `wiki-start` is requested. Public routes remain in `project_http.py`; the native workbench is `projects.html/js/css` and `document-shell.js`. [Contract](references/project-workbench-revision.md).
+`project_host.py` + `chat/project-folders.mjs` browse/grant/scan folders on the service host through the private bridge. `project_semantics.py` owns per-file semantic jobs, original-text grouping, quotation-validated relations, durable graph events and atomic publication. `chat/project-semantic.mjs` supplies tool-free structured proposals and shared inference admission. `project_compile.py` consumes a frozen selection of available document semantics only when `wiki-start` is requested; verified file groups publish progressively. L2 may use the published useful L1 while other work remains pending. Public routes remain in `project_http.py`; the native workbench is `projects.html/js/css` and `document-shell.js`. [Contract](references/project-workbench-revision.md).

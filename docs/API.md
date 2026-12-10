@@ -8,13 +8,13 @@
 | --- | --- |
 | 真實新聞 | Google／Yahoo 同步選 TW／US／HK／JP／GB 的 RSS、Massive 新聞 API；明確股票代碼、API key 說明及瀏覽器／主機獨立記憶 |
 | 搜尋日期與進度 | 自訂 UTC 日期、3/6/9/12 個月快速區間；逐來源狀態、數量、完成比例及 DB 既有／新增組成色條 |
-| 來源與關聯 | Google 綠、Yahoo 紫、Massive 藍；checkbox 即時篩選、混合來源或分組、來源內關聯與跨來源補充線；較弱跨來源彈簧及原有位置／距離保留 |
+| 來源與關聯 | Google／Yahoo／Massive 各自可設定顏色；checkbox 即時篩選、混合來源或分組、來源內關聯與跨來源補充線；較弱跨來源彈簧及原有位置／距離保留 |
 | 3D 操作 | 力導向佈局、滑鼠旋轉／滾輪縮放、節點拖動牽引鄰居、Ctrl＋左鍵平移相機、視角重設 |
 | 探索樹 | 靠近只預覽、點擊才確認 root；Esc／空白可取消。root 鎖定後，滑過或點其他節點只預覽／查看文章，不能改 root；回到全局才能重新選取 |
 | 多星系 | 圖內關鍵字搜尋 Top 1–10 roots；所有 roots 同時高亮，持續鎖定直到明確取消；各樹可共享節點，不複製新聞或創造關聯 |
-| 延伸條件 | 來源內／跨來源最低 edge 分數、1–6 層深度、每節點 1–12 分支、累積路徑分數門檻；每棵樹最多 150 節點，整張圖最多 800 節點 |
+| 延伸條件 | 來源內／跨來源最低 edge 分數、1–6 層深度、每節點 1–12 分支、累積路徑分數門檻；每棵樹最多 150 節點，整張圖依渲染預算 100–2400 節點（預設 800） |
 | 即時光暈 | 同一 WebGL 幀投影的 Canvas 漸層；root 最亮，越深越淡；亮度／範圍／衰減／背景明暗可調；平滑退回全局；隨縮放調整吸附、拖動不丟失效果 |
-| 時間 × Channel | 發布日期排序、密度格／逐篇節點切換、密度格展開文章、3D／時間軸共用 roots 與深度漸層、分類命中計數、時間大小焦點、時間軸縮放、截止日期與播放、多分類篩選、預設及自訂文字分類規則 |
+| 歷史時間 × Channel（相容 API／快照；主頁不提供切換或自動降級） | 發布日期排序、密度格／逐篇節點切換、密度格展開文章、3D／時間軸共用 roots 與深度漸層、分類命中計數、時間大小焦點、時間軸縮放、截止日期與播放、多分類篩選、預設及自訂文字分類規則 |
 | 證據與結構 | 懸停新聞預覽、詳情及原文、各 edge 的共同實體／主題／標題證據、分類命中依據、逐層展開 JSON 與標準 schema |
 | 儲存與介面 | SQLite 按來源快取與日期缺口補抓、手動圖譜快照及還原（含位置／設定／多 roots）、JSON 匯出、繁中／英文、面板拖曳調寬、行動裝置面板 |
 
@@ -59,7 +59,7 @@ view
 
 完整定義以 [news-atlas.schema.json](../schema/news-atlas.schema.json) 為準。OpenAPI 的文章／關聯／視圖元件由同一份 schema 產生。`/api/normalize` 與 `/api/graph/build` 可獨立呼叫，不必先透過 UI 搜尋，也不會抓取傳入 URL 或寫入 DB。
 
-## 22 個 API 操作
+## 核心新聞 API 操作（完整路由以 `/openapi.json` 為準）
 
 | 方法與路徑 | operationId | 用途／副作用 |
 | --- | --- | --- |
@@ -109,7 +109,7 @@ POST 使用 `Content-Type: application/json`。輸入錯誤為 400，未知資�
 
 圖內 Search 直接在瀏覽器對當下 runtime 新聞做文字排名並疊加星系，不發出 HTTP 請求、不提交表單、不重新抓新聞或清空節點。Search 與輸入框 Enter 都使用同一路徑，零筆命中保留現有圖譜與星系；點圖中空白處回到全局。獨立的 `/api/graph/explore` 仍供 API／MCP 客戶端使用。
 
-圖內 Search v3 提供轉圈等待、掃描／命中／roots／高亮節點數量，以及空白查詢、無節點、Top N 不合法、零筆命中、錯誤、光暈關閉／零亮度、無延伸邊、視野外 roots 等提示。來源數字是各來源可用文章數；搜尋範圍是目前顯示圖譜（最多 800 節點），不是三個來源數字相加或全部 SQLite 資料。
+圖內 Search v3 提供轉圈等待、掃描／命中／roots／高亮節點數量，以及空白查詢、無節點、Top N 不合法、零筆命中、錯誤、光暈關閉／零亮度、無延伸邊、視野外 roots 等提示。來源數字是各來源可用文章數；搜尋範圍是目前顯示圖譜（依當下渲染預算，100–2400 節點），不是三個來源數字相加或全部 SQLite 資料。
 
 `view.time_focus` 由 `/api/view/validate` 驗證，`/api/snapshots` 存取並由 OpenAPI 引用 canonical schema。滑動本身在瀏覽器 runtime 完成；REST 不遠端操控滑桿。快照保留來源／edge 門檻篩選後的圖，時間／channel 只保存為顯示設定，避免丟失隱藏 roots 的完整路徑。
 
@@ -158,3 +158,5 @@ Wiki 設定 `POST /api/wiki/apply` 接 plan 欄位與 continuous：先驗證，�
 搜尋支援 `instrument:"NASDAQ:GOOGL"` 與供應商 `ticker:"GOOGL"`；二者必須一致。Web UI 必填完整識別，原 REST 裸 ticker 保持相容。`/api/cache/graph` 支援 `defer_relations:true`，先讀本機文章，再由畫面計算當前範圍關係。
 
 Wiki `graph` 只列最近 10 個可切換版本，sidebar 提供唯一 start/end。原始引用與修訂帳本持續存在。ChatSync graph 可含 Wiki `nodes`、`histories`；ChatRuntime dataset 可為版本／日期組合字串，surface 為 wiki 時包含 instrument/version/date_range/selected_node。
+
+來源原始標籤 `source_tags` 來自 RSS category／Massive keywords，與 `channels` 及 Wiki AI 分類分開，詳見 [來源標籤契約](../spec/references/news-source-tags.md)。本頁為核心新聞 API 說明，Wiki／Project／Arena 路由見 [現行 API 導覽](../spec/API.md)。

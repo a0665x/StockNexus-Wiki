@@ -16,11 +16,13 @@ Scope: 客製文件建立與處理設定。使用者會先選自己的資料夾�
 
 Scope: 客製文件／Project Wiki 與 Arena。使用者明確要求 LLM 模型、處理設定與動作放左側；右側只保留點圖譜／星系後的原文與 Chat Agent 範圍。文件圖必須是上傳文件自己的圖譜。Arena 正式名稱為「資訊辯論場」，不顯示看命題／全景／視角切換、角色動畫展示與操作導覽；使用滑鼠直接拖曳及點選。實際操作、鍵盤可及性與 WebGL 備援不能隨提示刪除。[本輪行為與證據](../design/workbench-interactions-20261205/README.md)。
 
-## P-PROJECT-UPLOAD-01 — 使用一般原生檔案選擇流程（2026-12-05，active）
+2026-12-10 索引偏好：使用者指定 Graphify-first，程式與 spec 語意各自核對 freshness；下方歷史 CodeGraph 維護要求由 [Graphify 契約](references/project-graph.md) 接替。
+
+## P-PROJECT-UPLOAD-01 — 使用一般原生檔案選擇流程（2026-12-05，已由 12-07 主機資料夾優先修訂）
 
 Scope: 建立 Project 與文件管理。使用者明確修正目前自製的來源目錄介面「很怪」，希望連動熟悉的 file management。預設開目前裝置的原生選檔視窗；支援多檔／資料夾、待上傳清單、重試與已存檔案管理。主機持續同步保留為進階模式，不再當成一般上傳。新聞與客製文件在 Wiki 合流的看法另列 [設計建議與實作範圍](references/unified-wiki-source-plan.md)，不能把建議寫成已實作。
 
-## P-WIKI-INPUTS-01 — 新聞選股預設與文件 L1 授權（2026-12-05，active）
+## P-WIKI-INPUTS-01 — 新聞選股預設與文件 L1 授權（2026-12-05，新聞識別仍有效；文件合流以 12-07 契約為準）
 
 Scope: News、LLM Wiki、客製化文件。使用者明確要求：已選新聞股票就自動讀該股 Wiki DB，不再另外挑「已建立的 Wiki」；客製化文件取消綁股票 graph，是否加入 L1 統一在 Wiki 選擇。自動讀取不代表授權開始模型。News 已確認股票優先於舊混合選擇；原始文件、新聞、個股 Wiki 與混合 Wiki 保持獨立。歷史 binding 保留但不自動供新 stock-only L1 使用。[狀態持有者與驗證範圍](references/unified-wiki-source-plan.md)。
 
