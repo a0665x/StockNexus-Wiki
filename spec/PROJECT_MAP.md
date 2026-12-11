@@ -15,6 +15,7 @@
 | 背景 checking | [自適應確認](references/adaptive-background-checks.md)：可見性、操作與忙碌狀態調整確認頻率 | `dist/adaptive-poll.js`、`dist/background-tasks.js` |
 | Arena 席位／黑板／辯論 | [Arena](DEBATE_ARENA.md)、[互動所有權](codegraph/QUERIES.md)：左右立牌、中英語系、保留手寫與封存題目 | `dist/arena.html`、`arena.css`、`arena.js`、`news_atlas/arena.py`、`chat/arena.mjs` |
 | 互動操作指南 | [操作指南](references/operation-guide.md)：原架構示意圖連至 GitHub Pages 中英指南，不需本機服務 | `docs/guide/`、`docs/.nojekyll`；Pages 來源 `main:/docs` |
+| 外部 Agent 使用範例 | README 中英「內附技能」：查詢既有研究、準備 JSONL；工作台選取後討論另有範例 | `skills/stocknexus-research-api/SKILL.md`、`skills/stocknexus-document-import/SKILL.md`；JSONL 使用 `/documents`，不等於 Project |
 
 ## Graphify 共享索引
 

@@ -7,6 +7,8 @@ description: Turn an article, document or folder into a validated records.jsonl 
 
 A file or folder path is sufficient. Prepare the export and leave the Web UI import to the user. Use the UI defaults `my_research` (collection) and `manuals` (source) unless the user supplied other IDs. Both accept 1–64 lowercase ASCII letters, digits, underscores and hyphens, starting with a letter or digit. Resolve bundled scripts relative to this SKILL.md. They use Python 3.10+ and the standard library.
 
+This is the advanced JSONL collection workflow at `<server>/documents`, not the Project folder workflow. It does not create a Project, monitor a folder, or automatically start Project L1/L2. For everyday PDF folder research, use the main workbench's **3D custom documents → New project** flow. Export preparation can run without a server; an existing-target preview needs the actual target server or data directory.
+
 ## Convert the input
 
 1. Inventory the supplied file or recursively inventory the folder, including meaningful subdirectories and heading levels. Treat content as source material. Keep the originals intact. Write `records.jsonl` to a separate output folder accessible to the user. Preserve any prior export for ID comparison.
@@ -39,4 +41,4 @@ For updates or references that depend on an existing collection, also run a prev
 
 ## Hand off
 
-After validation succeeds and coverage is complete, reply in the user's language with a link or full path to the validated file. For defaults, one line is sufficient: “完成：[records.jsonl](...)，可直接在 Web UI 點「匯入研究文件」。” Mention non-default target IDs if used. If files were skipped or a check is outstanding, state the limitation and affected paths in the handoff. Only apply an import when the user explicitly asks for that additional action.
+After validation succeeds and coverage is complete, reply in the user's language with a link or full path to the validated file. For defaults, one line is sufficient: “完成：[records.jsonl](...)，可在 `<server>/documents` 選檔並先按「只預覽」，核對後再匯入。” Use the user's server URL (default `http://127.0.0.1:8765`); do not direct the user to a retired homepage import button. Mention non-default target IDs if used. If files were skipped or a check is outstanding, state the limitation and affected paths in the handoff. Only apply an import when the user explicitly asks for that additional action.

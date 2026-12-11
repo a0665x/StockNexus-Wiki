@@ -61,6 +61,49 @@ Each Project owns its originals and results. Folder monitoring lists changes; AI
 
 The [JSONL import skill](skills/stocknexus-document-import/) and [import format reference](spec/DOCUMENT_IMPORT.md) remain available for advanced imports. Use the Project workflow for everyday PDF research.
 
+## Use the bundled skills with an AI agent
+
+Open this repository in an AI agent that can read local files and access your StockNexus server. Paste one of the prompts below; each names the skill file to read, so no separate skill installation is required. Replace the example stock, server URL and folder paths as needed. The online guide is a demonstration; it does not run these prompts or access your local data.
+
+| Skill | Use it for | What you need |
+| --- | --- | --- |
+| [stocknexus-research-api](skills/stocknexus-research-api/SKILL.md) | Read cached stock news, related reports, prices and existing L1/L2 evidence, with citations and dates | A running server with the relevant data already collected; missing data is reported, not fetched automatically |
+| [stocknexus-document-import](skills/stocknexus-document-import/SKILL.md) | Prepare and validate `records.jsonl`, preserving document hierarchy and supported content links | Local input files; preparation can run without the server. PDF/Word/OCR extraction needs suitable tools in the agent environment |
+
+**Research existing evidence — paste into your external AI agent:**
+
+```text
+Read skills/stocknexus-research-api/SKILL.md and follow it.
+Use http://127.0.0.1:8765 and confirm NVIDIA's exact identifier in the catalog.
+Summarize the last 7 days of cached news and any available price movement.
+Compare supporting and opposing evidence from existing L1 viewpoints and saved L2 studies.
+State the observation window, source dates, original links and viewpoint/revision IDs.
+Distinguish a saved study's evidence cutoff from newer reports; report missing coverage.
+Only read existing data: do not fetch news, start model jobs or save new research.
+```
+
+**Prepare a document import — paste into your external AI agent:**
+
+```text
+Read skills/stocknexus-document-import/SKILL.md and follow it.
+Prepare /path/to/research for import and save /path/to/export/records.jsonl.
+Preserve the originals, folder/heading hierarchy and page or line references.
+Keep unknown publication dates unknown. Add content links only when supported by
+the original passages, with a reason and location; report unreadable or skipped files.
+Run the bundled validator and return the validated file and coverage summary.
+Prepare the export only; do not import it into a DB or generate L1/L2 viewpoints.
+```
+
+For this advanced JSONL route, open [the local import page](http://127.0.0.1:8765/documents), select the file and preview it before importing. It creates a document collection; it does not create or monitor a Project folder. Use **3D custom documents → New project** for that workflow.
+
+**Discuss a selection — paste into the workbench's Chat Agent after selecting graph nodes:**
+
+```text
+Explain the connections within my current selection. State the selection scope and
+dates, compare supporting and opposing evidence, and cite the original passages or
+news articles. Separate reported facts from inference and identify missing evidence.
+```
+
 ## Reference
 
 [Startup and service commands](spec/RUNTIME.md) · [Data migration and backups](spec/DATA_MERGE.md) · [Wiki and research layers](spec/RESEARCH_LAYERS.md) · [API](docs/API.md) · [Project map](spec/PROJECT_MAP.md)

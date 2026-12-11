@@ -19,6 +19,10 @@
 
 ## README 與標誌
 
+2026-12-11 更新：中英示意圖入口已改為 GitHub Pages，見 [目前操作導覽契約](operation-guide.md)。使用者另指定只保留 `dist/stocknexus-wiki.png` 作為品牌 logo；刪除根目錄的 `stocknexus-wiki.png`、`stocknexus-wiki_v1.png`、`stocknexus-wiki_v2.png`，以及 `dist/stocknexus-wiki_v1.png`、`dist/stocknexus-wiki_v2.png`。README、工作台與 HTTP 路由已使用保留的同一份圖，無需改路徑；原始架構示意圖及角色／場景參考圖仍保留。README 新增的是可複製的技能提示詞，不恢復先前移除的操作截圖區塊。
+
+以下為 2026-12-09 當時的入口與裁切紀錄：
+
 - `README.md` → 原始英文示意圖 → `http://127.0.0.1:8765/guide/en.html#dataflow`。
 - `README.zh-TW.md` → 原始繁中示意圖 → `http://127.0.0.1:8765/guide/#dataflow`。
 - 移除 README 的「Follow the interface／跟著畫面操作」介紹、例圖和參數表，完整教學及雙語截圖仍保留在 `/guide/`。

@@ -61,6 +61,49 @@ npx --no-install codex login
 
 進階匯入仍可使用 [JSONL 文件匯入 skill](skills/stocknexus-document-import/) 與 [匯入格式說明](spec/DOCUMENT_IMPORT.md)。這是既有資料匯入途徑，日常 PDF 研究以 Project 流程為主。
 
+## 用 AI Agent 操作內附技能
+
+在能讀取本機檔案、連到 StockNexus 服務的 AI Agent 中開啟這個 repo，再貼上下列提示詞。範例會指定要讀的技能檔，不必另外安裝 skill；股票、服務網址與資料夾路徑請換成自己的設定。線上操作導覽只供示範，不會執行提示詞或存取你的本機資料。
+
+| 技能 | 適合做什麼 | 使用前需要 |
+| --- | --- | --- |
+| [stocknexus-research-api](skills/stocknexus-research-api/SKILL.md) | 查詢已快取的股票新聞、相關報導、股價與既有 L1／L2，附日期及引用 | 已啟動服務，且已收集相關資料；缺資料時回報，不自動補抓 |
+| [stocknexus-document-import](skills/stocknexus-document-import/SKILL.md) | 產出並驗證 `records.jsonl`，保留文件階層及有原文依據的內容關聯 | 本機來源檔案；準備匯出檔不需服務。PDF／Word／OCR 需 Agent 環境有對應擷取工具 |
+
+**查詢既有研究證據——貼到外部 AI Agent：**
+
+```text
+請先讀 skills/stocknexus-research-api/SKILL.md 並依照操作。
+服務為 http://127.0.0.1:8765，請從目錄確認 NVIDIA 的完整股票識別。
+整理最近 7 天已快取的新聞與可取得的股價變化，
+並比較既有 L1 觀點、已儲存 L2 研究中的支持與反對證據。
+列出觀察期間、來源日期、原文連結與觀點／修訂 ID。
+區分舊研究的證據截止時間與較新的報導；資料缺口請明示。
+這次只讀既有資料，不補抓新聞、不啟動模型工作、不儲存新研究。
+```
+
+**準備文件匯入——貼到外部 AI Agent：**
+
+```text
+請先讀 skills/stocknexus-document-import/SKILL.md 並依照操作。
+將 /path/to/research 整理成 /path/to/export/records.jsonl。
+保留原始檔案、資料夾與章節階層，以及頁碼或行號。
+未知發布日期保持未知；只加入有原文支持的內容關聯，附理由與位置，
+並列出無法讀取或略過的檔案。
+執行內附驗證工具，交付通過驗證的檔案與涵蓋範圍摘要。
+這次只準備匯出檔，不匯入 DB，也不產生 L1／L2 觀點。
+```
+
+這個進階 JSONL 途徑使用[本機匯入頁](http://127.0.0.1:8765/documents)：選檔後先「只預覽」，再確認匯入。它建立的是文件集合，不會建立或持續監測 Project 資料夾；需要 Project 時，使用 **3D 客製化文件 → 新增專案**。
+
+**討論已選取的內容——先點選圖譜節點，再貼到工作台右側 Chat Agent：**
+
+```text
+請說明目前選取範圍內的內容為什麼有關聯，先列出範圍與資料日期。
+比較支持與反對證據，附原始段落或新聞引用。
+區分報導中的事實與推論，並指出缺少哪些證據。
+```
+
 ## 延伸文件
 
 [啟動與服務指令](spec/RUNTIME.md) · [資料合併與備份](spec/DATA_MERGE.md) · [Wiki 與研究層](spec/RESEARCH_LAYERS.md) · [API](docs/API.md) · [專案地圖](spec/PROJECT_MAP.md)
