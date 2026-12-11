@@ -12,9 +12,9 @@ A single earnings report can generate dozens of headlines. Some repeat the same 
 - **Investigate your own questions.** A custom study (L2) draws on the relevant parts of the L1 graph. You can ask how AI demand affects margins and reuse the same evidence for a separate question about capital spending.
 - **Ask about connections you discover.** Select an article or a Wiki viewpoint and ask the Chat Agent to explain the connection using the current selection and its citations.
 
-[![Original research-flow illustration. Click to explore the interactive dataflow.](docs/media/stocknexus-architecture-en.png)](http://127.0.0.1:8765/guide/en.html#dataflow)
+[![Original research-flow illustration. Click to explore the interactive dataflow.](docs/media/stocknexus-architecture-en.png)](https://a0665x.github.io/StockNexus-Wiki/guide/en.html#dataflow)
 
-Click the illustration for the interactive dataflow and controls (start the workbench first).
+Click the illustration to explore the interactive dataflow and controls online—no installation or local service needed.
 
 ## Quick start
 

@@ -1,6 +1,6 @@
 # StockNexus-Wiki — Project map
 
-截至 2026-12-10，此頁是**目前程式的查找入口**；部署／實測結果看 [CURRENT_STATE](CURRENT_STATE.md)，舊提案與歷史驗收不是最新功能契約。工作分支 `llm_debate_arena`；開始前確認當下 Git 狀態。
+截至 2026-12-11，此頁是**目前程式的查找入口**；部署／實測結果看 [CURRENT_STATE](CURRENT_STATE.md)，舊提案與歷史驗收不是最新功能契約。主要分支 `main`；開始前確認當下 Git 狀態。
 
 ## 目前功能與查碼路線
 
@@ -14,7 +14,7 @@
 | 全局關聯與可用證據 | [範圍／時間／證據鏈](references/global-relations-evidence-20261210.md)：GPU 不限縮關聯；先呈現可用結果；修訂／反證／依賴與辯論條件可追溯 | `dist/view-relations.js`、`news_atlas/wiki/grounding.py`、`research.py`、`chat/wiki.mjs` |
 | 背景 checking | [自適應確認](references/adaptive-background-checks.md)：可見性、操作與忙碌狀態調整確認頻率 | `dist/adaptive-poll.js`、`dist/background-tasks.js` |
 | Arena 席位／黑板／辯論 | [Arena](DEBATE_ARENA.md)、[互動所有權](codegraph/QUERIES.md)：左右立牌、中英語系、保留手寫與封存題目 | `dist/arena.html`、`arena.css`、`arena.js`、`news_atlas/arena.py`、`chat/arena.mjs` |
-| 互動操作指南 | [操作指南](references/operation-guide.md)：原架構示意圖連至中英指南 | `docs/guide/` |
+| 互動操作指南 | [操作指南](references/operation-guide.md)：原架構示意圖連至 GitHub Pages 中英指南，不需本機服務 | `docs/guide/`、`docs/.nojekyll`；Pages 來源 `main:/docs` |
 
 ## Graphify 共享索引
 

@@ -12,9 +12,9 @@
 - **想深入自己的研究問題。** 專題研究（L2）會取用相關的 L1 觀點與證據。例如先問「AI 需求是否改善毛利？」，之後追查資本支出時，也能沿用同一批證據。
 - **看到新聞關聯，想接著追問。** 選取一篇新聞或一個 Wiki 觀點，就能請 Chat Agent 根據目前選取的內容和引用，說明這些報導為什麼有關。
 
-[![原始研究流程示意圖；點圖開啟互動資料流。](docs/media/stocknexus-architecture-zh-TW.png)](http://127.0.0.1:8765/guide/#dataflow)
+[![原始研究流程示意圖；點圖開啟互動資料流。](docs/media/stocknexus-architecture-zh-TW.png)](https://a0665x.github.io/StockNexus-Wiki/guide/#dataflow)
 
-啟動工作台後，點圖查看互動資料流與操作位置。
+點圖即可線上查看互動資料流與操作位置，不需要安裝或啟動本機服務。
 
 ## 快速啟動
 

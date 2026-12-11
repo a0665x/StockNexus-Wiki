@@ -2,9 +2,9 @@
 
 # StockNexus operation guide
 
-[Open the English interactive guide](http://127.0.0.1:8765/guide/en.html) · [Static dataflow](media/dataflow-en.svg) · [Main README](../../README.md)
+[Open the English interactive guide](https://a0665x.github.io/StockNexus-Wiki/guide/en.html#dataflow) · [Static dataflow](media/dataflow-en.svg) · [Main README](https://github.com/a0665x/StockNexus-Wiki/blob/main/README.md)
 
-Start the workbench and open `/guide/en.html`. You can also open `en.html` directly in a browser without a model or network connection. The complete folder can be hosted on a static website. GitHub README displays images and links but does not execute the guide’s JavaScript. GitHub Pages has not been enabled automatically.
+GitHub Pages hosts the online guide without any installation or local service. The original illustration in the GitHub README links here, where the interactive features run. The local workbench still serves `/guide/en.html`, and you can open `en.html` directly in a browser for offline reading without a model or network connection.
 
 Choose a step or use Previous / Next. The full-page image shows where the control lives; the detail view magnifies the same location. Zoom with ＋ / −, scroll nearby content or open the full screenshot. Follow the data opens the native Archify diagram; click a node to return to its screenshot step. The language links preserve your current step or dataflow view. Both languages have their own screenshots of the real interface.
 
@@ -32,6 +32,8 @@ Choose a step or use Previous / Next. The full-page image shows where the contro
 - `dataflow.html` and `dataflow-en.html` are unmodified native Archify outputs. Candidates and compact validation records live in `source/`. The surrounding HTML pages provide screenshot navigation and magnification.
 
 ## Refresh the guide
+
+GitHub Pages publishes the `docs/` folder from `main` using its built-in branch publishing. Updates pushed to `main` automatically refresh the online guide under `/guide/`. `docs/.nojekyll` keeps the files static. The site contains the public guide, reference media and API documentation; the application, personal databases and model services are not published. No separate publishing branch or custom workflow is needed.
 
 From the repository root, using Chrome / Chromium, `websocket-client` and `pdftotext` as in the existing browser BDD:
 
