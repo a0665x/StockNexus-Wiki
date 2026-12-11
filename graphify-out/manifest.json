@@ -2340,16 +2340,16 @@
     "semantic_hash": "a0281cb291c01f0d51542b6f04030cd5"
   },
   "README.md": {
-    "mtime": 1796801982.0845666,
-    "seen": 1796871389.3410637,
-    "ast_hash": "651ee806930395ed715af9b82e113280",
-    "semantic_hash": "651ee806930395ed715af9b82e113280"
+    "mtime": 1796984085.4043043,
+    "seen": 1796984143.9093018,
+    "ast_hash": "ada6310a7ffcc2175fc091befb940f4a",
+    "semantic_hash": "ada6310a7ffcc2175fc091befb940f4a"
   },
   "README.zh-TW.md": {
-    "mtime": 1796801982.0845666,
-    "seen": 1796871389.341065,
-    "ast_hash": "f90a32988da5da4e0fa08cf1e04f1996",
-    "semantic_hash": "f90a32988da5da4e0fa08cf1e04f1996"
+    "mtime": 1796984085.4043043,
+    "seen": 1796984143.9093063,
+    "ast_hash": "ab2a433d052c0bc8cb20d7d37f957bff",
+    "semantic_hash": "ab2a433d052c0bc8cb20d7d37f957bff"
   },
   "dist/arena-characters.html": {
     "mtime": 1796007221.9847064,
@@ -2406,16 +2406,16 @@
     "semantic_hash": "037cb13572479b7b0beae0e44c265b17"
   },
   "docs/guide/README.en.md": {
-    "mtime": 1796799425.4690764,
-    "seen": 1796871389.3410783,
-    "ast_hash": "8ba71b16570cf351560f0731d90a782f",
-    "semantic_hash": "8ba71b16570cf351560f0731d90a782f"
+    "mtime": 1796984085.4043043,
+    "seen": 1796984143.9093094,
+    "ast_hash": "324da94ac590796d02289a2d530e92a2",
+    "semantic_hash": "324da94ac590796d02289a2d530e92a2"
   },
   "docs/guide/README.md": {
-    "mtime": 1796799425.4840767,
-    "seen": 1796871389.3410795,
-    "ast_hash": "9a39b217bd88a2b3a64c3a99408b8da8",
-    "semantic_hash": "9a39b217bd88a2b3a64c3a99408b8da8"
+    "mtime": 1796984085.4053044,
+    "seen": 1796984143.9093122,
+    "ast_hash": "854ab5f37d3373b1652ccecbdc191acd",
+    "semantic_hash": "854ab5f37d3373b1652ccecbdc191acd"
   },
   "docs/guide/en.html": {
     "mtime": 1796799332.7369502,
@@ -2538,10 +2538,10 @@
     "semantic_hash": "13ee47fc0e1660b1601845c4a8a4d56b"
   },
   "spec/PROJECT_MAP.md": {
-    "mtime": 1796885299.342841,
-    "seen": 1796885813.5145397,
-    "ast_hash": "17fa312c54fd05fd2c1ee675f3823145",
-    "semantic_hash": "17fa312c54fd05fd2c1ee675f3823145"
+    "mtime": 1796984085.4053044,
+    "seen": 1796984143.9093149,
+    "ast_hash": "35334146e9719666913c5df682dd9e36",
+    "semantic_hash": "35334146e9719666913c5df682dd9e36"
   },
   "spec/RESEARCH_LAYERS.md": {
     "mtime": 1796620450.2530272,
@@ -2850,10 +2850,10 @@
     "semantic_hash": "dadada1569875af4715bea118b10cd6b"
   },
   "spec/references/operation-guide.md": {
-    "mtime": 1796800643.321868,
-    "seen": 1796871389.3411794,
-    "ast_hash": "93d5ba59bb5990cd76ee119d8a30cf13",
-    "semantic_hash": "93d5ba59bb5990cd76ee119d8a30cf13"
+    "mtime": 1796984085.4053044,
+    "seen": 1796984143.909317,
+    "ast_hash": "d027d432ebe9560b0cf006b95b59da7c",
+    "semantic_hash": "d027d432ebe9560b0cf006b95b59da7c"
   },
   "spec/references/project-graph.md": {
     "mtime": 1796874583.9248295,
