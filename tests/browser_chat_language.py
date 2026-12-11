@@ -56,11 +56,13 @@ class Browser:
    time.sleep(.05)
   self.port=int((folder/'profile/DevToolsActivePort').read_text().splitlines()[0])
   tabs=json.load(urllib.request.urlopen(f'http://127.0.0.1:{self.port}/json'));self.first=Page(self.port,next(t['id'] for t in tabs if t['type']=='page'))
- def page(self,url,lang=None):
+ def page(self,url,lang=None,init_script=""):
   id=self.first.call('Target.createTarget',{'url':'about:blank'})['targetId'];page=Page(self.port,id)
   page.call('Page.enable')
   code="window.languageErrors=[];addEventListener('error',e=>languageErrors.push(e.message));addEventListener('unhandledrejection',e=>languageErrors.push(String(e.reason)));"
-  if lang is not None:code+="localStorage.setItem('graphnews.language',JSON.stringify("+json.dumps(lang)+"));"
+  # Set the initial preference only in the top page, never in a later Arena iframe.
+  if lang is not None:code+="if(window===top)localStorage.setItem('graphnews.language',JSON.stringify("+json.dumps(lang)+"));"
+  code+=init_script
   page.call('Page.addScriptToEvaluateOnNewDocument',{'source':code});page.call('Page.navigate',{'url':url});return page
  def close(self):os.killpg(self.proc.pid,signal.SIGTERM);self.proc.wait(timeout=10);self.log.close()
 

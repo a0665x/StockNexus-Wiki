@@ -67,7 +67,12 @@
  const runtimeKeys=['wikiLayer','wikiScope','wikiModel','wikiOperation','wikiRange','wikiStartDate','wikiEndDate','wikiRangeStart','wikiRangeEnd','wikiVersion','wikiKind','wikiRelation','wikiBudget','wikiAssessment','wikiConnectedOnly','wikiLanguages','wikiEvidenceSize','wikiStrategy','wikiWorkers','wikiContinuous'];
  const topicNames=()=>({revenue:t('營收與獲利','Revenue and earnings'),operations:t('生產與營運','Production and operations'),costs:t('成本與投資','Costs and investment'),market:t('市場與股價','Market and price'),trading:t('交易觀點','Trading views'),other:t('其他／待分類','Other / unclassified')});
  const copy=(node)=>{const fields=node.translations?.[language()];return fields?{...node,title:fields.title||node.title,summary:fields.summary||node.summary,rationale:fields.rationale||node.rationale,assessment:{...node.assessment,rationale:fields.rationale},evidence_chain:node.evidence_chain?{...node.evidence_chain,support_reason:fields.support_reason||node.evidence_chain.support_reason,missing_evidence:fields.missing_evidence||node.evidence_chain.missing_evidence}:undefined}:node;};
- const status=(text,error=false,working=false)=>{$('wikiStatus').textContent=text;$('wikiStatus').classList.toggle('error',error);$('wikiStatus').classList.toggle('wiki-working',working);$('wikiStatus').setAttribute('aria-busy',String(working));};
+ // Keep UI messages as renderable state: a read may outlive a language switch.
+ const messageText=message=>typeof message==='function'?message():message;
+ let statusMessage='',statusError=false,statusWorking=false,applyMessage=null;
+ function paintStatus(){$('wikiStatus').textContent=messageText(statusMessage);$('wikiStatus').classList.toggle('error',statusError);$('wikiStatus').classList.toggle('wiki-working',statusWorking);$('wikiStatus').setAttribute('aria-busy',String(statusWorking));}
+ const status=(message,error=false,working=false)=>{statusMessage=message;statusError=error;statusWorking=working;paintStatus();};
+ const uiError=(zh,en)=>Object.assign(new Error(t(zh,en)),{uiMessage:()=>t(zh,en)});
  const current=()=>{
   const saved=savedInstrument;
   // A failed/pending mixed selection must never silently target the stock Wiki.
@@ -109,6 +114,7 @@
   $('wikiScopeHelp').textContent=t('全局範圍會查詢此股票的新聞資料庫。新聞樹大小不同，完成比例依棵數計算。','Global scope also reads the news database for this stock. Progress counts completed trees, which can contain different numbers of articles.');
   $('wikiModelNote').textContent=t('思考深度取自目前登入的模型目錄；更換模型不重抽已完成新聞。','Reasoning choices come from your model catalog. Changing model reuses completed evidence.');
   strategyNote();modelChoices();refreshInputChoices();versionChoices();selection();sliderLabel();if(rangeCounts)paintCounts();activity();render();if(selectedDetail)details(selectedDetail,selectedEdge);
+  paintStatus();for(const action of pendingActions.values())action.button.textContent=messageText(action.label);
   if(!panel.hidden)$('relationOpen').textContent=t('Wiki 設定','Wiki settings');
  }
  function syncGraphUniverse(news=hooks.selection('global')){if((!news.search?.instrument||news.search.instrument===current())&&news.graph_universe?.articles?.length&&news.graph_universe.ticker===current().split(':')[1]){graphUniverse=news.graph_universe;graphSettings=news.graph_settings;}}
@@ -124,21 +130,21 @@
    const options=body===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)};
    if(read){options.signal=AbortSignal.timeout(kind==='graph'?45000:20000);if(background||panel.hidden||kind==='range-counts')options.priority='low';}
    const r=await fetch('/api/wiki/'+path,options);
-   const value=await r.json();if(!r.ok)throw Error(value.error||t('Wiki 請求失敗','Wiki request failed'));
+   const value=await r.json();if(!r.ok)throw value.error?Error(value.error):uiError('Wiki 請求失敗','Wiki request failed');
    if(ident&&['jobs','apply','resume','stop','cancel','configure'].includes(path))cache.invalidateState(ident);
    return value;
-  }catch(error){if(error.name==='TimeoutError')throw Error(t('讀取逾時，請重新開啟 Wiki 重試；背景整理仍會繼續。','Read timed out. Reopen Wiki to retry; background processing continues.'));throw error;}
+  }catch(error){if(error.name==='TimeoutError')throw uiError('讀取逾時，請重新開啟 Wiki 重試；背景整理仍會繼續。','Read timed out. Reopen Wiki to retry; background processing continues.');throw error;}
   finally{if(read&&!background)root.AtlasBackgroundTasks?.remove(id);}
  }
- const pendingActions=new Set();let jobStateEpoch=0;
- async function buttonAction(button,label,work,success=''){
+ const pendingActions=new Map();let jobStateEpoch=0;
+ async function buttonAction(button,label,work,success='',restore=null){
   const ident=current(),key=button.id?ident+':'+button.id:button,mine=generation;
   if(button.disabled||pendingActions.has(key))return;
-  pendingActions.add(key);const original=button.textContent;
-  button.disabled=true;button.textContent=label;button.classList.add('wiki-working');button.setAttribute('aria-busy','true');status(label,false,true);
+  const original=button.textContent;restore=restore||(()=>original);pendingActions.set(key,{button,label});
+  button.disabled=true;button.textContent=messageText(label);button.classList.add('wiki-working');button.setAttribute('aria-busy','true');status(label,false,true);
   try{await work();if(success&&ident===current()&&mine===generation)status(success);}
-  catch(e){if(ident===current()&&mine===generation)status(e.message,true);}
-  finally{if(ident===current()&&$('wikiStatus').textContent===label)status('');pendingActions.delete(key);button.disabled=false;button.textContent=original;button.classList.remove('wiki-working');button.setAttribute('aria-busy','false');}
+  catch(e){if(ident===current()&&mine===generation)status(e.uiMessage||e.message,true);}
+  finally{if(ident===current()&&statusMessage===label)status('');pendingActions.delete(key);button.disabled=false;button.textContent=messageText(restore);button.classList.remove('wiki-working');button.setAttribute('aria-busy','false');}
  }
  function modelChoices(){const old=$('wikiModel').value;choices('wikiModel',models.flatMap(m=>(m.reasoning?.length?m.reasoning:[{reasoningEffort:'low'}]).map(r=>{const effort=r.reasoningEffort||r.effort||r;return [m.id+'|'+effort,m.name+' · '+effort];})));if([...$('wikiModel').options].some(o=>o.value===old))$('wikiModel').value=old;}
  function inputDefinition(){return info?.instruments?.find(row=>row.instrument===current())?.inputs;}
@@ -170,7 +176,7 @@
    $('wikiDocuments').value=inputDefinition()?.collection||'';
    return root.AtlasDocuments.openProject(collection.slice(8),'wiki',stock);
   }
-  resolvingScope=true;savedInstrument='';clearStock();scopeNote();status(t('正在開啟所選資料組合…','Opening selected inputs…'),false,true);
+  resolvingScope=true;savedInstrument='';clearStock();scopeNote();status(()=>t('正在開啟所選資料組合…','Opening selected inputs…'),false,true);
   try{
    let ident=stock;
    if(collection){
@@ -182,9 +188,9 @@
    $('wikiInstrument').value=stock;$('wikiDocuments').value=collection;scopeNote();
    if(collection){$('wikiRange').value='all';sliders();}
    if(savedInstrument)await load(true,rememberedView(ident));
-   else status(stock?t('可開始整理此股票。','Ready to process this stock.'):t('請選擇股票或文件知識庫。','Select a stock or document collection.'));
+   else status(()=>stock?t('可開始整理此股票。','Ready to process this stock.'):t('請選擇股票或文件知識庫。','Select a stock or document collection.'));
    if(ticket===scopeTicket)rememberInputs();
-  }catch(error){if(ticket===scopeTicket)status(error.message,true);}
+  }catch(error){if(ticket===scopeTicket)status(error.uiMessage||error.message,true);}
   finally{if(ticket===scopeTicket){resolvingScope=false;activity();strategyNote();schedulePreview();saveRuntime();}}
  }
 
@@ -266,7 +272,7 @@
  }
  async function stopMaintenance(){
   const ident=current();if(!ident||stoppingStocks.has(ident))return;
-  stoppingStocks.add(ident);activity();status(t('正在停止維護…','Stopping maintenance…'),false,true);
+  stoppingStocks.add(ident);activity();status(()=>t('正在停止維護…','Stopping maintenance…'),false,true);
   try{
    const result=await api('stop',{instrument:ident});
    if(ident!==current())return;
@@ -274,8 +280,8 @@
    lastJobs=lastJobs.map(j=>result.cancelled_jobs.includes(j.id)?{...j,status:'cancelled'}:j);
    lastConfig={...lastConfig,enabled:false,catch_up:false};$('wikiContinuous').checked=false;
    schedulePreview();await poll();
-   if(ident===current())status(t('整理與持續監看已停止，已發布版本可繼續檢視。','Maintenance and watching stopped. Published versions are available.'));
-  }catch(error){if(ident===current())status(error.message,true);}
+   if(ident===current())status(()=>t('整理與持續監看已停止，已發布版本可繼續檢視。','Maintenance and watching stopped. Published versions are available.'));
+  }catch(error){if(ident===current())status(error.uiMessage||error.message,true);}
   finally{stoppingStocks.delete(ident);activity();}
  }
  function scopeProgress(parent){
@@ -320,7 +326,7 @@
    if(w.root_id?.startsWith('doc-')){
     row.append(el('small',t('文件原文','Document passage')+' · '+w.title));
     meter(row,t('已保存分段','Segments saved'),w.completed_parts||0,w.parts||1);
-   }else if(w.root_id){const tree=p.graph_selection?.trees?.find(x=>x.root_id===w.root_id),button=el('button',t(`查看新聞樹 #${w.tree}`,`View news tree #${w.tree}`),'wiki-root-link');button.type='button';button.dataset.root=w.root_id;button.disabled=!tree||!hooks.showRoot;button.onclick=()=>{try{hooks.showRoot({instrument:inputDefinition()?.stock||current(),tree,group:w.tree,groups:w.total_trees});hide();}catch(error){status(error.message,true);}};row.append(button,el('small',tree?.title||w.title));
+   }else if(w.root_id){const tree=p.graph_selection?.trees?.find(x=>x.root_id===w.root_id),button=el('button',t(`查看新聞樹 #${w.tree}`,`View news tree #${w.tree}`),'wiki-root-link');button.type='button';button.dataset.root=w.root_id;button.disabled=!tree||!hooks.showRoot;button.onclick=()=>{try{hooks.showRoot({instrument:inputDefinition()?.stock||current(),tree,group:w.tree,groups:w.total_trees});hide();}catch(error){status(error.uiMessage||error.message,true);}};row.append(button,el('small',tree?.title||w.title));
     meter(row,t('本樹已保存分段','Tree segments saved'),w.completed_parts||0,w.parts||1);
     row.append(el('small',t(`${w.targets} 篇目標 · 含脈絡 ${w.context_articles} 篇`,`${w.targets} targets · ${w.context_articles} articles with context`)));
    }else if(p.group_info&&slot===1){row.append(el('small',t('舊工作仍由單一 worker 執行；下次開始使用新設定。','Legacy work uses one worker; new settings apply on the next start.')));}
@@ -372,7 +378,7 @@
   const title=latestFailure?t('前次整理已停止','Previous maintenance stopped'):active?.payload.operation==='classify_l1'?t('LLM 正在補足通用觀點分類','LLM is classifying existing L1 opinions'):running?labels[active.payload.stage]||labels.compiling:waiting?t('等待背景整理開始','Waiting for background work'):(lastCoverage?.scope_pending||lastCoverage?.documents?.pending)?t('尚有來源待整理，模型目前沒有運行','Evidence pending; model is idle'):t('目前沒有進行中的整理','No active work');
   const worker=box.querySelector('.wiki-worker')||miningIcon(),existingStop=box.querySelector('#wikiStop');const retainedStop=existingStop?.dataset.jobId===active?.id?existingStop:null;if(!worker.isConnected)box.append(worker);if(existingStop&&!retainedStop)existingStop.remove();const content=el('div',undefined,'wiki-live-content');content.append(el('strong',title));
   scopeProgress(content);
-  if(active){const p=active.payload;if(p.operation==='classify_l1'||!lastCoverage?.trees)jobProgress(content,active);else content.append(workerDetails(active));if(!p.workers_state&&p.operation!=='classify_l1'){content.append(el('small',t('目前方法：','Current method: ')+({lexical:t('詞彙相關','Word overlap'),chronological:t('時間順序','Chronological'),root:t('Graph 全範圍 root 覆蓋','Graph root coverage'),fusion:t('多來源融合','Source fusion')})[p.strategy||'lexical']));content.append(el('small',p.model),el('small',(p.operation==='review'?t('↻ 重新檢視觀點','↻ Re-evaluating viewpoints'):t('✧ 新證據與觀點更新','✧ New evidence and viewpoint updates'))+' · '+(p.current_date?.slice(0,10)||'—')),el('p',p.current_title||t('準備證據…','Preparing evidence…'),'wiki-current-title'));if(!p.workers_state&&p.group_info?.groups){const info=p.group_info,tree=p.graph_selection?.trees?.find(x=>x.root_id===info.root_id),line=el('div',undefined,'wiki-root-progress');const link=el('button',t(`查看新聞樹 #${info.group} ↗`,`View news tree #${info.group} ↗`),'wiki-root-link');link.type='button';link.id='wikiCurrentRoot';link.dataset.root=info.root_id;link.dataset.job=active.id;link.disabled=!tree||!hooks.showRoot;link.onclick=()=>{try{hooks.showRoot({instrument:inputDefinition()?.stock||current(),tree,group:info.group,groups:info.groups});hide();}catch(error){status(error.message,true);}};line.append(link,el('small',t(`本樹待涵蓋 ${info.targets} 篇目標；整樹含脈絡 ${info.context_articles??tree?.articles.length??'—'} 篇`,`This tree covers ${info.targets} pending targets; ${info.context_articles??tree?.articles.length??'—'} articles including context`)));content.append(line);} if(p.current_size)content.append(el('small',p.current_size+t(' 篇送入本段',' articles in this segment')+(p.group_info?.parts>1?' · '+p.group_info.part+'/'+p.group_info.parts+t(' 段',' parts'):'')));
+  if(active){const p=active.payload;if(p.operation==='classify_l1'||!lastCoverage?.trees)jobProgress(content,active);else content.append(workerDetails(active));if(!p.workers_state&&p.operation!=='classify_l1'){content.append(el('small',t('目前方法：','Current method: ')+({lexical:t('詞彙相關','Word overlap'),chronological:t('時間順序','Chronological'),root:t('Graph 全範圍 root 覆蓋','Graph root coverage'),fusion:t('多來源融合','Source fusion')})[p.strategy||'lexical']));content.append(el('small',p.model),el('small',(p.operation==='review'?t('↻ 重新檢視觀點','↻ Re-evaluating viewpoints'):t('✧ 新證據與觀點更新','✧ New evidence and viewpoint updates'))+' · '+(p.current_date?.slice(0,10)||'—')),el('p',p.current_title||t('準備證據…','Preparing evidence…'),'wiki-current-title'));if(!p.workers_state&&p.group_info?.groups){const info=p.group_info,tree=p.graph_selection?.trees?.find(x=>x.root_id===info.root_id),line=el('div',undefined,'wiki-root-progress');const link=el('button',t(`查看新聞樹 #${info.group} ↗`,`View news tree #${info.group} ↗`),'wiki-root-link');link.type='button';link.id='wikiCurrentRoot';link.dataset.root=info.root_id;link.dataset.job=active.id;link.disabled=!tree||!hooks.showRoot;link.onclick=()=>{try{hooks.showRoot({instrument:inputDefinition()?.stock||current(),tree,group:info.group,groups:info.groups});hide();}catch(error){status(error.uiMessage||error.message,true);}};line.append(link,el('small',t(`本樹待涵蓋 ${info.targets} 篇目標；整樹含脈絡 ${info.context_articles??tree?.articles.length??'—'} 篇`,`This tree covers ${info.targets} pending targets; ${info.context_articles??tree?.articles.length??'—'} articles including context`)));content.append(line);} if(p.current_size)content.append(el('small',p.current_size+t(' 篇送入本段',' articles in this segment')+(p.group_info?.parts>1?' · '+p.group_info.part+'/'+p.group_info.parts+t(' 段',' parts'):'')));
    content.append(el('small',t('本組 token：等待模型回報','Current batch tokens: awaiting model report')+(p.last_usage?' · '+t('上一組 ','Previous batch ')+tokenText(p.last_usage):'')),el('small',t('本次工作累計 ','Current job total ')+tokenText(active.usage||p.usage)));}
    const stop=retainedStop||el('button');stop.id='wikiStop';stop.dataset.jobId=active.id;if(!retainedStop)box.insertBefore(stop,box.querySelector('.wiki-live-content'));
 
@@ -536,11 +542,11 @@
   previewTimer=setTimeout(read,300);
  }
  function draftSettings(){return {include_vix:false,workers:$('wikiStrategy').value==='root'&&$('wikiOperation').value!=='review'?Number($('wikiWorkers').value):1,languages:$('wikiLanguages').value==='both'?['zh-Hant','en']:[$('wikiLanguages').value],evidence_size:Number($('wikiEvidenceSize').value)||5,strategy:$('wikiStrategy').value,...($('wikiStrategy').value==='root'?{graph_universe:graphUniverse,graph_settings:graphSettings||lastConfig.graph_settings||{}}:{} )};}
- function dirtySettings(){const changed=!!appliedSettings&&JSON.stringify(draftSettings())!==JSON.stringify(appliedSettings),missing=!$('wikiDocuments').value&&!!savedInstrument&&$('wikiStrategy').value==='root'&&(!graphUniverse?.articles?.length||graphUniverse.ticker!==current().split(':')[1]);$('wikiApply').hidden=!changed;$('wikiApply').disabled=!validDates()||busy||missing;$('wikiApplyStatus').textContent=changed&&missing?t('請先載入同一股票的新聞圖譜；不需要點選 root。','Load this stock’s News graph first; no root click is required.'):changed?(lastJobs.some(isActive)?t('套用將停止舊工作，以目前設定接續尚未完成的新聞樹。','Apply stops the old job and resumes unfinished news trees with these settings.'):t('可按「套用設定」保存，或關閉後按「開始／繼續整理」直接使用目前設定。','Save with Apply settings, or close and Start / Continue processing with these settings.')):'';}
+ function dirtySettings(){const changed=!!appliedSettings&&JSON.stringify(draftSettings())!==JSON.stringify(appliedSettings),missing=!$('wikiDocuments').value&&!!savedInstrument&&$('wikiStrategy').value==='root'&&(!graphUniverse?.articles?.length||graphUniverse.ticker!==current().split(':')[1]);$('wikiApply').hidden=!changed;$('wikiApply').disabled=!validDates()||busy||missing;$('wikiApplyStatus').textContent=applyMessage?messageText(applyMessage):changed&&missing?t('請先載入同一股票的新聞圖譜；不需要點選 root。','Load this stock’s News graph first; no root click is required.'):changed?(lastJobs.some(isActive)?t('套用將停止舊工作，以目前設定接續尚未完成的新聞樹。','Apply stops the old job and resumes unfinished news trees with these settings.'):t('可按「套用設定」保存，或關閉後按「開始／繼續整理」直接使用目前設定。','Save with Apply settings, or close and Start / Continue processing with these settings.')):'';}
 
- function requestBody(settings=draftSettings()){if(resolvingScope)throw Error(t('正在開啟資料組合','Opening selected inputs'));const [model,reasoning_effort]=$('wikiModel').value.split('|');const body={...selection(),news_db:!savedInstrument,instrument:current(),model,reasoning_effort,scope:savedInstrument?$('wikiScope').value:'global',date_range:range(),operation:$('wikiOperation').value,...settings};if(body.strategy==='root'&&body.graph_universe?.articles?.length){delete body.graph_selection;delete body.articles;delete body.graph_edges;}if(body.operation==='review')body.workers=1;return body;}
+ function requestBody(settings=draftSettings()){if(resolvingScope)throw uiError('正在開啟資料組合','Opening selected inputs');const [model,reasoning_effort]=$('wikiModel').value.split('|');const body={...selection(),news_db:!savedInstrument,instrument:current(),model,reasoning_effort,scope:savedInstrument?$('wikiScope').value:'global',date_range:range(),operation:$('wikiOperation').value,...settings};if(body.strategy==='root'&&body.graph_universe?.articles?.length){delete body.graph_selection;delete body.articles;delete body.graph_edges;}if(body.operation==='review')body.workers=1;return body;}
  function query(){const p=new URLSearchParams({instrument:current()});if($('wikiVersion').value)p.set('version',$('wikiVersion').value);const dates=range();if(dates){p.set('start',dates.start);p.set('end',dates.end);}return p;}
- function clearStock(){stateReadyFor='';renderedWiki=null;hiddenPositions.clear();$('wikiConnectedOnly').checked=false;for(const id of ['wikiKind','wikiRelation','wikiAssessment'])$(id).value='';$('wikiLayer').value='L1';displayedKey=null;displayedEpoch=null;classStamp='';appliedSettings=null;rootSelection=null;graphUniverse=null;graphSettings=null;latestPublishedVersion=0;graphLoadError=null;researchRun=null;baseData=null;clearTimeout(revealTimer);root.dispatchEvent(new CustomEvent('atlas-wiki-stock'));invalidate();request++;data=null;lastCoverage=null;lastJobs=[];lastConfig={};selectedDetail=null;detailRequest++;chart.resetRange();focusRoot=null;focusIds=null;fitInstrument='';fitPending=false;savedViewport=null;treeOpen.clear();versionChoices();$('wikiViewStart').value='';$('wikiViewEnd').value='';$('wikiDetail').replaceChildren();$('wikiTotals').textContent=t('尚未載入此股票 Wiki','This stock Wiki is not loaded');$('wikiGroups').hidden=true;$('wikiCountDetails').replaceChildren();$('wikiVersionInfo').replaceChildren();chart.update({rows:[],terms:[],bounds:null,selected:''});$('wikiInsights').replaceChildren();graph?.graphData({nodes:[],links:[]});activity();}
+ function clearStock(){status('');applyMessage=null;stateReadyFor='';renderedWiki=null;hiddenPositions.clear();$('wikiConnectedOnly').checked=false;for(const id of ['wikiKind','wikiRelation','wikiAssessment'])$(id).value='';$('wikiLayer').value='L1';displayedKey=null;displayedEpoch=null;classStamp='';appliedSettings=null;rootSelection=null;graphUniverse=null;graphSettings=null;latestPublishedVersion=0;graphLoadError=null;researchRun=null;baseData=null;clearTimeout(revealTimer);root.dispatchEvent(new CustomEvent('atlas-wiki-stock'));invalidate();request++;data=null;lastCoverage=null;lastJobs=[];lastConfig={};selectedDetail=null;detailRequest++;chart.resetRange();focusRoot=null;focusIds=null;fitInstrument='';fitPending=false;savedViewport=null;treeOpen.clear();versionChoices();$('wikiViewStart').value='';$('wikiViewEnd').value='';$('wikiDetail').replaceChildren();$('wikiTotals').textContent=t('尚未載入此股票 Wiki','This stock Wiki is not loaded');$('wikiGroups').hidden=true;$('wikiCountDetails').replaceChildren();$('wikiVersionInfo').replaceChildren();chart.update({rows:[],terms:[],bounds:null,selected:''});$('wikiInsights').replaceChildren();graph?.graphData({nodes:[],links:[]});activity();}
  function restore(cfg){if(!cfg)return;if(cfg.model){const value=cfg.model+'|'+(cfg.reasoning_effort||'low');if([...$('wikiModel').options].some(o=>o.value===value))$('wikiModel').value=value;}$('wikiWorkers').value=String(cfg.workers||1);$('wikiLanguages').value=cfg.languages?.length===1?cfg.languages[0]:'both';$('wikiEvidenceSize').value=String([5,10,15,20].includes(cfg.evidence_size)?cfg.evidence_size:5);$('wikiStrategy').value=cfg.strategy||'lexical';$('wikiRange').value=cfg.date_range?'custom':'all';if(cfg.date_range){$('wikiStartDate').value=cfg.date_range.start;$('wikiEndDate').value=cfg.date_range.end;}sliders();if(!rootSelection?.ticker&&cfg.graph_selection?.mode!=='coverage')rootSelection=cfg.graph_selection;if(cfg.graph_universe){graphUniverse=cfg.graph_universe;graphSettings=cfg.graph_settings;}appliedSettings={...draftSettings(),...(cfg.strategy==='root'?{graph_universe:cfg.graph_universe||null,graph_settings:cfg.graph_settings||{}}: {})};strategyNote();}
  function applyState(value){
   lastJobs=[...(value.jobs||[]),...(value.classification_jobs||[])];
@@ -590,7 +596,7 @@
    prepare(cached);
    const earlyKey=String(query()),early=cache.peekGraph(earlyKey);
    if(early&&(!restoreSettings||prepared))showEntry(early,earlyKey,cached);
-   else if(!baseData||displayedKey!==earlyKey)status(t('正在讀取已保存的 Wiki 圖譜…','Loading saved Wiki graph…'),false,true);
+   else if(!baseData||displayedKey!==earlyKey)status(()=>t('正在讀取已保存的 Wiki 圖譜…','Loading saved Wiki graph…'),false,true);
    activity();
    const meta=verifiedState||await cache.state(ident);
    if(!valid())return false;
@@ -599,7 +605,7 @@
    if(onReady)await onReady();
    if(!valid())return false;
    stateReadyFor=ident;activity();
-   if(!busy)status(t('工作狀態已確認；圖譜正在背景同步，可先操作。','Work status confirmed. The graph is syncing in the background; controls are ready.'));
+   if(!busy)status(()=>t('工作狀態已確認；圖譜正在背景同步，可先操作。','Work status confirmed. The graph is syncing in the background; controls are ready.'));
    const key=String(query()),hit=cache.peekGraph(key);
    if(hit&&baseData!==hit.value)showEntry(hit,key,meta);
    const shared=cache.hasPendingGraph(key);
@@ -618,11 +624,11 @@
    if(!busy)status('');return true;
   }catch(e){
    if(valid()&&$('wikiVersion').value&&e.message.includes('只保留最近 10 個可切換版本')){
-    $('wikiVersion').value='';const ok=await load(false,null,null,background);if(ok)status(t('先前固定的版本已超出保留範圍，已開啟最新版。','The pinned version expired. Showing the latest version.'));return ok;
+    $('wikiVersion').value='';const ok=await load(false,null,null,background);if(ok)status(()=>t('先前固定的版本已超出保留範圍，已開啟最新版。','The pinned version expired. Showing the latest version.'));return ok;
    }
-   if(valid()){graphLoadError=e.message;status(e.message,true);}return false;
+   if(valid()){graphLoadError=e.message;status(e.uiMessage||e.message,true);}return false;
   }
-  finally{loading--;if(!loading&&!busy){$('wikiStatus').classList.remove('wiki-working');$('wikiStatus').setAttribute('aria-busy','false');}if(!panel.hidden)activity();}
+  finally{loading--;if(!loading&&!busy){statusWorking=false;paintStatus();}if(!panel.hidden)activity();}
  }
  async function refreshCatalog(force=false){
   if(panel.hidden)return;if(catalogPending)return catalogPending;if(!force&&Date.now()-catalogAt<30000)return;
@@ -637,12 +643,12 @@
    const valid=()=>!panel.hidden&&current()===ident&&mine===request&&epoch===jobStateEpoch;
    try{
     const value=await cache.state(ident,{background:true});if(!valid())return;
-    if(pollError&&$('wikiStatus').textContent===pollError&&!busy)status('');pollError=null;
+    if(pollError&&statusMessage===pollError&&!busy)status('');pollError=null;
     const was=lastJobs.some(isActive),oldVersion=latestPublishedVersion;applyState(value);stateReadyFor=ident;activity();
     if(!cache.hasPendingGraph(String(query()))&&(!data||graphLoadError||displayedKey!==String(query())||
       (value.epoch?displayedEpoch!==value.epoch:!$('wikiVersion').value&&(data.version!==value.version||classStamp!==classificationStamp(value)))))await load(false,null,value);
     if(oldVersion!==latestPublishedVersion||(was&&!lastJobs.some(isActive)))schedulePreview(true);
-   }catch(e){if(valid()){stateReadyFor='';activity();pollError=e.message;$('wikiLive').dataset.state='offline';$('wikiLive').replaceChildren(el('strong',t('連線中斷，無法確認模型狀態','Connection lost. Model status unknown.')));status(e.message,true);}return false;}
+   }catch(e){if(valid()){stateReadyFor='';activity();pollError=e.uiMessage||e.message;$('wikiLive').dataset.state='offline';$('wikiLive').replaceChildren(el('strong',t('連線中斷，無法確認模型狀態','Connection lost. Model status unknown.')));status(e.uiMessage||e.message,true);}return false;}
   }finally{polling=false;}
  }
  const termColor=n=>data?.taxonomy?.terms.find(t=>(n.classification_terms||[]).includes(t.id))?.color;
@@ -885,8 +891,8 @@
   if(chain.outdated_sources?.length)detail.append(el('p',t('部分引文已更正、撤回或退出目前資料範圍；舊內容保留供歷史比較。','Some citations were corrected, withdrawn or removed from the current scope; originals remain available for historical comparison.')));
   box.append(detail);
  }
- async function openViewpoint(item,follow=false){const mine=++detailRequest,ident=current(),version=data.version;try{const n=await api('node?'+new URLSearchParams({instrument:ident,id:item.id,version,live:$('wikiVersion').value?'0':'1',price_horizon:selection().price_horizon||3}));if(mine===detailRequest&&!panel.hidden&&ident===current()&&data?.version===version){followedViewpoint=follow?{id:n.id,instrument:ident,version}:null;details(n);}}catch(e){if(mine===detailRequest&&!panel.hidden&&ident===current())status(e.message,true);}}
- function viewpointButtons(box,items){let shown=0;const more=el('button',t('顯示更多','Show more'));function append(){const chunk=items.slice(shown,shown+20);shown+=chunk.length;for(const n of chunk){const button=el('button',copy(n).title,'wiki-viewpoint');button.onclick=()=>buttonAction(button,t('正在讀取觀點…','Loading opinion…'),()=>openViewpoint(n));box.insertBefore(button,more);}more.hidden=shown>=items.length;}more.onclick=append;box.append(more);append();}
+ async function openViewpoint(item,follow=false){const mine=++detailRequest,ident=current(),version=data.version;try{const n=await api('node?'+new URLSearchParams({instrument:ident,id:item.id,version,live:$('wikiVersion').value?'0':'1',price_horizon:selection().price_horizon||3}));if(mine===detailRequest&&!panel.hidden&&ident===current()&&data?.version===version){followedViewpoint=follow?{id:n.id,instrument:ident,version}:null;details(n);}}catch(e){if(mine===detailRequest&&!panel.hidden&&ident===current())status(e.uiMessage||e.message,true);}}
+ function viewpointButtons(box,items){let shown=0;const more=el('button',t('顯示更多','Show more'));function append(){const chunk=items.slice(shown,shown+20);shown+=chunk.length;for(const n of chunk){const button=el('button',copy(n).title,'wiki-viewpoint');button.onclick=()=>buttonAction(button,()=>t('正在讀取觀點…','Loading opinion…'),()=>openViewpoint(n),'',()=>copy(n).title);box.insertBefore(button,more);}more.hidden=shown>=items.length;}more.onclick=append;box.append(more);append();}
  function categoryDetail(key,start,end){
   filterTerm(key,false);detailRequest++;selectedDetail=null;
   const box=$('wikiDetail'),items=viewpoints().filter(n=>classificationTags(n).includes(key)&&stamp(n.date)>=start&&stamp(n.date)<=end);
@@ -988,10 +994,10 @@
    for(const e of rest.slice(0,20))box.append(relationButton(e));
   }
   const ident=data.instrument;const extra=item.corroborating_citations||data.nodes?.find(n=>n.id===item.id)?.corroborating_citations||[];
-  for(const c of [...(item.evidence_refs||item.citations||[]),...extra]){if(c===extra[0])box.append(el('strong',t('後續新聞補充的引用','Corroborating quotes from later reports')));box.append(el('blockquote',c.quote));const b=el('button',t('查看引用來源','View cited source'));b.onclick=()=>buttonAction(b,t('正在讀取來源…','Loading source…'),async()=>{const a=await api('article?'+new URLSearchParams({instrument:ident,id:c.article_revision_id}));const link=el('a',a.title+(a.document?' · '+a.document.source+' · v'+a.document.revision:''));
+  for(const c of [...(item.evidence_refs||item.citations||[]),...extra]){if(c===extra[0])box.append(el('strong',t('後續新聞補充的引用','Corroborating quotes from later reports')));box.append(el('blockquote',c.quote));const b=el('button',t('查看引用來源','View cited source'));b.onclick=()=>buttonAction(b,()=>t('正在讀取來源…','Loading source…'),async()=>{const a=await api('article?'+new URLSearchParams({instrument:ident,id:c.article_revision_id}));const link=el('a',a.title+(a.document?' · '+a.document.source+' · v'+a.document.revision:''));
   if(a.document){
    const url=new URL(a.url,location.origin);url.searchParams.set('start',a.document.offset+c.start);url.searchParams.set('end',a.document.offset+c.end);link.href=url.href;
-  }else link.href=a.url;link.target='_blank';link.rel='noopener noreferrer';b.replaceWith(link);});box.append(b);}
+  }else link.href=a.url;link.target='_blank';link.rel='noopener noreferrer';b.replaceWith(link);},'',()=>t('查看引用來源','View cited source'));box.append(b);}
  }
  let storedUniverse,storedInstrument;
  function saveRuntime(){if(!initialized||restoringUI)return;const controls=Object.fromEntries(runtimeKeys.map(id=>[id,$(id).type==='checkbox'?$(id).checked:$(id).value]));const hasCamera=graph&&fitInstrument===current()&&!fitPending;
@@ -1116,20 +1122,20 @@
   ++scopeTicket;resolvingScope=false;$('wikiDocuments').value='';
   if(current()!==ident||data?.instrument!==ident)clearStock();
   savedInstrument='';$('wikiInstrument').replaceChildren(option(ident,ident));$('wikiInstrument').value=ident;
-  status(t('正在讀取已保存的 Wiki 圖譜…','Loading saved Wiki graph…'),false,true);
+  status(()=>t('正在讀取已保存的 Wiki 圖譜…','Loading saved Wiki graph…'),false,true);
   try{
    const catalog=await cache.catalog('status',0);if(ticket!==externalStockEpoch||current()!==ident)return;
    info=catalog;refreshInputChoices(true);
    const exists=info.instruments.some(s=>s.instrument===ident);
    savedInstrument=exists?ident:'';instrumentChoices(ident);
-   if(!exists){rememberInputs();status(t('此股票尚無已保存的 Wiki 觀點。','This stock has no saved Wiki opinions.'));return;}
+   if(!exists){rememberInputs();status(()=>t('此股票尚無已保存的 Wiki 觀點。','This stock has no saved Wiki opinions.'));return;}
    const meta=await cache.state(ident);if(ticket!==externalStockEpoch||current()!==ident)return;
    const saved=rememberedView(ident),ok=await load(true,saved,meta,true);
    if(ticket!==externalStockEpoch||current()!==ident)return;
    if(panel.hidden||document.body.classList.contains('arena-open'))graph?.pauseAnimation();
    if(!ok)throw Error(graphLoadError||t('Wiki 圖譜讀取失敗','Wiki graph could not load'));
    rememberInputs();saveRuntime();return {instrument:ident,version:data?.version};
-  }catch(e){if(ticket===externalStockEpoch)status(e.message,true);throw e;}
+  }catch(e){if(ticket===externalStockEpoch)status(e.uiMessage||e.message,true);throw e;}
  }
  function show(){
   if(showPending)return showPending;
@@ -1148,7 +1154,7 @@
   if(news.instrument||news.ticker){preferred=null;++scopeTicket;resolvingScope=false;}
   if(!preferred&&news.instrument&&data&&data.instrument!==news.instrument)clearStock();
   panel.hidden=false;root.dispatchEvent(new Event('atlas-wiki-visibility'));layout.refresh();hooks.visible(true);
-  if(!data)status(t('正在載入 Wiki 狀態…','Loading Wiki status…'),false,true);
+  if(!data)status(()=>t('正在載入 Wiki 狀態…','Loading Wiki status…'),false,true);
   try{
    await root.AtlasWorkspace?.ready;if(!valid())return;
    const search=confirmed();if(search.instrument||search.ticker)preferred=null;
@@ -1194,9 +1200,9 @@
    }else await ready();
    if(!valid()||current()!==openingStock)return;
    activity();
-   if(info.bridge_ready&&!graphLoadError)status(unmatched||(!exists&&target)?t('目前新聞股票尚無已建立的 Wiki。選股已保留，整理需另行按下開始。','This News stock has no Wiki yet. The stock stays selected; processing starts only when requested.'):'');
-   if(!info.bridge_ready||!models.length)status(t('模型橋接或目錄尚未就緒，仍可檢視已保存的 Wiki。','Model bridge or catalog unavailable. Saved Wikis remain available.'),true);
-  }catch(e){if(valid())status(e.message,true);}
+   if(info.bridge_ready&&!graphLoadError)status(()=>unmatched||(!exists&&target)?t('目前新聞股票尚無已建立的 Wiki。選股已保留，整理需另行按下開始。','This News stock has no Wiki yet. The stock stays selected; processing starts only when requested.'):'');
+   if(!info.bridge_ready||!models.length)status(()=>t('模型橋接或目錄尚未就緒，仍可檢視已保存的 Wiki。','Model bridge or catalog unavailable. Saved Wikis remain available.'),true);
+  }catch(e){if(valid())status(e.uiMessage||e.message,true);}
 
  }
  function hide(e){e?.preventDefault();stateReadyFor='';saveRuntime();panel.hidden=true;root.dispatchEvent(new Event('atlas-wiki-visibility'));openEpoch++;showPending=null;dialog.close();pollTimer?.stop();clearTimeout(previewTimer);invalidate();request++;graph?.pauseAnimation();hooks.visible(false);$('relationOpen').textContent=root.AtlasI18n?.t('關聯設定')||'Edge settings';$('modeNetwork').focus({preventScroll:true});}
@@ -1206,18 +1212,18 @@
  $('wikiDocuments').addEventListener('change',changeInputs);
  $('wikiInstrument').addEventListener('change',changeInputs);
  for(const id of ['wikiScope','wikiModel','wikiOperation'])$(id).addEventListener('input',()=>{if(id==='wikiOperation'){$('wikiContinuous').disabled=$('wikiOperation').value==='review';if($('wikiContinuous').disabled)$('wikiContinuous').checked=false;}strategyNote();selection();schedulePreview();});
- for(const id of ['wikiLanguages','wikiEvidenceSize','wikiStrategy','wikiWorkers'])$(id).oninput=()=>{strategyNote();dirtySettings();};
+ for(const id of ['wikiLanguages','wikiEvidenceSize','wikiStrategy','wikiWorkers'])$(id).oninput=()=>{if(!busy)applyMessage=null;strategyNote();dirtySettings();};
  $('wikiApply').onclick=async()=>{
   if(busy)return;busy=true;const mine=generation,ident=current();let applyError='';dirtySettings();
-  $('wikiApply').classList.add('wiki-working');$('wikiApply').setAttribute('aria-busy','true');$('wikiApplyStatus').textContent=t('正在套用設定…','Applying settings…');
+  $('wikiApply').classList.add('wiki-working');$('wikiApply').setAttribute('aria-busy','true');applyMessage=()=>t('正在套用設定…','Applying settings…');dirtySettings();
   try{
    const settings=structuredClone(draftSettings());
    const result=await api('apply',{...requestBody(settings),continuous:$('wikiContinuous').checked});
    root.AtlasBackgroundTasks?.refresh();if(mine!==generation||ident!==current())return;
    appliedSettings=settings;invalidate();dialog.close();await load();
-   status(result.status==='noop'?t('設定已套用；選取範圍皆已處理，模型保持停止。','Settings applied; selected evidence is complete. Model remains idle.'):result.resumed?t('已停止舊工作，依新設定接續。','Old work stopped; continuing with new settings.'):t('設定已套用。','Settings applied.'));schedulePreview();
-  }catch(e){if(mine===generation&&ident===current()){applyError=e.message;status(e.message,true);}}
-  finally{busy=false;$('wikiApply').classList.remove('wiki-working');$('wikiApply').setAttribute('aria-busy','false');dirtySettings();if(applyError)$('wikiApplyStatus').textContent=applyError;activity();}
+   status(()=>result.status==='noop'?t('設定已套用；選取範圍皆已處理，模型保持停止。','Settings applied; selected evidence is complete. Model remains idle.'):result.resumed?t('已停止舊工作，依新設定接續。','Old work stopped; continuing with new settings.'):t('設定已套用。','Settings applied.'));schedulePreview();
+  }catch(e){if(mine===generation&&ident===current()){applyError=e.uiMessage||e.message;status(e.uiMessage||e.message,true);}}
+  finally{busy=false;$('wikiApply').classList.remove('wiki-working');$('wikiApply').setAttribute('aria-busy','false');applyMessage=applyError||null;dirtySettings();activity();}
  };
  $('wikiRange').onchange=()=>{preset();dateSelectionChanged();};for(const id of ['wikiStartDate','wikiEndDate'])$(id).oninput=()=>{$('wikiRange').value='custom';sliders();dateSelectionChanged();};
  for(const id of ['wikiRangeStart','wikiRangeEnd'])$(id).oninput=()=>{$('wikiRange').value='custom';if(Number($('wikiRangeStart').value)>Number($('wikiRangeEnd').value))$(id==='wikiRangeStart'?'wikiRangeEnd':'wikiRangeStart').value=$(id).value;datesFromHandles();dateSelectionChanged();};
@@ -1227,20 +1233,20 @@
  for(const id of ['wikiVersion','wikiViewStart','wikiViewEnd'])$(id).onchange=()=>id==='wikiVersion'?selectVersion():load();
  $('wikiStart').onclick=async()=>{
   if(busy||$('wikiStart').disabled)return;busy=true;const mine=generation,ident=current(),started=Date.now(),continuous=$('wikiContinuous').checked;activity();
-  let phase=t('核對新聞與建立分組','Checking news and grouping');
-  const preparing=setInterval(()=>{if(mine===generation)status(phase+' · '+Math.floor((Date.now()-started)/1000)+t(' 秒',' s'),false,true);},1000);
-  status(t('正在核對快取中的新聞範圍與已完成證據…','Checking cached news and completed evidence…'),false,true);
+  let phase=()=>t('核對新聞與建立分組','Checking news and grouping');
+  const preparing=setInterval(()=>{if(mine===generation)status(()=>phase()+' · '+Math.floor((Date.now()-started)/1000)+t(' 秒',' s'),false,true);},1000);
+  status(()=>t('正在核對快取中的新聞範圍與已完成證據…','Checking cached news and completed evidence…'),false,true);
   try{
    // Continue submits the visible draft; appliedSettings is only the saved baseline.
    const settings=structuredClone(draftSettings()),value=await api('plan',requestBody(settings));if(mine===generation&&ident===current())plan=value;
-   phase=t('排入尚未完成的工作','Queuing remaining work');status(phase,false,true);
+   phase=()=>t('排入尚未完成的工作','Queuing remaining work');status(phase,false,true);
    const job=await api('jobs',{plan_id:value.plan_id,continuous:continuous,classify_missing:true});root.AtlasBackgroundTasks?.refresh();if(mine!==generation||ident!==current()||panel.hidden)return;
    if(job.status!=='noop')appliedSettings=settings;dirtySettings();
-   schedulePreview();phase=t('載入已保存成果','Loading saved results');$('wikiVersion').value='';await load();status(job.status==='noop'?job.message:t('工作已排入佇列，可隨時停止。','Work queued. Stop at any time.'));
-  }catch(e){if(mine===generation)status(e.message,true);}finally{clearInterval(preparing);busy=false;$('wikiStatus').classList.remove('wiki-working');$('wikiStatus').setAttribute('aria-busy','false');activity();}
+   schedulePreview();phase=()=>t('載入已保存成果','Loading saved results');$('wikiVersion').value='';await load();status(()=>job.status==='noop'?t('此範圍沒有待辦；未啟動模型，原設定保留。','No pending work in this range. The model was not started; existing settings are retained.'):t('工作已排入佇列，可隨時停止。','Work queued. Stop at any time.'));
+  }catch(e){if(mine===generation)status(e.uiMessage||e.message,true);}finally{clearInterval(preparing);busy=false;statusWorking=false;paintStatus();activity();}
  };
 
- $('wikiExport').onclick=()=>{if(!data)return;return buttonAction($('wikiExport'),t('正在匯出…','Exporting…'),async()=>{const result=await api('markdown?'+new URLSearchParams({instrument:data.instrument,version:data.version,lang:language()}));const url=URL.createObjectURL(new Blob([result.markdown],{type:'text/markdown;charset=utf-8'})),a=el('a');a.href=url;a.download=data.instrument.replace(':','-')+'-wiki.md';a.click();setTimeout(()=>URL.revokeObjectURL(url),10000);},t('已產生 Markdown，下載已交給瀏覽器。','Markdown generated; download handed to the browser.'));};
+ $('wikiExport').onclick=()=>{if(!data)return;return buttonAction($('wikiExport'),()=>t('正在匯出…','Exporting…'),async()=>{const result=await api('markdown?'+new URLSearchParams({instrument:data.instrument,version:data.version,lang:language()}));const url=URL.createObjectURL(new Blob([result.markdown],{type:'text/markdown;charset=utf-8'})),a=el('a');a.href=url;a.download=data.instrument.replace(':','-')+'-wiki.md';a.click();setTimeout(()=>URL.revokeObjectURL(url),10000);},()=>t('已產生 Markdown，下載已交給瀏覽器。','Markdown generated; download handed to the browser.'),()=>t('匯出 Markdown','Export Markdown'));};
  let tipTimer;const hideTip=()=>{clearTimeout(tipTimer);$('wikiStartTip').hidden=true;$('wikiStart').removeAttribute('aria-describedby');};for(const event of ['mouseenter','focus'])$('wikiStart').addEventListener(event,()=>{clearTimeout(tipTimer);tipTimer=setTimeout(()=>{$('wikiStartTip').hidden=false;$('wikiStart').setAttribute('aria-describedby','wikiStartTip');},550);});for(const event of ['mouseleave','blur'])$('wikiStart').addEventListener(event,hideTip);$('wikiStart').addEventListener('keydown',e=>{if(e.key==='Escape')hideTip();});
  $('wikiVersionInfo').addEventListener('toggle',()=>{$('wikiResizeChanges').hidden=!$('wikiVersionInfo').open;layout.refresh();});
  const timelineWindow=root.AtlasWikiTimeline.initWindow(t);

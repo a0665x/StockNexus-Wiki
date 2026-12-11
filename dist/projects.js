@@ -493,5 +493,8 @@
    $('projectModel').value=(m.models||[]).some(m=>m.id===old)?old:m.default_model||m.models?.[0]?.id||'';modelsLoading=false;render();
   }
  }
+ // Translate the shell before catalog/model reads; network latency must not
+ // expose the template's Chinese labels inside an English workbench.
+ localize();
  const ready=(async()=>{try{await loadCatalog();await loadModels();let id=new URLSearchParams(location.search).get('project');try{id=id||localStorage.getItem('stocknexus.activeProject');}catch{}if(ticket===0)await choose(catalog.projects.some(p=>p.id===id)?id:NEW_PROJECT);localize();}catch(e){err(e);}})();stateChecks=window.AtlasPolling.create({poll,enabled:()=>!!selected&&!!state,foreground:()=>visible,active:()=>docBusy()||wikiBusy()||!!researchJob||['queued','running'].includes(state?.research_job?.status)});stateChecks.start();
 })();

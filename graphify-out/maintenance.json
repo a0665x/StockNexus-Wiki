@@ -11,9 +11,9 @@
     "view": "graphify-out/spec-graph.html"
   },
   "notes": {
-    "summary": "Removed five obsolete logo PNGs; only dist/stocknexus-wiki.png remains. Added bilingual README examples for bundled research/import skills and selected-node Chat; clarified advanced /documents handoff.",
-    "next": "README examples are ready to copy into an external file-capable agent or the selected-node Chat panel as labeled. Product/docs changes pushed as 321b87a. Untracked worktrees remain untouched.",
-    "validation": "Remote main logo inventory confirmed one retained PNG; active logo and two original architecture diagrams byte-identical; header PNG HTTP test passed; both skills pass quick_validate; bilingual README local links resolve; no live DB or model calls. Semantic refresh retains reverified unchanged document references."
+    "summary": "Fix asynchronous Wiki language state and localize Project before first display",
+    "next": "Unknown backend diagnostics and original source text remain verbatim; external model calls were not tested",
+    "validation": "38 API tests; 14 isolated browser language checkpoints; Chat language lifecycle; Wiki and Arena DOM checks; 7 Project DOM suites and lazy-template guard; 8765 deployed, live browser full journey timed out"
   },
   "history": [
     {
@@ -564,28 +564,202 @@
         "next": "README examples are ready to copy into an external file-capable agent or the selected-node Chat panel as labeled. Product/docs changes pushed as 321b87a. Untracked worktrees remain untouched.",
         "validation": "Remote main logo inventory confirmed one retained PNG; active logo and two original architecture diagrams byte-identical; header PNG HTTP test passed; both skills pass quick_validate; bilingual README local links resolve; no live DB or model calls. Semantic refresh retains reverified unchanged document references."
       }
+    },
+    {
+      "at": "2026-12-11T11:12:30.602674+00:00",
+      "action": "update",
+      "phase": "running",
+      "git": {
+        "branch": "main",
+        "head": "4fcd960571ff9d4938eec7c8228760f2d2132b28"
+      },
+      "observation": {
+        "status": "stale",
+        "files": 504,
+        "pending": {
+          "code": [
+            "dist/document-shell.js",
+            "dist/projects.js",
+            "dist/wiki-view.js",
+            "tests/browser_chat_language.py",
+            "tests/browser_workbench_language.py"
+          ],
+          "semantic": [
+            "spec/PROJECT_MAP.md",
+            "spec/references/workbench-language-state-20261211.md"
+          ],
+          "removed": [],
+          "display_review": []
+        },
+        "graph": "graphify-out/graph.json",
+        "views": {
+          "status": "fresh",
+          "graph_match": true,
+          "changed": []
+        }
+      },
+      "graph_sha256": "eeef54ea58383364b9cad67bcf565a743742ffd6cdcd8bc5af72f6cfee734178"
+    },
+    {
+      "at": "2026-12-11T11:12:46.027503+00:00",
+      "action": "update",
+      "phase": "pending",
+      "git": {
+        "branch": "main",
+        "head": "4fcd960571ff9d4938eec7c8228760f2d2132b28"
+      },
+      "observation": {
+        "status": "stale",
+        "files": 504,
+        "pending": {
+          "code": [],
+          "semantic": [
+            "README.md",
+            "README.zh-TW.md",
+            "skills/stocknexus-document-import/SKILL.md",
+            "spec/PROJECT_MAP.md",
+            "spec/references/arena-asset-cleanup.md",
+            "spec/references/workbench-language-state-20261211.md"
+          ],
+          "removed": [
+            "package-lock.json"
+          ],
+          "display_review": []
+        },
+        "graph": "graphify-out/graph.json",
+        "views": {
+          "status": "fresh",
+          "graph_match": true,
+          "changed": []
+        }
+      },
+      "graph_sha256": "db33da7b610454e5bd4861833faf26f913f7b17123e709fec318d27036c85344"
+    },
+    {
+      "at": "2026-12-11T11:16:05.034511+00:00",
+      "action": "update",
+      "phase": "running",
+      "git": {
+        "branch": "main",
+        "head": "4fcd960571ff9d4938eec7c8228760f2d2132b28"
+      },
+      "observation": {
+        "status": "stale",
+        "files": 504,
+        "pending": {
+          "code": [
+            "dist/document-shell.js",
+            "tests/project_wiki_mode_dom.cjs"
+          ],
+          "semantic": [
+            "README.md",
+            "README.zh-TW.md",
+            "skills/stocknexus-document-import/SKILL.md",
+            "spec/PROJECT_MAP.md",
+            "spec/references/arena-asset-cleanup.md",
+            "spec/references/workbench-language-state-20261211.md"
+          ],
+          "removed": [
+            "package-lock.json"
+          ],
+          "display_review": []
+        },
+        "graph": "graphify-out/graph.json",
+        "views": {
+          "status": "fresh",
+          "graph_match": true,
+          "changed": []
+        }
+      },
+      "graph_sha256": "db33da7b610454e5bd4861833faf26f913f7b17123e709fec318d27036c85344"
+    },
+    {
+      "at": "2026-12-11T11:16:12.463470+00:00",
+      "action": "update",
+      "phase": "pending",
+      "git": {
+        "branch": "main",
+        "head": "4fcd960571ff9d4938eec7c8228760f2d2132b28"
+      },
+      "observation": {
+        "status": "stale",
+        "files": 504,
+        "pending": {
+          "code": [],
+          "semantic": [
+            "README.md",
+            "README.zh-TW.md",
+            "skills/stocknexus-document-import/SKILL.md",
+            "spec/PROJECT_MAP.md",
+            "spec/references/arena-asset-cleanup.md",
+            "spec/references/workbench-language-state-20261211.md"
+          ],
+          "removed": [
+            "package-lock.json"
+          ],
+          "display_review": []
+        },
+        "graph": "graphify-out/graph.json",
+        "views": {
+          "status": "fresh",
+          "graph_match": true,
+          "changed": []
+        }
+      },
+      "graph_sha256": "80074a53f75ebb35cecae75f6050599e042924425534d2ccc27b057fc2d1ae3f"
+    },
+    {
+      "at": "2026-12-11T11:18:40.112515+00:00",
+      "action": "finalize",
+      "phase": "complete",
+      "git": {
+        "branch": "main",
+        "head": "4fcd960571ff9d4938eec7c8228760f2d2132b28"
+      },
+      "observation": {
+        "status": "fresh",
+        "files": 504,
+        "pending": {
+          "code": [],
+          "semantic": [],
+          "removed": [],
+          "display_review": []
+        },
+        "graph": "graphify-out/graph.json",
+        "views": {
+          "status": "fresh",
+          "graph_match": true,
+          "changed": []
+        }
+      },
+      "graph_sha256": "198e7b627a25657a6c77dfbe73c296e639738e4cd4798949a9c5b57e10ccfec4",
+      "notes": {
+        "summary": "Fix asynchronous Wiki language state and localize Project before first display",
+        "next": "Unknown backend diagnostics and original source text remain verbatim; external model calls were not tested",
+        "validation": "38 API tests; 14 isolated browser language checkpoints; Chat language lifecycle; Wiki and Arena DOM checks; 7 Project DOM suites and lazy-template guard; 8765 deployed, live browser full journey timed out"
+      }
     }
   ],
   "views": {
-    "graph_sha256": "eeef54ea58383364b9cad67bcf565a743742ffd6cdcd8bc5af72f6cfee734178",
+    "graph_sha256": "198e7b627a25657a6c77dfbe73c296e639738e4cd4798949a9c5b57e10ccfec4",
     "source_status": "fresh",
-    "at": "2026-12-11T10:35:07.732260+00:00",
+    "at": "2026-12-11T11:18:40.112515+00:00",
     "files": {
-      "graph.html": "ce3df8db11bc3b3c566954145990f068194290fa8d7706c2c16f18fd64e34311",
-      "spec-graph.html": "65af60c093186b0734e772b543531d87e343180b304db1719cdb071e5dd1c863"
+      "graph.html": "fa145c4be18f17ca83f146cb18d46db885d35134ffa079ce462ca993ea37f7fd",
+      "spec-graph.html": "15f15206142ba2ef828038558c50a62910326b7654d3411348ef57288c79bf85"
     }
   },
   "latest": {
-    "at": "2026-12-11T10:35:07.732260+00:00",
+    "at": "2026-12-11T11:18:40.112515+00:00",
     "action": "finalize",
     "phase": "complete",
     "git": {
       "branch": "main",
-      "head": "321b87a4eb8e6dd0013d7a3af01b90972545a58b"
+      "head": "4fcd960571ff9d4938eec7c8228760f2d2132b28"
     },
     "observation": {
       "status": "fresh",
-      "files": 502,
+      "files": 504,
       "pending": {
         "code": [],
         "semantic": [],
@@ -599,11 +773,11 @@
         "changed": []
       }
     },
-    "graph_sha256": "eeef54ea58383364b9cad67bcf565a743742ffd6cdcd8bc5af72f6cfee734178",
+    "graph_sha256": "198e7b627a25657a6c77dfbe73c296e639738e4cd4798949a9c5b57e10ccfec4",
     "notes": {
-      "summary": "Removed five obsolete logo PNGs; only dist/stocknexus-wiki.png remains. Added bilingual README examples for bundled research/import skills and selected-node Chat; clarified advanced /documents handoff.",
-      "next": "README examples are ready to copy into an external file-capable agent or the selected-node Chat panel as labeled. Product/docs changes pushed as 321b87a. Untracked worktrees remain untouched.",
-      "validation": "Remote main logo inventory confirmed one retained PNG; active logo and two original architecture diagrams byte-identical; header PNG HTTP test passed; both skills pass quick_validate; bilingual README local links resolve; no live DB or model calls. Semantic refresh retains reverified unchanged document references."
+      "summary": "Fix asynchronous Wiki language state and localize Project before first display",
+      "next": "Unknown backend diagnostics and original source text remain verbatim; external model calls were not tested",
+      "validation": "38 API tests; 14 isolated browser language checkpoints; Chat language lifecycle; Wiki and Arena DOM checks; 7 Project DOM suites and lazy-template guard; 8765 deployed, live browser full journey timed out"
     }
   }
 }

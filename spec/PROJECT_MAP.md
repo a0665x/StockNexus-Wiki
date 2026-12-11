@@ -13,6 +13,7 @@
 | Wiki 新聞／Project | [研究層次](RESEARCH_LAYERS.md)：入口切換、Project L1 獨立；L2 明確引用新聞 L1 固定版本 | `news_atlas/wiki/`、`project_compile.py`、`dist/wiki-view.js` |
 | 全局關聯與可用證據 | [範圍／時間／證據鏈](references/global-relations-evidence-20261210.md)：GPU 不限縮關聯；先呈現可用結果；修訂／反證／依賴與辯論條件可追溯 | `dist/view-relations.js`、`news_atlas/wiki/grounding.py`、`research.py`、`chat/wiki.mjs` |
 | 背景 checking | [自適應確認](references/adaptive-background-checks.md)：可見性、操作與忙碌狀態調整確認頻率 | `dist/adaptive-poll.js`、`dist/background-tasks.js` |
+| 切頁與處理狀態的語言 | [非同步語系](references/workbench-language-state-20261211.md)：Wiki 晚回應依目前語言、Project 首次掛載先本地化；API 與生命週期驗證 | `dist/wiki-view.js`、`dist/document-shell.js`、`dist/projects.js`、`tests/browser_workbench_language.py` |
 | Arena 席位／黑板／辯論 | [Arena](DEBATE_ARENA.md)、[互動所有權](codegraph/QUERIES.md)：左右立牌、中英語系、保留手寫與封存題目 | `dist/arena.html`、`arena.css`、`arena.js`、`news_atlas/arena.py`、`chat/arena.mjs` |
 | 互動操作指南 | [操作指南](references/operation-guide.md)：原架構示意圖連至 GitHub Pages 中英指南，不需本機服務 | `docs/guide/`、`docs/.nojekyll`；Pages 來源 `main:/docs` |
 | 外部 Agent 使用範例 | README 中英「內附技能」：查詢既有研究、準備 JSONL；工作台選取後討論另有範例 | `skills/stocknexus-research-api/SKILL.md`、`skills/stocknexus-document-import/SKILL.md`；JSONL 使用 `/documents`，不等於 Project |

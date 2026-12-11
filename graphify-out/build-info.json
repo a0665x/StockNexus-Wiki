@@ -1,13 +1,13 @@
 {
   "provider": "graphifyy",
   "tool_version": "0.9.110",
-  "built_at": "2026-12-11T10:34:59.670908+00:00",
+  "built_at": "2026-12-11T11:17:19.785925+00:00",
   "scan_root": ".",
-  "base_commit": "321b87a4eb8e6dd0013d7a3af01b90972545a58b",
+  "base_commit": "4fcd960571ff9d4938eec7c8228760f2d2132b28",
   "mode": "AST + host-agent semantic",
   "directed": false,
-  "files": 502,
-  "total_words": 266282,
+  "files": 504,
+  "total_words": 267225,
   "coverage": {
     "CONTEXT.md": 55,
     "README.en.md": 3,
@@ -49,7 +49,7 @@
     "spec/DOCUMENT_IMPORT.md": 132,
     "spec/GRAPH_STORAGE.md": 49,
     "spec/PRICE_LENS.md": 70,
-    "spec/PROJECT_MAP.md": 100,
+    "spec/PROJECT_MAP.md": 101,
     "spec/RESEARCH_LAYERS.md": 182,
     "spec/RUNTIME.md": 129,
     "spec/SMOKE_TEST.md": 20,
@@ -118,7 +118,8 @@
     "spec/references/temporal_wiki/validation.md": 17,
     "spec/references/project-graph.md": 154,
     "scripts/graph_view/template.html": 20,
-    "spec/references/global-relations-evidence-20261210.md": 125
+    "spec/references/global-relations-evidence-20261210.md": 125,
+    "spec/references/workbench-language-state-20261211.md": 53
   },
   "source_sha256": {
     "chat/arena-adapters.mjs": "75701b37047f5f380f3f531f7a8dd082cd76ecdee6218494198652c37be12ab7",
@@ -161,7 +162,7 @@
     "dist/date-range.js": "ce9e72e1855b9c5899213b5ed05a9165468d2fa65aea538f0c5fe6496b71c8e0",
     "dist/docking.js": "ebffd5e7efa12fe081ed48eed7c83c3cf9efeffdace2ae7b0b999dd5c3fe093b",
     "dist/document-preview.js": "280f4cc39218b7390b74151d748eb53dedfa6295669d18928205c7b20bf07902",
-    "dist/document-shell.js": "0b735be3a8d4fd50fb7903dea42b3a7443f87480ad4fb5f025a35c903e7b028d",
+    "dist/document-shell.js": "d945c3b99f7bb941210d05317a4be1cd9c39dc00c22a3f6afd24dd324c1f6ca2",
     "dist/documents-i18n.js": "bdae93b9f7a7883a9236d755bfe8ee0a88a5e9e148064643b3358bfb028aa8b8",
     "dist/documents.js": "9267fcdbe30519d69902ff04e8d25369ecc072e638b5fc6b1f7211abdb134c52",
     "dist/explorer-ui.js": "35850ec5de32dba18654fdfb756c63822297de8ee92613a60b2f9224e6a06cb6",
@@ -172,7 +173,7 @@
     "dist/interaction.js": "ba26d0dc857b603a74835f4690130b9c97d9a89e9968ea3155609290e030a0e0",
     "dist/price-chart.js": "85b943b1c55b0337641ce27b1a96e11ad2730c58912d150c9a7e3082968afcbc",
     "dist/price-lens.js": "cfb8f3aee088a3b91c9e58dd96f26782c43a0228627138cfdb1b55c075605b4c",
-    "dist/projects.js": "c2f90520622f0645c6254383eb38f8da1dfe1c79e8af92f8be48ed46a9591dd5",
+    "dist/projects.js": "e7cfee2be685a31bcc16c5dbda678d81edf8f6dd9926f64f68885cabd55a2aac",
     "dist/relation-settings.js": "280e828a4aa5788834fc0e521e437d9917eac7938d1d2e6ea2a0e203df286c0a",
     "dist/research-view.js": "fd64cd4da412cb83d16a6fd60462e8d1f71bf99c0019dd20aa1b2a2798c68013",
     "dist/time-lens.js": "13b55f66f4cc31f2ddac395eda8f2df5582c8cd5044f2132dc964655b989d785",
@@ -182,7 +183,7 @@
     "dist/wiki-comparison.js": "1224478853b9bd2c801bafd7135456d237c16084b662b58436a330c71d1446cd",
     "dist/wiki-layout.js": "5fa1a8fc3442134d3ead2d92d0a0331a89507b72d03d1c25c754bcda8012e46d",
     "dist/wiki-timeline.js": "24a1c5c54d4ff59edf69af90c3c719f5739fdbc063fe1b2451140f1b04ebf615",
-    "dist/wiki-view.js": "79673d66cfc56a68e92412c4d31ac30e594bd109ff02aa031352a99b7852756c",
+    "dist/wiki-view.js": "82ffeaf5e9f1196b8db4a2d86c4530dfb60342ec1fbc673577da97f06929b477",
     "dist/workbench-help.js": "f4e064641226f7380fa3eb07ae79e7e222eff112af2b09d694ae66333dc10df1",
     "dist/workspace.js": "8f5f5cc5f5349b44639f6fd1758b90e7134a8126c2c49142bf49627b19cb6aae",
     "docs/guide/captures.en.js": "4df2b26014c29ae76dd78a94b7999ddbc42223dfe46f546a38a266f51e6ca466",
@@ -335,7 +336,7 @@
     "tests/browser_chat.py": "51ee4447ba5e33768bfae08bbbd211a09f9307d9b512cdc5787825658155c520",
     "tests/browser_chat_database.py": "f72ddd4db676bb8b8908683056fdfd33eeda49195951738ea661837121bde481",
     "tests/browser_chat_failure.py": "8f61697f7512afebb9d49216da7157fe186de0f5c2698f7b815f30f7eaefb3f1",
-    "tests/browser_chat_language.py": "03782334bd80cb5f618cd796de11bdf30c2569fdfa7b968d4cf0abd0c85ba0f0",
+    "tests/browser_chat_language.py": "1f6fb9f47e3f543a7c9e7bb26f87c003769ef44ca68ebb6989d3875c230932e9",
     "tests/browser_detail_language.py": "cd2e1efd3d57ee05ea7f2c84f539f2dfbfd9634758386e52d635487b0c610ba3",
     "tests/browser_documents.py": "a00641d809f0bf0287f5db2efcf9eb5792a8b918cb43aba4bf6aace32eb72bc3",
     "tests/browser_feedback.py": "97a9e733bd0b814f54ffa23f6e97171c21b23529467b4f5eb685663c012942b6",
@@ -378,6 +379,7 @@
     "tests/browser_wiki_workers.py": "ad32676837603259a9a62b86c2dce9f48bac49ff158f5df7a1ff6bb8f5c9142c",
     "tests/browser_workbench_header.py": "6346b32384baecb98d93463d1d9a427a411f8efb9c7e38bba187b03f49038ef7",
     "tests/browser_workbench_help.py": "0b2d7ae69b045ed48401cc29d4acf30b6a71212b01e0eeb93e4c453305de835d",
+    "tests/browser_workbench_language.py": "151a1fcf307b80279a3e20f628ef3608da9fd130909bc6bf86ebf26f11d6b53d",
     "tests/browser_workspace.py": "d02e9005c8e9261a052d2c40640d40db56cf8593eb1c177f21f03e41879750e0",
     "tests/chat-database.test.mjs": "48a05827b1469e5ccd363fba54bf103cbb67db4ff13ddca88b6e9ce6b558c7c5",
     "tests/chat-history.test.mjs": "8b939ebae9fcbdf867953a2e771cbafe5bdbaebdec031834d43cba63d147773d",
@@ -413,7 +415,7 @@
     "tests/project_progress_dom.cjs": "af9919039eb315ea65ed924003e6fa7246363a6d584d9afc4a9d07d696a12570",
     "tests/project_selection_dom.cjs": "60dcfd39115d10f829b9bfb85047b5782ea683fe94589c54cb1f3312d0c3f76f",
     "tests/project_uploads_dom.cjs": "b2571388b605ec49a92796efaed32c59b9d9daa17b668e18b98326c7c8d4ce9d",
-    "tests/project_wiki_mode_dom.cjs": "82ce1e144b3aeeba47d37682dacc115e1258148a09c043e4a1bc8443b2437632",
+    "tests/project_wiki_mode_dom.cjs": "334b3a00d800eef5904404bcadd9bcba7735dee476a707b298878dedff7cc030",
     "tests/projects_dom.cjs": "e7889a060a31e1c091d9ffe44dad26e84a58b05a88d20fce30d999021bad97ab",
     "tests/research_workbench_dom.cjs": "170392a88003b4671609608d15cb9cb1a84e91b11963f7a756c83c2a5502009b",
     "tests/run_l1_bdd.sh": "4ed762fdae3c7f1e8015fc7082385c64623a9046ccf4c04da834ea3f0c229986",
@@ -554,7 +556,7 @@
     "spec/DOCUMENT_IMPORT.md": "2939145b56c3ffe1a8c4b1d51d24a5be942b00b41702c2f4e034e2fb37158531",
     "spec/GRAPH_STORAGE.md": "f4fbca7d8336d410df2b9313c7a429ca0c4a5e72dfc75ab0441d1144f5cd5e4d",
     "spec/PRICE_LENS.md": "9b19bf40fab2d09cd65a16d03ee7508bf18e2b9bf44d4db777850055b563a9a6",
-    "spec/PROJECT_MAP.md": "1046c0e6fd6a9d0b8dda8eccde6103a57b06b33fc7c2d3b7fb62d5701f697d76",
+    "spec/PROJECT_MAP.md": "b1cfa125cd297bb7685b3385584bac8b58c27b112559828348c731156f5cd7a3",
     "spec/RESEARCH_LAYERS.md": "50e664bd8cfb34eaf024cb3efaee219b1aed4d824fbf0435fa819747b0ade587",
     "spec/RUNTIME.md": "8e86623ad09ee15a868d540ecbb79c46d56fb8158d0a126b8156536195a1e655",
     "spec/SMOKE_TEST.md": "a917915725dab27ee76071242b50702ba8420563d31abc2fe87ebcdb22c6631d",
@@ -622,7 +624,8 @@
     "spec/references/unslop-20261120.md": "eb3373e6f2b1bfcd6064be9204fb934cdd645b1ee439760e45bbfd08f6c36135",
     "spec/references/view-first-relations-20261104.md": "5c48cfce86bcc463f31cb19ee4a5842565fc214db7f17b3aa7fdfeb4c2c2358d",
     "spec/references/wiki-cache-classifier-20261120.md": "c23da3d356894f7347d34aaa50e071ebb7b5219918b4979b4946075520c80316",
-    "spec/references/wiki-timeline-workbench.md": "49c3da829ccbb705028c1481111cbb204436ed9a65ab6cb2f2e2c04b5bfb2ee2"
+    "spec/references/wiki-timeline-workbench.md": "49c3da829ccbb705028c1481111cbb204436ed9a65ab6cb2f2e2c04b5bfb2ee2",
+    "spec/references/workbench-language-state-20261211.md": "6f256f82b570e48b47ae780c381e0154e78a1508eae5c8df795e56893cae4ab3"
   },
   "scope_policy": ".graphifyignore",
   "dist_exception": "scripts/project_graph.py",
@@ -645,18 +648,28 @@
     "output": null
   },
   "health": "health.json",
-  "dirty_indexed_sources": [],
+  "dirty_indexed_sources": [
+    "dist/document-shell.js",
+    "dist/projects.js",
+    "dist/wiki-view.js",
+    "spec/PROJECT_MAP.md",
+    "spec/references/workbench-language-state-20261211.md",
+    "tests/browser_chat_language.py",
+    "tests/browser_workbench_language.py",
+    "tests/project_wiki_mode_dom.cjs"
+  ],
   "semantic_refresh": {
-    "at": "2026-12-11T10:34:59.670908+00:00",
+    "at": "2026-12-11T11:17:19.785925+00:00",
     "files": [
       "README.md",
       "README.zh-TW.md",
       "skills/stocknexus-document-import/SKILL.md",
       "spec/PROJECT_MAP.md",
-      "spec/references/arena-asset-cleanup.md"
+      "spec/references/arena-asset-cleanup.md",
+      "spec/references/workbench-language-state-20261211.md"
     ],
     "result": "full-file reread and incremental semantic replacement"
   },
-  "previous_base_commit": "0da8e76c7280a3e649de0266423a304f1f9ffee8",
+  "previous_base_commit": "321b87a4eb8e6dd0013d7a3af01b90972545a58b",
   "display_review": "16 Python checks; DOM search/selection/focus/depth/inference/language checks; IAB desktop screenshot and original-evidence disclosure"
 }

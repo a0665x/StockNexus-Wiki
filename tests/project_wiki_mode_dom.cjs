@@ -16,3 +16,20 @@ test('P10 one Wiki surface restores Project mode without changing News or Arena 
  $('modeWiki').click();await tick();w.document.querySelector('[name=projectWikiSource][value=news]').click();await tick();assert.equal(newsShows,2);assert.equal(w.document.querySelector('.wiki-layout').hidden,false);assert.ok(!$('wikiPanel').contains($('projectWorkbench')));
  assert.equal(w.document.querySelectorAll('#wikiPanel').length,1);assert.equal(w.document.querySelectorAll('iframe').length,0);
 });
+test('Project lazy template stays hidden until its language owner mounts',async t=>{
+ const w=new JSDOM('<nav id="workbenchModes"><button id="modeNetwork"></button><button id="modeWiki"></button><button id="modeDocuments"></button><button id="modeArena"></button></nav><section id="wikiPanel" hidden><header class="wiki-header"></header><div class="wiki-layout"><aside id="wikiControls"></aside></div></section>',{url:'http://localhost/',runScripts:'outside-only'}).window;
+ t.after(()=>w.close());const $=id=>w.document.getElementById(id);let lang='en';
+ w.ResizeObserver=class{observe(){}};w.AtlasI18n={language:()=>lang};w.AtlasWiki={hide(){}};
+ w.fetch=async url=>url==='/projects'?{ok:true,text:async()=>'<section id="projectWorkbench" style="display:grid"><aside id="projectLeft">中文範本</aside></section>'}:{ok:true,json:async()=>({projects:[]})};
+ w.eval(fs.readFileSync('dist/document-shell.js','utf8'));$('modeDocuments').click();await tick();
+ assert.equal(w.getComputedStyle($('projectWorkbench')).display,'none','author grid styles cannot override the loading guard');
+ assert.equal($('documentsPanel').querySelector('[role=status]').textContent,'Loading projects…');
+ lang='zh-Hant';w.dispatchEvent(new w.Event('atlas-language'));
+ assert.equal($('documentsPanel').querySelector('[role=status]').textContent,'正在載入專案…');
+ lang='en';w.dispatchEvent(new w.Event('atlas-language'));
+ $('projectLeft').textContent='English template';w.AtlasProjects={show:async()=>{},hide(){}};
+ w.document.querySelector('script[src^="/projects.js"]').onload();await tick();
+ assert.equal($('projectWorkbench').hidden,false);assert.notEqual(w.getComputedStyle($('projectWorkbench')).display,'none');
+ assert.equal($('documentsPanel').querySelector('[role=status]'),null);
+ assert.ok($('projectLeft').textContent.includes('English template'));
+});
