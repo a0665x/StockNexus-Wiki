@@ -11,9 +11,9 @@
     "view": "graphify-out/spec-graph.html"
   },
   "notes": {
-    "summary": "Bilingual README images now open the public GitHub Pages guide; main:/docs built-in publishing enabled; source/spec graph refreshed.",
-    "next": "Guide changes pushed to main publish automatically from docs/. Local /guide/ and offline usage remain available. Original unrelated image deletions and worktrees remain unstaged.",
-    "validation": "4 readonly guide tests; 12 local subpath browser checks; 12 public HTTPS browser checks including both languages, all 17 screenshots, diagram navigation, magnification, mobile layout, no app API or localhost requests. GitHub Pages run 48761835192 succeeded at 0da8e76."
+    "summary": "Removed five obsolete logo PNGs; only dist/stocknexus-wiki.png remains. Added bilingual README examples for bundled research/import skills and selected-node Chat; clarified advanced /documents handoff.",
+    "next": "README examples are ready to copy into an external file-capable agent or the selected-node Chat panel as labeled. Product/docs changes pushed as 321b87a. Untracked worktrees remain untouched.",
+    "validation": "Remote main logo inventory confirmed one retained PNG; active logo and two original architecture diagrams byte-identical; header PNG HTTP test passed; both skills pass quick_validate; bilingual README local links resolve; no live DB or model calls. Semantic refresh retains reverified unchanged document references."
   },
   "history": [
     {
@@ -496,24 +496,92 @@
         "next": "Guide changes pushed to main publish automatically from docs/. Local /guide/ and offline usage remain available. Original unrelated image deletions and worktrees remain unstaged.",
         "validation": "4 readonly guide tests; 12 local subpath browser checks; 12 public HTTPS browser checks including both languages, all 17 screenshots, diagram navigation, magnification, mobile layout, no app API or localhost requests. GitHub Pages run 48761835192 succeeded at 0da8e76."
       }
+    },
+    {
+      "at": "2026-12-11T10:34:11.975263+00:00",
+      "action": "finalize",
+      "phase": "pending",
+      "git": {
+        "branch": "main",
+        "head": "321b87a4eb8e6dd0013d7a3af01b90972545a58b"
+      },
+      "observation": {
+        "status": "stale",
+        "files": 502,
+        "pending": {
+          "code": [],
+          "semantic": [
+            "README.md",
+            "README.zh-TW.md",
+            "skills/stocknexus-document-import/SKILL.md",
+            "spec/PROJECT_MAP.md",
+            "spec/references/arena-asset-cleanup.md"
+          ],
+          "removed": [],
+          "display_review": []
+        },
+        "graph": "graphify-out/graph.json",
+        "views": {
+          "status": "fresh",
+          "graph_match": true,
+          "changed": []
+        }
+      },
+      "graph_sha256": "4f9fe870d18499d3464f85a3eacbae7043995c008fa7536e0d82662307673db4",
+      "notes": {
+        "summary": "Removed five obsolete logo PNGs; only dist/stocknexus-wiki.png remains. Added bilingual README examples for bundled research/import skills and selected-node Chat; clarified advanced /documents handoff.",
+        "next": "README examples are ready to copy into an external file-capable agent or the selected-node Chat panel as labeled. Product/docs changes pushed as 321b87a. Untracked worktrees remain untouched.",
+        "validation": "Remote main logo inventory confirmed one retained PNG; active logo and two original architecture diagrams byte-identical; header PNG HTTP test passed; both skills pass quick_validate; bilingual README local links resolve; no live DB or model calls."
+      }
+    },
+    {
+      "at": "2026-12-11T10:35:07.732260+00:00",
+      "action": "finalize",
+      "phase": "complete",
+      "git": {
+        "branch": "main",
+        "head": "321b87a4eb8e6dd0013d7a3af01b90972545a58b"
+      },
+      "observation": {
+        "status": "fresh",
+        "files": 502,
+        "pending": {
+          "code": [],
+          "semantic": [],
+          "removed": [],
+          "display_review": []
+        },
+        "graph": "graphify-out/graph.json",
+        "views": {
+          "status": "fresh",
+          "graph_match": true,
+          "changed": []
+        }
+      },
+      "graph_sha256": "eeef54ea58383364b9cad67bcf565a743742ffd6cdcd8bc5af72f6cfee734178",
+      "notes": {
+        "summary": "Removed five obsolete logo PNGs; only dist/stocknexus-wiki.png remains. Added bilingual README examples for bundled research/import skills and selected-node Chat; clarified advanced /documents handoff.",
+        "next": "README examples are ready to copy into an external file-capable agent or the selected-node Chat panel as labeled. Product/docs changes pushed as 321b87a. Untracked worktrees remain untouched.",
+        "validation": "Remote main logo inventory confirmed one retained PNG; active logo and two original architecture diagrams byte-identical; header PNG HTTP test passed; both skills pass quick_validate; bilingual README local links resolve; no live DB or model calls. Semantic refresh retains reverified unchanged document references."
+      }
     }
   ],
   "views": {
-    "graph_sha256": "4f9fe870d18499d3464f85a3eacbae7043995c008fa7536e0d82662307673db4",
+    "graph_sha256": "eeef54ea58383364b9cad67bcf565a743742ffd6cdcd8bc5af72f6cfee734178",
     "source_status": "fresh",
-    "at": "2026-12-11T10:18:50.179453+00:00",
+    "at": "2026-12-11T10:35:07.732260+00:00",
     "files": {
-      "graph.html": "d1cf35bcd8482c7509985edc6567207cc6d17a5f0bada84af3fd4efc3659cbde",
-      "spec-graph.html": "5caf9511c430bc76d3884662044f1d7b234d1aecf4fa116377b2b86f3283b236"
+      "graph.html": "ce3df8db11bc3b3c566954145990f068194290fa8d7706c2c16f18fd64e34311",
+      "spec-graph.html": "65af60c093186b0734e772b543531d87e343180b304db1719cdb071e5dd1c863"
     }
   },
   "latest": {
-    "at": "2026-12-11T10:18:50.179453+00:00",
+    "at": "2026-12-11T10:35:07.732260+00:00",
     "action": "finalize",
     "phase": "complete",
     "git": {
       "branch": "main",
-      "head": "0da8e76c7280a3e649de0266423a304f1f9ffee8"
+      "head": "321b87a4eb8e6dd0013d7a3af01b90972545a58b"
     },
     "observation": {
       "status": "fresh",
@@ -531,11 +599,11 @@
         "changed": []
       }
     },
-    "graph_sha256": "4f9fe870d18499d3464f85a3eacbae7043995c008fa7536e0d82662307673db4",
+    "graph_sha256": "eeef54ea58383364b9cad67bcf565a743742ffd6cdcd8bc5af72f6cfee734178",
     "notes": {
-      "summary": "Bilingual README images now open the public GitHub Pages guide; main:/docs built-in publishing enabled; source/spec graph refreshed.",
-      "next": "Guide changes pushed to main publish automatically from docs/. Local /guide/ and offline usage remain available. Original unrelated image deletions and worktrees remain unstaged.",
-      "validation": "4 readonly guide tests; 12 local subpath browser checks; 12 public HTTPS browser checks including both languages, all 17 screenshots, diagram navigation, magnification, mobile layout, no app API or localhost requests. GitHub Pages run 48761835192 succeeded at 0da8e76."
+      "summary": "Removed five obsolete logo PNGs; only dist/stocknexus-wiki.png remains. Added bilingual README examples for bundled research/import skills and selected-node Chat; clarified advanced /documents handoff.",
+      "next": "README examples are ready to copy into an external file-capable agent or the selected-node Chat panel as labeled. Product/docs changes pushed as 321b87a. Untracked worktrees remain untouched.",
+      "validation": "Remote main logo inventory confirmed one retained PNG; active logo and two original architecture diagrams byte-identical; header PNG HTTP test passed; both skills pass quick_validate; bilingual README local links resolve; no live DB or model calls. Semantic refresh retains reverified unchanged document references."
     }
   }
 }
