@@ -32,8 +32,6 @@ Python 瀏覽器 helper 使用 `websocket-client`；本機隔離裝於 `/tmp/sto
 
 ## 畫面與等待時間邊界
 
-[過期 L1 與仍可閱讀的歷史 L2](stale-l1.png) · [部分 PDF 失敗](partial-pdf.png) · [390px 英文恢復](pdf-mobile.png) · [420px Project](project-mobile.png)
-
 時間來自同一主機的隔離 Chromium / software WebGL 一次操作；包括 DOM、HTTP、解析與等待斷言，不能當作 production SLA 或真實模型延遲。Project 的 29 次條件等待最長 5,217 ms，包含輪詢／背景工作；詳細值以 JSON 為準。程式版本以 [來源 SHA-256](source-hashes.json) 對照，基線 HEAD 不代表工作樹沒有修改。
 
 ## 尚待實作與驗收

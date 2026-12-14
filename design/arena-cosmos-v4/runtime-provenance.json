@@ -4,8 +4,7 @@
   "method": "Authored Blender furniture, generated eight-view plush sources, depth-tested directional rendering and shared pose exports. Galaxy uses one generated emissive texture with a low-cost rotating UV loop. No tiles or main-scene edges.",
   "prompts": [
     "design/arena-cosmos-v4/atelier-prompts.json",
-    "design/arena-cosmos-v4/galaxy-prompt.json",
-    "design/arena-cosmos-v4/replan/prompts.json"
+    "design/arena-cosmos-v4/galaxy-prompt.json"
   ],
   "generators": {
     "scripts/build_arena_cosmos.py": "4487c5c5c4103098704c631d6e98faaa4bddf58dc69d14cd96a8a0d217d43b13",
@@ -88,18 +87,18 @@
     },
     {
       "path": "dist/arena-models/cosmos-scene.glb",
-      "bytes": 3153056,
-      "sha256": "238f23df75a768b901dded04781e43658375e66bc25313006b47e20860b5e55b"
+      "bytes": 3151956,
+      "sha256": "dd83e4feeaca3dd826469b56c66e0c1b20bdce89a36fba6fb290fc3f32b6eac9"
     },
     {
       "path": "design/arena-cosmos-v4/cosmos-scene.blend",
-      "bytes": 2032996,
-      "sha256": "bd6437ac6b3a99df80037dcfbb570e86c8b12303b9f70c528e6e50cb1db52b56"
+      "bytes": 2007884,
+      "sha256": "b525ccc1b797084b92bd5bbb2732041b6bcf96c68c460cc727a1de4a9359737e"
     },
     {
       "path": "design/arena-cosmos-v4/layout.json",
-      "bytes": 822,
-      "sha256": "54b5c6a7e651aae0e70ee84be5f4fd96264350865856a33022e0f8cd34c2b14c"
+      "bytes": 897,
+      "sha256": "6d2ab397b29f8ae7814fc73f86a38fe3721e9ae689ff030347ca45773d9e502c"
     }
   ]
 }

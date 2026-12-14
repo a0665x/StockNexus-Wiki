@@ -32,8 +32,6 @@ Tests use real Python services, HTTP, SQLite and isolated Chromium; external inf
 
 [Machine-readable checks](checks.json) · [Project browser report](browser/report.json) · [legacy report](legacy/report.json) · [live browser](live-browser.json).
 
-[Seven-PDF native workbench](browser/02-parallel-document-trees-sources-and-shared-chat.png) · [explicit L1/L2](browser/03-explicit-top-wiki-l1-then-l2-isolated-to-project.png) · [production Project pending state](live-project.png).
-
 ```sh
 PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=tests:. python3 -m unittest -q test_project_semantics test_project_folders test_projects test_projects_http
 node --test tests/project-semantic.test.mjs tests/chat-project.test.mjs

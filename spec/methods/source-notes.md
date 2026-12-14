@@ -24,26 +24,23 @@
 | --- | --- | --- |
 | 家具、書本、布墊、藤葉的幾何與材質 | [build_arena_cosmos.py](../../scripts/build_arena_cosmos.py)、[arena_cosmos_materials.py](../../scripts/arena_cosmos_materials.py) | [.blend 原檔](../../design/arena-cosmos-v4/cosmos-scene.blend) 保留可編輯幾何；匯出時按材質合併與簡化 |
 | 場景、碰撞、鏡頭共用配置 | [layout.json](../../design/arena-cosmos-v4/layout.json)、[arena-layout.js](../../dist/arena-layout.js) | builder 生成 layout JS；不要直接改生成檔而忘記來源 |
-| 核准毛絨方向圖與生成紀錄 | [atelier-prompts.json](../../design/arena-cosmos-v4/atelier-prompts.json)、[runtime-provenance.json](../../design/arena-cosmos-v4/runtime-provenance.json) | 核對實際載入資產；舊 `cosmos-cast` 是被替代試作 |
+| 核准毛絨方向圖與生成紀錄 | [atelier-prompts.json](../../design/arena-cosmos-v4/atelier-prompts.json)、[runtime-provenance.json](../../design/arena-cosmos-v4/runtime-provenance.json) | 核對實際載入資產 |
 | 方向圖、UV、alpha picking、角色 pose | [arena-models.js](../../dist/arena-models.js) | 六種外形，各八方向，4 × 2 atlas；世界 heading 和 camera angle 分開 |
 | 動作分鏡匯出 | [render_arena_cosmos_frames.cjs](../../scripts/render_arena_cosmos_frames.cjs)、[atelier-motion.json](../../dist/arena-models/atelier-motion.json) | 八方向 × 七動作 × 四時間點，每款 224 格，六款共 1,344 格；這是匯出數量 |
 | 角色工作、拖放、導航、續作 | [arena-scene.js](../../dist/arena-scene.js)、[arena-spatial.js](../../dist/arena-spatial.js)、[arena-motion.js](../../dist/arena-motion.js) | [拖放／落點／俯視根因](../references/arena-interaction-recovery.md)、[連通落點與控制](../references/arena-viewport-controls.md) |
-| 固定步長、品質恢復、背景排版 | [arena-performance.js](../../dist/arena-performance.js)、[arena-graph-layout.js](../../dist/arena-graph-layout.js) | [latency 證據](../../design/arena-cosmos-v4/latency/README.md)、[品質與時序測試](../../tests/arena_performance.test.cjs) |
+| 固定步長、品質恢復、背景排版 | [arena-performance.js](../../dist/arena-performance.js)、[arena-graph-layout.js](../../dist/arena-graph-layout.js) | [品質與時序測試](../../tests/arena_performance.test.cjs) |
 
 **runtime 沒有載入 1,344 格大動作表播放。** 它重用八方向圖，以共用 `pose` 程式製作 Idle／Walk／Read／Talk／Agree／Drag／Settle 的漂移、跳動、傾斜和壓縮。匯出程式使用相同 renderer 和 pose controller 擷取時間點，所以分鏡能對應實際動作。增加動作名稱或診斷 frame counter，不代表已有新的逐格肢體動畫。
 
-角色面材質目前使用 cutout 與 depth write；`alphaTest` 的數值是這批素材的調校，不能當作半透明毛絨的普遍設定。`orient` 加上 elevation 後避免俯視薄邊，角色仍是平面多方向切片，沒有完整實體毛髮或真正頭頂素材。[表示方式與目前資產](../../design/arena-cosmos-v4/README.md)
+角色面材質目前使用 cutout 與 depth write；`alphaTest` 的數值是這批素材的調校，不能當作半透明毛絨的普遍設定。`orient` 加上 elevation 後避免俯視薄邊，角色仍是平面多方向切片，沒有完整實體毛髮或真正頭頂素材。[資產與朝向](../../tests/arena_orientation.cjs)
 
 ## 從跌倒到驗收的證據鏈
 
 | 事故 | 根因／改動 | 可查的驗證與保留限制 |
 | --- | --- | --- |
-| 精細 C 試作反而變慢 | 無 DB／模型呼叫的受控繪圖也失敗；簡化材質改善，單刪場景不足 | [失敗量測](../../design/arena-cosmos-v4/replan/PERFORMANCE.md)。舊候選是失敗歷史，數字不代表現在速度或硬體 FPS |
 | 切頁錯位小角色、拖過桌子受阻、畫質回不來、俯視消失 | loading／first-frame、空中 preview、idle restore、pitch 各自重現 | [interaction-recovery](../references/arena-interaction-recovery.md)、[reentry](../../tests/arena_reentry.cjs)、[拖曳](../../tests/arena_drag_constraints.cjs)、[俯視](../../tests/arena_top_view.cjs) |
 | 安全空地仍走不回原工作 | 精確點與 snap 不同；或落在不連通外圍 | [motion 測試](../../tests/arena_motion.test.cjs) 與 [viewport 契約](../references/arena-viewport-controls.md) |
-| 快速切資料、工具遮住按鈕、中途拖放後資源飢餓 | 分開 pending／completed；正常排版；讓中斷工作先續作 | [三項紅／綠重現](../../design/arena-user-journeys-20261201/reproductions.json)、[實際旅程](../references/arena-user-journeys.md) |
-
-最近一輪已保存 **69 個隔離使用者操作通過／11 個時間警示**，以及 **24 個正式資料唯讀操作通過／3 個時間警示**。這些是之前執行的證據，本次寫文件沒有重跑，也不是跨瀏覽器與長時記憶體驗收。[持久紀錄與剩餘缺口](../../design/arena-user-journeys-20261201/README.md)
+| 快速切資料、工具遮住按鈕、中途拖放後資源飢餓 | 分開 pending／completed；正常排版；讓中斷工作先續作 | [實際旅程](../references/arena-user-journeys.md) |
 
 仍未解決的體感包含冷啟動、首次視圖往返、回 home 路程與工作站佔用到回席造成的額外等待。已修插隊不能寫成等待已消失；同理，像素可見／互動通過不能宣稱使用者接受資產的精細度。核心方法中「提早釋放資源、完整公平佇列、真實網格或俯仰 atlas」是可選的後續設計，不是現行完成事項。
 

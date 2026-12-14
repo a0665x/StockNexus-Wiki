@@ -1,8 +1,8 @@
-/* Regression for diagnosis.json: actual alpha-tested directional slices, camera-independent world headings and depth. */
+/* Verify actual alpha-tested directional slices, camera-independent world headings and depth. */
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const {chromium}=require('playwright');
-const root=path.resolve(__dirname,'../..');
-(async()=>{const browser=await chromium.launch({executablePath:'/usr/bin/chromium',headless:true,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader']});try{
+const root=path.resolve(__dirname,'..');
+(async()=>{const browser=await chromium.launch({executablePath:process.env.CHROME_BIN||'/usr/bin/chromium',headless:true,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader']});try{
  const page=await browser.newPage();await page.setContent('<body></body>');
  await page.addScriptTag({path:path.join(root,'dist/vendor/arena-three.min.js')});await page.addScriptTag({path:path.join(root,'dist/arena-models.js')});
  const result=await page.evaluate(async data=>{

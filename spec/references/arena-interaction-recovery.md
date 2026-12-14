@@ -25,7 +25,7 @@ NODE_PATH=/tmp/arena-browser-tools/node_modules node --test tests/arena.test.mjs
 NODE_PATH=/tmp/arena-browser-tools/node_modules node tests/arena_reentry.cjs
 NODE_PATH=/tmp/arena-browser-tools/node_modules node tests/arena_drag_constraints.cjs
 NODE_PATH=/tmp/arena-browser-tools/node_modules node tests/arena_top_view.cjs
-NODE_PATH=/tmp/arena-browser-tools/node_modules node design/arena-cosmos-v4/probe-orientation.cjs
+NODE_PATH=/tmp/arena-browser-tools/node_modules node tests/arena_orientation.cjs
 NODE_PATH=/tmp/arena-browser-tools/node_modules node tests/arena_browser.cjs
 PYTHONPATH=.:tests python3 -m unittest test_server test_arena_cosmos -q
 ```

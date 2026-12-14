@@ -34,10 +34,6 @@
 
 移除 News WebGL 故障時的自動時間軸降級；保留 3D 工作區、資料與選取，顯示原因及重試。舊 timeline 快照以 3D 開啟，移除 Agent 的隱藏時間軸控制，更新原本錯把 timeline 當正確結果的故障測試。[修正契約](references/news-3d-recovery.md)。
 
-# 2026-12-09 — 清理 Arena 衍生素材與精簡 README
-
-依現行場景及角色預覽的載入／下載關係，移除 31 個過時衍生輸出與路由，保留原始角色、場景參考圖與可編輯來源。中英 README 恢復以原始示意圖作為互動資料流入口，移除「跟著畫面操作」介紹及例圖；標誌上下裁切為 2172 × 252，字樣像素不變。[範圍與驗證](references/arena-asset-cleanup.md)。
-
 # 2026-12-09 — README 操作截圖與互動導覽
 
 - 新增繁中／English 各 17 步驟的唯讀教學：全頁定位、參數放大、資料影響及 Archify 資料流節點跳轉。GitHub README 用靜態預覽，完整頁面位於 `/guide/` 與 `/guide/en.html`，語言切換保留步驟，兩版各有截圖與資料流，也可離線開啟。
@@ -147,14 +143,6 @@
 - Kept current source, failed prototypes and remaining limitations in a separate [evidence appendix](methods/source-notes.md). Added dependency-free examples with 10 boundary checks and linked the catalog from project/UI/Arena/CodeGraph entries.
 - Documentation/examples only; application and deployment unchanged. Verification scope: [TESTING](TESTING.md).
 
-## 2026-12-01 — Measured browser journeys and interaction gaps
-
-- Added nine executable BDD journeys with actual mouse, keyboard, forms, page/history navigation, source reading, model editing, drag/drop, mobile controls, four discussion rounds, later reviewers, cancellation and failure recovery. The fixture uses real HTTP/SQLite and the production Arena engine/SSE with a deterministic external model adapter.
-- Added per-step before/after captures, expected/actual states, DOM/HTTP timelines, separate action/result waits, timing-budget warnings, seeded exploration, optional traces and a guarded live-read-only mode. Recorder validation preserves failures and incomplete execution honestly.
-- Reproduced and fixed the stock synchronization race, camera controls covering the seat picker, and queued archive tasks overtaking a dropped actor's interrupted job.
-- Final fixture acceptance: **69 steps pass**, with **11 timing warnings retained**; 34 Node runner tests and 11 Python tests pass. Updated scoped user preferences and CodeGraph entry points. [Contract](references/arena-user-journeys.md), [evidence and open gaps](../design/arena-user-journeys-20261201/README.md), [deployment status](CURRENT_STATE.md).
-- Deployed `46aa99a` with a healthy container and exact served-byte matches. Actual TSLA read-only acceptance adds **24 passing steps / 3 timing warnings**; all five existing hearings remain unchanged. No paid model run, import or production preference update.
-
 ## 2026-11-29 — Arena viewport isolation and hearing controls
 
 - Defer News/Wiki fitting until visible; preserve same-stock cameras and recalibrate legacy stored camera values once. Validate the viewport version at the workspace persistence boundary.
@@ -182,8 +170,6 @@
 - Corrected frame-dependent slow travel with fixed-step simulation and interpolated presentation; added adaptive backing resolution and immediate press feedback.
 - Moved graph refinement to a worker, added bounded version-scoped position caching and a yielding fallback. Fixed a measured fallback scheduling starvation; closing a graph cancels unfinished work.
 - Stream persisted hearing snapshots/patches and retain unchanged bilingual source/turn DOM. Preserve focus, expanded details, stale-context protection and final cancellation settlements; viewer disconnects never cancel inference.
-- Passed 43 Node / 43 Python, nine full browser groups and three latency browser groups; resolved both bounded review reports. Deployed `1dd5b23` with `./run.sh up --non-interactive`: 36 served files match, both real TSLA production suites pass, original TSLA/NVDA archive hashes remain identical and the real stream endpoint returns the sealed snapshot. Corrected the camera acceptance's pause precondition. See [latency evidence](../design/arena-cosmos-v4/latency/README.md). No paid model run or import.
-
 ## 2026-11-29 — Deployed glass galaxy and complete actor admission
 
 - Removed tiles, main-scene connection/path lines and dashed empty-seat indicators. Added flowing galaxy under glass, faithful eight-view plush, 1,344 action exports and bounded furniture geometry.
@@ -192,45 +178,6 @@
 - Verified 33 Node / 50 Python, nine Chromium groups and pixel/performance checks. Ran `./run.sh up --non-interactive` from `ed52ac5`; 32 served files match the checkout. Both production suites pass against the exact TSLA workbench URL, including direct pro/con/judge pickup, reserve return, native readmission, preserved profiles and deep-link reload. TSLA/NVDA archives remain byte-identical, with no new paid model run or data import. See CURRENT_STATE and TESTING for exact evidence and remaining aesthetic/hardware limits.
 
 # 變更與驗證 log
-
-## 2026-11-29 — Glass galaxy replan and measured C render regression
-
-- Captured the latest explicit correction in a [concrete brief](../design/arena-cosmos-v4/replan/BRIEF.md): selected plush fidelity, glass/flowing galaxy, no main-scene lines or dashed vacancies, fixed homes, task-preserving drop, partial-seat rebuttal and separate reviewer admission. Updated active preference and source/runtime status instead of leaving C selection marked pending.
-- Produced one reference-driven glass scene proposal and one C04 eight-view appearance sample with exact built-in imagegen prompts, alpha validation and provenance. Neither is a deployed asset or a completed animation model.
-- Reproduced the C rendering regression without DB/model work: software render probe release 15 frames in 4 seconds versus candidate 4; simplified material 10, hidden environment 2. Recorded rejected prototype source hashes and fresh results separately from old functional passes; full candidate browser suite still fails its visit/return timeout. See [diagnosis](../design/arena-cosmos-v4/replan/PERFORMANCE.md).
-- Preserved running B-series service and existing completed NVDA evidence; no new inference or deployment. Implementation of the revised behavior and its BDD remains pending.
-
-## 2026-11-29 — Cosmos v4 visual samples and interaction correction
-
-- Recorded the user's revised direction: six gradient forms without clothes or feet, drift/hop motion, more detailed galaxy surroundings, direct blackboard editing and actor drag/settings. Produced three built-in imagegen sample boards for user selection; none is selected or deployed. [Samples, complete prompts and proposed BDD](../design/arena-cosmos-v4/README.md).
-- Reproduced the camera-facing defect through the actual actor/Three.js module: Walk changes atlas view for opposite headings; Idle/Read/Talk and reader orbit do not. The documented minimal probe exits 1 and remains an open defect, not a passing release test. General close-range occlusion still needs reproduction.
-- Preserved the deployed woodland baseline and existing research data. This delivery adds design/diagnosis artifacts and scoped documentation, not a runtime replacement or new inference.
-
-## 2026-11-29 — B-series woodland forum and camera interaction
-
-- Replaced the D01 circular scene with a real wood/vine/sage-cushion environment on an extending plane, low side furniture, three central risers and three reviewer positions. Retained the selected six clothed plush forms. [Assets and controls](../design/arena-woodland/README.md).
-- Added direct orbit/zoom/pan, keyboard and click alternatives, topic focus/full view, camera-relative sprite orientation and hit areas, a large green board with self-hosted rounded Traditional Chinese, and two taller stacks of larger books opening actual evidence graphs by raycast.
-- Verified 42 Python tests, 7 navigation and 4 DOM scenarios, 9 standalone Chromium groups and 7 full-workbench groups. An independent visual fix review resolved the h2 heading-anchor regression. [Evidence and boundaries](TESTING.md#woodland-forum-acceptance--november-29-2026). Production deployment is recorded in CURRENT_STATE; no new paid discussion.
-
-## 2026-11-29 — Reference-generated clothed plush animation
-
-- Used the user's chosen six-character image directly to generate 192 transparent animation frames, preserving small feet, nonbutton eyes, gradients and outfits. Replaced the rejected mesh conversion with directional sprites in the existing D01 3D room. [Assets, prompts and actual preview](../design/arena-plush-v3/README.md).
-- Added saved per-seat appearance, bilingual motion preview/downloads, camera-relative four-direction walking, wider navigation clearance, speed easing, archive queues and drag/settle poses. Kept native controls, real graph books, stock/language synchronization and provider choice.
-- Verified 43 Python tests, 14 protocol tests, 4 DOM / 6 navigation scenarios and 18 Chromium acceptance groups. [Current verification](TESTING.md#plush-sprite-acceptance--november-29-2026). Deployment and read-only real-data verification are tracked separately in [CURRENT_STATE](CURRENT_STATE.md).
-
-## 2026-11-28 — Plush character correction and material concepts
-
-- Recorded the user's rejection of metallic D10 characters while retaining the selected D01 environment. New direction: soft, varied body silhouettes with pastel gradients and opaque / translucent / transparent material options.
-- Added twelve concepts in three matching sheets, the original reference, full built-in imagegen prompts and SHA-256 provenance. [Compare the proposals](../design/arena-plush-v2/README.md).
-- Inspected the generated sheets and verified verbatim image copies, decoding, document links and diff whitespace. These are unselected concept images; no runtime character replacement, new BDD result, deployment or paid stock inference is claimed.
-
-
-## 2026-11-28 — Approved D01 environment and short D10 scholars
-
-- Replaced the provisional primitive room with locally authored D-series GLBs: astronomical cloister, brass/tree desks, padded chairs, archives, physical topic board and original short scholar robots. Editable Blender sources, generated multiview reference and provenance are retained under `design/arena-d-series/`.
-- Added independent skeletons, five clips, smooth heading changes, remaining-distance path stepping, explicit motion pause, contact shadows and render-on-demand behavior. A model-loading failure keeps the native seating/evidence flows available.
-- Moved labels away from characters and separated compact seating controls from the mobile scene; added physical board text, bilingual new controls and a matching rendered character thumbnail.
-- Verified 3 model tests, 37 server regressions, 4 DOM / 5 navigation scenarios and 14 Chromium BDD groups. [Detailed evidence](TESTING.md#d-series-model-acceptance--november-28-2026). This visual work did not restart paid inference or alter research data.
 
 ## 2026-11-28 — 3D Debate Arena and verified data merge
 

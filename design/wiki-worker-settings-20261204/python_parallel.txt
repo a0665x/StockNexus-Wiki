@@ -1,2 +1,0 @@
-Ran 64 tests in 53.451s
-OK

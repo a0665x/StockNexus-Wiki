@@ -17,22 +17,6 @@ Project 文件池已實作並部署。指定資料夾已唯讀連結、同步 7 
 
 正式資料驗證以唯讀 SQLite transaction 逐行 `iterdump()` UTF-8 串接（不加分隔符）計算 SHA-256。首次複驗誤用換行分隔造成 14 個指紋皆不符；改用原始基準的相同序列化方式後全部一致，沒有修改基準或資料。此比對涵蓋新聞、文件、股票 Wiki 及既有混合 Wiki，並非只比較檔案時間戳。[部署前基準](data-before.json)。
 
-## 畫面
-
-正式 Project 已同步、等待使用者按更新：
-
-![正式 Project：7 份 PDF 待處理](live-project-seven-pending.png)
-
-以下為隔離測試資料，不是真實公司分析結果：
-
-| 驗收點 | 畫面 |
-| --- | --- |
-| 建立、7 PDF、L1、整池 L2 | [01](01-create-seven-pdfs-update-l1-and-project-l2.png) |
-| 多公司來源及顯示篩選 | [02](02-mixed-company-sources-filter-without-mutation.png) |
-| 增量更新及下次待處理 | [03](03-incremental-changes-and-next-batch-survive-view-switch.png) |
-| 取消、切 Project、重試及窄螢幕英文 | [04](04-cancel-switch-project-retry-and-responsive-english.png) |
-| 主畫面 Wiki 保留 Project | [05](05-main-workbench-wiki-keeps-project-context.png) |
-
 ## 已驗證的行為與限制
 
 自動同步不執行 AI；明確更新固定輸入，取消、錯誤或重啟保留完整舊成果。新檔留待下一次，重複內容不增權；原件引用可追溯。Project 可讀多個既有新聞來源並產生自己的 L1／L2，不改寫股票 Wiki。未知日期不補成匯入日；期間 L2 的背景證據另外標示。

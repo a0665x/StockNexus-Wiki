@@ -208,191 +208,21 @@ Documentation and portable examples only. `node spec/methods/examples/verify.mjs
 
 `python3 spec/scripts/verify_docs.py` passes for all local spec links; `git diff --check` passes. Both JSON examples parse, all three ESM files pass `node --check`, and copying only the two guide folders plus `examples/` into an isolated temporary directory still passes all 10 checks. Existing CodeGraph is current and resolves the new `graph-contract.mjs` symbols without changing index exclusions. [Method catalog](methods/README.md), [source/evidence appendix](methods/source-notes.md). Earlier application BDD results below remain historical; this documentation change does not require an application restart or another paid discussion.
 
-# Measured user journeys — December 1, 2026
+# Arena 驗收
 
-Use `NODE_PATH=/tmp/arena-browser-tools/node_modules node tests/arena_user_journeys.cjs`; set `BDD_SCENARIO`, `BDD_OUTPUT`, `BDD_SEED`, `BDD_TRACE` and optionally `BDD_STRICT_UX=1` as described in the [journey contract](references/arena-user-journeys.md). All final batches below exit **0**. The model adapter is synthetic at the external boundary; browser actions, HTTP, SQLite, Arena scheduling and SSE are real.
+在乾淨的 Git 副本執行以下測試。瀏覽器測試需安裝 Playwright，並用 `CHROME_BIN` 指定 Chrome 或 Chromium 路徑。
 
-| Final batch / `BDD_SCENARIO` | Passing steps | Steps with timing warnings | Local report directory |
-| --- | ---: | ---: | --- |
-| `network,stocks,spatial` | 18 | 6 | `/tmp/arena-bdd-release-core` |
-| `navigation,editor,windows` | 25 | 2 | `/tmp/arena-bdd-release-ui-final` |
-| `hearing` | 8 | 2 | `/tmp/arena-bdd-release-hearing` |
-| `recovery,explore` | 18 | 1 | `/tmp/arena-bdd-release-recovery-explore` |
+```sh
+node tests/arena_assets.cjs
+PYTHONPATH=.:tests python3 -m unittest test_arena_models test_arena_cosmos test_arena
+node --test tests/arena_motion.test.cjs tests/arena_performance.test.cjs
+node tests/arena_orientation.cjs
+node tests/arena_browser.cjs
+```
 
-**Nine scenarios / 69 steps pass; 11 steps need timing review.** `/tmp/arena-bdd-summary.html` links the complete local reports. [Committed summary with step timings and source hashes](../design/arena-user-journeys-20261201/summary.json), [three original failed-step observations](../design/arena-user-journeys-20261201/reproductions.json) and [scope/remaining gaps](../design/arena-user-journeys-20261201/README.md) make the result reproducible. Earlier interrupted combined invocations and the overly broad test guard that blocked read-only Wiki range counts are not counted as successful runs.
-
-- `node --test tests/arena.test.mjs`: **19 pass**; `node --test tests/arena_ui.cjs tests/arena_controls.cjs tests/arena_camera.cjs`: **12 pass**; `node --test tests/arena_motion.test.cjs tests/arena_performance.test.cjs`: **2 runner files pass**; `node --test tests/journey_recorder.cjs`: **1 pass**. The two standalone motion/performance runners contain multiple assertions, not separately counted test cases. Logs: `/tmp/arena-bdd-engine.log`, `controls.log`, `motion.log`, `recorder-release.log` with the same `arena-bdd-` prefix.
-- `PYTHONPATH=tests python3 -m unittest test_arena test_arena_stream test_wiki_view_sync -q`: **11 pass** (`/tmp/arena-bdd-python.log`). No production inference or data import.
-- Invalid `BDD_SCENARIO` exits 1 with a failed report and zero started steps. Recorder regressions first failed on wrong child-attribute attribution, then passed with actual element values and disappearing-state diffs. Cleanup must complete before a runner report can become PASS.
-- Chromium/SwiftShader numbers are controlled observations, not hardware FPS, field INP or real-provider latency. Screenshots and state collection are outside the timed interval. Compound gestures and actionability waits are broken out from outcome waiting; see the contract before interpreting an over-budget step as server latency.
-
-Production command, with the same Node dependency path: `BDD_BASE_URL=http://127.0.0.1:8765 BDD_STOCK=NASDAQ:TSLA BDD_SCENARIO=navigation,explore BDD_OUTPUT=/tmp/arena-bdd-live node tests/arena_user_journeys.cjs`: **24 steps pass / exit 0 / complete cleanup**, with **3 timing warnings** (cold entry 22.1 s, first Wiki switch 3.1 s, first fresh-context Wiki/Arena exploration 10.3 s). Real data, native history navigation, repeated mode switching, camera/book and event-window exploration pass with zero prohibited requests. Workspace writes were intercepted. [Actual live step timings](../design/arena-user-journeys-20261201/live-summary.json); full report `/tmp/arena-bdd-live/report.html` is also linked from the local summary page.
-
-Deployed `46aa99a` through `./run.sh up --non-interactive`; one healthy container, three exact served-byte matches, and five unchanged hearing hashes after both deployment and live BDD. No active work across 18 Wiki stores and no newly started model turn. [Deployment proof](../design/arena-user-journeys-20261201/deployment.json). Source delivery includes documentation/evidence commits after the deployed implementation.
-
-# Arena viewport and hearing-controls acceptance — November 29, 2026
-
-- With `NODE_PATH=/tmp/arena-browser-tools/node_modules`, `node --test tests/arena_motion.test.cjs tests/arena_performance.test.cjs tests/arena_ui.cjs tests/arena_controls.cjs tests/arena_camera.cjs tests/arena.test.mjs`: **50 pass**. Includes 125 occupied-room outer landings, full model selects, direct saved-agent editing, actual jury progress and stopped-awaiting 4/4 retention.
-- `PYTHONPATH=tests python3 -m unittest test_arena test_arena_stream test_arena_cosmos test_wiki_view_sync test_workspace test_wiki_workbench`: **37 pass**, including the shared viewport version/null-camera persistence and public asset/module routes. Python reports existing unclosed test-connection ResourceWarnings; assertions pass.
-- `node tests/arena_graph_restore.cjs` and `ARENA_DENSE_WIKI=1 node tests/arena_graph_restore.cjs`: **pass** on actual renderers. No hidden camera fits; settled News/Wiki bounds remain framed; same-stock camera, v3 saved camera through cold Arena entry, legacy camera recalibration and workspace HTTP persistence all checked. The dense case retains 70 ticks, expires its hidden cooldown, and requires initial plus settled fits; the old origin-bound fit failed this reproduction.
-- `ARENA_ATELIER_ONLY=1 node tests/arena_browser.cjs`: **pass**, full physical drop/reserve/task/queue/consensus/graph/mobile/pause coverage on rebuilt assets; zero page errors or model requests.
-- `ARENA_REVISION_ONLY=1 node tests/arena_browser.cjs`: **three groups pass**, planners at eight camera angles, nonmodal movable/resizable/reclamped activity window, direct saved-agent editing and translated window controls.
-- `node tests/arena_workbench.cjs`: **seven groups pass**, real isolated SQLite stock/graph synchronization, bilingual controls, absent-Wiki handling, late responses, quick setup and per-seat model editing, mobile width and no inference writes.
-- Run separately with `ARENA_RUN_ID=1c3a141b-6a97-41bf-8e15-e464388cd85c` and the same `NODE_PATH`: `node tests/arena_production_views.cjs`, `node tests/arena_production.cjs`, and `node tests/arena_production_drop.cjs`: **all pass** on image `1317f06e8f14`. Actual TSLA 800-node News/Wiki bounds, native full Codex/Ollama catalogs, saved-agent editing, four round summaries/progress, activity window, repeated mode switches, language/reload, and physical pro/con/judge reserve/readmission. Zero inference writes and unchanged archives. A chained production invocation received SIGTERM without a final assertion result; the standalone suites above completed successfully.
-- `PYTHONPATH=tests python3 -m unittest test_workspace`: **6 pass** after the final viewport-v3 change. The original 37-case suite above and this targeted rerun cover the unchanged backend paths and final schema respectively.
-- [Bounded review](../design/arena-cosmos-v4/controls/review.md): initial Standards 1 / Spec 2 findings (one overlaps), plus one Spec timing finding during the actual-data follow-up; all resolved. [Raw logs and actual screenshots](../design/arena-cosmos-v4/controls/README.md). Served frontend/backend bytes, unchanged hearing hashes and host-to-Docker Ollama catalogs were checked after production acceptance.
-
-# Arena interaction recovery acceptance — November 29, 2026
-
-- `NODE_PATH=/tmp/arena-browser-tools/node_modules node --test tests/arena.test.mjs tests/arena_ui.cjs tests/arena_motion.test.cjs tests/arena_performance.test.cjs`: **45 pass**. New cases reproduce idle quality recovery and desk-edge landings with routes back through both empty and occupied seats.
-- `PYTHONPATH=.:tests python3 -m unittest test_server test_arena_cosmos -q`: **42 pass**. Server routes/assets unchanged; no model calls.
-- With the same Node dependency path, `node tests/arena_browser.cjs`: **nine groups pass** after the final landing fix. Includes mid-task pickup/drop, job/queue retention, reserve return, partial admission, cited consensus, real graph fixtures, mobile and selected-form previews.
-- `node tests/arena_drag_constraints.cjs`: **pass**, actual pointer capture and Three.js raycasting over furniture, with all other seats occupied. Asserts the held position reaches the target, release is safe and a real route back exists. It isolates spatial input from WebGL rendering cost.
-- `node tests/arena_top_view.cjs`: **pass**, actual authored texture pixels at front/steep/overhead: 4,999/4,999/4,999 versus pre-fix 4,987/661/0. `node design/arena-cosmos-v4/probe-orientation.cjs`: **pass**, six actions change views, camera preserves world heading and front pixels occlude rear pixels. Characters remain directional slices, not solid models.
-- `node tests/arena_reentry.cjs`: **pass**, including paused-sharpness restoration and an actual scene overhead capture. Actual workbench with isolated SQLite data, delayed GLB, three News/Arena switches, stable model/window identities, and a genuine GLB-failure fallback; no model writes.
-- `ARENA_RUN_ID=1c3a141b-6a97-41bf-8e15-e464388cd85c` with the same Node dependency path: `node tests/arena_production.cjs` and `node tests/arena_production_drop.cjs` both **pass** on image `3bd03f0d16f0`. Real TSLA graphs/background data, two worker layouts, camera/board/language, eleven reused actors across three mode switches, zero fallback rows, paused scale=1, archive clone/reload, and physical pro/con/judge reserve/readmission with model/prompt retained. Zero page errors and inference requests.
-- The new deployment is healthy with **36** exact served-byte matches and unchanged TSLA/NVDA archive hashes, checked again after both production suites. [Reproductions, boundaries and evidence](../design/arena-cosmos-v4/interaction/README.md). Earlier releases below retain their original dates/results.
-
-# Arena latency acceptance — November 29, 2026
-
-- `NODE_PATH=/tmp/arena-browser-tools/node_modules node --test tests/arena.test.mjs tests/arena_ui.cjs tests/arena_motion.test.cjs tests/arena_performance.test.cjs`: **43 pass**. Includes fixed-step/interpolated navigation, adaptive resolution, cache identity/cancellation, actual HTTP stream reconnect/final cancellation settlement and unchanged English DOM focus/open state.
-- `PYTHONPATH=.:tests python3 -m unittest test_arena_stream test_server test_arena_cosmos -q`: **43 pass**. The new real Unix-bridge/HTTP test verifies the first event is flushed before the bridge completes; existing route/asset checks remain green.
-- `NODE_PATH=/tmp/arena-browser-tools/node_modules node tests/arena_browser.cjs`: **nine groups pass**, actual Chromium/SwiftShader with isolated model/data fixtures. Includes both-side admission, physical reserve return, mid-task resumption, queued events, cited consensus, book graphs, Chinese board, mobile/pause and six-form preview.
-- `NODE_PATH=/tmp/arena-browser-tools/node_modules ARENA_LATENCY_ONLY=1 node tests/arena_browser.cjs`: **three groups pass**. A 160-node first layout services UI tasks, selection survives and warm reopen adds no new job; unavailable-worker fallback also yields; streamed turns retain unchanged DOM and abandoned streams cannot overwrite a new draft. The fallback initially failed with zero timer pulses; after the ordinary-task handoff, the final worker/fallback run serviced **95/92** pulses. The browser uses a controlled EventSource fixture; real HTTP streaming is covered separately above.
-- `NODE_PATH=/tmp/arena-browser-tools/node_modules node --test tests/arena_performance.test.cjs`: **six pass** after the final yielding-fallback change.
-- `ARENA_RUN_ID=1c3a141b-6a97-41bf-8e15-e464388cd85c NODE_PATH=/tmp/arena-browser-tools/node_modules node tests/arena_production.cjs`: **pass** on deployed image `dfbaf8f8b20c`, including two real worker layouts, real background datasets, English/Chinese, camera/board/pause, eleven actors, archive clone and exact URL reload. The old camera check first failed on one intentional ambient frame; it now explicitly pauses motion before requiring zero additional frames and restores the prior pause state.
-- With the same environment, `node tests/arena_production_drop.cjs`: **pass**, actual pro/con/judge physical pickup → reserve → native readmission, preserving model/prompt/effective appearance. Original archive bytes remain unchanged. Both production suites assert zero page errors and inference requests.
-- Deployment: **36** exact served byte matches, identical TSLA/NVDA hashes, healthy container/restarted bridge and a real SSE snapshot equal to the completed archived run. `python3 spec/scripts/verify_docs.py` and `git diff --check` pass. [Behavior matrix, measurements, captures and limits](../design/arena-cosmos-v4/latency/README.md). Old results below are historical baselines.
-
-# Glass galaxy implementation acceptance — November 29, 2026
-
-- `NODE_PATH=/tmp/arena-browser-tools/node_modules node --test tests/arena.test.mjs tests/arena_ui.cjs tests/arena_motion.test.cjs`: **33 pass**. Includes partial-seat duty coverage, explicit later review, idempotency, failed-save rollback/retry, cancellation during admission, cross-stock and same-stock late-response preservation, strict cited consensus and navigation.
-- `PYTHONPATH=.:tests python3 -m unittest test_arena_models test_arena_plush test_arena_woodland test_arena_cosmos test_server -q`: **50 pass**. Historical asset checks are labeled as such; current checks include furniture-only geometry, three risers, tall books, 1,344 RGBA action frames and exact HTTP asset bytes.
-- `NODE_PATH=/tmp/arena-browser-tools/node_modules node tests/arena_browser.cjs`: **nine acceptance groups pass**, real Chromium/SwiftShader with isolated data/model fixtures. Physical pickup → reserve, equal-side admission, archive cloning, temporary displacement/cancel, mid-task resumption, more than six same-book late events, cited consensus once, book graphs, Chinese board, pause/offscreen/mobile controls, six-form animation preview, no model submissions or browser errors.
-- `ARENA_ATELIER_ONLY=1 ARENA_GRAPH_ONLY=1` with the same browser command: graph layout is computed once per popup and reused on selection.
-- `NODE_PATH=/tmp/arena-browser-tools/node_modules node design/arena-cosmos-v4/probe-orientation.cjs`: all six tested actions change visible view; camera does not change heading; the front character pixel correctly hides the rear character. Actual WebGL pixels, not metadata-only assertions.
-- `NODE_PATH=/tmp/arena-browser-tools/node_modules node design/arena-cosmos-v4/replan/probe-render.cjs candidate`: **14 frames / 4 seconds**, 65,003 triangles, 43 calls; diagnostic floor 12 passes. Prior rejected C sample: 4 frames; historical release: 15. These are single shared-host software samples, not hardware FPS, power or DB causality. [Raw result](../design/arena-cosmos-v4/glass-performance.json).
-- `ARENA_CAPTURE_ONLY=1 ARENA_SCREENSHOTS=.impeccable/review` captures actual desktop/mobile/board/preview. Second bounded review ship is limited to the fixed visual scope.
-- `ARENA_RUN_ID=1c3a141b-6a97-41bf-8e15-e464388cd85c NODE_PATH=/tmp/arena-browser-tools/node_modules node tests/arena_production.cjs`: **pass** against deployed image `db85d6b3d8e7`. Actual TSLA graphs, background datasets, languages, provider help, 11 selected-look actors, archive clone and exact deep-link reload; zero browser errors/inference requests. Reload explicitly waits for the asynchronous selection to update the run URL; the earlier harness raced that navigation and timed out.
-- With the same environment, `node tests/arena_production_drop.cjs`: **pass** against the exact full TSLA workbench URL. Real pointer pickup → reserve → native drop to **pro, con and judge** retains all profile fields and the effective appearance; original archive bytes remain unchanged. Legacy profiles without an explicit appearance are compared to their resolved form. Only an isolated browser draft is edited; inference endpoints are blocked/asserted unused.
-- Deployment checks: **32** exact served runtime/asset byte matches, unchanged TSLA 15-turn and NVDA 13-turn response hashes, one healthy container and refreshed host bridge. [Deployment evidence](../design/arena-cosmos-v4/deployment.json) and [actual screenshot](../design/arena-cosmos-v4/runtime-live.png). Current TSLA library is Wiki v324: News 160/5,029 nodes (0 saved edges), Wiki 160/3,411 (137 selected edges). Five HTTP reads take 81–145 ms; these are not DB-only or hardware rendering measurements.
-
-Old results below are historical checkpoints, not substitutes for this suite.
-
-# Glass galaxy replan / C performance regression — November 29, 2026
-
-New glass/plush proposals are **not implemented** and have no new passing UI BDD claim. [Acceptance scenarios and revised flow](../design/arena-cosmos-v4/replan/BRIEF.md). Existing functional suites do not cover temporary task-resuming drag or partial-seat/reviewer admission yet.
-
-Fresh minimal rendering diagnosis: `NODE_PATH=/tmp/arena-browser-tools/node_modules node design/arena-cosmos-v4/replan/probe-render.cjs <release|candidate|flat|no-environment>`. All API responses are isolated fixtures; 11 actors and a fixed 615 × 372 buffer, 4-second active-speaker sample. Release: **15 frames, exit 0**. Candidate: **4 frames, exit 1**. Flat materials: **10 frames, exit 1**. Hidden environment: **2 frames, exit 1**. The fixed diagnostic floor is 12 frames; it catches this regression but is not an acceptable production frame-rate target. [Raw measurements and source hashes](../design/arena-cosmos-v4/replan/performance.json) · [Interpretation and limits](../design/arena-cosmos-v4/replan/PERFORMANCE.md).
-
-The preceding C full-suite log `/tmp/cosmos-browser-final.log` passes its first physical interaction/graph groups, then **fails** the 90-second return wait at `tests/arena_browser.cjs:74`. Earlier 49 Python tests, 14 protocol tests, four DOM and ten navigation scenarios were recorded for that prototype, not rerun or claimed as passing for this new design. Both visual reviews returned **rebuild**. The prototype must not be described as accepted or deployed.
-
-# Cosmos v4 baseline diagnosis — November 29, 2026 (historical concept stage)
-
-Visual concepts and motion storyboards are awaiting user selection; no runtime implementation or new passing BDD suite is claimed. [Proposed behavior acceptance](../design/arena-cosmos-v4/README.md#下一階段-bdd-驗收).
-
-`NODE_PATH=/tmp/arena-browser-tools/node_modules node design/arena-cosmos-v4/probe-orientation.cjs` was executed against `3a7b818` actor code and the actual Three.js bundle: **exit 1, expected current defect**. Opposite headings changed Walk UVs, but not Idle/Read/Talk; orbiting a reader also retained the same face. This probe deliberately lives in the design diagnosis directory rather than the passing CI suite. Close-range rendering/collision defects remain unverified. No server or model/API calls were made by the probe. Historical release results follow.
-
-# Woodland forum acceptance — November 29, 2026
-
-The B-series environment replaces D01, with the selected clothed plush cast retained. [Asset/layout contract, controls and limits](../design/arena-woodland/README.md).
-
-| User-visible scenario | Executed verification |
-| --- | --- |
-| Flat extending geometry, three actual risers, tall large books, self-contained assets and correct HTTP bytes | `PYTHONPATH=.:tests python3 -m unittest test_arena_woodland test_arena_plush test_server -q`: **42 passed** (2 woodland, 3 sprite, 37 server). Structural checks inspect actual GLB vertices; tilted decorative leaves are outside those measurements. |
-| All seats can reach archives and return, and reviewers descend each stair rather than walking off a high side | `node tests/arena_motion.test.cjs`: **7 passed**. |
-| Seating, drag confirmation/cancellation, evidence and stock preview races still work | `NODE_PATH=/tmp/arena-browser-tools/node_modules node tests/arena_ui.cjs`: **4 passed**. |
-| Mouse wheel, orbit, right-drag pan, keyboard, full-view reset, topic focus, 360-character wrapping, direct book picking, modal focus return and no click on drag | `tests/arena_camera.cjs`, executed within `tests/arena_browser.cjs`: **passed** against rendered Chromium/WebGL, real pointer input and populated fixture graphs. Camera tests wait for presentation before using screen positions. |
-| Motion frames, single actor identity, return, archive queue, pause/hidden/idle stopping, reduced motion, mobile targets, WebGL/asset failure | `NODE_PATH=/tmp/arena-browser-tools/node_modules node tests/arena_browser.cjs`: **9 groups passed**, including the camera group. Zero browser errors or model requests. |
-| Whole workbench language, selected stock, real SQLite News/Wiki backgrounds, clearing empty opinions, provider setup and topic texture synchronization | `NODE_PATH=/tmp/arena-browser-tools/node_modules node tests/arena_workbench.cjs`: **7 groups passed**, no inference writes. |
-
-The 11-actor fixture rendered **81,862 triangles / 46 calls** at a 1,025 × 620 backing buffer; the 9-actor workbench fixture measured **81,854 / 42**. The existing budget remains 130,000 triangles, 125 calls and 1.2 million backing pixels. These are rendering-cost checks, not GPU FPS/power measurements.
-
-Visual inspection covered desktop, mobile, full mobile controls and focused Chinese board. The fresh reviewer requested one material fix after heading semantics changed: left/right CSS anchors still targeted `h3`. Corrected them to `h2`; the same viewport recaptures scored **resolved / ship for that fix list only**. Added the heading-separation assertion to the shared camera acceptance. The manual design detector ran once; placeholder contrast, tiny scene metadata and heading levels were corrected. Historical fallback ornament and existing modal styling were evaluated in context, not blindly rewritten.
-
-`ARENA_RUN_ID=ed8ebfda-70f5-462a-b697-4ad9c1b2ec14 NODE_PATH=/tmp/arena-browser-tools/node_modules node tests/arena_production.cjs` **passed** after deployment, including the shared camera acceptance and heading-separation assertion against actual data. Verified source content, background datasets, languages, model setup help, the completed 13-turn hearing and deep-link reload, with zero browser errors / new inference requests. The live archived scene measured **83,582 triangles / 42 calls** with nine actors. [Actual production capture](../design/arena-woodland/runtime-live.png); exact deployment image, 24 served byte matches and observed source counts are recorded in [CURRENT_STATE](CURRENT_STATE.md). No additional paid NVDA hearing was started.
-
-# Plush sprite acceptance — November 29, 2026
-
-Current character boundary: the user's selected clothed cast, tiny feet and expressive nonbutton eyes, delivered as directional sprites in the real D01 3D scene. [Reference, generated source, actual preview and limitations](../design/arena-plush-v3/README.md). The rejected procedural conversion and historical D10 checks below are not acceptance of the current appearance.
-
-| User-visible scenario | Check and observed result |
-| --- | --- |
-| All six forms have their own intact transparent frames, fixed anchors and working downloads | `PYTHONPATH=.:tests python3 -m unittest test_arena_models test_arena_plush test_server -q`: **43 passed** (3 historical model, 3 current sprite delivery, 37 server). Current manifest contains 192 frames; real HTTP bytes match. |
-| An appearance choice persists without changing duty/provider/model; invalid appearance is rejected | `node --test tests/arena.test.mjs`: **14 passed**, using isolated mock services. |
-| Draft/confirm/cancel, graph evidence and longer obstacle routes remain valid | `NODE_PATH=/tmp/arena-browser-tools/node_modules node --test tests/arena_ui.cjs tests/arena_motion.test.cjs`: **2 runner files passed**, containing 4 DOM and 6 navigation scenarios. |
-| A single actor changes actual atlas frames, visits a book, pauses, returns and queues behind another reader | `NODE_PATH=/tmp/arena-browser-tools/node_modules node tests/arena_browser.cjs`: **8 Chromium BDD groups passed**. Includes persisted form choice, actual PNG loading, no visitor clones, graph sources, hidden/idle drawing stop, reduced motion, mobile target geometry and WebGL/atlas failure fallback. |
-| Full workbench stock/language/background datasets and provider setup remain connected | `NODE_PATH=/tmp/arena-browser-tools/node_modules node tests/arena_workbench.cjs`: **7 groups passed** against isolated real SQLite, with no inference requests. |
-| The displayed selected cast has four distinct views and action frames, transparent corners, pause and accessible mobile preview | `NODE_PATH=/tmp/arena-browser-tools/node_modules node tests/arena_sprites.cjs`: **3 groups passed**. Pixel comparisons check real Canvas output; six atlas downloads, language round trip, reduced-motion static default, zero API calls. |
-
-Manual image inspection checked six distinct outfits, nonbutton eyes, small feet, upright silhouettes and the actual desktop/mobile previews. This documents our inspection, not the user's final approval. Built-in imagegen first produced background haze; a dedicated alpha cleanup pass corrected it. Packaging handles the pillow sheet's different aspect ratio and aligns foot pivots without changing anatomy.
-
-Eleven-actor scene: **89,282 triangles / 37 draw calls**, 1,025 × 620 buffer. Nine-actor workbench: **89,274 / 33**. The regression budget is now 130,000 triangles; there is no new character skeleton. Counts from SwiftShader do not establish hardware FPS/power. The earlier large-foot mesh test timed out during its heavy software-rendered journey; the replacement sprite journey and archive queue both completed under the existing timeout. No universal red→green aesthetic test is claimed.
-
-Production command `ARENA_RUN_ID=ed8ebfda-70f5-462a-b697-4ad9c1b2ec14 NODE_PATH=/tmp/arena-browser-tools/node_modules node tests/arena_production.cjs` **passed** after deployment. It verified actual source content, shared datasets, language, model help, the completed 13-turn hearing and deep-link reload, with zero browser errors or new inference requests. Nine sprite actors measured 91,002 triangles / 33 calls. Latest image and byte-match evidence are in [CURRENT_STATE](CURRENT_STATE.md). No new paid discussion was started.
-
-# D-series model acceptance — November 28, 2026 (historical)
-
-The user selected D01 and allowed a short, cute D10 revision. This verification covers the resulting actual GLBs and independent skeletal characters, not just the concept sheets. [Assets, rebuild recipe and remaining checks](../design/arena-d-series/README.md).
-
-- `python3 -m unittest discover -s tests -p 'test_arena_models.py' -v`: **3 passed**. Binary glTF integrity, actual environment geometry, self-contained buffers, all vertex weights, 15 joints, four runtime skinned meshes, five named clips and changing walk frames; real HTTP delivery matches file bytes.
-- Existing `test_server.py`: **37 passed** after the static-route changes.
-- `NODE_PATH=/tmp/arena-browser-tools/node_modules node --test tests/arena_ui.cjs tests/arena_motion.test.cjs`: both files passed (**4 DOM scenarios / 5 navigation scenarios**). Every seat visits both archives and returns; every simulated step avoids furniture and respects the speed cap, including long frames and corners.
-- `tests/arena_browser.cjs`: **7 Chromium BDD groups passed**. Native drag/confirm/cancel, independent 15-bone instances, actual changing leg poses, visit/dwell/return, pause with no pending drawing, hidden stop, idle stop, real evidence selection, mobile non-overlap and 44px targets, reduced motion, lost WebGL and an aborted GLB request. No uncaught errors or model/persistence submissions.
-- `tests/arena_workbench.cjs`: **7 Chromium BDD groups passed** against isolated real SQLite. Entry stock and topic; populated books; English/Chinese round trip; stock changes update both background datasets; empty-Wiki and fast switches; runtime setup without inference; physical scene, mobile width and idle render budget.
-- Complexity measured in the eleven-actor fixture: **230,236 triangles / 70 draw calls**, 1,025 × 620 backing pixels. The nine-actor workbench measured **204,600 triangles / 60 calls**. Counts are graphics complexity, not FPS measurements.
-
-The browser suite uses SwiftShader. It exercises the shortest representative archive visit; the pure navigation suite covers every longer route in both directions. Long real frames retain the 50ms simulation cap. Browser waits use actual completed render/layout state instead of assuming a 150–300ms wall-clock sleep is sufficient on a software GPU.
-
-Initial acceptance exposed label occlusion, overlapping mobile books and a hidden-scene resize/render race. Labels now sit outside desktop models, mobile controls have their own layout, and zero-size frames stop immediately. The source `.blend` files retain editable detail; runtime material consolidation cut each scholar from eight to four mesh draws without sharing skeleton pose state.
-
-`tests/arena_production.cjs` passed after deployment against the existing completed NVDA discussion: nine loaded independent D10 rigs, 206,328 triangles / 60 draw calls, actual source content, stock datasets, languages, runtime help and deep-link reload; zero browser errors and zero new inference calls. Deployment and the final read-only check are recorded in [CURRENT_STATE.md](CURRENT_STATE.md). Hardware FPS/power, real touch devices and shared-aisle crowd avoidance remain follow-up work.
-
-# Arena asset-selection acceptance — November 28, 2026
-
-The user's latest request is to choose individual assets before further 3D production. `tests/arena_assets.cjs` passed four Chromium acceptance groups against isolated real HTTP serving: 12 groups / six generated sheets / 41 inventory parts with no default choices; independent selection and native keyboard operation; whole-style apply, undo, clearing and reload persistence; shared language with unchanged notes; partial JSON export and manual clipboard fallback; mobile layout with zero uncaught errors, API reads or writes. Command: `NODE_PATH=/tmp/arena-browser-tools/node_modules node tests/arena_assets.cjs`.
-
-The first desktop/mobile inspection found C/D characters clipped by uneven generated-sheet row heights. The gallery now uses measured cell bounds, preserving the original PNGs and whole silhouettes. The confirmation browser run passed all four groups. `PYTHONPATH=.:tests python3 -m unittest test_server -q` passed 37 affected server tests. This verifies selection and static serving, not future GLB topology, animation or hardware FPS. [Assets, prompts and reference evidence](../design/arena-assets-v1/README.md).
-
-# Galaxy forum follow-up acceptance
-
-November 28, 2026 (Asia/Taipei), branch `llm_debate_arena`, after `311ef9f`. This supersedes the first Arena handoff below. Source changes, fixture checks and actual model evidence are separate.
-
-| User journey / failure | Executable verification | Observed result |
-| --- | --- | --- |
-| Direct `/arena` entry has a real stock/question; books open actual stored content. | `NODE_PATH=/tmp/arena-browser-tools/node_modules node tests/arena_workbench.cjs` with `tests/arena_workbench_server.py` | Seven acceptance groups passed using real isolated SQLite/HTTP endpoints. Model catalog/history are fixtures; no inference is submitted. |
-| Workbench language reaches the court; NVDA → TSLA → no-Wiki AMD → NVDA updates the background datasets and retains per-stock handwriting. | Same browser journey, including native model dialog and quick seating | Checks actual News node counts and Wiki node titles, round-trip navigation, no stale opinions, no horizontal mobile overflow, zero uncaught browser errors. |
-| Synchronized stock looked selected but showed a failure message. | Browser sync-state assertion + real News count + previously selected quick-date mode | Reproduced inclusive date window exceeding the calendar-year limit. Corrected to 365 inclusive days. The later browser run confirms both data and success status, and the date mode/summary match the loaded interval. |
-| Current library is bounded, deduplicated and read-only. | `PYTHONPATH=.:tests python3 -m unittest test_arena -q` | Six tests passed, including exact original identities, explicit empty Wiki, 160-node cap with truthful total, unknown instrument rejection and no provider calls. |
-| Real LLM speeches were rejected for citation formats not described in their prompts. | `node tests/arena.test.mjs`, followed by explicitly authorized actual Codex hearing | Thirteen tests passed, including one bounded correction, repeated fabricated-quote rejection, model capability filtering, cancellation, persistence and adapter routes. See actual hearing below. |
-| Scene still supports drag/drop, one actor per seat, bounded paths, read highlights, mobile targets, reduced motion and lost WebGL. | `NODE_PATH=/tmp/arena-browser-tools/node_modules node tests/arena_browser.cjs` | All seven browser groups passed. New scene: 12,572 triangles / 39 draw calls at 1,025 × 620 in the fixture; idle and hidden frames stop. No FPS or power claim. |
-| Changes preserve server/merge behavior and existing client state contracts. | `PYTHONPATH=.:tests python3 -m unittest test_merge_data test_arena test_server test_docker_launcher -q`; `node tests/wiki-cache.test.mjs`; `NODE_PATH=/tmp/arena-browser-tools/node_modules node tests/arena_ui.cjs`; `node tests/arena_motion.test.cjs` | 81 Python, 4 Wiki-cache, 4 DOM and 3 navigation/graph tests passed. Python emitted a launcher `ResourceWarning`; no test failed. |
-
-The read-only production journey is committed as `tests/arena_production.cjs`: set `ARENA_RUN_ID` to an already completed hearing, optionally `ARENA_BASE_URL` and `CHROME_BIN`, and use the same `NODE_PATH` as the browser fixtures. It opens the actual stock library, checks background News/Wiki, changes languages, reads model help, opens the sealed hearing and reloads its deep link. Model-start, observer and provider-search submissions are blocked. For the recorded NVDA example: `ARENA_RUN_ID=ed8ebfda-70f5-462a-b697-4ad9c1b2ec14 NODE_PATH=/tmp/arena-browser-tools/node_modules node tests/arena_production.cjs`.
-
-Actual authorized inference: NVDA hearing `ed8ebfda-70f5-462a-b697-4ad9c1b2ec14`, Codex `gpt-6.1-sol`, eight debate seats and one independent reviewer. **Completed**: 13 turns, eight claims, eight reviews, 47 exact source quotations, zero failed turns and zero format corrections. Aggregate reported usage: 283,878 input / 9,306 output tokens, including 126,464 cached input tokens. The previous failed hearing remains recorded; its failure led to the prompt/validator fix. This is not a model-quality calibration or proof of every provider's authentication.
-
-Production deployment and final smoke results are recorded in [CURRENT_STATE.md](CURRENT_STATE.md). The live library currently contains NVDA L1 v980; shown/total news nodes 160/12,286 with zero edges in the latest snapshot, Wiki 160/8,031 with 143 edges among the selected nodes. These counts are observations, not fixed assertions about future data.
-
-The official Modern Web Guidance `accessibility` guide informed shared document language, native dialogs, keyboard-accessible node reading and editable text without translating original evidence. Real-user touch, screen-reader sessions, Safari/Firefox and hardware power remain outstanding.
-
-# Earlier Arena 3D acceptance
-
-November 28, 2026; branch `llm_debate_arena`, based on `96d8446`. These are fresh checks for the court/data work, separate from the historical results below.
-
-- Python: final affected regression (`test_merge_data test_arena test_server test_docker_launcher`) passed **79 tests**. The added preview test first reproduced 404, then all 4 Arena gateway tests passed; merge + Arena alone covers 27 tests.
-- Node debate engine/adapters: 10 passed with isolated adapters and a real local HTTP bridge.
-- DOM/UI: 4 passed; navigation, seating/cancellation, sealed source graph and late stock-response protection.
-- Navigation/layout domain: 3 passed; every seat/archive path avoids obstacles, frame delta is bounded, and graph placement is deterministic in three dimensions.
-- Chromium acceptance: `NODE_PATH=/tmp/arena-browser-tools/node_modules node tests/arena_browser.cjs`. Starts a temporary Python service; fixtures never enter production data or invoke models. Covers real drag, confirmation/cancel, source preview, 3D graph nodes/edges, selection/focus, keyboard rotation, GPU disposal, single-actor travel/dwell/return, hidden pause, no idle frames, mobile bounds/overlap, reduced motion and WebGL loss. PASS: all seven browser acceptance groups, zero uncaught browser errors and zero model/persistence POSTs. The fixture room rendered 1,404 triangles in 74 draw calls at 1,025 × 620 pixels; the frame counter stayed unchanged at rest and while hidden. These are measured complexity/idle results, not hardware FPS.
-- Actual external data merge: 8 DBs merged twice; second run inserted **0**, counted **141,336 duplicates**, and archived **0 new conflicts**. All 8 SQLite quick checks passed. The first run inserted 108,290 records and archived 15,578 conflicts under the existing local-wins contract; complete source/before backups are in the local data directory.
-- Initial browser inspection found a missing book-count DOM ID and mobile archive/seat overlap; both were fixed and protected by browser assertions. The mechanical design scan also identified undersized text; Arena's functional text was raised to at least 11px. Costume stripes and evidence colors remain intentional inherited character/graph styling.
-
-Test dependencies are isolated in `/tmp/arena-browser-tools` (`npm install --prefix /tmp/arena-browser-tools playwright jsdom`). Chromium defaults to `/usr/bin/chromium`; use `CHROME_BIN` elsewhere. Snapshot evidence is temporary, with output location printed by the runner. Software WebGL is not a hardware performance benchmark. No paid/provider-authenticated hearing has been claimed as verified.
-
-Production smoke after `./run.sh up --non-interactive`: healthy container and ready bridge; all seven Arena assets match checkout bytes. Real NVDA preview uses L1 v980 and yields 17 news revision nodes / 0 saved snapshot edges, with readable source text, zero browser errors and zero model calls. Codex/Ollama catalog availability was observed; provider-authenticated inference was not run.
-
-[Implementation and remaining checks](DEBATE_ARENA.md#6-3d-research-court--november-28-2026).
+- 確認 Git 內的場景、角色與動作表完整，HTTP 只提供現行資產。場景幾何與座位應符合共用配置。
+- 拖動角色後應能接續工作。旋轉鏡頭時角色維持原任務朝向，前後遮擋正確。黑板、書本與六款角色預覽都能操作。
+- 跨頁導覽、席位配置、模型替身及等待時間檢查見[使用者旅程](references/arena-user-journeys.md)。
 
 # 測試與驗收
 

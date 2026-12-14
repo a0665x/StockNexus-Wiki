@@ -1,9 +1,9 @@
 // Run after staging or in a fresh checkout. Inspect the Git release, including renamed sprites.
 const assert = require('node:assert/strict');
 const {execFileSync} = require('node:child_process');
+const path = require('node:path');
 const {createHash} = require('node:crypto');
 const {readFileSync} = require('node:fs');
-const path = require('node:path');
 const cwd = path.resolve(__dirname, '..');
 const index = execFileSync('git', ['ls-files', '--stage', '-z'], {cwd, encoding:'utf8'});
 const files = new Map(index.split('\0').filter(Boolean).map(row => {
@@ -20,7 +20,7 @@ const avatars = new Set([
 for (const [file, hash] of files) {
   assert.ok(!avatars.has(hash), 'Retired avatar in ' + file);
   assert.doesNotMatch(file, /^dist\/arena-(assets\/|characters\/.*\.png$)/);
-  assert.doesNotMatch(file, /^design\/arena-[^/]+\/(A-starwood|B-moonlight|clear-concepts|frosted-concepts|procedural-rejected)\.png$/);
+  assert.doesNotMatch(file, /^(?:design\/.*\.(?:png|jpe?g|webp|gif)|\.impeccable\/review\/.*)$/i);
 }
 const models = ['cosmos-scene.glb', 'atelier-motion.json', 'atelier-galaxy.png'];
 for (const form of ['cloud','egg','pear','pillow','round','triangle']) {
@@ -28,17 +28,17 @@ for (const form of ['cloud','egg','pear','pillow','round','triangle']) {
 }
 assert.deepEqual([...files.keys()].filter(f => f.startsWith('dist/arena-models/')).sort(),
   models.map(f => 'dist/arena-models/' + f).sort());
-const folder = 'design/arena-assets-v1/';
-const {images} = require('../design/arena-assets-v1/provenance.json');
-assert.deepEqual(images.map(i => i.file), ['B.png', 'D.png']);
-for (const image of images) {
-  const file = folder + image.file;
+const source = 'design/arena-cosmos-v4/';
+const inputs = ['layout.json', 'cosmos-scene.blend', 'atelier-prompts.json', 'galaxy-prompt.json', 'runtime-provenance.json'];
+assert.deepEqual([...files.keys()].filter(f => f.startsWith('design/arena-')).sort(),
+  inputs.map(f => source + f).sort());
+const provenance = require('../design/arena-cosmos-v4/runtime-provenance.json');
+for (const file of [...provenance.prompts, ...provenance.assets.map(asset => asset.path)]) {
   assert.ok(files.has(file), file);
-  const bytes = readFileSync(path.join(cwd, file));
-  assert.equal(createHash('sha256').update(bytes).digest('hex'), image.sha256);
 }
-for (const file of ['arena-cosmos-v4/C-deepsky.png', 'arena-plush-v3/cast-concept.png',
-                    'arena-plush-v2/plush-concepts.png', 'arena-plush-v3/p04-alternatives.png']) {
-  assert.ok(files.has('design/' + file), file);
+for (const {path: file, bytes, sha256} of provenance.assets) {
+  const data = readFileSync(path.join(cwd, file));
+  assert.equal(data.length, bytes, file);
+  assert.equal(createHash('sha256').update(data).digest('hex'), sha256, file);
 }
-console.log('PASS Arena release contents, original designs and retired avatar check');
+console.log('PASS Arena release files, scene sources and runtime assets');

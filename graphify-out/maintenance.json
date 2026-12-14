@@ -11,183 +11,11 @@
     "view": "graphify-out/spec-graph.html"
   },
   "notes": {
-    "summary": "Retire Arena selection gallery and legacy Paperclip avatars. Keep selected designs under design and preserve current scene and preview exports.",
-    "next": "Historical Git versions retain previous artwork. Deployment is separate.",
-    "validation": "56 Python tests passed. Chrome WebGL court and six-form preview passed without browser errors or inference. Git release asset checks passed."
+    "summary": "Arena runtime, source contracts and tests",
+    "next": "Use spec/DEBATE_ARENA.md and spec/TESTING.md for current contracts.",
+    "validation": "Clean Git export: 81 Python and 19 Node tests passed. Chrome WebGL, character depth, interactions and preview passed."
   },
   "history": [
-    {
-      "at": "2026-12-10T06:58:05.084682+00:00",
-      "action": "finalize",
-      "phase": "complete",
-      "git": {
-        "branch": "llm_debate_arena",
-        "head": "9cb2f46c6b1a85118369a89b87aa03b2420635bb"
-      },
-      "observation": {
-        "status": "fresh",
-        "files": 502,
-        "pending": {
-          "code": [],
-          "semantic": [],
-          "removed": [],
-          "display_review": []
-        },
-        "graph": "graphify-out/graph.json",
-        "views": {
-          "status": "fresh",
-          "graph_match": true,
-          "changed": []
-        }
-      },
-      "graph_sha256": "57c9c149a1d65f8d4b402f43307dc2d1cd956378529d71b76e51d2276a2937df",
-      "notes": {
-        "summary": "Global relations, progressive results and time-aware evidence chains deployed to 8765; specs and both graph views refreshed.",
-        "next": "Uncommitted implementation; no push requested this turn. Legacy Wiki labels require explicit review; no bulk model job launched. Existing unrelated image deletions and worktrees preserved.",
-        "validation": "140 Python tests; 40 Chat/Arena Node tests; 7 DOM files; 35 Chromium fixture checks; authorized two-source model sample: 4 exact quotes, bilingual evidence; 15 DB / 212 table fingerprints unchanged."
-      }
-    },
-    {
-      "at": "2026-12-11T10:08:28.602499+00:00",
-      "action": "update",
-      "phase": "running",
-      "git": {
-        "branch": "main",
-        "head": "1a6add899accd463cf0cb91a4b602553b2b9d5db"
-      },
-      "observation": {
-        "status": "stale",
-        "files": 503,
-        "pending": {
-          "code": [
-            ".github/workflows/pages.yml"
-          ],
-          "semantic": [
-            "README.md",
-            "README.zh-TW.md",
-            "docs/guide/README.en.md",
-            "docs/guide/README.md",
-            "spec/PROJECT_MAP.md",
-            "spec/references/operation-guide.md"
-          ],
-          "removed": [],
-          "display_review": []
-        },
-        "graph": "graphify-out/graph.json",
-        "views": {
-          "status": "fresh",
-          "graph_match": true,
-          "changed": []
-        }
-      },
-      "graph_sha256": "57c9c149a1d65f8d4b402f43307dc2d1cd956378529d71b76e51d2276a2937df"
-    },
-    {
-      "at": "2026-12-11T10:08:44.269899+00:00",
-      "action": "update",
-      "phase": "pending",
-      "git": {
-        "branch": "main",
-        "head": "1a6add899accd463cf0cb91a4b602553b2b9d5db"
-      },
-      "observation": {
-        "status": "stale",
-        "files": 503,
-        "pending": {
-          "code": [],
-          "semantic": [
-            "README.md",
-            "README.zh-TW.md",
-            "docs/guide/README.en.md",
-            "docs/guide/README.md",
-            "spec/PROJECT_MAP.md",
-            "spec/references/operation-guide.md"
-          ],
-          "removed": [
-            "package-lock.json"
-          ],
-          "display_review": []
-        },
-        "graph": "graphify-out/graph.json",
-        "views": {
-          "status": "fresh",
-          "graph_match": true,
-          "changed": []
-        }
-      },
-      "graph_sha256": "68fe5ebf819e68d4f7f517e31a959732064ffaa8a214253d47ea7e18b6799232"
-    },
-    {
-      "at": "2026-12-11T10:15:10.769937+00:00",
-      "action": "update",
-      "phase": "running",
-      "git": {
-        "branch": "main",
-        "head": "0da8e76c7280a3e649de0266423a304f1f9ffee8"
-      },
-      "observation": {
-        "status": "stale",
-        "files": 502,
-        "pending": {
-          "code": [],
-          "semantic": [
-            "README.md",
-            "README.zh-TW.md",
-            "docs/guide/README.en.md",
-            "docs/guide/README.md",
-            "spec/PROJECT_MAP.md",
-            "spec/references/operation-guide.md"
-          ],
-          "removed": [
-            ".github/workflows/pages.yml",
-            "package-lock.json"
-          ],
-          "display_review": []
-        },
-        "graph": "graphify-out/graph.json",
-        "views": {
-          "status": "fresh",
-          "graph_match": true,
-          "changed": []
-        }
-      },
-      "graph_sha256": "68fe5ebf819e68d4f7f517e31a959732064ffaa8a214253d47ea7e18b6799232"
-    },
-    {
-      "at": "2026-12-11T10:15:18.876251+00:00",
-      "action": "update",
-      "phase": "pending",
-      "git": {
-        "branch": "main",
-        "head": "0da8e76c7280a3e649de0266423a304f1f9ffee8"
-      },
-      "observation": {
-        "status": "stale",
-        "files": 502,
-        "pending": {
-          "code": [],
-          "semantic": [
-            "README.md",
-            "README.zh-TW.md",
-            "docs/guide/README.en.md",
-            "docs/guide/README.md",
-            "spec/PROJECT_MAP.md",
-            "spec/references/operation-guide.md"
-          ],
-          "removed": [
-            "package-lock.json"
-          ],
-          "display_review": []
-        },
-        "graph": "graphify-out/graph.json",
-        "views": {
-          "status": "fresh",
-          "graph_match": true,
-          "changed": []
-        }
-      },
-      "graph_sha256": "d9b5772549d6d96db4e87fd3f809b02170568b8318c55e6dce568512406dad10"
-    },
     {
       "at": "2026-12-11T10:18:50.179453+00:00",
       "action": "finalize",
@@ -690,28 +518,233 @@
         "next": "Historical Git versions retain previous artwork. Deployment is separate.",
         "validation": "56 Python tests passed. Chrome WebGL court and six-form preview passed without browser errors or inference. Git release asset checks passed."
       }
+    },
+    {
+      "at": "2026-12-14T04:50:34.011609+00:00",
+      "action": "update",
+      "phase": "running",
+      "git": {
+        "branch": "main",
+        "head": "0d36f496b20b905b1bcecfd14e6103a2bfe3e318"
+      },
+      "observation": {
+        "status": "stale",
+        "files": 500,
+        "pending": {
+          "code": [
+            "scripts/record_arena_cosmos_provenance.py",
+            "tests/arena_assets.cjs",
+            "tests/arena_orientation.cjs"
+          ],
+          "semantic": [
+            "spec/CHANGELOG.md",
+            "spec/CURRENT_STATE.md",
+            "spec/DEBATE_ARENA.md",
+            "spec/TESTING.md",
+            "spec/ai-dev-experience-preferences.md",
+            "spec/codegraph/QUERIES.md",
+            "spec/methods/source-notes.md",
+            "spec/references/arena-interaction-recovery.md",
+            "spec/references/wiki-timeline-workbench.md"
+          ],
+          "removed": [
+            "scripts/build_arena_cosmos_cast.py",
+            "scripts/build_arena_models.py",
+            "scripts/build_arena_woodland.py",
+            "scripts/prepare_arena_sprites.cjs",
+            "spec/references/arena-asset-cleanup.md"
+          ],
+          "display_review": []
+        },
+        "graph": "graphify-out/graph.json",
+        "views": {
+          "status": "fresh",
+          "graph_match": true,
+          "changed": []
+        }
+      },
+      "graph_sha256": "176bab6ddcfdd4f96469cdccfd1eacb06d250fc53fa54697e9daa9475c180f01",
+      "notes": {
+        "summary": "Arena runtime and release file checks"
+      }
+    },
+    {
+      "at": "2026-12-14T04:50:48.305350+00:00",
+      "action": "update",
+      "phase": "pending",
+      "git": {
+        "branch": "main",
+        "head": "0d36f496b20b905b1bcecfd14e6103a2bfe3e318"
+      },
+      "observation": {
+        "status": "stale",
+        "files": 500,
+        "pending": {
+          "code": [],
+          "semantic": [
+            "spec/CHANGELOG.md",
+            "spec/CURRENT_STATE.md",
+            "spec/DEBATE_ARENA.md",
+            "spec/TESTING.md",
+            "spec/ai-dev-experience-preferences.md",
+            "spec/codegraph/QUERIES.md",
+            "spec/methods/source-notes.md",
+            "spec/references/arena-interaction-recovery.md",
+            "spec/references/wiki-timeline-workbench.md"
+          ],
+          "removed": [
+            "package-lock.json"
+          ],
+          "display_review": []
+        },
+        "graph": "graphify-out/graph.json",
+        "views": {
+          "status": "fresh",
+          "graph_match": true,
+          "changed": []
+        }
+      },
+      "graph_sha256": "920277a1aabf41c573933e5535b8615e5521f20d713eaec5c0aa12eb49835d47",
+      "notes": {
+        "summary": "Arena runtime and release file checks"
+      }
+    },
+    {
+      "at": "2026-12-14T04:51:55.166204+00:00",
+      "action": "update",
+      "phase": "running",
+      "git": {
+        "branch": "main",
+        "head": "0d36f496b20b905b1bcecfd14e6103a2bfe3e318"
+      },
+      "observation": {
+        "status": "stale",
+        "files": 500,
+        "pending": {
+          "code": [
+            "tests/arena_assets.cjs"
+          ],
+          "semantic": [
+            "spec/CHANGELOG.md",
+            "spec/CURRENT_STATE.md",
+            "spec/DEBATE_ARENA.md",
+            "spec/TESTING.md",
+            "spec/ai-dev-experience-preferences.md",
+            "spec/codegraph/QUERIES.md",
+            "spec/methods/source-notes.md",
+            "spec/references/arena-interaction-recovery.md",
+            "spec/references/wiki-timeline-workbench.md"
+          ],
+          "removed": [
+            "package-lock.json"
+          ],
+          "display_review": []
+        },
+        "graph": "graphify-out/graph.json",
+        "views": {
+          "status": "fresh",
+          "graph_match": true,
+          "changed": []
+        }
+      },
+      "graph_sha256": "920277a1aabf41c573933e5535b8615e5521f20d713eaec5c0aa12eb49835d47",
+      "notes": {
+        "summary": "Arena source and runtime verification"
+      }
+    },
+    {
+      "at": "2026-12-14T04:52:04.694613+00:00",
+      "action": "update",
+      "phase": "pending",
+      "git": {
+        "branch": "main",
+        "head": "0d36f496b20b905b1bcecfd14e6103a2bfe3e318"
+      },
+      "observation": {
+        "status": "stale",
+        "files": 500,
+        "pending": {
+          "code": [],
+          "semantic": [
+            "spec/CHANGELOG.md",
+            "spec/CURRENT_STATE.md",
+            "spec/DEBATE_ARENA.md",
+            "spec/TESTING.md",
+            "spec/ai-dev-experience-preferences.md",
+            "spec/codegraph/QUERIES.md",
+            "spec/methods/source-notes.md",
+            "spec/references/arena-interaction-recovery.md",
+            "spec/references/wiki-timeline-workbench.md"
+          ],
+          "removed": [
+            "package-lock.json"
+          ],
+          "display_review": []
+        },
+        "graph": "graphify-out/graph.json",
+        "views": {
+          "status": "fresh",
+          "graph_match": true,
+          "changed": []
+        }
+      },
+      "graph_sha256": "6200b697cc69626a6bbcb5130a4ead976b45129546fb922a9281ac15411b5d3b",
+      "notes": {
+        "summary": "Arena source and runtime verification"
+      }
+    },
+    {
+      "at": "2026-12-14T04:53:11.237023+00:00",
+      "action": "finalize",
+      "phase": "complete",
+      "git": {
+        "branch": "main",
+        "head": "0d36f496b20b905b1bcecfd14e6103a2bfe3e318"
+      },
+      "observation": {
+        "status": "fresh",
+        "files": 500,
+        "pending": {
+          "code": [],
+          "semantic": [],
+          "removed": [],
+          "display_review": []
+        },
+        "graph": "graphify-out/graph.json",
+        "views": {
+          "status": "fresh",
+          "graph_match": true,
+          "changed": []
+        }
+      },
+      "graph_sha256": "f66361351527405036b790d471ae0032dd6f1e4c8176dba472136922f9a68c6a",
+      "notes": {
+        "summary": "Arena runtime, source contracts and tests",
+        "next": "Use spec/DEBATE_ARENA.md and spec/TESTING.md for current contracts.",
+        "validation": "Clean Git export: 81 Python and 19 Node tests passed. Chrome WebGL, character depth, interactions and preview passed."
+      }
     }
   ],
   "views": {
-    "graph_sha256": "176bab6ddcfdd4f96469cdccfd1eacb06d250fc53fa54697e9daa9475c180f01",
+    "graph_sha256": "f66361351527405036b790d471ae0032dd6f1e4c8176dba472136922f9a68c6a",
     "source_status": "fresh",
-    "at": "2026-12-14T04:42:42.199301+00:00",
+    "at": "2026-12-14T04:53:11.237023+00:00",
     "files": {
-      "graph.html": "939109189c3dea0d4ed26be47e8fb6beecf545c4a19cbec189b0f777cae621eb",
-      "spec-graph.html": "2ab94924bf7b85b85f3ed504e1c13de5a9896178bc512689289c3c8cc0271b19"
+      "graph.html": "31af1eafd5c1c94861ec70c3af30bf1ebec3ec512613e87025cc9139264f1af2",
+      "spec-graph.html": "93753c6d66b2ead748d61a6b5314d131ef08f171d0dbf96146d95c0235615986"
     }
   },
   "latest": {
-    "at": "2026-12-14T04:42:42.199301+00:00",
+    "at": "2026-12-14T04:53:11.237023+00:00",
     "action": "finalize",
     "phase": "complete",
     "git": {
       "branch": "main",
-      "head": "43b7b7a03696aefd7bbc51a688030c95a2def513"
+      "head": "0d36f496b20b905b1bcecfd14e6103a2bfe3e318"
     },
     "observation": {
       "status": "fresh",
-      "files": 504,
+      "files": 500,
       "pending": {
         "code": [],
         "semantic": [],
@@ -725,11 +758,11 @@
         "changed": []
       }
     },
-    "graph_sha256": "176bab6ddcfdd4f96469cdccfd1eacb06d250fc53fa54697e9daa9475c180f01",
+    "graph_sha256": "f66361351527405036b790d471ae0032dd6f1e4c8176dba472136922f9a68c6a",
     "notes": {
-      "summary": "Retire Arena selection gallery and legacy Paperclip avatars. Keep selected designs under design and preserve current scene and preview exports.",
-      "next": "Historical Git versions retain previous artwork. Deployment is separate.",
-      "validation": "56 Python tests passed. Chrome WebGL court and six-form preview passed without browser errors or inference. Git release asset checks passed."
+      "summary": "Arena runtime, source contracts and tests",
+      "next": "Use spec/DEBATE_ARENA.md and spec/TESTING.md for current contracts.",
+      "validation": "Clean Git export: 81 Python and 19 Node tests passed. Chrome WebGL, character depth, interactions and preview passed."
     }
   }
 }
