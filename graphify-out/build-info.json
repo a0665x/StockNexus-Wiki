@@ -1,13 +1,13 @@
 {
   "provider": "graphifyy",
   "tool_version": "0.9.110",
-  "built_at": "2026-12-14T04:33:52.496439+00:00",
+  "built_at": "2026-12-14T04:42:17.903968+00:00",
   "scan_root": ".",
-  "base_commit": "2c8270bc686e00f377d43e943f4fac1bd8ad6563",
+  "base_commit": "43b7b7a03696aefd7bbc51a688030c95a2def513",
   "mode": "AST + host-agent semantic",
   "directed": false,
   "files": 504,
-  "total_words": 267626,
+  "total_words": 267658,
   "coverage": {
     "CONTEXT.md": 55,
     "README.en.md": 3,
@@ -79,7 +79,7 @@
     "spec/references/SCHEMA_AND_RULES.md": 48,
     "spec/references/adaptive-background-checks.md": 44,
     "spec/references/annual-research-batch-20261114.md": 65,
-    "spec/references/arena-asset-cleanup.md": 52,
+    "spec/references/arena-asset-cleanup.md": 61,
     "spec/references/arena-interaction-recovery.md": 33,
     "spec/references/arena-user-journeys.md": 71,
     "spec/references/arena-viewport-controls.md": 43,
@@ -290,7 +290,7 @@
     "scripts/wiki_taxonomy_upgrade.py": "67a39ad96e53a2189291cd42901e70eee1eccb6d8aef4f7d0e872a4dd5aadda6",
     "scripts/wiki_trace_report.py": "9e7c75337fc10588c651ab06eb32bd975cc12fbf149726c039f57a0554d9a765",
     "server.mjs": "a51f7877b2bad0a1d7b5172820cf716138cefcbf2135f509cdc3a414edf50681",
-    "server.py": "e445448ae7b0403805835bbe41f6d9874f0bc5127b6fab3c4d5794337f9637cc",
+    "server.py": "24c55194aab0d32944f0f04a4c08ed16a7099bc4c4d3beec0158bef25a927dcd",
     "skills/stocknexus-document-import/scripts/convert_folder.py": "baf49a0f53d16d82c8f4c68cb0536d84d679edc9e88cdda4ffd0902957d26508",
     "skills/stocknexus-document-import/scripts/document_records.py": "909069330f3164ec16e963e7ddac0d28eed8d84935a1dd2830a44c65363b9833",
     "skills/stocknexus-document-import/scripts/validate_export.py": "3627992546198a68751f67d1cb75099cb394b076612ae81fb23e6608301eacb8",
@@ -304,7 +304,7 @@
     "start-tailscale.sh": "c8abfdea418fce1f5b6d7a77ef550b227eaf346a17c93fcdf387bbd4c3734e0f",
     "tests/adaptive_poll.cjs": "53964f26ae6ef684452192a60a6654d0763a1f7c6a7196b6e7476928002de380",
     "tests/arena.test.mjs": "0d0de8e8875116e7708ab77da1843526f264f50412d1b0704a24c1a3e9a343d0",
-    "tests/arena_assets.cjs": "1b6548de190d532ec78fd2c5274d31c046689f71e796d78087b3c172ce978d81",
+    "tests/arena_assets.cjs": "3dd836754a69ad9a757cd445889c66094d5300593ff6dded89ae2b67e0902e88",
     "tests/arena_atelier.cjs": "235e8e0a0ce5302dc7231860423be9f73be8f1f6d25fe7dbd22ef66b6303a5e1",
     "tests/arena_board_language_dom.cjs": "51de66375ac4591e0256135b9dd8a66f0535205a013152dbbe7779ea07e24b96",
     "tests/arena_browser.cjs": "c3c5fa58c166639c73d470b0e581992a60e2cbfece3d91e9c726f81bdaeb374c",
@@ -425,7 +425,7 @@
     "tests/test_api.py": "0eb0b335d72059b73cf7750fe36368d46e6e3c542d8ee0cc3ebb8eb8712530c5",
     "tests/test_arena.py": "5c7f9c20d3d1b7fdcbbb40d52dff980945ef95d3d261410291572a6b518e5b62",
     "tests/test_arena_cosmos.py": "1bbf05b1884ba3eacf26b30f5ddb1530f3d5473fad40141499814b273d4d3c5d",
-    "tests/test_arena_models.py": "ee616f2ba80cc62dc9258076c2be1fbcc2a55bea04a38bf6d3ec4c6bf850a650",
+    "tests/test_arena_models.py": "e7d4c23e6d07cfb8c67b90f830e1ffb853ec958dbea371c6e027fd53d99b4f87",
     "tests/test_arena_stream.py": "33e48c42dc3fe694aec6581ec388d8b6a520ea1f814eecbc446dfb188d0ec443",
     "tests/test_channels.py": "111887f9f1a2db88f67a518175847afada690e24e620e91370ba1b7ff0ff99bf",
     "tests/test_chat_launcher.py": "c56ca1fe4296e83650fb5fee9ec0101509e40c90c6d337f11b8d1f8d315c82ea",
@@ -586,7 +586,7 @@
     "spec/references/SCHEMA_AND_RULES.md": "ea5d81d2b4a770c6f052c309d1f1e098acf4f858e3702e3e863a4c25c9a80bf4",
     "spec/references/adaptive-background-checks.md": "c514914a7cb84bb783aaf21e74a219d8cc18514a36e85783dad5f78eb5cd9edc",
     "spec/references/annual-research-batch-20261114.md": "4fa21e28d8f425909041508cc987599f597b8b791aa0c1c27b791885627f00f2",
-    "spec/references/arena-asset-cleanup.md": "043e3cb3239025d750b15c2bcf30b9e773144e7586b3793057d3231e4ebd6bdb",
+    "spec/references/arena-asset-cleanup.md": "f1e35a6e0613cccae250d58b3eb79c0dd85872de2cb6669840693950f542f557",
     "spec/references/arena-interaction-recovery.md": "aefe26a02fd98aae47adcdfb8aa87b152a4772367001653a56dae71e2ceedcae",
     "spec/references/arena-user-journeys.md": "5ecf28835c1dc24cb4970e68c8d23d4849c1a3bb13698227e69af0649f446fa1",
     "spec/references/arena-viewport-controls.md": "3c3b893aa9e00535a4c88d77f0b4ca55743def7ad702b2b2ac34b995e02a46ff",
@@ -649,26 +649,18 @@
   },
   "health": "health.json",
   "dirty_indexed_sources": [
-    "README.md",
-    "README.zh-TW.md",
-    "news_atlas/chat_proxy.py",
-    "news_atlas/openapi.py",
-    "news_atlas/wiki/http.py",
     "server.py",
-    "spec/RUNTIME.md",
-    "spec/references/operation-guide.md",
-    "tests/test_chat_proxy.py"
+    "spec/references/arena-asset-cleanup.md",
+    "tests/arena_assets.cjs",
+    "tests/test_arena_models.py"
   ],
   "semantic_refresh": {
-    "at": "2026-12-14T04:33:52.496439+00:00",
+    "at": "2026-12-14T04:42:17.903968+00:00",
     "files": [
-      "README.md",
-      "README.zh-TW.md",
-      "spec/RUNTIME.md",
-      "spec/references/operation-guide.md"
+      "spec/references/arena-asset-cleanup.md"
     ],
     "result": "full-file reread and incremental semantic replacement"
   },
-  "previous_base_commit": "4fcd960571ff9d4938eec7c8228760f2d2132b28",
+  "previous_base_commit": "2c8270bc686e00f377d43e943f4fac1bd8ad6563",
   "display_review": "16 Python checks; DOM search/selection/focus/depth/inference/language checks; IAB desktop screenshot and original-evidence disclosure"
 }

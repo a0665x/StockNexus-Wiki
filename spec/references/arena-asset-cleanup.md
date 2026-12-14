@@ -1,4 +1,13 @@
-# Arena 資產清理與 README 入口（2026-12-09）
+# Arena 資產清理與 README 入口
+
+## 2026-12-14 發佈範圍
+
+- 議庭及角色預覽沿用玻璃星河場景、六款角色、星河貼圖、動作表、索引與授權。選樣階段的 A、C、E、F 圖、五張 Paperclip／ClipLab 舊角色圖（scout、planner、challenger、lead、judge）、兩張未選星河場景、兩張未選透明材質圖與已否決的試作圖退出主分支。舊版可由 Git 提交 `2c8270b` 查閱。
+- B、D 兩張曾選用的原圖移到 `design/arena-assets-v1/`。保留後來選定的 C-deepsky、六人設計、P 系列及替代身形原圖、可編輯來源和驗收紀錄。這些設計檔不隨 Docker 映像發佈。
+- 開啟 `/arena/characters` 時仍可預覽與下載動作。請求舊選樣頁 `/arena/assets`、選樣檔或舊角色 PNG 時一律回 404。以 `tests/test_arena_models.py` 驗證 HTTP 邊界，`node tests/arena_assets.cjs` 驗證 Git 素材清單。
+- README 入口以[操作導覽契約](operation-guide.md)為準。以下為當時紀錄，選樣頁及原圖發佈規則已由本節取代。
+
+## 2026-12-09 歷史紀錄
 
 以目前議庭與角色預覽實際載入／提供下載的素材為準。使用者確認：原本中英 README 架構示意圖、Arena 原始角色及場景設計參考圖必須保留；README 點原圖才進入互動資料流。標誌只裁切上下留白，不重新生成。
 

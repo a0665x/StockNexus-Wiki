@@ -223,7 +223,6 @@ class Handler(BaseHTTPRequestHandler):
                       '/arena-rounded.woff2':('dist/arena-rounded.woff2','font/woff2'),
                       '/arena-rounded.LICENSE':('dist/arena-rounded.LICENSE','text/plain; charset=utf-8'),
                       '/arena.js':('dist/arena.js','text/javascript; charset=utf-8')})
-        files['/arena/assets'] = ('dist/arena-assets/index.html', 'text/html; charset=utf-8')
         files['/arena/characters'] = ('dist/arena-characters.html', 'text/html; charset=utf-8')
         files['/arena-characters.js'] = ('dist/arena-characters.js', 'text/javascript; charset=utf-8')
         files['/arena-characters.css'] = ('dist/arena-characters.css', 'text/css; charset=utf-8')
@@ -237,22 +236,11 @@ class Handler(BaseHTTPRequestHandler):
         files['/arena-models/atelier-galaxy.png'] = ('dist/arena-models/atelier-galaxy.png','image/png')
         files['/arena-models/atelier-motion.json'] = ('dist/arena-models/atelier-motion.json','application/json')
         files['/arena-spatial.js'] = ('dist/arena-spatial.js', 'text/javascript; charset=utf-8')
-        # Current scene and character exports only. Original concept sheets below
-        # remain available for reference; retired generated models are not served.
+        # Only the court and character preview exports are public.
         files['/arena-models/cosmos-scene.glb'] = ('dist/arena-models/cosmos-scene.glb','model/gltf-binary')
         for form in ('round','egg','triangle','pillow','cloud','pear'):
             files['/arena-models/atelier-'+form+'-motions.png'] = ('dist/arena-models/atelier-'+form+'-motions.png','image/png')
             files['/arena-models/atelier-'+form+'.png'] = ('dist/arena-models/atelier-'+form+'.png','image/png')
-        files['/arena/assets/'] = files['/arena/assets']
-        for asset, mime in (('gallery.js','text/javascript; charset=utf-8'),
-                            ('gallery.css','text/css; charset=utf-8'),
-                            ('catalog.json','application/json; charset=utf-8'),
-                            ('inventory.csv','text/csv; charset=utf-8'),
-                            *((letter+'.png','image/png') for letter in 'ABCDEF')):
-            files['/arena/assets/'+asset] = ('dist/arena-assets/'+asset, mime)
-        for character in ('scout','planner','challenger','lead','judge'):
-            asset='arena-characters/'+character+'.png'
-            files['/'+asset]=('dist/'+asset,'image/png')
         # Read-only teaching assets. Resolve before checking containment, including
         # encoded traversal and symlinks; never expose the repository or data root.
         if path == '/guide' or path.startswith('/guide/'):

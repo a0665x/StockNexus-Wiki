@@ -122,7 +122,7 @@ components:
 
 **Creative North Star: "B 系列林間研究小院"**
 
-這是既有 StockNexus News／Wiki 工作台內，Arena 的局部環境契約。木質、藤葉、綠椅墊與暖星光承接使用者選定的 [B 系列參考](../../dist/arena-assets/B.png)；低矮家具排列在延展平面上，中央三階承載三位評審，側邊黑板同步研究命題，兩疊大書通往既有資料圖譜。參考圖提供材料與造型方向；執行時環境是本地 Blender 製作的網格。
+這是既有 StockNexus News／Wiki 工作台內，Arena 的局部環境契約。木質、藤葉、綠椅墊與暖星光承接使用者選定的 [B 系列參考](../arena-assets-v1/B.png)；低矮家具排列在延展平面上，中央三階承載三位評審，側邊黑板同步研究命題，兩疊大書通往既有資料圖譜。參考圖提供材料與造型方向；執行時環境是本地 Blender 製作的網格。
 
 本文件只適用 `woodland-forum` renderer、場景內 DOM 操作與相鄰相機／命題控制。工作台的導航、News、Wiki、聊天、圖譜彈窗與整站品牌仍由現有樣式和功能持有；此處的 `workbench-*` 與陣營色是沿用值的紀錄，不是新增全站 tokens。沒有建立根目錄 DESIGN.md 或 PRODUCT.md，也沒有把此次場景構圖升格成全站規則。
 

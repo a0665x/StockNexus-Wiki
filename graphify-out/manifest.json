@@ -990,9 +990,9 @@
     "semantic_hash": "909c37a7cbfa5e073008690c0cfda493"
   },
   "server.py": {
-    "mtime": 1797222406.1639123,
-    "seen": 1797222574.9347072,
-    "ast_hash": "acc7a78ed0f50ee66262b1817aad6dda",
+    "mtime": 1797223146.2553163,
+    "seen": 1797223280.433175,
+    "ast_hash": "0b299e439cd73d805edd8b39aed844b7",
     "semantic_hash": ""
   },
   "skills/stocknexus-document-import/scripts/convert_folder.py": {
@@ -1074,10 +1074,10 @@
     "semantic_hash": "fa0428116a18c3ff498314e97053cead"
   },
   "tests/arena_assets.cjs": {
-    "mtime": 1796007222.022707,
-    "seen": 1796871389.3407736,
-    "ast_hash": "606e2057fcdf221da4c8810ee633ab1d",
-    "semantic_hash": "606e2057fcdf221da4c8810ee633ab1d"
+    "mtime": 1797223266.5947917,
+    "seen": 1797223280.433198,
+    "ast_hash": "d037b6ebe38e07cd1d51b988a5b1c12a",
+    "semantic_hash": ""
   },
   "tests/arena_atelier.cjs": {
     "mtime": 1796608683.5183,
@@ -1788,10 +1788,10 @@
     "semantic_hash": "e07a09b035b8988190a2b11ef8acea7a"
   },
   "tests/test_arena_models.py": {
-    "mtime": 1796800746.664123,
-    "seen": 1796871389.3409374,
-    "ast_hash": "f20cffc96433991fe4571271435e3b73",
-    "semantic_hash": "f20cffc96433991fe4571271435e3b73"
+    "mtime": 1797223146.3363173,
+    "seen": 1797223280.4333978,
+    "ast_hash": "75516ec55ff20a9d934d2b4d72e36b26",
+    "semantic_hash": ""
   },
   "tests/test_arena_stream.py": {
     "mtime": 1796007222.0267072,
@@ -2718,10 +2718,10 @@
     "semantic_hash": "5401ccf5095b49a50a9ab8ef130248f3"
   },
   "spec/references/arena-asset-cleanup.md": {
-    "mtime": 1796984999.722431,
-    "seen": 1796987838.7018867,
-    "ast_hash": "95ff141c0cc197e422419a73c454f0c3",
-    "semantic_hash": "95ff141c0cc197e422419a73c454f0c3"
+    "mtime": 1797223214.768156,
+    "seen": 1797223336.1006095,
+    "ast_hash": "b56ffb28f8034f124c6cd2869451302c",
+    "semantic_hash": "b56ffb28f8034f124c6cd2869451302c"
   },
   "spec/references/arena-interaction-recovery.md": {
     "mtime": 1796007222.022707,

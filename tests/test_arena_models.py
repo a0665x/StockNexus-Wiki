@@ -1,4 +1,4 @@
-"""Current Arena assets and preserved concept references cross the HTTP boundary intact."""
+"""Serve current Arena exports while keeping design references out of HTTP."""
 import hashlib
 import json
 from pathlib import Path
@@ -56,7 +56,7 @@ class ArenaModelAcceptance(unittest.TestCase):
         for image in doc.get('images', []):
             self.assertNotIn('uri', image, 'no hidden dependency on retired textures')
 
-    def test_current_downloads_and_original_concepts_are_served_but_retired_outputs_are_not(self):
+    def test_current_downloads_are_served_but_concepts_and_retired_outputs_are_not(self):
         class QuietHandler(Handler):
             def log_message(self, *args):
                 pass
@@ -65,12 +65,11 @@ class ArenaModelAcceptance(unittest.TestCase):
         worker.start()
         routes = {
             '/arena/characters': 'dist/arena-characters.html',
-            '/arena/assets': 'dist/arena-assets/index.html',
+            '/arena-characters/LICENSE.txt': 'dist/arena-characters/LICENSE.txt',
         }
-        for directory, route in [('arena-models', 'arena-models'), ('arena-assets', 'arena/assets'), ('arena-characters', 'arena-characters')]:
-            for file in (ROOT / 'dist' / directory).iterdir():
-                if file.is_file() and file.name != 'index.html':
-                    routes['/' + route + '/' + file.name] = str(file.relative_to(ROOT))
+        for file in (ROOT / 'dist/arena-models').iterdir():
+            if file.is_file():
+                routes['/arena-models/' + file.name] = str(file.relative_to(ROOT))
         for file in ('arena-models.js', 'arena-camera.js', 'arena-layout.js', 'arena-rounded.woff2', 'arena-rounded.LICENSE', 'arena-handwriting.woff2'):
             routes['/' + file] = 'dist/' + file
         retired = ['planetarium.glb', 'woodland.glb', 'scholar.glb', 'scholar.png', 'cosmos-cast.glb', 'cosmos-motion.json', 'plush-slices.json']
@@ -81,6 +80,17 @@ class ArenaModelAcceptance(unittest.TestCase):
                 with self.subTest(route=route), urlopen(f'http://127.0.0.1:{http.server_port}' + route) as response:
                     self.assertEqual(response.status, 200)
                     self.assertEqual(response.read(), (ROOT / file).read_bytes())
+            private = ['/arena/assets', '/arena/assets/']
+            private += ['/arena/assets/' + name for name in (
+                'index.html', 'gallery.css', 'gallery.js', 'catalog.json', 'inventory.csv',
+                *(letter + '.png' for letter in 'ABCDEF'))]
+            private += [f'/arena-characters/{name}.png' for name in ('scout', 'planner', 'challenger', 'lead', 'judge')]
+            private += ['/design/arena-assets-v1/B.png', '/design/arena-assets-v1/D.png']
+            for route in private:
+                with self.subTest(private=route):
+                    with self.assertRaises(HTTPError) as error:
+                        urlopen(f'http://127.0.0.1:{http.server_port}' + route)
+                    self.assertEqual(error.exception.code, 404)
             for file in retired:
                 with self.subTest(retired=file):
                     self.assertFalse((ROOT / 'dist/arena-models' / file).exists())

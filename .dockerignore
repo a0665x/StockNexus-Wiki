@@ -6,6 +6,9 @@
 !skills/stocknexus-document-import/scripts/document_records.py
 !dist/
 !dist/**
+dist/arena-assets/
+dist/arena-characters/*.png
+dist/webui_*.png
 !schema/
 !schema/**
 !docs/

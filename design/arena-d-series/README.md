@@ -10,7 +10,7 @@
 
 ## 實際交付
 
-- [核定範圍及生成提示](selection.json)、[檔案雜湊與產製紀錄](provenance.json)、[原始 D 系列](../../dist/arena-assets/D.png)、[D10 短身多視角參考](d10-short-reference.png)。多視角圖由原生 image_gen 依 D 系列參考生成；原圖保留於 Codex generated_images，未作為場景貼圖。
+- [核定範圍及生成提示](selection.json)、[檔案雜湊與產製紀錄](provenance.json)、[原始 D 系列](../arena-assets-v1/D.png)、[D10 短身多視角參考](d10-short-reference.png)。多視角圖由原生 image_gen 依 D 系列參考生成；原圖保留於 Codex generated_images，未作為場景貼圖。
 - [星象館可編輯原檔](planetarium.blend)、[角色與骨架原檔](scholar.blend)。模型為本機 Blender 3.0.1 程式化建模；沒有將概念圖聲稱為網格，也沒有使用付費 image-to-3D 服務。
 - [場景 GLB](../../dist/arena-models/planetarium.glb)、[角色 GLB](../../dist/arena-models/scholar.glb)、[同模型渲染縮圖](../../dist/arena-models/scholar.png)。GLB 自含材質、幾何與動作，不依賴 CDN 或外部材質網址。
 - [重建腳本](../../scripts/build_arena_models.py)：`blender -b -t 2 --factory-startup --python scripts/build_arena_models.py`。需 Blender 的 glTF exporter；Blender 3.0.1 已驗證，新版 Python API 差異尚未驗證。只重建本目錄和 `dist/arena-models/` 的模型產物。

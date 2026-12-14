@@ -49,6 +49,7 @@ data/*
 !data/README.md
 
 # Local assistant settings and duplicate imported sample bundle
+/worktrees/
 .codex/
 .agents/
 AGENTS.md
@@ -72,3 +73,12 @@ codex-local-chat/
 
 # Local diagram build receipts; published guide lives in docs/guide.
 .archify/
+
+# Retired Arena selection gallery, avatars and unused candidate renders
+/dist/arena-assets/
+/dist/arena-characters/*.png
+/design/arena-cosmos-v4/A-starwood.png
+/design/arena-cosmos-v4/B-moonlight.png
+/design/arena-plush-v2/clear-concepts.png
+/design/arena-plush-v2/frosted-concepts.png
+/design/arena-plush-v3/procedural-rejected.png

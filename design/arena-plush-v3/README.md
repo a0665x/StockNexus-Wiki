@@ -34,7 +34,7 @@ NODE_PATH=/tmp/arena-browser-tools/node_modules node scripts/prepare_arena_sprit
 
 The initial transparent outputs had white/colored background haze. A targeted built-in image edit removed it before packaging. Pixel checks verify transparent corners and substantial visible subjects; visual inspection verifies the clothes, feet and eyes. Hashes verify identity/provenance, **not aesthetic approval**. [Provenance](provenance.json).
 
-The [P04 shape exploration](p04-alternatives.png) still has historical button eyes. The [rejected procedural render](procedural-rejected.png) is retained as evidence of what not to reproduce; its uncommitted large-foot meshes and animation atlases were removed from runtime delivery. [Earlier concept prompts](prompts.json) are historical.
+The [P04 shape exploration](p04-alternatives.png) still has historical button eyes. The rejected procedural render and its large-foot meshes have been retired. [Earlier concept prompts](prompts.json) are historical.
 
 ## Scene behavior and acceptance
 

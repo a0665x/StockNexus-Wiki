@@ -2,7 +2,7 @@
   "date": "2026-11-29",
   "timezone": "Asia/Taipei",
   "reference": {
-    "path": "dist/arena-assets/B.png",
+    "path": "design/arena-assets-v1/B.png",
     "sha256": "bb3160b829c182458405cfd8dfcb295ccd82528cd05acca4a4ce9d952945e2b9",
     "origin": "User-selected B-series attachment exec-8eca5f0f-d475-4409-a1f8-34d47f0ebbd8.png"
   },

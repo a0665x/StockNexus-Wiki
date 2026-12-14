@@ -1,155 +1,155 @@
 # Graph Report - stocknexus-wiki  (2026-12-14)
 
 ## Corpus Check
-- Large corpus: 504 files · ~267,626 words. Semantic extraction will be expensive (many Claude tokens). Consider running on a subfolder.
+- Large corpus: 504 files · ~267,658 words. Semantic extraction will be expensive (many Claude tokens). Consider running on a subfolder.
 
 ## Summary
-- 4790 nodes · 13600 edges · 244 communities (179 shown, 65 thin omitted)
+- 4804 nodes · 13638 edges · 237 communities (178 shown, 59 thin omitted)
 - Extraction: 90% EXTRACTED · 10% INFERRED · 0% AMBIGUOUS · INFERRED: 1380 edges (avg confidence: 0.86)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `2c8270bc`
+- Built from commit: `43b7b7a0`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
-- json
 - pathlib
 - wiki-view.js
 - Projects
-- browser_projects.py
-- service.mjs
 - os
-- ref_node_fs
-- tempfile
-- hashlib
-- projects.js
-- Regression and historical acceptance records
-- Store
-- spec/PROJECT_MAP.md
-- math
-- classifier.py
-- deduplicate
-- ref_node_assert
-- encode
-- proposal
+- ref_node_test
 - now
-- test_relation_settings.cjs
-- document_pdf.py
-- .plan
+- spec/PROJECT_MAP.md
+- projects.js
+- math
+- proposal
+- service.mjs
+- ref_node_fs
+- compiler.py
+- encode
+- deduplicate
+- project_graph.py
+- sqlite3
+- ref_node_assert
+- browser_projects.py
+- browser_chat_language.py
+- re
+- WikiService
+- docker_launch.py
 - digest
-- Runtime startup, deployment and storage operations
-- arena_user_journeys.cjs
+- test_relation_settings.cjs
+- GraphRepository
+- json
+- Store
 - app.js
-- context_api.py
-- .for_ticker
-- ref_playwright
-- graph_cache.py
-- README.md
+- Dated implementation and verification history
+- .plan
+- ResearchTests
+- docs/guide/README.en.md
+- README.zh-TW.md
 - Current state chronology
+- specification
+- arena_user_journeys.cjs
+- Runtime startup, deployment and storage operations
 - row
 - arena.mjs
-- article
-- README.zh-TW.md
-- forest.py
-- ResearchTests
-- atlas
-- model.py
-- document-preview.js
-- .test_new_interview_revises_prior_opinion_with_zero_news_and_pinned_quote
-- docs/guide/README.en.md
 - guide/README.md
+- README.md
+- model.py
+- graph_cache.py
+- main
+- atlas
+- document-preview.js
 - spec/references/operation-guide.md
-- server.mjs
-- WikiTests
-- ProjectWorkflow
-- .store
-- docking.js
-- validate_proposal
-- opinions.py
-- Dated implementation and verification history
-- test_stream.cjs
-- .do_POST
-- HTTPTests
-- normalize_request
-- rebuild
 - arena.js
+- providers.py
+- arena.test.mjs
+- article
+- store.py
+- Shared L1 and question-specific L2 research contract
+- ProjectWorkflow
+- WikiTests
+- prepare_arena_sprites.cjs
+- .test_new_interview_revises_prior_opinion_with_zero_news_and_pinned_quote
+- .do_POST
+- explorer-ui.js
+- .save
+- view_sync.py
+- argparse
+- DocumentJobs
+- rebuild
 - mount
 - research-view.js
 - merge_data.py
-- view_sync.py
-- storage_paths.py
-- verify.mjs
-- prepare_arena_sprites.cjs
+- test_progressive_relations.cjs
 - mount
-- providers.py
-- arena.test.mjs
+- docking.js
+- normalize_request
 - refreshFocus
-- specification
-- explorer-ui.js
-- initializeGraph
-- timeline.js
-- acquire
-- ClassificationBatchTests
-- mount
 - graph-view.js
+- chat-research-bdd-bridge.mjs
 - DockerLaunchTests
+- verify.mjs
+- acquire
+- initializeGraph
+- mount
 - test_time_lens.cjs
+- arena_ui.cjs
+- HTTPTests
 - test_presentation.cjs
+- WorkbenchTests
+- spec/references/arena-asset-cleanup.md
+- test_stream.cjs
 - Async language lifecycle
 - test_graph_view.cjs
 - test_time_focus.cjs
-- handle
 - arena-motion.js
 - mount
-- interaction.js
 - price-chart.test.cjs
-- Page
 - test_exploration.cjs
 - test_graph_performance.cjs
 - test_interaction.cjs
 - arena_performance.test.cjs
+- interaction.js
+- save
 - Full-scope relations and usable time-aware evidence contract
+- Page
 - test_source_panel.cjs
 - arena-models.js
 - test_dates.cjs
-- save
-- package.json
-- LauncherTests
+- initWindow
+- glow.js
+- timeline.js
 - browser_project_live.cjs
 - Element
+- ClassificationBatchTests
+- arena_assets.cjs
 - renderTimeline
-- initFloatingPanel
-- glow.js
 - time-lens.js
 - create
 - guide.js
+- Reusable web visualization methods
 - project_uploads_dom.cjs
-- test_progressive_relations.cjs
+- DocumentImportTests
 - test_sticky.cjs
-- test_arena_models.py
+- Element
 - document_records.py
 - test_graph_failure.cjs
 - ProjectWorkQueue
-- view
 - StockNexus Wiki workbench: bilingual header, News and document modes, three-pane layout
-- Main docs Pages publication
-- up
+- APIContractTests
 - view.js
 - Contextual Chat session and UI command architecture
-- spec/references/arena-asset-cleanup.md
-- test_glow_sync.cjs
 - Temporal research implementation roadmap and evidence gates
-- DocumentImportTests
 - arena-panels.js
 - arena-scene.js
 - initHeaderResize
-- test_global_relation_scope.cjs
 - skills/stocknexus-document-import/SKILL.md
-- arena_ui.cjs
+- main
 - projects_dom.cjs
 - research_workbench_dom.cjs
+- test_glow_sync.cjs
 - create
 - mount
 - arena-shell.js
@@ -158,48 +158,47 @@
 - project_exploration.cjs
 - OperationGuideTests
 - test_timeline.cjs
+- RevisionRecoveryTests
 - focusRoot
 - arena-characters.js
 - init
-- initWindow
 - create
 - Historical L2 implementation proposal
-- enable_tailscale
-- wiki_trace_report.py
-- adaptive_poll.cjs
-- arena_controls.cjs
+- audit
+- Cross-machine database union and conflict preservation
 - main
-- project_graph_failure_dom.cjs
+- main
 - Element
 - Project workbench and project dropdown
+- view
 - background-tasks.js
 - document-shell.js
 - create
-- migrate_graph
-- js
+- wiki_trace_report.py
+- News 3D recovery without timeline fallback
 - main
 - main
 - l1_range_bdd.cjs
-- AgentWorkflowTests
 - test_render_budget.cjs
 - test_search_draft.cjs
 - wiki_polling_dom.cjs
 - saveSnapshot
 - arena-updates.js
 - workbench-help.js
-- copy_verified
+- arena_graph_restore.cjs
 - Latest deployment verification 20261210
+- arena_board_language_dom.cjs
 - main
 - main
 - main
 - Vector
 - Element
-- WikiHTTPTests
 - WikiResponsivenessTests
+- Dwell-activated binary split docking
 - create_server
 - interface
 - main
-- call
+- main
 - main
 - main
 - main
@@ -207,20 +206,17 @@
 - Color
 - Arena hearing workbench
 - News API and workbench reference
-- Historical price and time node-size lens
-- News 3D recovery without timeline fallback
 - Saved Chat and stopped annual research 20261120
-- Provider tags remain separate from News and Wiki classifications
 - run_l1_bdd.sh
-- ArenaModelAcceptance
 - test_key_persistence.cjs
 - TerminalTests
 - workspace.js
+- November 28 and 29 rejected and selected Arena visual iterations
 - Authorized smoke reset 20261109
-- WebGL diagnostics and retry
-- l1_timeline_bdd.cjs
 - News Graph rule-based relevance
+- Architecture illustration provenance
 - merge_data.sh
+- Bilingual For / Against side placards
 - Arena 3D and data merge 20261128
 - Arena asset cleanup 20261209
 - D series models 20261128
@@ -228,7 +224,6 @@
 - Fourteen stock annual batch 20261114
 - Glass galaxy replan 20261129
 - L2 argument reading and Chat 20261110
-- do_POST
 - Project document graph, L1 and L2 boundaries
 - Arena character MIT license notices
 - LXGW WenKai SIL Open Font License 1.1
@@ -273,499 +268,495 @@
 - **Fixtures, live models and actual browser observations have distinct acceptance boundaries** — spec_references_news_3d_recovery_gpu_evidence_boundary, spec_references_project_workflow_validation_20261207_citation_acceptance, spec_references_temporal_wiki_validation_design_validation [INFERRED 0.85]
 - **Pinned evidence preserves reproducible research across reading and transfer** — spec_data_merge_per_database_atomicity, spec_document_import_original_provenance, spec_research_layers_pinned_inputs, spec_chat_research_bdd_research_chat [INFERRED 0.85]
 
-## Communities (244 total, 65 thin omitted)
+## Communities (237 total, 59 thin omitted)
 
-### Community 0 - "json"
-Cohesion: 0.04
-Nodes (54): handle(), snapshot(), local_peer(), loopback_origins(), UnixConnection, handle(), service(), bridge() (+46 more)
-
-### Community 1 - "pathlib"
+### Community 0 - "pathlib"
 Cohesion: 0.06
-Nodes (7): GraphRepository, query_key(), WikiService, capture(), check_host_ready(), HealthcheckTests, ResearchTraceTests
+Nodes (3): capture(), release_api(), ResearchTraceTests
 
-### Community 2 - "wiki-view.js"
-Cohesion: 0.05
+### Community 1 - "wiki-view.js"
+Cohesion: 0.06
 Nodes (104): act(), activity(), alignedInstrument(), api(), applyState(), browse(), buttonAction(), categoryDetail() (+96 more)
 
-### Community 3 - "Projects"
-Cohesion: 0.07
-Nodes (22): differences(), relative(), Projects, runner(), runner(), runner(), SemanticProjects, wiki_run() (+14 more)
-
-### Community 4 - "browser_projects.py"
+### Community 2 - "Projects"
 Cohesion: 0.06
-Nodes (46): HostFolders, main(), do_GET(), main(), do_POST(), main(), do_GET(), do_POST() (+38 more)
+Nodes (18): ProjectCompiler, copy_content(), differences(), relative(), scan(), HostFolders, Projects, main() (+10 more)
 
-### Community 5 - "service.mjs"
-Cohesion: 0.04
-Nodes (51): delta(), streamArena(), send(), createDocumentSegmenter(), schema, createHistory(), fail(), modelCatalog() (+43 more)
+### Community 3 - "os"
+Cohesion: 0.05
+Nodes (36): main(), manage(), prerequisites(), host_checks(), ensure_interpreter(), ancestor(), choose_path(), copy_verified() (+28 more)
 
-### Community 6 - "os"
-Cohesion: 0.07
-Nodes (31): manage(), host_checks(), choose(), main(), make_server(), read_key(), run_server(), stop_process() (+23 more)
-
-### Community 7 - "ref_node_fs"
+### Community 4 - "ref_node_test"
 Cohesion: 0.03
-Nodes (48): assert, fs, {JSDOM}, assert, {chromium}, fs, assert, fs (+40 more)
+Nodes (53): assert, fixture(), advance(), flush(), fs, {JSDOM}, {test}, assert (+45 more)
 
-### Community 8 - "tempfile"
-Cohesion: 0.06
-Nodes (35): main(), main(), Browser, main(), main(), do_GET(), generate(), main() (+27 more)
-
-### Community 9 - "hashlib"
-Cohesion: 0.06
-Nodes (29): Spec Graph HTML evidence-reading template, changed_sources(), display_hashes(), ensure_interpreter(), main(), maintain(), scan(), status() (+21 more)
-
-### Community 10 - "projects.js"
+### Community 5 - "now"
 Cohesion: 0.07
-Nodes (71): action(), api(), attach(), refresh(), baseEdgeColor(), bindPicker(), browseFolder(), changeViewPreferences() (+63 more)
+Nodes (38): edit(), seed(), assignments(), enqueue(), enrich(), groups(), InvalidBatch, OversizeOpinion (+30 more)
 
-### Community 11 - "Regression and historical acceptance records"
-Cohesion: 0.06
-Nodes (29): Architecture illustration provenance, Bilingual README architecture figures, User-confirmed development preferences, HTTP API ownership and operation contracts, Progressive Project publication API, Application architecture and module ownership, Graph and research calculation definitions, Graphify-first access and legacy CodeGraph guide (+21 more)
-
-### Community 12 - "Store"
-Cohesion: 0.07
-Nodes (15): Batch, search_source(), contiguous(), dates(), Store, search(), OfflineSearchTests, RegionTests (+7 more)
-
-### Community 13 - "spec/PROJECT_MAP.md"
+### Community 6 - "spec/PROJECT_MAP.md"
 Cohesion: 0.03
 Nodes (54): ../docs/API.md, ../graphify-out/spec-graph.html, ../README.md, .atlas-storage.json, ai-dev-experience-preferences.md, API.md, ARCHITECTURE.md, arena.css (+46 more)
 
-### Community 14 - "math"
-Cohesion: 0.09
-Nodes (45): apply_map(), maps(), uv_project(), box(), curve(), cylinder(), ellipsoid(), finish() (+37 more)
-
-### Community 15 - "classifier.py"
+### Community 7 - "projects.js"
 Cohesion: 0.07
-Nodes (30): assignments(), enqueue(), InvalidBatch, OversizeOpinion, process(), save(), _save_progress(), _unresolved() (+22 more)
+Nodes (71): action(), api(), attach(), refresh(), baseEdgeColor(), bindPicker(), browseFolder(), changeViewPreferences() (+63 more)
 
-### Community 16 - "deduplicate"
+### Community 8 - "math"
+Cohesion: 0.08
+Nodes (48): apply_map(), maps(), uv_project(), box(), curve(), cylinder(), ellipsoid(), finish() (+40 more)
+
+### Community 9 - "proposal"
+Cohesion: 0.05
+Nodes (36): WikiBridgeError, runner(), runner(), runner(), CompoundScenarios, joint(), wiki_run(), run() (+28 more)
+
+### Community 10 - "service.mjs"
+Cohesion: 0.05
+Nodes (44): createDocumentSegmenter(), schema, createHistory(), fail(), modelCatalog(), readModels(), WIKI_DEFAULT_MODEL, hostFolders() (+36 more)
+
+### Community 11 - "ref_node_fs"
+Cohesion: 0.04
+Nodes (49): createWikiTrace(), {chromium}, forms, fs, out, path, root, assert (+41 more)
+
+### Community 12 - "compiler.py"
 Cohesion: 0.07
-Nodes (21): relations_for(), build_relations(), _build_relations(), evaluate(), take(), deduplicate(), stream(), emit() (+13 more)
+Nodes (33): select(), groups(), workload(), bounded_groups(), root_groups(), selected_graph_rows(), topic(), groups() (+25 more)
+
+### Community 13 - "encode"
+Cohesion: 0.08
+Nodes (17): prune(), history_store(), ProjectResearch, classification_batch(), pack(), record_membership(), Research, encode() (+9 more)
+
+### Community 14 - "deduplicate"
+Cohesion: 0.07
+Nodes (20): build_relations(), _build_relations(), evaluate(), take(), deduplicate(), stream(), emit(), work() (+12 more)
+
+### Community 15 - "project_graph.py"
+Cohesion: 0.07
+Nodes (23): Spec Graph HTML evidence-reading template, changed_sources(), display_hashes(), main(), maintain(), scan(), status(), atomic_write() (+15 more)
+
+### Community 16 - "sqlite3"
+Cohesion: 0.08
+Nodes (27): evidence_packet(), archived_sources(), include_news(), include_wiki(), source(), library(), news_book(), topic_clues() (+19 more)
 
 ### Community 17 - "ref_node_assert"
 Cohesion: 0.06
-Nodes (41): assert, assert, {chromium}, fs, os, packet, path, roles (+33 more)
+Nodes (40): assert, assert, {chromium}, fs, os, packet, path, roles (+32 more)
 
-### Community 18 - "encode"
+### Community 18 - "browser_projects.py"
 Cohesion: 0.09
-Nodes (16): prune(), history_store(), pin_news(), ProjectResearch, read(), record_membership(), encode(), RevisionConflict (+8 more)
+Nodes (38): main(), do_GET(), main(), do_POST(), main(), do_GET(), do_POST(), select_files() (+30 more)
 
-### Community 19 - "proposal"
+### Community 19 - "browser_chat_language.py"
+Cohesion: 0.08
+Nodes (19): main(), main(), Browser, main(), do_GET(), generate(), main(), generate() (+11 more)
+
+### Community 20 - "re"
 Cohesion: 0.07
-Nodes (31): WikiBridgeError, runner(), runner(), runner(), runner(), separate(), runner(), runner() (+23 more)
+Nodes (24): handle(), local_peer(), loopback_origins(), UnixConnection, handle(), service(), bookmarks(), extract_pdf() (+16 more)
 
-### Community 20 - "now"
+### Community 21 - "WikiService"
+Cohesion: 0.07
+Nodes (10): WikiService, signature(), main(), js(), wait(), AgentWorkflowTests, publish(), ArenaGatewayTests (+2 more)
+
+### Community 22 - "docker_launch.py"
 Cohesion: 0.09
-Nodes (29): edit(), seed(), enrich(), groups(), candidates(), complete(), enqueue(), material() (+21 more)
+Nodes (28): check_host_ready(), configure_tailscale(), containers(), enable_tailscale(), json_run(), main(), marker_path(), preflight() (+20 more)
 
-### Community 21 - "test_relation_settings.cjs"
+### Community 23 - "digest"
+Cohesion: 0.09
+Nodes (26): build(), evidence(), extract(), news_snapshot(), store_for(), atomic(), candidates(), terms() (+18 more)
+
+### Community 24 - "test_relation_settings.cjs"
 Cohesion: 0.06
 Nodes (42): blend(), init(), changed(), fingerprint(), load(), paint(), schedule(), parts() (+34 more)
 
-### Community 22 - "document_pdf.py"
-Cohesion: 0.10
-Nodes (15): DocumentJobs, manifests(), bookmarks(), extract_pdf(), identity(), merge_passages(), normalized(), semantic_groups() (+7 more)
-
-### Community 23 - ".plan"
-Cohesion: 0.12
-Nodes (8): graph_options(), main(), js(), wait(), FairnessTests, runner(), runner(), ForestTests
-
-### Community 24 - "digest"
+### Community 25 - "GraphRepository"
 Cohesion: 0.09
-Nodes (21): build(), evidence(), extract(), ProjectCompiler, store_for(), atomic(), copy_content(), scan() (+13 more)
+Nodes (15): GraphRepository, query_key(), main(), do_POST(), main(), confirm(), evidence(), publish() (+7 more)
 
-### Community 25 - "Runtime startup, deployment and storage operations"
-Cohesion: 0.05
-Nodes (38): Docker PDF extraction, spec/RUNTIME.md, spec/RUNTIME.md, LANG, LC_ALL, run.sh script, usage(), Cross-machine database union and conflict preservation (+30 more)
+### Community 26 - "json"
+Cohesion: 0.09
+Nodes (20): archive(), encode(), handle_import(), import_records(), import_stream(), validate_graph(), validate_stock_binding(), fingerprint() (+12 more)
 
-### Community 26 - "arena_user_journeys.cjs"
-Cohesion: 0.06
-Nodes (31): assert, {chromium}, court(), {createHash}, fs, helpers, journeys, navigation() (+23 more)
+### Community 27 - "Store"
+Cohesion: 0.10
+Nodes (10): _copy_rows(), mark_stock(), migrate_graph(), assign(), ticker_name(), Store, RegionTests, save() (+2 more)
 
-### Community 27 - "app.js"
+### Community 28 - "app.js"
 Cohesion: 0.05
 Nodes (40): activeTrace, articles, autoQuerySymbol, basePayload, candidateTrace, categoryTrace, channelCatalog, channelDefinitions (+32 more)
 
-### Community 28 - "context_api.py"
-Cohesion: 0.09
-Nodes (21): evidence_packet(), archived_sources(), include_news(), include_wiki(), source(), handle(), library(), news_book() (+13 more)
+### Community 29 - "Dated implementation and verification history"
+Cohesion: 0.12
+Nodes (23): Bilingual README architecture figures, User-confirmed development preferences, HTTP API ownership and operation contracts, Progressive Project publication API, Dated implementation and verification history, Graphify-first access and legacy CodeGraph guide, Graph and Arena ownership lookup, Evidence-sealed Information Debate Arena (+15 more)
 
-### Community 29 - ".for_ticker"
+### Community 30 - ".plan"
+Cohesion: 0.15
+Nodes (4): FairnessTests, runner(), runner(), ForestTests
+
+### Community 31 - "ResearchTests"
+Cohesion: 0.13
+Nodes (5): research_facets(), validate_fusion(), ResearchTests, runner(), runner()
+
+### Community 32 - "docs/guide/README.en.md"
+Cohesion: 0.06
+Nodes (13): /guide/, /guide/en.html, dataflow-en.html, dataflow.html, docs/, docs/.nojekyll, en/, en.html (+5 more)
+
+### Community 33 - "README.zh-TW.md"
 Cohesion: 0.08
-Nodes (6): main(), js(), wait(), GraphStorageTests, MergeComparisonTests, WikiNewsCatalogTests
+Nodes (11): First Docker installation, First stock search, One-time upload from another device, dist/webui_2.png, docs/API.md, docs/media/stocknexus-architecture-zh-TW.png, skills/stocknexus-document-import/, spec/DATA_MERGE.md (+3 more)
 
-### Community 30 - "ref_playwright"
-Cohesion: 0.05
-Nodes (31): {chromium}, forms, fs, out, path, root, assert, {chromium} (+23 more)
-
-### Community 31 - "graph_cache.py"
-Cohesion: 0.09
-Nodes (16): build_cached(), _connect(), _encode(), _identity(), lookup_cached(), _read(), _write(), key() (+8 more)
-
-### Community 32 - "README.md"
-Cohesion: 0.08
-Nodes (11): dist/webui_2.png, docs/API.md, docs/media/stocknexus-architecture-en.png, First Docker installation, First stock search, Host folder picker setup, skills/stocknexus-document-import/, spec/DATA_MERGE.md (+3 more)
-
-### Community 33 - "Current state chronology"
+### Community 34 - "Current state chronology"
 Cohesion: 0.05
 Nodes (24): Arena asset selection 20261128, Arena measured journeys 20261201, Arena placards and graph freshness 20261210, Clothed plush sprites 20261129, Codex bridge and real PDF research 20261206, Cosmos concept correction 20261129, Cross computer delivery 20261206, Cross machine merge and Wiki reading 20261118 (+16 more)
 
-### Community 34 - "row"
-Cohesion: 0.14
-Nodes (7): run(), MergeDataTests, row(), RevisionRecoveryTests, runner(), concurrent(), RetentionTests
+### Community 35 - "specification"
+Cohesion: 0.08
+Nodes (14): handle(), arr(), obj(), ref(), specification(), convert(), operation(), param() (+6 more)
 
-### Community 35 - "arena.mjs"
+### Community 36 - "arena_user_journeys.cjs"
+Cohesion: 0.08
+Nodes (25): assert, {chromium}, court(), {createHash}, fs, helpers, journeys, navigation() (+17 more)
+
+### Community 37 - "Runtime startup, deployment and storage operations"
+Cohesion: 0.07
+Nodes (34): Docker PDF extraction, spec/RUNTIME.md, spec/RUNTIME.md, LANG, LC_ALL, run.sh script, usage(), ../data/README.md (+26 more)
+
+### Community 38 - "row"
 Cohesion: 0.15
-Nodes (36): bad(), ballot(), benches, createArena(), accessed(), cancel(), close(), event() (+28 more)
+Nodes (5): run(), MergeDataTests, row(), WikiHTTPTests, RetentionTests
 
-### Community 36 - "article"
-Cohesion: 0.10
-Nodes (22): dispatch(), validate_custom(), explore(), filter_graph(), graph_input(), rank_roots(), settings(), timeline() (+14 more)
+### Community 39 - "arena.mjs"
+Cohesion: 0.15
+Nodes (35): bad(), ballot(), benches, createArena(), accessed(), cancel(), close(), event() (+27 more)
 
-### Community 37 - "README.zh-TW.md"
+### Community 40 - "guide/README.md"
+Cohesion: 0.07
+Nodes (10): /guide/, dataflow-en.html, dataflow.html, docs/, docs/.nojekyll, docs/guide/media/, index.html, media/dataflow.svg (+2 more)
+
+### Community 41 - "README.md"
 Cohesion: 0.09
-Nodes (12): dist/webui_1.png, One-time upload from another device, LLM Wiki and 3D news screenshot strip, dist/webui_1.png, dist/webui_2.png, docs/API.md, docs/media/stocknexus-architecture-zh-TW.png, skills/stocknexus-document-import/ (+4 more)
+Nodes (12): dist/webui_1.png, dist/webui_2.png, docs/API.md, docs/media/stocknexus-architecture-en.png, Host folder picker setup, LLM Wiki and 3D news screenshot strip, skills/stocknexus-document-import/, spec/DATA_MERGE.md (+4 more)
 
-### Community 38 - "forest.py"
+### Community 42 - "model.py"
+Cohesion: 0.11
+Nodes (17): annotate(), _classification(), classify(), _classify(), definitions(), version(), graph_payload(), relations_for() (+9 more)
+
+### Community 43 - "graph_cache.py"
 Cohesion: 0.10
-Nodes (20): adjacency_index(), trace(), select(), signature(), root_groups(), selected_graph_rows(), topic(), in_range() (+12 more)
+Nodes (14): build_cached(), _connect(), _encode(), _identity(), lookup_cached(), _read(), _write(), merge() (+6 more)
 
-### Community 40 - "atlas"
+### Community 44 - "main"
+Cohesion: 0.11
+Nodes (14): handle(), snapshot(), bind_source(), folder(), query(), label(), resolve(), main() (+6 more)
+
+### Community 45 - "atlas"
 Cohesion: 0.06
 Nodes (34): build, cap_drop, environment, image, logging, ports, read_only, restart (+26 more)
 
-### Community 41 - "model.py"
-Cohesion: 0.11
-Nodes (15): annotate(), _classification(), classify(), _classify(), definitions(), version(), graph_payload(), _cached_relations() (+7 more)
-
-### Community 42 - "document-preview.js"
+### Community 46 - "document-preview.js"
 Cohesion: 0.15
 Nodes (32): activeDocument(), addExtracted(), changed(), extract(), follow(), jobRequest(), loadModels(), members() (+24 more)
 
-### Community 43 - ".test_new_interview_revises_prior_opinion_with_zero_news_and_pinned_quote"
-Cohesion: 0.10
-Nodes (12): DocumentScenarios, revise(), thesis(), joint(), L1Scenario, MemoryScenarios, corroborate(), revise() (+4 more)
-
-### Community 44 - "docs/guide/README.en.md"
-Cohesion: 0.07
-Nodes (10): docs/guide/media/, /guide/, /guide/en.html, dataflow-en.html, dataflow.html, docs/, en/, en.html (+2 more)
-
-### Community 45 - "guide/README.md"
-Cohesion: 0.07
-Nodes (10): /guide/, dataflow-en.html, dataflow.html, docs/, index.html, media/captures.json, media/dataflow.svg, media/en/captures.json (+2 more)
-
-### Community 46 - "spec/references/operation-guide.md"
+### Community 47 - "spec/references/operation-guide.md"
 Cohesion: 0.09
 Nodes (20): docs/guide/, /api/, .archify/dataflow-operation-guide-20261209-142310/, /guide/, BDD bilingual position preservation, BDD dataflow node navigation, BDD dialog keyboard restoration, BDD offline use (+12 more)
 
-### Community 47 - "server.mjs"
-Cohesion: 0.08
-Nodes (22): APP_DIRECTORY, createChatServer(), explainError(), HttpError, main(), openBrowser(), readJson(), sendJson() (+14 more)
+### Community 48 - "arena.js"
+Cohesion: 0.17
+Nodes (30): able(), adapterMenu(), admit(), api(), card(), checkAdapters(), citations(), closeBoard() (+22 more)
 
-### Community 48 - "WikiTests"
+### Community 49 - "providers.py"
+Cohesion: 0.11
+Nodes (13): instant(), load(), measurements(), Budget, fetch(), in_range(), massive_window(), next_massive_url() (+5 more)
+
+### Community 50 - "arena.test.mjs"
+Cohesion: 0.11
+Nodes (20): accountEnv(), claudeAccess(), cliReply(), createArenaAdapters(), catalog(), turn(), exec, executable() (+12 more)
+
+### Community 51 - "article"
+Cohesion: 0.13
+Nodes (19): dispatch(), validate_custom(), adjacency_index(), explore(), filter_graph(), graph_input(), settings(), timeline() (+11 more)
+
+### Community 52 - "store.py"
+Cohesion: 0.11
+Nodes (14): inactive_nodes(), instant(), load(), known(), membership(), consolidate(), keywords(), same_proposition() (+6 more)
+
+### Community 53 - "Shared L1 and question-specific L2 research contract"
+Cohesion: 0.09
+Nodes (14): Application architecture and module ownership, Graph and research calculation definitions, Wiki forest coverage uses complete target revisions, Article identity and distinct persistence lifecycles, Historical price and time node-size lens, Shared time and price-chart viewport, Cross-feature behavior invariants, View-first relation preview and deferred completion (+6 more)
+
+### Community 54 - "ProjectWorkflow"
+Cohesion: 0.10
+Nodes (3): ProjectWorkflow, semantic(), delayed()
+
+### Community 55 - "WikiTests"
 Cohesion: 0.14
 Nodes (5): WikiTests, run(), late(), bad(), bad()
 
-### Community 49 - "ProjectWorkflow"
+### Community 56 - "prepare_arena_sprites.cjs"
+Cohesion: 0.09
+Nodes (21): server, tools, {chromium}, crypto, forms, fs, http, out (+13 more)
+
+### Community 57 - ".test_new_interview_revises_prior_opinion_with_zero_news_and_pinned_quote"
+Cohesion: 0.13
+Nodes (10): DocumentScenarios, revise(), thesis(), L1Scenario, MemoryScenarios, corroborate(), revise(), repeat() (+2 more)
+
+### Community 58 - ".do_POST"
 Cohesion: 0.11
-Nodes (3): ProjectWorkflow, semantic(), delayed()
+Nodes (11): capabilities(), forget_key(), key_path(), load_key(), save_key(), validate_key(), Handler, work() (+3 more)
 
-### Community 50 - ".store"
-Cohesion: 0.16
-Nodes (5): bind_source(), snapshot(), settings(), resolve(), ResearchWorkspaces
+### Community 59 - "explorer-ui.js"
+Cohesion: 0.11
+Nodes (22): arrowStep(), bindWindowDrag(), end(), travel(), fitPoint(), icon(), initFloatingPanel(), constrain() (+14 more)
 
-### Community 51 - "docking.js"
-Cohesion: 0.18
-Nodes (23): branch(), changed(), clear(), finish(), floatFromSlot(), hit(), init(), restore() (+15 more)
-
-### Community 52 - "validate_proposal"
-Cohesion: 0.12
-Nodes (7): validate_proposal(), CompoundScenarios, WorkbenchTests, run(), run(), run(), run()
-
-### Community 53 - "opinions.py"
-Cohesion: 0.12
-Nodes (15): candidates(), terms(), inactive_nodes(), instant(), load(), known(), membership(), consolidate() (+7 more)
-
-### Community 54 - "Dated implementation and verification history"
-Cohesion: 0.14
-Nodes (15): Dated implementation and verification history, Graph and Arena ownership lookup, Evidence-sealed Information Debate Arena, Protocol 3 partial seating and later reviewer admission, Bilingual For / Against side placards, Graph failure diagnosis and BDD, Explorable graph architecture method, Graph glow and rendering method (+7 more)
-
-### Community 55 - "test_stream.cjs"
-Cohesion: 0.08
-Nodes (12): article, assert, context, data, document, Element, elements, fs (+4 more)
-
-### Community 56 - ".do_POST"
-Cohesion: 0.13
-Nodes (10): capabilities(), forget_key(), key_path(), load_key(), save_key(), validate_key(), Handler, CosmosAcceptance (+2 more)
-
-### Community 57 - "HTTPTests"
+### Community 60 - ".save"
 Cohesion: 0.15
-Nodes (8): generate(), generate(), served_document(), image(), script(), stylesheet(), HTTPTests, __init__()
+Nodes (10): Batch, search_source(), contiguous(), dates(), search(), OfflineSearchTests, CacheTests, acquire() (+2 more)
 
-### Community 58 - "normalize_request"
-Cohesion: 0.13
-Nodes (6): normalize_request(), retain_known_edges(), search_events(), ProgressiveSearchTests, InputTests, SourceWorkflowTests
+### Community 61 - "view_sync.py"
+Cohesion: 0.11
+Nodes (10): migrate_legacy(), compact_jobs(), disk_stamp(), graph_delta(), graph_epoch(), GraphViews, manifest(), migrate_view_revision() (+2 more)
 
-### Community 59 - "rebuild"
+### Community 62 - "argparse"
+Cohesion: 0.16
+Nodes (15): main(), main(), main(), call(), check(), choose(), click(), js() (+7 more)
+
+### Community 63 - "DocumentJobs"
+Cohesion: 0.25
+Nodes (6): DocumentJobs, manifests(), DocumentJobTests, bridge(), interrupted(), cancel_during_call()
+
+### Community 64 - "rebuild"
 Cohesion: 0.19
 Nodes (23): date(), deleteChannel(), el(), evidenceText(), loadChannels(), loadSnapshots(), rebuild(), reclassifyCurrent() (+15 more)
 
-### Community 60 - "arena.js"
-Cohesion: 0.20
-Nodes (21): adapterMenu(), admit(), card(), checkAdapters(), citations(), drag(), drawConnections(), drawPalette() (+13 more)
-
-### Community 61 - "mount"
+### Community 65 - "mount"
 Cohesion: 0.19
 Nodes (22): mount(), attention(), contentVisibility(), fallback(), finish(), frame(), lift(), next() (+14 more)
 
-### Community 62 - "research-view.js"
+### Community 66 - "research-view.js"
 Cohesion: 0.25
 Nodes (22): api(), availability(), availabilityMessage(), availabilityOnce(), busyReason(), clearTip(), explain(), finishProgress() (+14 more)
 
-### Community 63 - "merge_data.py"
-Cohesion: 0.23
-Nodes (20): report(), view_revision_triggers(), archive(), auto_row(), aux(), busy(), connect(), destination_entries() (+12 more)
+### Community 67 - "merge_data.py"
+Cohesion: 0.24
+Nodes (20): folder_name(), view_revision_triggers(), archive(), auto_row(), aux(), busy(), connect(), destination_entries() (+12 more)
 
-### Community 64 - "view_sync.py"
-Cohesion: 0.13
-Nodes (9): compact_jobs(), disk_stamp(), graph_delta(), graph_epoch(), GraphViews, manifest(), migrate_view_revision(), view_state() (+1 more)
+### Community 68 - "test_progressive_relations.cjs"
+Cohesion: 0.09
+Nodes (18): Reported isolated suites, 35 Chromium checks and one authorized model sample, assert, calls, code, context, fs, rows, vm (+10 more)
 
-### Community 65 - "storage_paths.py"
-Cohesion: 0.15
-Nodes (9): ancestor(), choose_path(), disk_candidates(), walk(), load(), mountpoint(), relocate(), save() (+1 more)
-
-### Community 66 - "verify.mjs"
-Cohesion: 0.15
-Nodes (13): atlasFrame(), directionIndex(), positiveInteger(), sampleFrame(), stepHeading(), wrap(), clipToCss(), latestRequestGate() (+5 more)
-
-### Community 67 - "prepare_arena_sprites.cjs"
-Cohesion: 0.10
-Nodes (15): server, tools, {chromium}, crypto, forms, fs, http, out (+7 more)
-
-### Community 68 - "mount"
+### Community 69 - "mount"
 Cohesion: 0.22
 Nodes (18): mount(), api, connect(), message(), payload(), refreshHistory(), refreshLanguage(), refreshModels() (+10 more)
 
-### Community 69 - "providers.py"
-Cohesion: 0.16
-Nodes (9): load(), measurements(), Budget, fetch(), in_range(), massive_window(), next_massive_url(), SafeRedirect (+1 more)
+### Community 70 - "docking.js"
+Cohesion: 0.24
+Nodes (20): branch(), changed(), clear(), finish(), floatFromSlot(), hit(), init(), restore() (+12 more)
 
-### Community 70 - "arena.test.mjs"
-Cohesion: 0.16
-Nodes (14): accountEnv(), claudeAccess(), cliReply(), createArenaAdapters(), catalog(), turn(), exec, executable() (+6 more)
+### Community 71 - "normalize_request"
+Cohesion: 0.14
+Nodes (6): normalize_request(), retain_known_edges(), search_events(), ProgressiveSearchTests, InputTests, SourceWorkflowTests
 
-### Community 71 - "refreshFocus"
+### Community 72 - "refreshFocus"
 Cohesion: 0.14
 Nodes (21): acceptSearchGraph(), acquireRoot(), clearFocus(), clearGraphSelection(), fitNews(), focusTraceCache, newsVisible(), previewTraceCache (+13 more)
 
-### Community 72 - "specification"
+### Community 73 - "graph-view.js"
 Cohesion: 0.15
-Nodes (10): arr(), obj(), ref(), specification(), convert(), operation(), param(), string() (+2 more)
+Nodes (14): createTraceCache(), filterEdges(), groups(), mergeTags(), renderLimit(), renderSlice(), select(), settings() (+6 more)
 
-### Community 73 - "explorer-ui.js"
-Cohesion: 0.12
-Nodes (15): arrowStep(), bindWindowDrag(), end(), travel(), fitPoint(), icon(), initKey(), initSearch() (+7 more)
+### Community 74 - "chat-research-bdd-bridge.mjs"
+Cohesion: 0.11
+Nodes (16): dependencies, @modelcontextprotocol/sdk@^1.27.1, @openai/codex@0.166.0, @openai/codex-sdk@0.166.0, engines, node, name, private (+8 more)
 
-### Community 74 - "initializeGraph"
+### Community 76 - "verify.mjs"
+Cohesion: 0.17
+Nodes (13): atlasFrame(), directionIndex(), positiveInteger(), sampleFrame(), stepHeading(), wrap(), clipToCss(), latestRequestGate() (+5 more)
+
+### Community 77 - "acquire"
+Cohesion: 0.15
+Nodes (5): acquire(), payload(), ProviderTests, get(), YearBoundaryTests
+
+### Community 78 - "initializeGraph"
 Cohesion: 0.20
 Nodes (19): act(), applyMode(), disposeGraph(), edgeKey(), highlightTarget(), initializeGraph(), isSeparate(), rememberNetwork() (+11 more)
 
-### Community 75 - "timeline.js"
-Cohesion: 0.20
-Nodes (17): day(), density(), filter(), layout(), profileGain(), range(), relationPriority(), render() (+9 more)
-
-### Community 76 - "acquire"
-Cohesion: 0.16
-Nodes (5): acquire(), payload(), ProviderTests, get(), YearBoundaryTests
-
-### Community 77 - "ClassificationBatchTests"
-Cohesion: 0.21
-Nodes (8): classification_batch(), pack(), ClassificationBatchTests, runner(), runner(), runner(), succeed(), runner()
-
-### Community 78 - "mount"
+### Community 79 - "mount"
 Cohesion: 0.22
 Nodes (13): graph(), add(), addSource(), layout(), mount(), drawChat(), drawGalaxy(), flash() (+5 more)
 
-### Community 79 - "graph-view.js"
-Cohesion: 0.19
-Nodes (12): createTraceCache(), filterEdges(), groups(), mergeTags(), renderLimit(), renderSlice(), select(), settings() (+4 more)
-
-### Community 80 - "DockerLaunchTests"
-Cohesion: 0.16
-Nodes (3): configure_tailscale(), merge_help(), DockerLaunchTests
-
-### Community 81 - "test_time_lens.cjs"
+### Community 80 - "test_time_lens.cjs"
 Cohesion: 0.11
 Nodes (14): assert, attached, camera, config, control, custom, dates, els (+6 more)
 
-### Community 82 - "test_presentation.cjs"
+### Community 81 - "arena_ui.cjs"
+Cohesion: 0.11
+Nodes (12): assert, court(), fs, {JSDOM}, {randomUUID}, test, tick(), assert (+4 more)
+
+### Community 82 - "HTTPTests"
+Cohesion: 0.17
+Nodes (5): image(), script(), stylesheet(), HTTPTests, __init__()
+
+### Community 83 - "test_presentation.cjs"
 Cohesion: 0.11
 Nodes (15): assert, camera, controls, ctl, data, g, graph, handlers (+7 more)
 
-### Community 83 - "Async language lifecycle"
+### Community 84 - "WorkbenchTests"
+Cohesion: 0.19
+Nodes (5): WorkbenchTests, run(), run(), run(), run()
+
+### Community 85 - "spec/references/arena-asset-cleanup.md"
+Cohesion: 0.25
+Nodes (7): Arena public asset routes, Arena release scope, Historical Arena gallery, Paperclip and ClipLab avatars, Retained brand logo, Retired Arena candidates, Selected Arena design references
+
+### Community 86 - "test_stream.cjs"
+Cohesion: 0.12
+Nodes (12): Provider tags remain separate from News and Wiki classifications, Background search identity follows the submitted ticker, article, assert, context, data, document, elements (+4 more)
+
+### Community 87 - "Async language lifecycle"
 Cohesion: 0.15
 Nodes (7): 2026-12-11 — Wiki 與四個主頁的非同步語系, Async language lifecycle, AtlasI18n, BDD 與驗證, lesson-20261106-language-runtime.md, 現行契約與修正, 症狀與原因
 
-### Community 84 - "test_graph_view.cjs"
+### Community 88 - "test_graph_view.cjs"
 Cohesion: 0.12
 Nodes (15): annual, article(), assert, before, both, dated(), hidden, payload (+7 more)
 
-### Community 85 - "test_time_focus.cjs"
+### Community 89 - "test_time_focus.cjs"
 Cohesion: 0.12
 Nodes (14): assert, bounds, container, defs, doc, filtered, focus, forest (+6 more)
 
-### Community 86 - "handle"
-Cohesion: 0.23
-Nodes (4): handle(), ChatBoundaryTests, Fake, TailscaleChatTests
-
-### Community 87 - "arena-motion.js"
+### Community 90 - "arena-motion.js"
 Cohesion: 0.17
 Nodes (8): heightAt(), initialLayout(), layout(), layoutSteps(), route(), safePlacement(), assert, test
 
-### Community 88 - "mount"
+### Community 91 - "mount"
 Cohesion: 0.25
 Nodes (15): mount(), aim(), allowed(), cancel(), down(), escape(), floorPoint(), focusBoard() (+7 more)
 
-### Community 89 - "interaction.js"
-Cohesion: 0.22
-Nodes (13): adaptiveRadius(), attach(), down(), end(), location(), move(), pick(), project() (+5 more)
-
-### Community 90 - "price-chart.test.cjs"
+### Community 92 - "price-chart.test.cjs"
 Cohesion: 0.16
 Nodes (13): colors(), init(), align(), paint(), model(), zoom(), assert, bars (+5 more)
 
-### Community 91 - "Page"
-Cohesion: 0.22
-Nodes (3): prerequisites(), Page, ChatLauncherTests
-
-### Community 92 - "test_exploration.cjs"
+### Community 93 - "test_exploration.cjs"
 Cohesion: 0.12
 Nodes (14): articles, assert, before, edges, forest, form, layout, memory (+6 more)
 
-### Community 93 - "test_graph_performance.cjs"
+### Community 94 - "test_graph_performance.cjs"
 Cohesion: 0.12
 Nodes (15): assert, before, cache, capped, context, dense, edges, first (+7 more)
 
-### Community 94 - "test_interaction.cjs"
+### Community 95 - "test_interaction.cjs"
 Cohesion: 0.12
 Nodes (13): assert, changes, controls, ctl, element, focus, graph, handlers (+5 more)
 
-### Community 95 - "arena_performance.test.cjs"
+### Community 96 - "arena_performance.test.cjs"
 Cohesion: 0.16
 Nodes (5): create(), acquire(), trim(), assert, test
 
-### Community 96 - "Full-scope relations and usable time-aware evidence contract"
+### Community 97 - "interaction.js"
+Cohesion: 0.24
+Nodes (13): adaptiveRadius(), attach(), down(), end(), location(), move(), pick(), project() (+5 more)
+
+### Community 98 - "save"
+Cohesion: 0.28
+Nodes (6): graph_options(), handle(), path(), read(), save(), WorkspaceTests
+
+### Community 99 - "Full-scope relations and usable time-aware evidence contract"
 Cohesion: 0.18
 Nodes (8): BDD acceptance, Evidence and temporal projection, Evidence chain: quote fidelity, original support label, horizons, time and dependencies, Full-scope relations and usable, time-aware evidence, Full-scope relations and usable time-aware evidence contract, Interaction contract, Useful debate material, Validation evidence
 
-### Community 97 - "test_source_panel.cjs"
+### Community 101 - "test_source_panel.cjs"
 Cohesion: 0.16
 Nodes (9): build(), assert, before, separate(), {ui,$,drag}, assert, expanded, f (+1 more)
 
-### Community 98 - "arena-models.js"
+### Community 102 - "arena-models.js"
 Cohesion: 0.16
 Nodes (7): Shared Arena plush-character motion preview, actor(), characters(), contactShadow(), load(), clock(), quality()
 
-### Community 99 - "test_dates.cjs"
+### Community 103 - "test_dates.cjs"
 Cohesion: 0.23
 Nodes (10): init(), bounds(), paint(), refresh(), setMode(), quickRange(), assert, elements (+2 more)
 
-### Community 100 - "save"
-Cohesion: 0.31
-Nodes (5): handle(), path(), read(), save(), WorkspaceTests
+### Community 104 - "initWindow"
+Cohesion: 0.22
+Nodes (13): activate(), fold(), labels(), minimize(), renderMode(), initWindow(), display(), finish() (+5 more)
 
-### Community 101 - "package.json"
-Cohesion: 0.16
-Nodes (13): dependencies, @modelcontextprotocol/sdk@^1.27.1, @openai/codex@0.166.0, @openai/codex-sdk@0.166.0, engines, node, name, private (+5 more)
+### Community 105 - "glow.js"
+Cohesion: 0.19
+Nodes (9): appearance(), attach(), draw(), renderWithGlow(), level(), settings(), assert, first (+1 more)
 
-### Community 102 - "LauncherTests"
-Cohesion: 0.20
-Nodes (5): available(), candidates(), choose_port(), port_number(), LauncherTests
+### Community 106 - "timeline.js"
+Cohesion: 0.26
+Nodes (12): day(), density(), filter(), layout(), profileGain(), range(), relationPriority(), render() (+4 more)
 
-### Community 103 - "browser_project_live.cjs"
+### Community 107 - "browser_project_live.cjs"
 Cohesion: 0.18
 Nodes (11): assert, {chromium}, fs, openWiki(), path, reportPath, save(), snapshot() (+3 more)
 
-### Community 105 - "renderTimeline"
+### Community 109 - "ClassificationBatchTests"
+Cohesion: 0.33
+Nodes (6): ClassificationBatchTests, runner(), runner(), runner(), succeed(), runner()
+
+### Community 110 - "arena_assets.cjs"
+Cohesion: 0.15
+Nodes (10): assert, avatars, {createHash}, cwd, {execFileSync}, files, index, models (+2 more)
+
+### Community 111 - "renderTimeline"
 Cohesion: 0.27
 Nodes (13): attachGraphBehaviors(), displaySizeBounds(), layoutTimeBar(), positionPreview(), previewBucket(), renderTimeline(), setHovered(), sizeBounds() (+5 more)
 
-### Community 106 - "initFloatingPanel"
-Cohesion: 0.29
-Nodes (13): initFloatingPanel(), activate(), constrain(), defaultPoint(), fold(), labels(), layout(), minimize() (+5 more)
-
-### Community 107 - "glow.js"
-Cohesion: 0.21
-Nodes (9): appearance(), attach(), draw(), renderWithGlow(), level(), settings(), assert, first (+1 more)
-
-### Community 108 - "time-lens.js"
+### Community 112 - "time-lens.js"
 Cohesion: 0.28
 Nodes (12): attach(), refresh(), render(), curve(), depthScale(), init(), begin(), change() (+4 more)
 
-### Community 109 - "create"
+### Community 113 - "create"
 Cohesion: 0.23
 Nodes (10): applyDelta(), create(), catalog(), graph(), snapshot(), remember(), share(), state() (+2 more)
 
-### Community 110 - "guide.js"
+### Community 114 - "guide.js"
 Cohesion: 0.26
 Nodes (11): English document and news dataflow navigation, English full-page and magnified-control tour, captures, flow(), languageLinks(), rectangle(), render(), route() (+3 more)
 
-### Community 111 - "project_uploads_dom.cjs"
+### Community 115 - "Reusable web visualization methods"
+Cohesion: 0.29
+Nodes (8): Graph failure diagnosis and BDD, Explorable graph architecture method, Graph glow and rendering method, Reusable web visualization methods, Traceable scene asset pipeline, Scene interaction failure lessons and BDD, Interactive character scene method, Scene runtime and interaction method
+
+### Community 116 - "project_uploads_dom.cjs"
 Cohesion: 0.17
 Nodes (8): assert, file(), fixture(), fs, {JSDOM}, {test}, tick(), until()
 
-### Community 112 - "test_progressive_relations.cjs"
-Cohesion: 0.15
-Nodes (10): assert, calls, ctx, events, fs, gate, job, painted (+2 more)
+### Community 117 - "DocumentImportTests"
+Cohesion: 0.27
+Nodes (4): DocumentImportTests, run(), validate(), upload()
 
-### Community 113 - "test_sticky.cjs"
+### Community 118 - "test_sticky.cjs"
 Cohesion: 0.17
 Nodes (10): assert, controls, ctl, emitted, focus, graph, handlers, idle (+2 more)
 
-### Community 115 - "document_records.py"
+### Community 120 - "document_records.py"
 Cohesion: 0.32
 Nodes (8): node_id(), read_records(), slug(), string(), validate(), check_files(), check_hierarchy(), main()
 
-### Community 116 - "test_graph_failure.cjs"
+### Community 121 - "test_graph_failure.cjs"
 Cohesion: 0.18
 Nodes (8): assert, context, elements, fs, get(), logs, stays3D(), vm
 
-### Community 118 - "view"
-Cohesion: 0.35
-Nodes (11): able(), api(), closeBoard(), history(), paintBoard(), readiness(), restore(), selectStock() (+3 more)
-
-### Community 119 - "StockNexus Wiki workbench: bilingual header, News and document modes, three-pane layout"
+### Community 123 - "StockNexus Wiki workbench: bilingual header, News and document modes, three-pane layout"
 Cohesion: 0.18
 Nodes (9): Rule-based Channel editor, article detail and JSON Schema inspector, Movable resizable source tools and time/price curve editor, Global evidence asset versions: app, view-relations and wiki-view 20261210-global-evidence, Graph text search, Top N roots, source grouping and independent GPU display budget, News search form: ticker, UTC dates, Google/Yahoo/Massive and private key preferences, Relation controls separate exploration thresholds from rule recomputation, Snapshot/export controls and separate node/calculation/render/status counters, Timeline and 3D recovery interface retain news and relation access (+1 more)
 
-### Community 120 - "Main docs Pages publication"
-Cohesion: 0.22
-Nodes (3): docs/.nojekyll, docs/.nojekyll, docs/.nojekyll
-
-### Community 121 - "up"
-Cohesion: 0.31
-Nodes (7): containers(), json_run(), main(), preflight(), run(), startup_lock(), up()
-
-### Community 122 - "view.js"
+### Community 125 - "view.js"
 Cohesion: 0.51
 Nodes (10): activeEdges(), button(), draw(), el(), evidence(), render(), scope(), search() (+2 more)
 
-### Community 123 - "Contextual Chat session and UI command architecture"
+### Community 126 - "Contextual Chat session and UI command architecture"
 Cohesion: 0.20
 Nodes (5): Read-only context resource routes, Cache-only research API skill, Contextual Chat session and UI command architecture, Owner-scoped persistent Chat conversation history, Research Chat evidence-chain BDD
 
-### Community 125 - "test_glow_sync.cjs"
-Cohesion: 0.18
-Nodes (7): assert, camera, canvas, graph, layer, renderer, scene
-
-### Community 126 - "Temporal research implementation roadmap and evidence gates"
+### Community 127 - "Temporal research implementation roadmap and evidence gates"
 Cohesion: 0.22
 Nodes (5): Proposed bitemporal evidence and immutable forecast contract, November 4 read-only Temporal Wiki readiness audit, Temporal research implementation roadmap and evidence gates, Historical Temporal Wiki design validation evidence, Temporal Wiki research design
-
-### Community 127 - "DocumentImportTests"
-Cohesion: 0.35
-Nodes (3): DocumentImportTests, run(), validate()
 
 ### Community 128 - "arena-panels.js"
 Cohesion: 0.33
@@ -779,21 +770,21 @@ Nodes (9): dispose(), evidence(), finishMaterials(), galaxy(), draw(), invalidat
 Cohesion: 0.31
 Nodes (8): frameBrand(), initHeaderResize(), finish(), fitRows(), refresh(), render(), save(), initResize()
 
-### Community 131 - "test_global_relation_scope.cjs"
-Cohesion: 0.20
-Nodes (8): Reported isolated suites, 35 Chromium checks and one authorized model sample, assert, calls, code, context, fs, rows, vm
+### Community 132 - "main"
+Cohesion: 0.24
+Nodes (7): main(), choose_workers(), click(), do_GET(), evidence(), publish(), runner()
 
-### Community 133 - "arena_ui.cjs"
-Cohesion: 0.20
-Nodes (5): assert, fs, {JSDOM}, {randomUUID}, test
-
-### Community 134 - "projects_dom.cjs"
+### Community 133 - "projects_dom.cjs"
 Cohesion: 0.20
 Nodes (6): assert, calls, dom, fs, {JSDOM}, pending
 
-### Community 135 - "research_workbench_dom.cjs"
+### Community 134 - "research_workbench_dom.cjs"
 Cohesion: 0.22
 Nodes (6): assert, fs, {JSDOM}, {test}, tick(), until()
+
+### Community 135 - "test_glow_sync.cjs"
+Cohesion: 0.20
+Nodes (7): assert, camera, canvas, graph, layer, renderer, scene
 
 ### Community 136 - "create"
 Cohesion: 0.33
@@ -823,21 +814,21 @@ Nodes (7): assert, context, edges, fs, nodes, test, vm
 Cohesion: 0.22
 Nodes (7): assert, byId, defs, filtered, result, view, zones
 
-### Community 144 - "focusRoot"
+### Community 144 - "RevisionRecoveryTests"
+Cohesion: 0.22
+Nodes (4): RevisionRecoveryTests, observed(), runner(), concurrent()
+
+### Community 145 - "focusRoot"
 Cohesion: 0.50
 Nodes (8): edgeLight(), edgeStyle(), focusRoot(), glowState(), graphHasHighlight(), graphTrace(), linkColor(), nodeColor()
 
-### Community 145 - "arena-characters.js"
+### Community 146 - "arena-characters.js"
 Cohesion: 0.43
 Nodes (6): play(), render(), stop(), tick(), update(), wake()
 
-### Community 146 - "init"
+### Community 147 - "init"
 Cohesion: 0.46
 Nodes (7): init(), finish(), limits(), persist(), refresh(), schedule(), set()
-
-### Community 147 - "initWindow"
-Cohesion: 0.43
-Nodes (7): initWindow(), display(), finish(), labels(), persist(), place(), placeIcon()
 
 ### Community 148 - "create"
 Cohesion: 0.43
@@ -847,169 +838,169 @@ Nodes (6): create(), draw(), interval(), navigate(), update(), zoom()
 Cohesion: 0.29
 Nodes (5): Historical L2 implementation proposal, Proposed QueryRun and SavedLens distinction, Proposed multi-axis Taxonomy, Proposed snapshot-consistent EvidenceBundle, Proposed L2 acceptance scenarios A01–A24
 
-### Community 151 - "enable_tailscale"
-Cohesion: 0.43
-Nodes (5): enable_tailscale(), marker_path(), stop_owned_tailscale(), serve_ports(), serves()
+### Community 150 - "audit"
+Cohesion: 0.39
+Nodes (5): audit(), citations(), fail(), read(), WikiDataAuditTests
 
-### Community 153 - "adaptive_poll.cjs"
-Cohesion: 0.29
-Nodes (7): assert, fixture(), advance(), flush(), fs, {JSDOM}, {test}
+### Community 151 - "Cross-machine database union and conflict preservation"
+Cohesion: 0.25
+Nodes (4): Cross-machine database union and conflict preservation, Exact original passages and revision-pinned document citations, Request-scoped stock database routing, Add USB data after startup
 
-### Community 154 - "arena_controls.cjs"
-Cohesion: 0.29
-Nodes (7): assert, court(), fs, {JSDOM}, {randomUUID}, test, tick()
-
-### Community 155 - "main"
+### Community 152 - "main"
 Cohesion: 0.75
 Nodes (8): main(), call(), check(), click(), drag_element(), js(), measure_feedback(), slow_action()
 
-### Community 156 - "project_graph_failure_dom.cjs"
-Cohesion: 0.25
-Nodes (4): assert, fs, {JSDOM}, test
+### Community 153 - "main"
+Cohesion: 0.29
+Nodes (5): main(), do_GET(), evidence(), publish(), runner()
 
-### Community 158 - "Project workbench and project dropdown"
+### Community 155 - "Project workbench and project dropdown"
 Cohesion: 0.29
 Nodes (7): Project multilevel exploration and Agent scope, Project shared worker pool, Document multilevel exploration and Agent context, Project-only L1 classification, Project L2 pinned news references, Project workbench and project dropdown, Document processing shared worker pool
 
-### Community 159 - "background-tasks.js"
+### Community 156 - "view"
+Cohesion: 0.43
+Nodes (7): stopUpdates(), view(), highlight(), highlight(), selectionCount(), selectionSummary(), selectionTrace()
+
+### Community 157 - "background-tasks.js"
 Cohesion: 0.48
 Nodes (5): draw(), line(), poll(), remove(), set()
 
-### Community 160 - "document-shell.js"
+### Community 158 - "document-shell.js"
 Cohesion: 0.67
 Nodes (6): hide(), mark(), mount(), selector(), show(), sync()
 
-### Community 161 - "create"
+### Community 159 - "create"
 Cohesion: 0.38
 Nodes (5): create(), idle(), remember(), run(), tooltip()
 
-### Community 162 - "migrate_graph"
+### Community 161 - "News 3D recovery without timeline fallback"
 Cohesion: 0.33
-Nodes (5): _copy_rows(), mark_stock(), migrate_graph(), assign(), ticker_name()
+Nodes (4): references/bugfix-20261029-webgl-fallback.md, references/lesson-20261102-rendering-cache-settings.md, News 3D recovery without timeline fallback, WebGL diagnostics and retry
 
-### Community 163 - "js"
-Cohesion: 0.57
-Nodes (7): call(), check(), choose(), click(), js(), measure(), wait()
-
-### Community 164 - "main"
+### Community 162 - "main"
 Cohesion: 0.62
 Nodes (7): main(), choose(), click(), input_event(), js(), measure(), wait()
 
-### Community 165 - "main"
+### Community 163 - "main"
 Cohesion: 0.57
 Nodes (7): main(), call(), check(), click(), frame(), js(), settle()
 
-### Community 166 - "l1_range_bdd.cjs"
+### Community 164 - "l1_range_bdd.cjs"
 Cohesion: 0.33
 Nodes (6): assert, fs, {JSDOM}, {test}, tick(), until()
 
-### Community 168 - "test_render_budget.cjs"
+### Community 165 - "test_render_budget.cjs"
 Cohesion: 0.29
 Nodes (6): articles, assert, ids, payload, relations, slice
 
-### Community 169 - "test_search_draft.cjs"
+### Community 166 - "test_search_draft.cjs"
 Cohesion: 0.29
 Nodes (5): assert, draft, memory, {$,range}, reloaded
 
-### Community 170 - "wiki_polling_dom.cjs"
+### Community 167 - "wiki_polling_dom.cjs"
 Cohesion: 0.33
 Nodes (6): advance(), assert, flush(), fs, {JSDOM}, {test}
 
-### Community 171 - "saveSnapshot"
+### Community 168 - "saveSnapshot"
 Cohesion: 0.40
 Nodes (6): handleEvent(), paintProgress(), saveSnapshot(), syncSnapshotButton(), syncSourceColors(), updateDB()
 
-### Community 172 - "arena-updates.js"
+### Community 169 - "arena-updates.js"
 Cohesion: 0.47
 Nodes (4): apply(), watch(), close(), fail()
 
-### Community 173 - "workbench-help.js"
+### Community 170 - "workbench-help.js"
 Cohesion: 0.53
 Nodes (3): hide(), schedule(), show()
 
-### Community 177 - "main"
+### Community 171 - "arena_graph_restore.cjs"
+Cohesion: 0.33
+Nodes (3): assert, {chromium}, {spawn}
+
+### Community 173 - "arena_board_language_dom.cjs"
+Cohesion: 0.33
+Nodes (3): assert, fs, {JSDOM}
+
+### Community 174 - "main"
 Cohesion: 0.73
 Nodes (6): main(), call(), check(), click(), drag(), js()
 
-### Community 178 - "main"
+### Community 175 - "main"
 Cohesion: 0.67
 Nodes (6): main(), call(), check(), click(), frame(), js()
 
-### Community 179 - "main"
+### Community 176 - "main"
 Cohesion: 0.73
 Nodes (6): main(), call(), check(), click(), js(), wait_for()
 
-### Community 185 - "interface"
+### Community 180 - "Dwell-activated binary split docking"
+Cohesion: 0.50
+Nodes (3): attach(), constrain(), end()
+
+### Community 182 - "interface"
 Cohesion: 0.40
 Nodes (4): interface, default_prompt, display_name, short_description
 
-### Community 187 - "main"
+### Community 184 - "main"
 Cohesion: 0.80
 Nodes (5): main(), call(), check(), click(), js()
 
-### Community 188 - "call"
-Cohesion: 0.90
-Nodes (5): call(), choose_stock(), click(), js(), wait()
-
-### Community 189 - "main"
+### Community 185 - "main"
 Cohesion: 0.80
 Nodes (5): main(), call(), click(), js(), ready()
 
-### Community 190 - "main"
+### Community 186 - "main"
 Cohesion: 0.80
 Nodes (5): main(), call(), click(), drag(), js()
 
-### Community 191 - "main"
+### Community 187 - "main"
+Cohesion: 0.60
+Nodes (4): main(), do_GET(), do_POST(), test_origin()
+
+### Community 188 - "main"
 Cohesion: 0.80
 Nodes (5): main(), call(), check(), click(), js()
 
-### Community 192 - "main"
+### Community 189 - "main"
 Cohesion: 0.80
 Nodes (5): main(), call(), check(), click(), js()
 
-### Community 194 - "Arena hearing workbench"
+### Community 191 - "Arena hearing workbench"
 Cohesion: 0.50
 Nodes (3): Arena hearing workbench, Support and opposition side placards, Arena stock library and frozen hearing indexes
 
-### Community 195 - "News API and workbench reference"
+### Community 192 - "News API and workbench reference"
 Cohesion: 0.50
 Nodes (4): Self-hosted Swagger API documentation, News API and workbench reference, Source-provided tags separate from Channels and Wiki categories, Wiki frozen graph versions and root coverage
 
-### Community 196 - "Historical price and time node-size lens"
-Cohesion: 0.50
-Nodes (3): Wiki forest coverage uses complete target revisions, Historical price and time node-size lens, Shared time and price-chart viewport
-
-### Community 198 - "Saved Chat and stopped annual research 20261120"
+### Community 193 - "Saved Chat and stopped annual research 20261120"
 Cohesion: 0.50
 Nodes (4): Checkpoint limitation 20261116, NVDA annual acquisition 20261120, Saved Chat and stopped annual research 20261120, Three NVDA tree workers 20261120
 
-### Community 201 - "run_l1_bdd.sh"
+### Community 195 - "run_l1_bdd.sh"
 Cohesion: 0.67
 Nodes (3): PYTHONPATH, run_group(), run_l1_bdd.sh script
 
-### Community 211 - "WebGL diagnostics and retry"
-Cohesion: 0.67
-Nodes (3): references/bugfix-20261029-webgl-fallback.md, references/lesson-20261102-rendering-cache-settings.md, WebGL diagnostics and retry
-
 ## Knowledge Gaps
-- **142 isolated node(s):** `LANG`, `LC_ALL`, `PYTHONPATH`, `Rule-based Channel editor, article detail and JSON Schema inspector`, `Movable resizable source tools and time/price curve editor` (+137 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1429 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **65 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **142 isolated node(s):** `PYTHONPATH`, `LANG`, `LC_ALL`, `Progressive Project publication API`, `Owner-scoped persistent Chat conversation history` (+137 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1437 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **59 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `row()` connect `row` to `json`, `pathlib`, `Projects`, `browser_projects.py`, `tempfile`, `Store`, `classifier.py`, `deduplicate`, `proposal`, `now`, `.plan`, `context_api.py`, `.for_ticker`, `main`, `article`, `forest.py`, `AgentWorkflowTests`, `ResearchTests`, `.test_new_interview_revises_prior_opinion_with_zero_news_and_pinned_quote`, `WikiTests`, `ProjectWorkflow`, `.store`, `validate_proposal`, `WikiHTTPTests`, `HTTPTests`, `normalize_request`, `view_sync.py`, `specification`, `acquire`?**
-  _High betweenness centrality (0.081) - this node is a cross-community bridge._
+- **Why does `row()` connect `row` to `pathlib`, `Projects`, `os`, `main`, `now`, `proposal`, `compiler.py`, `deduplicate`, `sqlite3`, `RevisionRecoveryTests`, `browser_projects.py`, `browser_chat_language.py`, `WikiService`, `main`, `GraphRepository`, `Store`, `.plan`, `ResearchTests`, `main`, `main`, `article`, `store.py`, `ProjectWorkflow`, `WikiTests`, `.test_new_interview_revises_prior_opinion_with_zero_news_and_pinned_quote`, `main`, `.save`, `view_sync.py`, `normalize_request`, `acquire`, `HTTPTests`, `WorkbenchTests`, `save`, `APIContractTests`?**
+  _High betweenness centrality (0.054) - this node is a cross-community bridge._
 - **Are the 25 inferred relationships involving `WikiService` (e.g. with `UnixConnection` and `Research`) actually correct?**
   _`WikiService` has 25 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `LANG`, `LC_ALL`, `PYTHONPATH` to the rest of the system?**
+- **What connects `PYTHONPATH`, `LANG`, `LC_ALL` to the rest of the system?**
   _142 weakly-connected nodes found - possible documentation gaps or missing edges._
-- **Should `json` be split into smaller, more focused modules?**
-  _Cohesion score 0.0364741641337386 - nodes in this community are weakly interconnected._
-- **Why does `Fixture, production, model and visual evidence boundaries` connect `pathlib` to `arena_user_journeys.cjs`, `Regression and historical acceptance records`, `browser_projects.py`?**
-  _High betweenness centrality (0.078) - this node is a cross-community bridge._
 - **Should `pathlib` be split into smaller, more focused modules?**
-  _Cohesion score 0.062257751937984496 - nodes in this community are weakly interconnected._
-- **Why does `Reported isolated suites, 35 Chromium checks and one authorized model sample` connect `test_global_relation_scope.cjs` to `Full-scope relations and usable time-aware evidence contract`, `os`, `deduplicate`, `test_progressive_relations.cjs`, `encode`?**
-  _High betweenness centrality (0.050) - this node is a cross-community bridge._
+  _Cohesion score 0.05785123966942149 - nodes in this community are weakly interconnected._
+- **Why does `Async language lifecycle` connect `Async language lifecycle` to `pathlib`, `wiki-view.js`, `spec/PROJECT_MAP.md`, `projects.js`, `arena.test.mjs`, `browser_chat_language.py`, `document-shell.js`?**
+  _High betweenness centrality (0.053) - this node is a cross-community bridge._
+- **Should `wiki-view.js` be split into smaller, more focused modules?**
+  _Cohesion score 0.05654712260216847 - nodes in this community are weakly interconnected._
+- **Why does `Historical cleanup acceptance` connect `spec/references/arena-asset-cleanup.md` to `pathlib`, `arena_assets.cjs`, `spec/references/operation-guide.md`, `ref_node_assert`, `json`?**
+  _High betweenness centrality (0.052) - this node is a cross-community bridge._

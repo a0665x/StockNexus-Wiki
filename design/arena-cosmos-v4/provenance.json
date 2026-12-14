@@ -13,7 +13,7 @@
       "sha256": "fd07aaa3333b5ca10e029fbd3ec3f2eedcdd4114ff11ce7b7de79e2fa234269c"
     },
     {
-      "path": "dist/arena-assets/B.png",
+      "path": "design/arena-assets-v1/B.png",
       "sha256": "bb3160b829c182458405cfd8dfcb295ccd82528cd05acca4a4ce9d952945e2b9"
     }
   ],
@@ -32,7 +32,7 @@
         941
       ],
       "mode": "RGB",
-      "role": "unselected style concept"
+      "role": "retired style concept (historical record)"
     },
     {
       "path": "B-moonlight.png",
@@ -44,7 +44,7 @@
         941
       ],
       "mode": "RGB",
-      "role": "unselected style concept"
+      "role": "retired style concept (historical record)"
     },
     {
       "path": "C-deepsky.png",
@@ -56,7 +56,7 @@
         941
       ],
       "mode": "RGB",
-      "role": "unselected style concept"
+      "role": "selected deep sky reference"
     },
     {
       "path": "motion-storyboard.png",
