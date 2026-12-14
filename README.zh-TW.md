@@ -12,27 +12,38 @@
 - **想深入自己的研究問題。** 專題研究（L2）會取用相關的 L1 觀點與證據。例如先問「AI 需求是否改善毛利？」，之後追查資本支出時，也能沿用同一批證據。
 - **看到新聞關聯，想接著追問。** 選取一篇新聞或一個 Wiki 觀點，就能請 Chat Agent 根據目前選取的內容和引用，說明這些報導為什麼有關。
 
+**LLM Wiki · 3D 新聞關聯圖**　窄螢幕可左右滑動，點圖查看原尺寸。
+
+<pre><a href="dist/webui_1.png"><img src="dist/webui_1.png" width="410" alt="LLM Wiki 中的 NVDA 觀點、引用與分類時間軸"></a>  <a href="dist/webui_2.png"><img src="dist/webui_2.png" width="410" alt="NVDA 的 3D 新聞關聯圖與選取的新聞"></a></pre>
+
 [![原始研究流程示意圖；點圖開啟互動資料流。](docs/media/stocknexus-architecture-zh-TW.png)](https://a0665x.github.io/StockNexus-Wiki/guide/#dataflow)
 
 點圖即可線上查看互動資料流與操作位置，不需要安裝或啟動本機服務。
 
 ## 快速啟動
 
-準備 Python 3.10+、Docker Engine，以及支援 `up --wait` 的 Docker Compose。從專案根目錄啟動工作台。
+在 Linux 主機準備 Git、Bash、Python 3.10+、Docker Engine 和支援 `up --wait` 的 Docker Compose。先啟動 Docker，確認目前帳號能執行 `docker info`。瀏覽器需支援 WebGL。
 
 ```bash
-./run.sh
+git clone https://github.com/a0665x/StockNexus-Wiki.git
+cd StockNexus-Wiki
+./run.sh up
 ```
 
-依提示選擇資料目錄和連線方式，再開啟[本機工作台](http://127.0.0.1:8765/)。Google 新聞 RSS 和透過 Google RSS 取得的 Yahoo 地區新聞可直接搜尋。使用 Massive 時，在來源設定填入 API key。
+沿用預設的 `data/` 或依提示選擇儲存位置，確認啟動後開啟[本機工作台](http://127.0.0.1:8765/)。Docker 固定使用 8765。可用 `./run.sh status` 檢查服務，用 `./run.sh down` 停止並保留資料。
 
-要用 AI 整理 Wiki 或使用 Chat，請安裝 Node.js 20+ 並使用本機 Codex 帳號。已登入可略過第二行。
+**第一次搜尋**可輸入 `NASDAQ:NVDA`，選最近一週，只勾 Google 新聞 RSS，再按搜尋。新安裝的資料庫是空的。Google 和 Yahoo 地區新聞可透過 Google RSS 取得，只有 Massive 需要 API key。
+
+**使用 Chat、AI 整理或選取主機資料夾**時，請在同一台主機安裝 Node.js 20+ 與 npm，回到專案根目錄執行下列指令。只選資料夾或已登入 Codex 時可跳過登入。Docker 映像已內含解析 PDF 所需的 Poppler。
 
 ```bash
 ./run.sh chat setup
 npx --no-install codex login
 ./run.sh up
+./run.sh chat status
 ```
+
+確認看到 `Chat: running`，再重新整理工作台。若只要單次上傳，展開「從其他裝置匯入檔案」並取消勾選「持續監測服務主機資料夾」即可。
 
 ## 研究一檔股票
 

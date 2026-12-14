@@ -12,27 +12,38 @@ A single earnings report can generate dozens of headlines. Some repeat the same 
 - **Investigate your own questions.** A custom study (L2) draws on the relevant parts of the L1 graph. You can ask how AI demand affects margins and reuse the same evidence for a separate question about capital spending.
 - **Ask about connections you discover.** Select an article or a Wiki viewpoint and ask the Chat Agent to explain the connection using the current selection and its citations.
 
+**LLM Wiki · 3D news graph** — Scroll horizontally on narrow screens. Select either screenshot to see it at full size.
+
+<pre><a href="dist/webui_1.png"><img src="dist/webui_1.png" width="410" alt="NVDA viewpoints, citations and timeline in LLM Wiki"></a>  <a href="dist/webui_2.png"><img src="dist/webui_2.png" width="410" alt="3D news graph with a selected NVDA story"></a></pre>
+
 [![Original research-flow illustration. Click to explore the interactive dataflow.](docs/media/stocknexus-architecture-en.png)](https://a0665x.github.io/StockNexus-Wiki/guide/en.html#dataflow)
 
 Click the illustration to explore the interactive dataflow and controls online—no installation or local service needed.
 
 ## Quick start
 
-From the repository root, run the launcher with Python 3.10+, Docker Engine and Docker Compose with `up --wait` support.
+On Linux, install Git, Bash, Python 3.10+, Docker Engine and Docker Compose with `up --wait` support. Start Docker and check that your account can run `docker info`. Use a browser with WebGL enabled.
 
 ```bash
-./run.sh
+git clone https://github.com/a0665x/StockNexus-Wiki.git
+cd StockNexus-Wiki
+./run.sh up
 ```
 
-Choose a data directory and connection mode, then open the [local workbench](http://127.0.0.1:8765/). Google News RSS and regional Yahoo coverage via Google RSS are available immediately. For Massive, enter an API key in the source settings.
+Keep the default `data/` folder or choose another location, confirm startup and open the [local workbench](http://127.0.0.1:8765/). Docker uses port 8765. Check the service with `./run.sh status` and stop it with `./run.sh down` to keep your data.
 
-For AI-assisted Wiki and Chat, install Node.js 20+ and use your local Codex account. Skip the login command if you are already signed in.
+**Try your first search.** A new database starts empty. Enter `NASDAQ:NVDA`, choose the past week, select only Google News RSS and run the search. Google News and regional Yahoo coverage via Google RSS work without a key. Massive requires an API key.
+
+**For Chat, AI processing or the host folder picker**, install Node.js 20+ and npm on the same computer. Run these commands from the repository root. Skip the login step if you only need the folder picker or are already signed in to Codex. The Docker image includes Poppler for PDF extraction.
 
 ```bash
 ./run.sh chat setup
 npx --no-install codex login
 ./run.sh up
+./run.sh chat status
 ```
+
+Look for `Chat: running` and refresh the workbench. For a one-time upload, expand **Import files from another device** and clear **Monitor a folder on the service computer**.
 
 ## Research a stock
 

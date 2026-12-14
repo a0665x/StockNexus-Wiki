@@ -2,6 +2,7 @@
 import copy
 import json
 from .api import SCHEMA_PATH
+from .chat_proxy import loopback_origins
 from .regions import REGIONS
 
 def obj(properties,required=()): return {'type':'object','properties':properties,**({'required':list(required)} if required else {})}
@@ -9,7 +10,7 @@ def arr(items,maximum=None): return {'type':'array','items':items,**({'maxItems'
 def ref(name): return {'$ref':'#/components/schemas/'+name}
 def string(maximum=None): return {'type':'string',**({'maxLength':maximum} if maximum else {})}
 
-def specification():
+def specification(port=8765):
     raw=json.loads(SCHEMA_PATH.read_text())
     def convert(value):
         if isinstance(value,list): return [convert(v) for v in value]
@@ -227,7 +228,7 @@ def specification():
         op=paths['/api/chat/'+name][method]
         for status,label in [('401','Expired session'),('403','Not a local same-origin request'),('409','Busy or missing context'),('413','Context too large'),('503','Host chat bridge unavailable')]:op['responses'][status]={'description':label,'content':{'application/json':{'schema':ref('Error')}}}
         if name not in ('session','status','models'):op['security']=[{'ChatSession':[]}]
-        if method=='post':op['parameters']=[{'name':'Origin','in':'header','required':True,'schema':{'type':'string','enum':['http://127.0.0.1:8765','http://localhost:8765']}}]
+        if method=='post':op['parameters']=[{'name':'Origin','in':'header','required':True,'schema':{'type':'string','enum':loopback_origins(port)}}]
     wiki_description='Separate per-instrument SQLite Wiki. Writes require matching Origin/Host and local peer; remote origin must be explicitly listed in NEWS_ATLAS_WIKI_ORIGINS. Preview is model-free; start consumes a 10-minute plan. Bounded evidence batches, bilingual proposals, retrieved dependent viewpoint reassessment, immutable version history; no forecasts or exhaustive whole-graph reasoning.'
     for name,method in [('status','get'),('models','get'),('graph','get'),('jobs','get'),('article','get'),('node','get'),('markdown','get'),('range-counts','post'),('plan','post'),('apply','post'),('jobs','post'),('configure','post'),('cancel','post'),('stop','post'),('resume','post')]:
         operation('/api/wiki/'+name,method,'wiki_'+method+'_'+name,'Wiki '+name,'Wiki',request={'type':'object'} if method=='post' else None,description=wiki_description,writes=method=='post' and name!='range-counts',network=method=='post' and name in ('jobs','resume','apply'),code='202' if method=='post' and name=='jobs' else '200')

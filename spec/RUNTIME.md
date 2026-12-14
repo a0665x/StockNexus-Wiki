@@ -10,7 +10,7 @@
 
 ## 啟動
 
-Python 3.10+，正式執行僅用標準函式庫；瀏覽器需 WebGL。Node.js 用於測試，前端不用 npm 安裝／build。
+Python 3.10+，新聞工作台使用標準函式庫，瀏覽器需 WebGL。前端不需建置。Chat、Wiki 的模型工作及主機資料夾選擇器需要 Node.js 20+ 與 npm。在專案根目錄執行 `./run.sh chat setup`，需要使用模型時執行 `npx --no-install codex login`。Docker 透過 `./run.sh up` 啟動橋接，本機 Python 模式另執行 `./run.sh chat start`。可用 `./run.sh chat status` 確認。
 
 ```bash
 ./run.sh local
@@ -25,6 +25,8 @@ python3 server.py
 `run.sh local` → `scripts/launch.py` 提供 ←／→／Enter 模式與 port 選單、自訂輸入及最後確認。候選 port 會實際 bind/listen 探測；占用時提供其他候選，權限錯誤不誤報占用。建立 HTTPServer 後保留 socket，再初始化 DB，防止檢查與使用之間被搶占；若最後綁定失敗則重新選擇。q／Esc／Ctrl+C 會還原終端模式與游標。
 
 Local 預設開啟 `http://127.0.0.1:8765`，程序需保持執行。Ctrl+C 停止。這是直接 Python + SQLite，不建立 Docker bridge。
+
+選用本機 Python 自訂埠時，請開啟終端顯示的 `http://127.0.0.1:<port>` 或同埠 localhost。Wiki、Project、工作區與 Chat 依服務實際監聽埠檢查本機來源。跨站請求、其他埠和未授權的遠端連線仍會遭拒。Docker 保持 8765。
 
 直接執行 `python3 server.py` 且未設定 `PORT` 時，若 8765 已被使用，server 會直接綁定作業系統分配的可用埠；請以終端印出的實際網址為準。明確指定 `PORT` 時不自動換埠，衝突會顯示設定其他 PORT 的提示並退出，不初始化 DB。更換連接埠會使用不同的瀏覽器 localStorage；Tailscale 代理仍需同步調整目標埠。
 
@@ -120,10 +122,10 @@ Docker 的 port 檢查依實際 `ATLAS_BIND` 位址執行（預設 127.0.0.1）�
 
 ## Project folder synchronization
 
-Set `ATLAS_PROJECT_SOURCE_DIR` in `.env` to one existing absolute host folder before `./run.sh up`. Compose mounts it read-only at the same path and supplies the allowed root to the server. The main data mount remains writable and unchanged. Without this setting, Projects support one-time uploads but do not expose arbitrary host directories. Direct Python startup can set `NEWS_ATLAS_PROJECT_ROOTS` (path-separated roots).
+For legacy linked Projects only, set `ATLAS_PROJECT_SOURCE_DIR` in `.env` to one existing absolute host folder before `./run.sh up`. Compose mounts it read-only at the same path and supplies the allowed root to the server. The main data mount remains writable and unchanged. New Projects use the host picker below or a one-time upload. Neither requires this mount. Direct Python startup can set `NEWS_ATLAS_PROJECT_ROOTS` (path-separated roots).
 
 The Project worker polls every 2 seconds, waits at least 2 seconds for file stability, and copies immutable originals plus relative-path mirrors. Scanning never starts AI. Explicit Update and L2 research requests authorize their respective jobs; interrupted running jobs require manual retry. [Project contract](references/project-research-pools.md).
 
 ## Host Project folders
 
-New native Project folders are selected on the computer running the Chat bridge. `python3 -m news_atlas.project_host` runs on that host and copies into the existing shared data directory; host Python/Poppler and the private bridge must be available. The picker exposes ordinary folders below home, `/media`, `/mnt`; application data, hidden folders and symlinks are excluded. Existing `ATLAS_PROJECT_SOURCE_DIR` mounts remain valid for earlier linked Projects. A missing host or source marks it unavailable and retains the complete result; scanning never starts a model.
+New native Project folders are selected on the computer running the Chat bridge. `python3 -m news_atlas.project_host` runs on that host and copies into the existing shared data directory; host Python and the private bridge must be available. PDF extraction runs in the application. Docker includes Poppler. When running Python directly, install `pdftotext` and `pdftohtml` on the host (Debian/Ubuntu package `poppler-utils`). The picker exposes ordinary folders below home, `/media`, `/mnt`; application data, hidden folders and symlinks are excluded. Existing `ATLAS_PROJECT_SOURCE_DIR` mounts remain valid for earlier linked Projects. A missing host or source marks it unavailable and retains the complete result; scanning never starts a model.

@@ -6,6 +6,11 @@ import urllib.parse
 import ipaddress
 from pathlib import Path
 
+def loopback_origins(port=8765):
+    """Derive local browser origins from the listening socket, never the request."""
+    suffix = '' if port == 80 else f':{port}'
+    return [f'http://{name}{suffix}' for name in ('127.0.0.1', 'localhost')]
+
 def local_peer(address):
     if ipaddress.ip_address(address).is_loopback:return True
     try:
@@ -32,7 +37,8 @@ def handle(handler):
     # must remain loopback-bound; do not trust forwarded headers from LAN peers.
     allowed={x.strip() for x in os.environ.get('NEWS_ATLAS_CHAT_ORIGINS','').split(',') if x.strip().startswith('https://')}
     users={x.strip() for x in os.environ.get('NEWS_ATLAS_CHAT_TAILSCALE_USERS','').split(',') if x.strip()}
-    local=host in ('127.0.0.1:8765','localhost:8765')
+    port=getattr(getattr(handler,'server',None),'server_port',8765)
+    local='http://'+host in loopback_origins(port)
     expected='http://'+host if local else 'https://'+host
     authenticated=local or (expected in allowed and handler.headers.get('Tailscale-User-Login','') in users)
     if not local_peer(handler.client_address[0]) or not authenticated or handler.headers.get('Sec-Fetch-Site')=='cross-site' or (origin and origin!=expected) or (handler.command=='POST' and origin!=expected):

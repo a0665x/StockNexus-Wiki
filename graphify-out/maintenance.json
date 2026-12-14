@@ -11,163 +11,11 @@
     "view": "graphify-out/spec-graph.html"
   },
   "notes": {
-    "summary": "Fix asynchronous Wiki language state and localize Project before first display",
-    "next": "Unknown backend diagnostics and original source text remain verbatim; external model calls were not tested",
-    "validation": "38 API tests; 14 isolated browser language checkpoints; Chat language lifecycle; Wiki and Arena DOM checks; 7 Project DOM suites and lazy-template guard; 8765 deployed, live browser full journey timed out"
+    "summary": "Bilingual screenshot strip, first-use guide, npm dependency refresh and bound-port local API fix",
+    "next": "No paid inference or production deployment. Docker uses 8765. Check hosted rendering after publication.",
+    "validation": "Isolated GitHub clone, Docker build/start, local 18766 endpoints, 114 Python tests, 29 Chat tests, npm audit clean, Chrome README previews 375/960, Google RSS returned 259 articles with limit flag"
   },
   "history": [
-    {
-      "at": "2026-12-10T03:43:39.139629+00:00",
-      "action": "views",
-      "phase": "pending",
-      "git": {
-        "branch": "llm_debate_arena",
-        "head": "ced9ad1e50b75c0868a9e65e9929429ecda260c3"
-      },
-      "observation": {
-        "status": "stale",
-        "files": 495,
-        "pending": {
-          "code": [
-            "scripts/graph_view/view.js",
-            "scripts/project_graph.py",
-            "scripts/spec_graph.py",
-            "tests/test_spec_graph.py"
-          ],
-          "semantic": [
-            "scripts/graph_view/template.html"
-          ],
-          "removed": [],
-          "display_review": [
-            "scripts/graph_view/view.css"
-          ]
-        },
-        "graph": "graphify-out/graph.json"
-      },
-      "graph_sha256": "e578260d1777068fa6d334f814610f98999533420f09114da17be9ef29cee1f3",
-      "notes": {
-        "summary": "Building spec view and maintenance handoff; source/spec refresh still pending",
-        "next": "Complete semantic refresh, validate views, then finalize"
-      }
-    },
-    {
-      "at": "2026-12-10T03:48:32.639058+00:00",
-      "action": "update",
-      "phase": "running",
-      "git": {
-        "branch": "llm_debate_arena",
-        "head": "ced9ad1e50b75c0868a9e65e9929429ecda260c3"
-      },
-      "observation": {
-        "status": "stale",
-        "files": 496,
-        "pending": {
-          "code": [
-            "scripts/graph_view/view.js",
-            "scripts/project_graph.py",
-            "scripts/spec_graph.py",
-            "tests/spec_graph_dom.cjs",
-            "tests/test_spec_graph.py"
-          ],
-          "semantic": [
-            "scripts/graph_view/template.html",
-            "spec/CHANGELOG.md",
-            "spec/CURRENT_STATE.md",
-            "spec/PROJECT_MAP.md",
-            "spec/references/project-graph.md"
-          ],
-          "removed": [],
-          "display_review": [
-            "scripts/graph_view/view.css"
-          ]
-        },
-        "graph": "graphify-out/graph.json",
-        "views": {
-          "status": "fresh",
-          "graph_match": true,
-          "changed": []
-        }
-      },
-      "graph_sha256": "e578260d1777068fa6d334f814610f98999533420f09114da17be9ef29cee1f3",
-      "notes": {
-        "summary": "Refresh source structure for spec graph and saved maintenance",
-        "next": "Refresh changed Markdown and HTML semantics, validate views, finalize"
-      }
-    },
-    {
-      "at": "2026-12-10T03:48:47.826739+00:00",
-      "action": "update",
-      "phase": "pending",
-      "git": {
-        "branch": "llm_debate_arena",
-        "head": "ced9ad1e50b75c0868a9e65e9929429ecda260c3"
-      },
-      "observation": {
-        "status": "stale",
-        "files": 496,
-        "pending": {
-          "code": [],
-          "semantic": [
-            "scripts/graph_view/template.html",
-            "spec/CHANGELOG.md",
-            "spec/CURRENT_STATE.md",
-            "spec/PROJECT_MAP.md",
-            "spec/ai-dev-experience-preferences.md",
-            "spec/codegraph/QUERIES.md",
-            "spec/references/project-graph.md"
-          ],
-          "removed": [
-            "package-lock.json"
-          ],
-          "display_review": [
-            "scripts/graph_view/view.css"
-          ]
-        },
-        "graph": "graphify-out/graph.json",
-        "views": {
-          "status": "fresh",
-          "graph_match": true,
-          "changed": []
-        }
-      },
-      "graph_sha256": "baa3336cb769a0c7d763215336d6f2319a1d6a0e4e86ee36d24175c22352672f",
-      "notes": {
-        "summary": "Refresh source structure for spec graph and saved maintenance",
-        "next": "Refresh changed Markdown and HTML semantics, validate views, finalize"
-      }
-    },
-    {
-      "at": "2026-12-10T03:52:38.793147+00:00",
-      "action": "views",
-      "phase": "pending",
-      "git": {
-        "branch": "llm_debate_arena",
-        "head": "ced9ad1e50b75c0868a9e65e9929429ecda260c3"
-      },
-      "observation": {
-        "status": "stale",
-        "files": 496,
-        "pending": {
-          "code": [],
-          "semantic": [],
-          "removed": [],
-          "display_review": [
-            "scripts/graph_view/view.css"
-          ]
-        },
-        "graph": "graphify-out/graph.json",
-        "views": {
-          "status": "fresh",
-          "graph_match": true,
-          "changed": []
-        }
-      },
-      "graph_sha256": "e37c4874a76258a251eb9b40bb2e9af5136e6d6d4a8dfcadb04761393c9030e5",
-      "notes": {
-        "summary": "Spec graph and handoff ready for final layout validation",
-        "next": "Confirm final rendered layout and finalize display review"
-      }
-    },
     {
       "at": "2026-12-10T03:53:44.546796+00:00",
       "action": "finalize",
@@ -738,24 +586,155 @@
         "next": "Unknown backend diagnostics and original source text remain verbatim; external model calls were not tested",
         "validation": "38 API tests; 14 isolated browser language checkpoints; Chat language lifecycle; Wiki and Arena DOM checks; 7 Project DOM suites and lazy-template guard; 8765 deployed, live browser full journey timed out"
       }
+    },
+    {
+      "at": "2026-12-14T04:25:59.910617+00:00",
+      "action": "checkpoint",
+      "phase": "complete",
+      "git": {
+        "branch": "main",
+        "head": "2c8270bc686e00f377d43e943f4fac1bd8ad6563"
+      },
+      "observation": {
+        "status": "fresh",
+        "files": 504,
+        "pending": {
+          "code": [],
+          "semantic": [],
+          "removed": [],
+          "display_review": []
+        },
+        "graph": "graphify-out/graph.json",
+        "views": {
+          "status": "fresh",
+          "graph_match": true,
+          "changed": []
+        }
+      },
+      "graph_sha256": "198e7b627a25657a6c77dfbe73c296e639738e4cd4798949a9c5b57e10ccfec4",
+      "notes": {
+        "summary": "Fresh clone audit and bilingual README screenshots",
+        "next": "Check local alternate ports, clean Docker and Chat setup, then refresh docs and index"
+      }
+    },
+    {
+      "at": "2026-12-14T04:29:21.519392+00:00",
+      "action": "update",
+      "phase": "running",
+      "git": {
+        "branch": "main",
+        "head": "2c8270bc686e00f377d43e943f4fac1bd8ad6563"
+      },
+      "observation": {
+        "status": "stale",
+        "files": 504,
+        "pending": {
+          "code": [
+            "news_atlas/chat_proxy.py",
+            "news_atlas/openapi.py",
+            "news_atlas/wiki/http.py",
+            "server.py",
+            "tests/test_chat_proxy.py"
+          ],
+          "semantic": [
+            "README.md",
+            "README.zh-TW.md",
+            "spec/RUNTIME.md",
+            "spec/references/operation-guide.md"
+          ],
+          "removed": [],
+          "display_review": []
+        },
+        "graph": "graphify-out/graph.json",
+        "views": {
+          "status": "fresh",
+          "graph_match": true,
+          "changed": []
+        }
+      },
+      "graph_sha256": "198e7b627a25657a6c77dfbe73c296e639738e4cd4798949a9c5b57e10ccfec4"
+    },
+    {
+      "at": "2026-12-14T04:29:35.685259+00:00",
+      "action": "update",
+      "phase": "pending",
+      "git": {
+        "branch": "main",
+        "head": "2c8270bc686e00f377d43e943f4fac1bd8ad6563"
+      },
+      "observation": {
+        "status": "stale",
+        "files": 504,
+        "pending": {
+          "code": [],
+          "semantic": [
+            "README.md",
+            "README.zh-TW.md",
+            "spec/RUNTIME.md",
+            "spec/references/operation-guide.md"
+          ],
+          "removed": [
+            "package-lock.json"
+          ],
+          "display_review": []
+        },
+        "graph": "graphify-out/graph.json",
+        "views": {
+          "status": "fresh",
+          "graph_match": true,
+          "changed": []
+        }
+      },
+      "graph_sha256": "e85fd8c9f79e18cfeca4ad891c665c4e5000e9fd64dc4313bc2cc3789a887126"
+    },
+    {
+      "at": "2026-12-14T04:34:08.778562+00:00",
+      "action": "finalize",
+      "phase": "complete",
+      "git": {
+        "branch": "main",
+        "head": "2c8270bc686e00f377d43e943f4fac1bd8ad6563"
+      },
+      "observation": {
+        "status": "fresh",
+        "files": 504,
+        "pending": {
+          "code": [],
+          "semantic": [],
+          "removed": [],
+          "display_review": []
+        },
+        "graph": "graphify-out/graph.json",
+        "views": {
+          "status": "fresh",
+          "graph_match": true,
+          "changed": []
+        }
+      },
+      "graph_sha256": "4f275e2b20bd56907c04a8033b9d79f0c4fd5acaf23ed34c85de16171e145c2c",
+      "notes": {
+        "summary": "Bilingual screenshot strip, first-use guide, npm dependency refresh and bound-port local API fix",
+        "next": "No paid inference or production deployment. Docker uses 8765. Check hosted rendering after publication.",
+        "validation": "Isolated GitHub clone, Docker build/start, local 18766 endpoints, 114 Python tests, 29 Chat tests, npm audit clean, Chrome README previews 375/960, Google RSS returned 259 articles with limit flag"
+      }
     }
   ],
   "views": {
-    "graph_sha256": "198e7b627a25657a6c77dfbe73c296e639738e4cd4798949a9c5b57e10ccfec4",
+    "graph_sha256": "4f275e2b20bd56907c04a8033b9d79f0c4fd5acaf23ed34c85de16171e145c2c",
     "source_status": "fresh",
-    "at": "2026-12-11T11:18:40.112515+00:00",
+    "at": "2026-12-14T04:34:08.778562+00:00",
     "files": {
-      "graph.html": "fa145c4be18f17ca83f146cb18d46db885d35134ffa079ce462ca993ea37f7fd",
-      "spec-graph.html": "15f15206142ba2ef828038558c50a62910326b7654d3411348ef57288c79bf85"
+      "graph.html": "637684e984fbedb7371f604d63299a2229b047b1d6e0cac9999f73a51c956687",
+      "spec-graph.html": "0c69e0424177c4cff5674a9ac56366c449bb2dc4169a5bee73f4fbb17d264e21"
     }
   },
   "latest": {
-    "at": "2026-12-11T11:18:40.112515+00:00",
+    "at": "2026-12-14T04:34:08.778562+00:00",
     "action": "finalize",
     "phase": "complete",
     "git": {
       "branch": "main",
-      "head": "4fcd960571ff9d4938eec7c8228760f2d2132b28"
+      "head": "2c8270bc686e00f377d43e943f4fac1bd8ad6563"
     },
     "observation": {
       "status": "fresh",
@@ -773,11 +752,11 @@
         "changed": []
       }
     },
-    "graph_sha256": "198e7b627a25657a6c77dfbe73c296e639738e4cd4798949a9c5b57e10ccfec4",
+    "graph_sha256": "4f275e2b20bd56907c04a8033b9d79f0c4fd5acaf23ed34c85de16171e145c2c",
     "notes": {
-      "summary": "Fix asynchronous Wiki language state and localize Project before first display",
-      "next": "Unknown backend diagnostics and original source text remain verbatim; external model calls were not tested",
-      "validation": "38 API tests; 14 isolated browser language checkpoints; Chat language lifecycle; Wiki and Arena DOM checks; 7 Project DOM suites and lazy-template guard; 8765 deployed, live browser full journey timed out"
+      "summary": "Bilingual screenshot strip, first-use guide, npm dependency refresh and bound-port local API fix",
+      "next": "No paid inference or production deployment. Docker uses 8765. Check hosted rendering after publication.",
+      "validation": "Isolated GitHub clone, Docker build/start, local 18766 endpoints, 114 Python tests, 29 Chat tests, npm audit clean, Chrome README previews 375/960, Google RSS returned 259 articles with limit flag"
     }
   }
 }

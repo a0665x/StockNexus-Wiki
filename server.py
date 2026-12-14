@@ -164,7 +164,7 @@ class Handler(BaseHTTPRequestHandler):
         if path == '/api/capabilities':
             self.json_response(200,api.capabilities());return
         if path == '/openapi.json':
-            self.json_response(200,specification());return
+            self.json_response(200,specification(getattr(self.server,'server_port',8765)));return
         if path == '/api/schema':
             self.json_response(200,json.loads(api.SCHEMA_PATH.read_text()));return
         if path.startswith('/api/articles/'):
@@ -428,7 +428,7 @@ def create_server():
         if exc.errno != errno.EADDRINUSE:
             raise
         if 'PORT' in os.environ:
-            raise SystemExit(f'連接埠 {port} 已被使用；請改用其他 PORT，例如 PORT=8888 ./run.sh。') from None
+            raise SystemExit(f'連接埠 {port} 已被使用；請改用其他 PORT，例如 PORT=8888 python3 server.py。') from None
         # Bind port zero directly so the OS reserves the available port for us.
         fallback = ThreadingHTTPServer(('0.0.0.0', 0), Handler)
         print(f'預設連接埠 {port} 已被使用，改用 {fallback.server_port}。', flush=True)

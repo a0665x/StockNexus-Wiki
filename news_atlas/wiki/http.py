@@ -3,13 +3,14 @@ import json
 import logging
 import os
 import urllib.parse
-from ..chat_proxy import local_peer
+from ..chat_proxy import local_peer, loopback_origins
 from .compiler import WikiService
 
 def writable(handler):
     host=handler.headers.get('Host','')
     origin=handler.headers.get('Origin','')
-    allowed={'http://127.0.0.1:8765','http://localhost:8765'}
+    port=getattr(getattr(handler,'server',None),'server_port',8765)
+    allowed=set(loopback_origins(port))
     allowed.update(x.strip() for x in os.environ.get('NEWS_ATLAS_WIKI_ORIGINS','').split(',') if x.strip())
     if not local_peer(handler.client_address[0]) or handler.headers.get('Sec-Fetch-Site')=='cross-site': return False
     if handler.command=='GET': return any(urllib.parse.urlsplit(x).netloc==host for x in allowed)
