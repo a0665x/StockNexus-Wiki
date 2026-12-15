@@ -11,110 +11,11 @@
     "view": "graphify-out/spec-graph.html"
   },
   "notes": {
-    "summary": "Arena runtime, source contracts and tests",
-    "next": "Use spec/DEBATE_ARENA.md and spec/TESTING.md for current contracts.",
-    "validation": "Clean Git export: 81 Python and 19 Node tests passed. Chrome WebGL, character depth, interactions and preview passed."
+    "summary": "News WebGL2 instancing, local worker layout and linear pointer picking. Global evidence scope preserved.",
+    "next": "Try News rotation, source grouping, dragging and selection in the target browser. Project and Wiki keep their own renderers.",
+    "validation": "64 Python tests, 11 Node suites, 97 isolated Chromium checks. RTX 2080 Ti synthetic 2400-node test reached 60 FPS on rotation with 2 calls. Local 8765 healthy, 7 assets matched and 21 SQLite contents unchanged."
   },
   "history": [
-    {
-      "at": "2026-12-11T10:18:50.179453+00:00",
-      "action": "finalize",
-      "phase": "complete",
-      "git": {
-        "branch": "main",
-        "head": "0da8e76c7280a3e649de0266423a304f1f9ffee8"
-      },
-      "observation": {
-        "status": "fresh",
-        "files": 502,
-        "pending": {
-          "code": [],
-          "semantic": [],
-          "removed": [],
-          "display_review": []
-        },
-        "graph": "graphify-out/graph.json",
-        "views": {
-          "status": "fresh",
-          "graph_match": true,
-          "changed": []
-        }
-      },
-      "graph_sha256": "4f9fe870d18499d3464f85a3eacbae7043995c008fa7536e0d82662307673db4",
-      "notes": {
-        "summary": "Bilingual README images now open the public GitHub Pages guide; main:/docs built-in publishing enabled; source/spec graph refreshed.",
-        "next": "Guide changes pushed to main publish automatically from docs/. Local /guide/ and offline usage remain available. Original unrelated image deletions and worktrees remain unstaged.",
-        "validation": "4 readonly guide tests; 12 local subpath browser checks; 12 public HTTPS browser checks including both languages, all 17 screenshots, diagram navigation, magnification, mobile layout, no app API or localhost requests. GitHub Pages run 48761835192 succeeded at 0da8e76."
-      }
-    },
-    {
-      "at": "2026-12-11T10:34:11.975263+00:00",
-      "action": "finalize",
-      "phase": "pending",
-      "git": {
-        "branch": "main",
-        "head": "321b87a4eb8e6dd0013d7a3af01b90972545a58b"
-      },
-      "observation": {
-        "status": "stale",
-        "files": 502,
-        "pending": {
-          "code": [],
-          "semantic": [
-            "README.md",
-            "README.zh-TW.md",
-            "skills/stocknexus-document-import/SKILL.md",
-            "spec/PROJECT_MAP.md",
-            "spec/references/arena-asset-cleanup.md"
-          ],
-          "removed": [],
-          "display_review": []
-        },
-        "graph": "graphify-out/graph.json",
-        "views": {
-          "status": "fresh",
-          "graph_match": true,
-          "changed": []
-        }
-      },
-      "graph_sha256": "4f9fe870d18499d3464f85a3eacbae7043995c008fa7536e0d82662307673db4",
-      "notes": {
-        "summary": "Removed five obsolete logo PNGs; only dist/stocknexus-wiki.png remains. Added bilingual README examples for bundled research/import skills and selected-node Chat; clarified advanced /documents handoff.",
-        "next": "README examples are ready to copy into an external file-capable agent or the selected-node Chat panel as labeled. Product/docs changes pushed as 321b87a. Untracked worktrees remain untouched.",
-        "validation": "Remote main logo inventory confirmed one retained PNG; active logo and two original architecture diagrams byte-identical; header PNG HTTP test passed; both skills pass quick_validate; bilingual README local links resolve; no live DB or model calls."
-      }
-    },
-    {
-      "at": "2026-12-11T10:35:07.732260+00:00",
-      "action": "finalize",
-      "phase": "complete",
-      "git": {
-        "branch": "main",
-        "head": "321b87a4eb8e6dd0013d7a3af01b90972545a58b"
-      },
-      "observation": {
-        "status": "fresh",
-        "files": 502,
-        "pending": {
-          "code": [],
-          "semantic": [],
-          "removed": [],
-          "display_review": []
-        },
-        "graph": "graphify-out/graph.json",
-        "views": {
-          "status": "fresh",
-          "graph_match": true,
-          "changed": []
-        }
-      },
-      "graph_sha256": "eeef54ea58383364b9cad67bcf565a743742ffd6cdcd8bc5af72f6cfee734178",
-      "notes": {
-        "summary": "Removed five obsolete logo PNGs; only dist/stocknexus-wiki.png remains. Added bilingual README examples for bundled research/import skills and selected-node Chat; clarified advanced /documents handoff.",
-        "next": "README examples are ready to copy into an external file-capable agent or the selected-node Chat panel as labeled. Product/docs changes pushed as 321b87a. Untracked worktrees remain untouched.",
-        "validation": "Remote main logo inventory confirmed one retained PNG; active logo and two original architecture diagrams byte-identical; header PNG HTTP test passed; both skills pass quick_validate; bilingual README local links resolve; no live DB or model calls. Semantic refresh retains reverified unchanged document references."
-      }
-    },
     {
       "at": "2026-12-11T11:12:30.602674+00:00",
       "action": "update",
@@ -723,28 +624,128 @@
         "next": "Use spec/DEBATE_ARENA.md and spec/TESTING.md for current contracts.",
         "validation": "Clean Git export: 81 Python and 19 Node tests passed. Chrome WebGL, character depth, interactions and preview passed."
       }
+    },
+    {
+      "at": "2026-12-15T09:41:32.303688+00:00",
+      "action": "update",
+      "phase": "running",
+      "git": {
+        "branch": "perf/news-graph-batching",
+        "head": "378e464ba6580edb2f3dd6c32083bc42516094ec"
+      },
+      "observation": {
+        "status": "stale",
+        "files": 504,
+        "pending": {
+          "code": [
+            "dist/app.js",
+            "dist/interaction.js",
+            "dist/news-batches.js",
+            "dist/news-layout.js",
+            "scripts/news-force-entry.mjs",
+            "scripts/news-three-entry.mjs",
+            "server.py",
+            "tests/browser_graph_performance.py"
+          ],
+          "semantic": [
+            "dist/index.html",
+            "spec/references/news-source-grouping-20261209.md"
+          ],
+          "removed": [],
+          "display_review": []
+        },
+        "graph": "graphify-out/graph.json",
+        "views": {
+          "status": "fresh",
+          "graph_match": true,
+          "changed": []
+        }
+      },
+      "graph_sha256": "f66361351527405036b790d471ae0032dd6f1e4c8176dba472136922f9a68c6a"
+    },
+    {
+      "at": "2026-12-15T09:41:50.277200+00:00",
+      "action": "update",
+      "phase": "pending",
+      "git": {
+        "branch": "perf/news-graph-batching",
+        "head": "378e464ba6580edb2f3dd6c32083bc42516094ec"
+      },
+      "observation": {
+        "status": "stale",
+        "files": 504,
+        "pending": {
+          "code": [],
+          "semantic": [
+            "dist/index.html",
+            "spec/references/news-source-grouping-20261209.md"
+          ],
+          "removed": [
+            "package-lock.json"
+          ],
+          "display_review": []
+        },
+        "graph": "graphify-out/graph.json",
+        "views": {
+          "status": "fresh",
+          "graph_match": true,
+          "changed": []
+        }
+      },
+      "graph_sha256": "1648e94bd9b90e0b63b722f29a787aea2c59fc5084f70c89405fbe0becd4dbd0"
+    },
+    {
+      "at": "2026-12-15T09:43:58.276816+00:00",
+      "action": "finalize",
+      "phase": "complete",
+      "git": {
+        "branch": "perf/news-graph-batching",
+        "head": "378e464ba6580edb2f3dd6c32083bc42516094ec"
+      },
+      "observation": {
+        "status": "fresh",
+        "files": 504,
+        "pending": {
+          "code": [],
+          "semantic": [],
+          "removed": [],
+          "display_review": []
+        },
+        "graph": "graphify-out/graph.json",
+        "views": {
+          "status": "fresh",
+          "graph_match": true,
+          "changed": []
+        }
+      },
+      "graph_sha256": "3691f8e3a21c1367dc22ec9c5db6ba9868b39bef332cc7602dbea9c2d783ed1d",
+      "notes": {
+        "summary": "News WebGL2 instancing, local worker layout and linear pointer picking. Global evidence scope preserved.",
+        "next": "Try News rotation, source grouping, dragging and selection in the target browser. Project and Wiki keep their own renderers.",
+        "validation": "64 Python tests, 11 Node suites, 97 isolated Chromium checks. RTX 2080 Ti synthetic 2400-node test reached 60 FPS on rotation with 2 calls. Local 8765 healthy, 7 assets matched and 21 SQLite contents unchanged."
+      }
     }
   ],
   "views": {
-    "graph_sha256": "f66361351527405036b790d471ae0032dd6f1e4c8176dba472136922f9a68c6a",
+    "graph_sha256": "3691f8e3a21c1367dc22ec9c5db6ba9868b39bef332cc7602dbea9c2d783ed1d",
     "source_status": "fresh",
-    "at": "2026-12-14T04:53:11.237023+00:00",
+    "at": "2026-12-15T09:43:58.276816+00:00",
     "files": {
-      "graph.html": "31af1eafd5c1c94861ec70c3af30bf1ebec3ec512613e87025cc9139264f1af2",
-      "spec-graph.html": "93753c6d66b2ead748d61a6b5314d131ef08f171d0dbf96146d95c0235615986"
+      "graph.html": "0b70f431e00aecb7dbc3ffbe3ada905aa2519728e28c3d239abe6775207c6fbe",
+      "spec-graph.html": "f91d10738c4dbe714306b4681a46b9dbbfeffdc614e226391b2ffbd8b02575ff"
     }
   },
   "latest": {
-    "at": "2026-12-14T04:53:11.237023+00:00",
+    "at": "2026-12-15T09:43:58.276816+00:00",
     "action": "finalize",
     "phase": "complete",
     "git": {
-      "branch": "main",
-      "head": "0d36f496b20b905b1bcecfd14e6103a2bfe3e318"
+      "branch": "perf/news-graph-batching",
+      "head": "378e464ba6580edb2f3dd6c32083bc42516094ec"
     },
     "observation": {
       "status": "fresh",
-      "files": 500,
+      "files": 504,
       "pending": {
         "code": [],
         "semantic": [],
@@ -758,11 +759,11 @@
         "changed": []
       }
     },
-    "graph_sha256": "f66361351527405036b790d471ae0032dd6f1e4c8176dba472136922f9a68c6a",
+    "graph_sha256": "3691f8e3a21c1367dc22ec9c5db6ba9868b39bef332cc7602dbea9c2d783ed1d",
     "notes": {
-      "summary": "Arena runtime, source contracts and tests",
-      "next": "Use spec/DEBATE_ARENA.md and spec/TESTING.md for current contracts.",
-      "validation": "Clean Git export: 81 Python and 19 Node tests passed. Chrome WebGL, character depth, interactions and preview passed."
+      "summary": "News WebGL2 instancing, local worker layout and linear pointer picking. Global evidence scope preserved.",
+      "next": "Try News rotation, source grouping, dragging and selection in the target browser. Project and Wiki keep their own renderers.",
+      "validation": "64 Python tests, 11 Node suites, 97 isolated Chromium checks. RTX 2080 Ti synthetic 2400-node test reached 60 FPS on rotation with 2 calls. Local 8765 healthy, 7 assets matched and 21 SQLite contents unchanged."
     }
   }
 }

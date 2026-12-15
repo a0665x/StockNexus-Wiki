@@ -7,7 +7,7 @@ const sourceNames = { google: 'Google', yahoo: 'Yahoo', massive: 'Massive' };
 const relationNames = { shared_entity: '共同實體', shared_topic: '共同主題', similar_title: '相似標題' };
 let articles = [], relations = [], hovered = null, selected = null, controller = null, exportMeta = {}, currentSearch = 0, snapshotLoadTicket = 0;
 let newsFitPending=false;
-let graph = null, fitTimer = null, sourceArticles = new Map(), lastNetworkRender=null;
+let graph = null, newsBatches = null, newsLayout = null, fitTimer = null, sourceArticles = new Map(), lastNetworkRender=null;
 let viewRelationJob=null,viewRelationState={phase:"idle",pairs_checked:0},viewRevision=0,viewRequestedSettings=null,restoredRelationSeed=null,restoredRelationViews=[],restoringRelations=false;
 const completedRelationViews=new Map();
 let renderBudget=800,renderedCount=0,renderedEdges=0,articleListPage=0;
@@ -101,12 +101,7 @@ try {
   graph.onEngineStop(()=>{const nodes=graph.graphData().nodes;requestAnimationFrame(()=>{if(graph?.graphData().nodes===nodes)fitNews(true);});});
   graph.controls()?.addEventListener?.('start',()=>{newsFitPending=false;clearTimeout(fitTimer);});
   graph.d3Force('charge').strength(-45); graph.d3Force('link').distance(l => AtlasView.linkStyle(l,internalLengths.get(edgeKey(l))).distance).strength(l=>AtlasView.linkStyle(l).strength); graph.cooldownTime(reducedMotion ? 800 : 8000);
-  graph.d3Force('source-cluster', alpha => {
-    if (!isSeparate()) return;
-    const active = viewSources();
-    for (const n of graph.graphData().nodes) { const center = (active.indexOf(n.display_provider) - (active.length - 1) / 2) * 240; n.vx = (n.vx || 0) + (center - (n.x || 0)) * .035 * alpha; n.vy = (n.vy || 0) - (n.y || 0) * .012 * alpha; n.vz = (n.vz || 0) - (n.z || 0) * .012 * alpha; }
-  });
-  graph.d3Force('preserve-position', alpha=>{if(isSeparate())return;for(const n of graph.graphData().nodes){if(!n.anchor)continue;for(const k of ['x','y','z'])n['v'+k]=(n['v'+k]||0)+(n.anchor[k]-(n[k]||0))*.012*alpha;}});
+  newsLayout=globalThis.AtlasNewsLayout?.attach(graph,()=>isSeparate()?viewSources():null);
   graph.renderer?.()?.setPixelRatio?.(Math.min(globalThis.devicePixelRatio||1,renderBudget<800?1:1.5));
   const size=$('stage').getBoundingClientRect();graph.width(size.width).height(size.height);
   graphFailure=null;
@@ -116,8 +111,8 @@ initializeGraph();
 new ResizeObserver(()=>{const r=$('stage').getBoundingClientRect();graph?.width(r.width).height(r.height);if(viewMode==='timeline')renderTimeline();}).observe($('stage'));
 function disposeGraph(){
     // A damaged renderer must not prevent construction of its replacement.
-    for(const dispose of [()=>rememberNetwork(),()=>interaction?.dispose(),()=>timeSizer?.dispose(),()=>glowLayer?.dispose(),()=>graph?.pauseAnimation(),()=>graph?._destructor?.()]){try{dispose();}catch(error){console.warn('[GraphNews cleanup]',error.message);}}
-    graph=null;lastNetworkRender=null;interaction=null;timeSizer=null;glowLayer=null;$('graph').replaceChildren();webglCreationReason='';
+    for(const dispose of [()=>rememberNetwork(),()=>interaction?.dispose(),()=>timeSizer?.dispose(),()=>glowLayer?.dispose(),()=>newsBatches?.dispose(),()=>newsLayout?.dispose(),()=>graph?.pauseAnimation(),()=>graph?._destructor?.()]){try{dispose();}catch(error){console.warn('[GraphNews cleanup]',error.message);}}
+    graph=null;newsBatches=null;newsLayout=null;lastNetworkRender=null;interaction=null;timeSizer=null;glowLayer=null;$('graph').replaceChildren();webglCreationReason='';
 }
 async function retryGraph(){
   if(graphRetryBusy)return;graphRetryBusy=true;updateActivity();
@@ -673,7 +668,13 @@ function attachGraphBehaviors(){
   if(timeLensAvailable)timeSizer=AtlasTimeLens.attach(graph,()=>({config:timeFocus,dates:sizeBounds(),scale:(n,v)=>priceLens?.scale(n,v,timeFocus.enabled)??v}));
   graph?.controls()?.addEventListener?.('start',()=>clearTimeout(fitTimer));
   $('graph').addEventListener('pointerdown',()=>clearTimeout(fitTimer),true);
-  interaction=AtlasInteraction.attach($('graph'),{getGraph:()=>graph,enabled:()=>viewMode==='network'&&!!graph,onHover:setHovered,onSelect:showArticle,onDragEnd:()=>rememberNetwork(),onBackground:clearGraphSelection,onActivity:touchFocus,strength:()=>Number($('stickyStrength').value)});
+  interaction=AtlasInteraction.attach($('graph'),{getGraph:()=>graph,enabled:()=>viewMode==='network'&&!!graph,onHover:setHovered,onSelect:showArticle,onDrag:n=>newsLayout?.move(n),onDragEnd:()=>rememberNetwork(),onBackground:clearGraphSelection,onActivity:touchFocus,strength:()=>Number($('stickyStrength').value)});
+  if(interaction?.supported && graph){
+    // AtlasInteraction handles hits, background clicks and dragging. Avoid a second
+    // raycast through thousands of meshes on each camera move.
+    graph.enablePointerInteraction?.(false);
+    newsBatches=globalThis.AtlasNewsBatches?.attach(graph);
+  }
 }
 attachGraphBehaviors();
 $('stickyStrength').value=AtlasUI.read('stickyStrength',65);$('stickyStrengthValue').textContent=$('stickyStrength').value+'%';
