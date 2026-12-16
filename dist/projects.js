@@ -398,6 +398,8 @@
   uploadRows($('newFileList'),uploadDraft,item=>{uploadDraft=uploadDraft.filter(i=>i!==item);render();});
   const managing=!!state&&state.mode==='upload'&&surface==='documents'&&entry==='open',queue=uploadQueues.get(selected)||[],busy=uploading.has(selected),pending=queue.filter(uploadable).length,done=queue.filter(i=>i.phase==='done').length;
   $('projectUploadManager').hidden=!managing;
+  $('reconnectProject').hidden=!managing||!state?.imported_project;
+  $('reconnectProject').disabled=busy||pending>0||docBusy()||wikiBusy();
   $('uploadSummary').textContent=queue.length?t(`已上傳 ${done} / ${queue.length} 份`+(busy?' · 上傳中…':''),`${done} / ${queue.length} uploaded`+(busy?' · Uploading…':'')):'';
   for(const id of ['addProjectFiles','addProjectFolder'])$(id).disabled=busy;
   $('sendProjectUploads').hidden=!pending;$('sendProjectUploads').disabled=busy;
@@ -456,7 +458,28 @@
  $('useHostFolder').onchange=()=>{$('openMatching').hidden=true;uploadView();};
  $('sendProjectUploads').onclick=()=>sendUploads(selected);
  async function browseFolder(path){try{const page=await api('folders'+(path?'?'+new URLSearchParams({path}):''));folderPage=page;$('folderPath').textContent=page.path||t('這台電腦','This computer');$('folderEntries').replaceChildren();for(const f of page.entries){const li=make('li'),b=make('button','▸ '+f.name);b.type='button';b.onclick=()=>browseFolder(f.path);li.append(b);$('folderEntries').append(li);}$('selectFolder').disabled=!page.selectable;$('folderError').textContent=page.truncated?t('目錄較多，僅顯示前 1,000 個。','Showing the first 1,000 folders.'):'';}catch(e){$('folderError').textContent=e.message;}}
- $('chooseFolder').onclick=()=>{$('projectFolderDialog').showModal();browseFolder(folder?.path);};$('closeFolder').onclick=()=>$('projectFolderDialog').close();$('folderUp').onclick=()=>browseFolder(folderPage?.parent);$('selectFolder').onclick=async()=>{try{folder=await api('choose-folder',{path:folderPage.path});if(!$('projectName').value.trim())$('projectName').value=folder.path.split('/').filter(Boolean).at(-1).slice(0,100);$('selectedFolder').textContent=folder.path;$('projectFolderDialog').close();entryMode();}catch(e){$('folderError').textContent=e.message;}};
+ let reconnecting=null;
+ $('chooseFolder').onclick=()=>{reconnecting=null;$('projectFolderDialog').showModal();browseFolder(folder?.path);};
+ $('reconnectProject').onclick=()=>{reconnecting=selected;$('projectFolderDialog').showModal();browseFolder();};
+ $('closeFolder').onclick=()=>$('projectFolderDialog').close();
+ $('folderUp').onclick=()=>browseFolder(folderPage?.parent);
+ $('selectFolder').onclick=async()=>{
+  const project=reconnecting,path=folderPage.path,version=ticket;
+  try{
+   if(project&&!confirm(t('將監測此資料夾，缺少的文件會列為待移除。已發佈的文件圖會保留到手動更新。','Monitor this folder? Missing files will be marked for removal. The published graph remains until a manual update.')+'\n'+path))return;
+   const chosen=await api('choose-folder',{path});
+   if(version!==ticket||project!==reconnecting)return;
+   if(project){
+    if(selected!==project)return;
+    const result=await api('reconnect',{project,folder_grant:chosen.grant});
+    if(version!==ticket)return;
+    state=result;$('projectFolderDialog').close();render();return;
+   }
+   folder=chosen;
+   if(!$('projectName').value.trim())$('projectName').value=folder.path.split('/').filter(Boolean).at(-1).slice(0,100);
+   $('selectedFolder').textContent=folder.path;$('projectFolderDialog').close();entryMode();
+  }catch(e){$('folderError').textContent=e.message;}
+ };
  $('projectName').oninput=entryMode;$('projectPicker').onchange=()=>choose($('projectPicker').value);
  $('createProject').onsubmit=async event=>{
   event.preventDefault();if(creating||readingFiles)return;

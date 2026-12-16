@@ -250,11 +250,11 @@ def check_host_ready(base=LOCAL):
 
 def merge_help(data):
     command=shlex.quote(str(ROOT/'merge_data.sh'))+' --from ../incoming/data --to '+shlex.quote(str(data))
-    return ('Import from another terminal (replace ../incoming/data with your source data, graph/TICKER or llm_wiki/TICKER directory):\n'
+    return ('Import from another terminal (replace ../incoming/data with data, graph/TICKER, llm_wiki/TICKER or projects/NAME--ID):\n'
             'First preview with --dry-run. After checking the report, remove --dry-run and run the same command to merge.\n'
             '  Preview: '+command+' --dry-run\n'
             '  Merge:   '+command+'\n'
-            'Keep this web service open; pause Wiki work/watchers for stocks being merged.\n'
+            'Pause Wiki work/watchers. For Project replacement, stop the service first. Use --stock-only to exclude documents, mixed Wikis and Projects.\n'
             'Wiki source choices refresh based on activity. Focus the stock selector to refresh now, or confirm the imported stock in News and reopen LLM Wiki.\n'
             'Details: spec/DATA_MERGE.md')
 

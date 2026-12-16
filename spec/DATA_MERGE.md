@@ -1,6 +1,6 @@
 # 跨電腦資料合併
 
-入口：專案根目錄 `merge_data.sh`（Python 標準函式庫，無須 npm、網路或模型）。來源接受 **data、graph、llm_wiki 或單一股票目錄**；目標可為 data、graph／llm_wiki 分類目錄或對應單股目錄。資料夾層級以標準檔案／目錄名稱辨識。使用可讀取相同 DB 格式的專案版本。
+入口：專案根目錄 `merge_data.sh`（Python 標準函式庫，無須 npm、網路或模型）。整個 **data** 預設合併新聞、價格、股票與混合 Wiki、文件集合及已登記的 Project。可單獨選 graph、llm_wiki、projects、股票、集合或專案目錄。建議一律以 data 根為目標。資料夾層級以標準檔案／目錄名稱辨識。使用可讀取相同 DB 格式的專案版本。
 
 ```bash
 # 步驟 1　加上 --dry-run，只預覽，不寫入目標資料庫。
@@ -10,7 +10,44 @@
 ./merge_data.sh --from ../incoming/data --to ./data
 ```
 
-Docker／Python 服務與網頁可保持開啟，不需為合併重啟。先在頁面停止欲合併股票的 Wiki 工作／持續維護；工具在鎖內檢查 active jobs 與 enabled/catch_up，忙碌時拒絕，避免兩套寫入交錯。正在搜尋若持有 DB 寫入鎖，可等它完成後重試。腳本不幫使用者關服務或偷偷啟動模型。來源可用 SQLite backup 取得一致副本；不要直接搬正在寫入的主檔而漏掉 WAL。來源若仍在線，工具以 SQLite backup 讀取各資料庫的一致快照；各 DB 之間不是同一瞬間的全域快照。
+只合併股票時，Docker／Python 服務與網頁可保持開啟。搬移 Project 請先等兩端工作完成，替換既有 Project 前先停服。先在頁面停止欲合併股票的 Wiki 工作／持續維護；工具在鎖內檢查 active jobs 與 enabled/catch_up，忙碌時拒絕，避免兩套寫入交錯。正在搜尋若持有 DB 寫入鎖，可等它完成後重試。腳本不幫使用者關服務或偷偷啟動模型。來源可用 SQLite backup 取得一致副本；不要直接搬正在寫入的主檔而漏掉 WAL。來源若仍在線，工具以 SQLite backup 讀取各資料庫的一致快照；各 DB 之間不是同一瞬間的全域快照。
+
+## 選擇搬移範圍
+
+```bash
+# 僅新聞、股價和股票 Wiki，略過文件集合、混合 Wiki 與 Project
+./merge_data.sh --from ../incoming/data --to ./data --stock-only --dry-run
+
+# 單一文件集合
+./merge_data.sh --from ../incoming/data/graph/my_research --to ./data --dry-run
+
+# 單一 Project，上一層必須保有 projects.sqlite3
+./merge_data.sh --from ../incoming/data/projects/stock_update_deck--42be699b --to ./data --dry-run
+```
+
+先看 JSON 的 `databases`，其中 `inserted`、`duplicates` 和 `conflicts` 是跨資料表的記錄筆數，不等於新聞篇數。`source_version` 是 SQLite 格式版本。`unsupported` 列出掃描層級中未匯入的非標準 SQLite 檔名，`skipped_caches` 列出可重建的圖與配對快取。已知檔名但內容不相容會報錯停止。已知舊目錄可以讀取，無法推斷任意舊結構或未來版本。
+
+### Project 搬移與衝突
+
+按登記 ID 辨認專案。不同 ID 同名時在新名稱附上 ID。同 ID 會比對檔案雜湊、設定、發佈狀態及資料表內容，保留本機名稱。預覽的 `projects` 列出動作、檔案數、文件圖、L1、固定新聞版本數及現有專案的檔案增刪差異。即使檔案相同，Wiki 或設定也可能有變更。
+
+| action | 行為 |
+|---|---|
+| `insert` | 新增專案，以未連結的上傳模式開啟 |
+| `duplicate` | 保持既有資料與本機連結 |
+| `stop` | 預設將同 ID 的相異內容列入 `blocked_projects`，正式執行前阻擋整批寫入 |
+| `keep-local` | 加上 `--project-conflict keep-local`，跳過相異專案，其餘照常匯入 |
+| `use-source` | 加上 `--project-conflict use-source`，整份替換相異專案並解除舊資料夾連結 |
+
+衝突選項會套用在本次所有分歧專案。建議先選單一專案，加選項預覽，核對後才移除 `--dry-run`。工具不拼接兩份不同進度的圖譜。匯入包含內容定址原件、目前文件圖、L1 引用的文件圖、已發佈 L1、Project L2 歷史及獨立的新聞 L1 快照。驗證節點、連線、版本、引用與檔案雜湊。部分 L1 可能引用比目前文件圖更早的完整圖，兩份都保留。略過未發佈的工作圖、外機路徑授權及建立請求。
+
+匯入後重新開啟「3D 客製化文件」，可直接讀取成果或手動上傳。在「文件知識樹」按「重新連結主機資料夾…」，選擇並確認本機資料夾才會恢復監測。缺少的檔案列為待移除，手動更新才改變已發佈的圖。API `POST /api/projects/reconnect` 接受 `project` 和本機 `choose-folder` 取得的 `folder_grant`。僅接受已匯入且未連結的 Project。匯入和重新連結都不啟動模型。
+
+### 文件集合與混合 Wiki
+
+- `graph/<collection>/documents.sqlite3` 以來源、節點 ID、修訂號去重，檢查父子關係、跨節點引用、正規化 JSONL 封存與 PDF 原件。相同修訂不同內容會中止預檢。既有股票授權留在本機，來源端的 `wiki_bindings` 只報數量，不自動啟用。
+- `llm_wiki/research_<hash>` 以 `research_inputs` 的股票與文件集合驗證研究 ID。依賴資料須在同一批或已存在本機。缺失或不符時請改用完整 data 來源。股票與混合 Wiki 合併 `deferred_l1_revisions` 時排除已有抽取成果的修訂，避免背景重試。
+- 股票的 graph_metadata、資料夾、股票 Wiki 與混合研究輸入中已知的交易所和 ticker 必須相符。缺少交易所時不自動猜測。
 
 ## 合併範圍
 
@@ -18,7 +55,7 @@ Docker／Python 服務與網頁可保持開啟，不需為合併重啟。先在�
 - `llm_wiki/<ticker>/wiki.sqlite3`：股票 Wiki 的引用文章、節點、連線、版本、抽取與工作紀錄。股票識別必須符合資料夾股票代號。舊版 research/<hash> 亦可作為匯入來源；舊目標需先啟動新版遷移。
 - `graph/<ticker>/news-atlas.sqlite3.prices.sqlite3`：股價查詢快取條目。相同 key 但內容不同仍遵循下方衝突策略，不合成兩個價格序列。
 - 不搬 `private/`、金鑰、登入、socket、log、圖譜／配對快取、其他未知檔案。可重建快取保留目標現狀。
-- 目前只識別上述標準檔名；自訂 NEWS_ATLAS_DB 檔名須先建立標準名稱的備份匯入包。未知資料表、較新 user_version、不同欄位結構、view／trigger、巢狀或相同路徑、DB symlink 都會拒絕。
+- 目前只識別上述標準檔名；自訂 NEWS_ATLAS_DB 檔名須先建立標準名稱的備份匯入包。未知資料表、較新 user_version、不同欄位結構、未認可的 view／trigger、巢狀或相同路徑、DB symlink 都會拒絕。
 
 ## 去重與衝突
 
@@ -40,11 +77,25 @@ Docker／Python 服務與網頁可保持開啟，不需為合併重啟。先在�
 ```text
 .merge-backups/<時間-識別碼>/
   before/       # 修改前既有的各個資料庫
-  source/       # 本次來源一致快照
+  source/       # 本次逐庫來源快照，Project 原始資料保留於來源端
   report.json   # 每個 DB 的新增／重複／衝突數與已提交清單
 ```
 
 **每個 SQLite DB 個別原子提交，不保證跨檔案一次提交。** 若斷電或磁碟錯誤導致部分完成，查看報告後可再次執行相同合併（去重），或停服後用 `before/` 復原已存在的資料庫。新建資料庫沒有 before 副本，完整回復需依報告移除本次新增者。還原時必須處理舊 WAL/SHM，不能直接在運作中的 DB 上覆蓋檔案。工具不自動做具破壞性的復原。
+
+Project 先將新資料夾放至目標，再交易切換登記。原有登記表備份在 `before/projects/projects.sqlite3`，被替換的目錄在切換成功後移至 `before/projects/<previous_directory>`。若移動前中斷，舊目錄仍在目標 projects 下。復原時停服，配合報告的 `directory`、`previous_directory` 還原登記和目錄。不要以較舊的登記覆蓋合併之後才建立的專案。文件附件採不可覆寫的內容檔，失敗後可能留下尚未引用的檔案。
+
+## BDD 驗收
+
+| 前提 | 操作 | 預期 |
+|---|---|---|
+| 兩個市場同 ticker 或文件修訂碰撞 | 合併完整 data | 預檢拒絕，其他庫維持原狀 |
+| 混合 Wiki 同批帶入集合 | 連續匯入兩次 | 來源定義、原件、引用可讀，無重複新增 |
+| Project 已固定新聞版本且有 L2 | 只搬專案到空機 | 可讀原圖與 L2，不建立本機新聞庫 |
+| 本機專案另有修改 | 預覽、保留或明確替換 | 預設阻擋，替換可由舊登記與目錄復原 |
+| 匯入後未連結 | 取消、再確認本機資料夾 | 取消不授權，確認只啟用掃描 |
+
+`tests/test_merge_portable.py`、`tests/project_uploads_dom.cjs` 覆蓋上述跨庫與重新連結行為。
 
 ## 驗證
 

@@ -11,6 +11,9 @@ async function fixture(t,offline=false){
  w.fetch=async(url,options)=>{const u=new URL(url,w.location),action=u.pathname.split('/').at(-1),body=options?.body;calls.push({action,body,url});let value,ok=true;
   if(action==='catalog')value={projects:[...records.values()],news_sources:[]};
   else if(action==='models'){ok=!offline;value=offline?{error:'Bridge unavailable'}:{models:[{id:'fixture'}],default_model:'fixture'};}
+  else if(action==='folders')value={entries:[],path:'/new',selectable:true};
+  else if(action==='choose-folder')value={path:'/new',grant:'new-grant'};
+  else if(action==='reconnect'){const def=JSON.parse(body);value=records.get(def.project);value.mode='host';value.source='/new';}
   else if(action==='create'){const def=JSON.parse(body);value=record('A'+ ++count,def.name);records.set(value.id,value);}
   else if(action==='status')value=records.get(u.searchParams.get('project'));
   else if(action==='semantic'||action==='graph')value={nodes:[],edges:[],cursor:0,generation:null};
@@ -92,4 +95,20 @@ test('dropped folders read every directory batch and keep nested paths without a
  await drop;assert.equal($('projectName').value,'Research');assert.equal($('createProjectButton').disabled,false);
  assert.match($('newFileList').textContent,/Research\/nested\/second.md/);assert.equal($('newFileList').children.length,2);
  assert.equal(calls.filter(c=>c.body).length,0);
+});
+test('only detached imports offer host reconnection and require explicit confirmation',async t=>{
+ const {w,$,records,calls,start}=await fixture(t);
+ assert.ok($('reconnectProject').hidden);
+ start();records.get('B').imported_project=true;
+ $('projectPicker').value='B';$('projectPicker').dispatchEvent(new w.Event('change'));
+ await until(()=>!$('reconnectProject').hidden);
+ const dialog=$('projectFolderDialog');
+ dialog.showModal??=()=>{dialog.open=true;};dialog.close??=()=>{dialog.open=false;};
+ $('reconnectProject').click();await until(()=>$('folderPath').textContent==='/new');
+ w.confirm=()=>false;$('selectFolder').click();await tick();
+ assert.ok(!calls.some(c=>c.action==='choose-folder'));
+ w.confirm=()=>true;$('selectFolder').click();await until(()=>$('sourceFolder').textContent==='/new');
+ assert.deepEqual(JSON.parse(calls.find(c=>c.action==='reconnect').body),{project:'B',folder_grant:'new-grant'});
+ assert.ok($('reconnectProject').hidden);
+ assert.ok(!calls.some(c=>['update','wiki-start','research'].includes(c.action)));
 });

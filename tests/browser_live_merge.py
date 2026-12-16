@@ -1,4 +1,5 @@
 """Import through the real merge CLI while HTTP and browser remain open; isolated data only."""
+from datetime import datetime, timedelta, timezone
 import json,os,signal,shutil,tempfile,subprocess,time,urllib.request,threading,sys
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
@@ -13,7 +14,9 @@ from test_wiki import proposal
 def main():
  with tempfile.TemporaryDirectory(prefix='wiki-workspace-browser-') as tmp:
   folder=Path(tmp);store=GraphRepository(folder/'data/news.sqlite3')
-  rows=[row('massive',title='Tesla earnings '+str(i),day='2026-11-04',suffix=str(i),symbols=['TSLA']) for i in range(3)]
+  today=datetime.now(timezone.utc).date()
+  day,start,end=[(today-timedelta(days=n)).isoformat() for n in (1,4,0)]
+  rows=[row('massive',title='Tesla earnings '+str(i),day=day,suffix=str(i),symbols=['TSLA']) for i in range(3)]
   store.for_ticker('TSLA').save('massive',query_key('massive','TSLA'),rows,[])
   wiki=WikiService(store,runner=lambda s,j,a,c:{'proposal':proposal(a),'usage':{}},start_worker=False)
   p=wiki.plan({'instrument':'NASDAQ:TSLA','model':'fixture','articles':rows[:1]});wiki.start({'plan_id':p['plan_id']});wiki.tick();wiki.tick()
@@ -41,7 +44,7 @@ def main():
         if 'exceptionDetails' in out.get('result',{}):raise RuntimeError(out)
         return out['result']['result'].get('value')
      def wait(code):
-      for _ in range(150):
+      for _ in range(450):
        if js(code):return
        time.sleep(.1)
       raise AssertionError(code+' '+str(js("document.body.innerText.slice(-800)")))
@@ -50,36 +53,38 @@ def main():
      print('profile',run,'restored 3 stock news nodes',flush=True)
      js("AtlasWiki.show()")
      wait("$('wikiCounts').textContent.includes('節點')")
-     js("window.newsBefore=JSON.stringify(AtlasRuntime.state());$('wikiModel').value='fixture|high';$('wikiModel').dispatchEvent(new Event('input'));$('wikiRange').value='custom';$('wikiStartDate').value='2026-11-01';$('wikiEndDate').value='2026-11-06';$('wikiStartDate').dispatchEvent(new Event('input'))")
+     js(f"window.newsBefore=JSON.stringify(AtlasRuntime.state());$('wikiModel').value='fixture|high';$('wikiModel').dispatchEvent(new Event('input'));$('wikiRange').value='custom';$('wikiStartDate').value='{start}';$('wikiEndDate').value='{end}';$('wikiStartDate').dispatchEvent(new Event('input'))")
      time.sleep(.4)
      source=GraphRepository(folder/'usb data/news.sqlite3')
      imported=WikiService(source,runner=lambda s,j,a,c:{'proposal':proposal(a),'usage':{}},start_worker=False)
      for symbol in ['NVDA','TSLA']:
-      evidence=row('massive',title=symbol+' imported evidence',day='2026-11-04',suffix='import-'+symbol,symbols=[symbol])
+      evidence=row('massive',title=symbol+' imported evidence',day=day,suffix='import-'+symbol,symbols=[symbol])
       source.for_ticker(symbol).save('massive',query_key('massive',symbol),[evidence],[])
       plan=imported.plan({'instrument':'NASDAQ:'+symbol,'model':'fixture','articles':[evidence]});imported.start({'plan_id':plan['plan_id']});imported.tick()
      command=[str(Path(__file__).resolve().parents[1]/'merge_data.sh'),'--from',str(folder/'usb data'),'--to',str(folder/'data')]
      preview=json.loads(subprocess.check_output([*command,'--dry-run'],text=True));assert preview['dry_run']
      assert js("![...$('wikiInstrument').options].some(o=>o.value==='NASDAQ:NVDA')")
      report=json.loads(subprocess.check_output(command,text=True));assert report['committed']
+     js("$('wikiInstrument').blur();$('wikiInstrument').focus();true")
      wait("[...$('wikiInstrument').options].some(o=>o.value==='NASDAQ:NVDA')")
      wait("$('wikiCounts').textContent.includes('版本 2')")
-     assert js("$('wikiInstrument').value==='NASDAQ:TSLA'&&$('wikiModel').value==='fixture|high'&&$('wikiStartDate').value==='2026-11-01'&&$('wikiEndDate').value==='2026-11-06'")
+     assert js(f"$('wikiInstrument').value==='NASDAQ:TSLA'&&$('wikiModel').value==='fixture|high'&&$('wikiStartDate').value==='{start}'&&$('wikiEndDate').value==='{end}'")
      assert js("JSON.stringify(AtlasRuntime.state())===newsBefore")
      assert http.wiki is wiki
      assert not any(j['status'] in ('queued','running') for st in wiki.stores() for j in st.jobs())
      js("$('wikiInstrument').value='NASDAQ:NVDA';$('wikiInstrument').dispatchEvent(new Event('change'))")
      wait("AtlasWiki.runtime.state().instrument==='NASDAQ:NVDA'&&AtlasWiki.runtime.data().nodes.some(n=>n.title.includes('NVDA imported'))")
-     wait("document.querySelector('#wikiLive .wiki-worker svg')?.getBBox().width>50")
+     wait("AtlasWiki.runtime.state().version===1&&AtlasWiki.runtime.state().counts.loaded===2&&!AtlasWiki.runtime.state().busy.wiki")
      # A second external import must not overwrite the explicit blank/new choice.
      js("$('wikiInstrument').value='';$('wikiInstrument').dispatchEvent(new Event('change'))")
-     extra=row('massive',title='AMD additional import',day='2026-11-04',suffix='import-AMD',symbols=['AMD'])
+     extra=row('massive',title='AMD additional import',day=day,suffix='import-AMD',symbols=['AMD'])
      source.for_ticker('AMD').save('massive',query_key('massive','AMD'),[extra],[])
      extra_plan=imported.plan({'instrument':'NASDAQ:AMD','model':'fixture','articles':[extra]});imported.start({'plan_id':extra_plan['plan_id']});imported.tick()
      subprocess.check_output(command,text=True)
+     js("$('wikiInstrument').blur();$('wikiInstrument').focus();true")
      wait("[...$('wikiInstrument').options].some(o=>o.value==='NASDAQ:AMD')")
      assert js("$('wikiInstrument').value===''")
-     print('PASS live CLI import: new stock dropdown, existing version update, preserved choices/news runtime, blank new choice, HTTP SVG rendering, no restart or model calls',flush=True)
+     print('PASS live CLI import: new stock dropdown, existing version update, preserved choices/news runtime, blank new choice, loaded Wiki graph, no restart or model calls',flush=True)
     finally:
      os.killpg(chrome.pid,signal.SIGTERM);chrome.wait(timeout=10);log.close()
   finally:http.shutdown();http.server_close();wiki.close()

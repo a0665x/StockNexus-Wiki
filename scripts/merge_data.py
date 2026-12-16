@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Transactional union of stock data; no network or model calls."""
+"""Preflight portable StockNexus data and publish per database, without network or model calls."""
 import argparse
 import contextlib
 import datetime as dt
@@ -7,7 +7,6 @@ import hashlib
 import json
 import os
 from pathlib import Path
-import re
 import sqlite3
 import sys
 import tempfile
@@ -15,40 +14,16 @@ import uuid
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from news_atlas.storage import Store
+from news_atlas import documents
+from scripts.merge_documents import attachments, merge_documents, publish_file, safe_path
 from news_atlas.wiki.store import WikiStore, digest, instrument, folder_name
 
+from scripts.merge_sqlite import (AUX, RESEARCH_TABLES, WIKI, connect, encoded, ident,
+                                  metadata, schema, tables, validate_wiki)
+from scripts import merge_projects
+
 NEWS = {'articles','memberships','membership_origins','coverage','attempts','snapshots','snapshot_articles','snapshot_relations','channels','daily_prices','price_downloads','graph_metadata'}
-WIKI = {'document_reviews','wiki_segments','metadata','articles','versions','nodes','edges','extractions','jobs','review_coverage','reviews','calls','rejected_proposals'}
-from news_atlas.wiki.research import TABLES as RESEARCH_TABLES
-WIKI |= RESEARCH_TABLES
-AUX = {'merge_conflicts','merge_versions','merge_records'}
 
-def encoded(x):
-    return json.dumps(x, ensure_ascii=False, sort_keys=True, separators=(',', ':'))
-
-def ident(x):
-    if not re.fullmatch(r'[A-Za-z_][A-Za-z0-9_]*', x):
-        raise ValueError('Unsupported SQL identifier')
-    return '"'+x+'"'
-
-def connect(path, readonly=False):
-    db=sqlite3.connect(path.resolve().as_uri()+'?mode=ro' if readonly else str(path),uri=readonly,timeout=2)
-    db.row_factory=sqlite3.Row
-    db.execute('PRAGMA trusted_schema=OFF')
-    return db
-
-def tables(db):
-    from news_atlas.wiki.view_sync import view_revision_triggers
-    known=view_revision_triggers()
-    normalize=lambda sql:' '.join((sql or '').split())
-    for kind,name,sql in db.execute("SELECT type,name,sql FROM sqlite_master WHERE type IN ('trigger','view')"):
-        if kind!='trigger' or name not in known or normalize(sql)!=normalize(known[name]):
-            raise ValueError('Database contains unsupported triggers/views')
-    # The clock is local cache bookkeeping, never imported knowledge or a conflict.
-    return {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'")} - {'graph_view_revision'}
-
-def schema(db,table):
-    return [dict(r) for r in db.execute('PRAGMA table_info('+ident(table)+')')]
 
 def aux(db):
     for sql in [
@@ -105,10 +80,12 @@ def auto_row(db,t,row,stats):
     db.execute('INSERT INTO merge_records VALUES (?,?,?)',(origin,t,local))
 
 def ensure_schema(src,dst,allowed):
-    st=tables(src);unknown=st-allowed-AUX
+    st=tables(src);unknown=(st|tables(dst))-allowed-AUX
     if unknown:raise ValueError('Unsupported tables: '+','.join(sorted(unknown)))
     for t in st-AUX:
         a=schema(src,t)
+        if any(c['hidden'] for c in src.execute('PRAGMA table_xinfo('+ident(t)+')')):
+            raise ValueError('Unsupported hidden/generated columns: '+t)
         if t not in tables(dst):
             # Build only plain table definitions from validated identifiers/types.
             fields=[]
@@ -125,7 +102,7 @@ def ensure_schema(src,dst,allowed):
     return st
 
 def busy(db):
-    if 'jobs' not in tables(db):return
+    if 'jobs' not in tables(db):raise ValueError('Invalid target Wiki schema')
     if db.execute("SELECT 1 FROM jobs WHERE status IN ('running','queued')").fetchone():
         raise ValueError('Target Wiki has running/queued work; stop the work before merging')
     if 'research_jobs' in tables(db) and db.execute("SELECT 1 FROM research_jobs WHERE status IN ('running','queued')").fetchone():
@@ -135,11 +112,27 @@ def busy(db):
     if cfg.get('enabled') or cfg.get('catch_up'):
         raise ValueError('Target Wiki background maintenance is enabled; stop it before merging')
 
+def research_inputs(db,name):
+    definition=metadata(db,'research_inputs')
+    if not isinstance(definition,dict) or set(definition)!={'stock','collection'} or name!='RESEARCH:'+digest(definition)[:20].upper():
+        raise ValueError('Missing or mismatched research_inputs for '+name)
+    documents.records_schema.slug(definition['collection'])
+    if definition['stock'] is not None and instrument(definition['stock']).startswith(('RESEARCH:','PROJECT:')):
+        raise ValueError('Invalid research stock')
+    return definition
+
+
 def wiki_merge(src,dst,stats,stamp):
     st=ensure_schema(src,dst,WIKI)
     source_ident=json.loads(src.execute("SELECT value FROM metadata WHERE key='instrument'").fetchone()[0])
     target_ident=json.loads(dst.execute("SELECT value FROM metadata WHERE key='instrument'").fetchone()[0])
     if source_ident!=target_ident:raise ValueError('Instrument mismatch')
+    if source_ident.startswith('RESEARCH:'):
+        definition=research_inputs(src,source_ident)
+        if metadata(dst,'research_inputs',definition)!=definition:
+            raise ValueError('Conflicting research_inputs')
+        dst.execute("INSERT OR IGNORE INTO metadata VALUES ('research_inputs',?)",(encoded(definition),))
+        stats['research_inputs']=definition
     for t in ('articles',):
         for r in src.execute('SELECT * FROM '+t):
             incoming=dict(r);incoming['captured_at']=stamp
@@ -252,23 +245,21 @@ def wiki_merge(src,dst,stats,stamp):
             if t=='research_jobs' and r['status'] in ('queued','running'):
                 r['status']='interrupted';r['error']='Imported research; explicit local query required'
             union_row(dst,t,r,stats)
+    deferred=set()
+    for db in (src,dst):
+        values=metadata(db,'deferred_l1_revisions',[])
+        if not isinstance(values,list) or any(not isinstance(v,str) for v in values):
+            raise ValueError('Invalid deferred_l1_revisions')
+        deferred.update(values)
+    if deferred:
+        deferred.difference_update(r[0] for r in dst.execute('SELECT DISTINCT revision FROM extractions'))
+        dst.execute("INSERT OR REPLACE INTO metadata VALUES ('deferred_l1_revisions',?)",(encoded(sorted(deferred)),))
+        stats['deferred_l1_revisions']=len(deferred)
     # An evidence-count epoch is machine-local; never mark imported evidence as already reviewed.
     if 'review_coverage' in st:
         for r in src.execute('SELECT * FROM review_coverage'):
             union_row(dst,'review_coverage',{'revision':r['revision'],'evidence_epoch':0},stats)
-    if dst.execute('SELECT 1 FROM edges e LEFT JOIN nodes a ON a.id=e.source LEFT JOIN nodes b ON b.id=e.target WHERE a.id IS NULL OR b.id IS NULL').fetchone():raise ValueError('Wiki has dangling edges')
-    if dst.execute('SELECT 1 FROM extractions e LEFT JOIN articles a ON a.id=e.revision WHERE a.id IS NULL').fetchone():raise ValueError('Wiki has missing article revisions')
-    for table,column in [('nodes','created_version'),('edges','created_version'),('extractions','version')]:
-        if dst.execute('SELECT 1 FROM '+table+' x LEFT JOIN versions v ON v.version=x.'+column+' WHERE v.version IS NULL').fetchone():raise ValueError('Missing Wiki version')
-    for r in dst.execute('SELECT id,payload FROM nodes'):
-        node=json.loads(r['payload'])
-        if node.get('id')!=r['id']:raise ValueError('Wiki node ID mismatch')
-        for cite in node.get('citations',[]):
-            source=dst.execute('SELECT payload FROM articles WHERE id=?',(cite['article_revision_id'],)).fetchone()
-            if not source:raise ValueError('Missing citation revision')
-            article=json.loads(source[0]);field=cite.get('field');start=cite.get('start');end=cite.get('end')
-            if field not in ('title','summary') or type(start)!=int or type(end)!=int or not 0<=start<end<=len(article.get(field,'')) or article[field][start:end]!=cite.get('quote') or article.get('content_hash')!=cite.get('content_hash'):
-                raise ValueError('Invalid citation span/content hash; source snapshot retained')
+    validate_wiki(dst)
 
 
 def snapshot_content(db,snapshot_id):
@@ -284,13 +275,20 @@ def snapshot_content(db,snapshot_id):
 
 
 def merge(src,dst,kind,stamp):
-    ceiling={'news':4,'wiki':1,'prices':0}[kind]
+    ceiling={'news':4,'wiki':1,'prices':0,'documents':0}[kind]
     if src.execute('PRAGMA user_version').fetchone()[0]>ceiling or dst.execute('PRAGMA user_version').fetchone()[0]>ceiling:
         raise ValueError('Newer database format; update this tool first')
-    aux(dst);stats={'inserted':0,'duplicates':0,'conflicts':0}
+    stats={'inserted':0,'duplicates':0,'conflicts':0}
+    if kind=='documents':
+        merge_documents(src,dst,stats,stamp)
+        if dst.execute('PRAGMA quick_check').fetchone()[0]!='ok':raise ValueError('SQLite integrity failure')
+        return stats
+    aux(dst)
     if kind=='wiki':wiki_merge(src,dst,stats,stamp)
     else:
         st=ensure_schema(src,dst,NEWS if kind=='news' else {'series'})
+        if ('articles' if kind=='news' else 'series') not in st:
+            raise ValueError('Missing required '+kind+' table')
         snapshot_map={}
         if kind=='news' and 'snapshots' in st:
             for raw in src.execute('SELECT * FROM snapshots'):
@@ -316,14 +314,16 @@ def merge(src,dst,kind,stamp):
     if dst.execute('PRAGMA quick_check').fetchone()[0]!='ok':raise ValueError('SQLite integrity failure')
     return stats
 
-def inventory(root):
+def inventory(root,stock_only=False):
+    def direct(filename):
+        return (p for p in root.glob('*/'+filename) if p.parent.name!='private' and not p.parent.name.startswith('.'))
     result=[]
     news_paths=[]
     if (root/'news-atlas.sqlite3').is_file():news_paths.append(root/'news-atlas.sqlite3')
-    news_paths.extend(root.glob('*/news-atlas.sqlite3'))
+    news_paths.extend(direct('news-atlas.sqlite3'))
     news_paths.extend((root/'graph').glob('*/news-atlas.sqlite3'))
     for path in sorted(set(news_paths)):
-        with contextlib.closing(connect(path,True)) as db:
+        with contextlib.closing(connect(safe_path(path),True)) as db:
             ts=tables(db)
             meta=db.execute("SELECT value FROM graph_metadata WHERE key='ticker'").fetchone() if 'graph_metadata' in ts else None
         symbol=meta[0] if meta else path.parent.name if path.parent.parent.name=='graph' else '_unassigned'
@@ -333,18 +333,27 @@ def inventory(root):
         for suffix,kind in [('', 'news'),('.prices.sqlite3','prices')]:
             p=Path(str(path)+suffix)
             if p.is_file():result.append((p.relative_to(root),kind,Path('graph')/symbol/p.name))
+    if not stock_only:
+        docs=[root/documents.DB_NAME,*direct('documents.sqlite3'),*(root/'graph').glob('*/documents.sqlite3')]
+        for p in sorted(set(docs)):
+            if p.is_file():
+                slug=documents.records_schema.slug(p.parent.name)
+                result.append((p.relative_to(root),'documents',Path('graph')/slug/p.name))
     paths=[]
     if (root/'wiki.sqlite3').is_file():paths.append(root/'wiki.sqlite3')
     else:
-        paths.extend(root.glob('*/wiki.sqlite3'))
+        paths.extend(direct('wiki.sqlite3'))
         paths.extend((root/'llm_wiki').glob('*/wiki.sqlite3'))
         paths.extend((root/'research').glob('*/wiki.sqlite3'))
     seen=set()
     for p in sorted(set(paths)):
-        with contextlib.closing(connect(p,True)) as db:
+        with contextlib.closing(connect(safe_path(p),True)) as db:
             tables(db)
             row=db.execute("SELECT value FROM metadata WHERE key='instrument'").fetchone()
+            if not row:raise ValueError('Missing Wiki instrument: '+str(p))
             name=instrument(json.loads(row[0]))
+            if name.startswith('PROJECT:'):raise ValueError('Import Project Wikis through their Project folder')
+            if stock_only and name.startswith('RESEARCH:'):continue
             if p.parent.name not in (folder_name(name),digest(name)[:24]):raise ValueError('Wiki folder does not match its instrument: '+str(p))
         canonical=Path('llm_wiki')/folder_name(name)/'wiki.sqlite3'
         if canonical in seen:raise ValueError('Source contains multiple Wikis for the same ticker; merge them separately')
@@ -352,7 +361,6 @@ def inventory(root):
         result.append((p.relative_to(root),'wiki',canonical))
     for rel,_,_ in result:
         if (root/rel).resolve()!=root/rel:raise ValueError('Symlink database paths are not supported')
-    if not result:raise ValueError('No supported databases found; select data, graph, llm_wiki, or a stock folder')
     return result
 
 
@@ -393,41 +401,133 @@ def destination_entries(entries,target):
     if len({r[2] for r in out})!=len(out):raise ValueError('Multiple source databases map to the same target; merge separately')
     return out
 
-def run(source,target,dry_run=False):
+def stock_identity(db,kind,symbol,known):
+    if kind=='news':
+        if 'graph_metadata' in tables(db) and [c['name'] for c in schema(db,'graph_metadata')]!=['key','value']:
+            raise ValueError('Schema mismatch: graph_metadata')
+        meta=dict(db.execute('SELECT key,value FROM graph_metadata')) if 'graph_metadata' in tables(db) else {}
+        if meta.get('ticker',symbol)!=symbol:raise ValueError('Graph ticker mismatch: '+symbol)
+        name=meta.get('instrument')
+        if name is None:return
+    else:
+        name=metadata(db,'instrument')
+        if instrument(name).startswith('RESEARCH:'):return
+    if (instrument(name).startswith(('PROJECT:','RESEARCH:')) or name.split(':')[1]!=symbol
+            or known.setdefault(symbol,name)!=name):
+        raise ValueError('Instrument mismatch: '+symbol+' / '+name)
+
+
+def check_dependencies(root,report,known):
+    collections={Path(k).parent.name for k in report['databases'] if k.endswith('/documents.sqlite3')}
+    for stats in report['databases'].values():
+        if 'research_inputs' not in stats:continue
+        definition=stats['research_inputs']
+        collection=definition['collection']
+        if collection not in collections:
+            from scripts.merge_documents import validate_schema
+            path=safe_path(root/'graph'/collection/documents.DB_NAME)
+            if not path.is_file():raise ValueError('Missing document collection for research_inputs: '+collection)
+            with contextlib.closing(connect(path,True)) as db:validate_schema(db)
+        stock=definition['stock']
+        if stock:
+            symbol=stock.split(':')[1]
+            if (symbol not in known and not (root/'graph'/symbol/'news-atlas.sqlite3').is_file()
+                    and not (root/'llm_wiki'/symbol/'wiki.sqlite3').is_file()
+                    and not any(Path(k).parent.name==symbol and k.endswith('news-atlas.sqlite3') for k in report['databases'])):
+                raise ValueError('Missing stock for research_inputs: '+stock)
+            if known.setdefault(symbol,stock)!=stock:raise ValueError('Instrument mismatch: '+stock)
+    for symbol in known.copy():
+        for kind,path in [('news',root/'graph'/symbol/'news-atlas.sqlite3'),('wiki',root/'llm_wiki'/symbol/'wiki.sqlite3')]:
+            if safe_path(path).is_file():
+                with contextlib.closing(connect(path,True)) as db:
+                    stock_identity(db,kind,symbol,known)
+
+
+def run(source,target,dry_run=False,*,stock_only=False,project_conflict='stop'):
+    if project_conflict not in ('stop','keep-local','use-source'):raise ValueError('Invalid Project conflict policy')
     source=Path(source).expanduser().resolve();target=Path(target).expanduser().resolve()
+    if source.name=='private' or target.name=='private':raise ValueError('Private storage is outside merge scope')
     if not source.is_dir():raise ValueError('--from must be a data directory')
     if source==target or source in target.parents or target in source.parents:raise ValueError('Source and target must be separate, non-nested directories')
-    entries=destination_entries(inventory(source),target);stamp=dt.datetime.now(dt.timezone.utc).isoformat()
+    project_root,projects=(None,{}) if stock_only else merge_projects.discover(source)
+    canonical=inventory(source,stock_only)
+    entries=destination_entries(canonical,target) if canonical else []
+    if not entries and not projects:raise ValueError('No supported databases found in the selected scope')
+    if entries and (target.name=='projects' or target.parent.name=='projects' or (target/'projects.sqlite3').is_file()):
+        raise ValueError('Cannot import graph or Wiki into the projects directory')
+    if projects and (target.name in ('graph','llm_wiki') or target.parent.name in ('graph','llm_wiki','projects')
+                     or (target/'project.sqlite3').exists() or (target.name=='projects' and entries)):
+        raise ValueError('Select the data root as the target for Projects')
+    project_target=target if target.name=='projects' else target/'projects'
+    root=target.parent if target.name in ('graph','llm_wiki') else target.parent.parent if target.parent.name in ('graph','llm_wiki') else target
+    stamp=dt.datetime.now(dt.timezone.utc).isoformat()
+    known={}
+    safe_path(target/'.merge-backups')
     report={'dry_run':dry_run,'source':str(source),'target':str(target),'databases':{},'committed':[],
-            'excluded':['private/','graph/pair caches','unknown files'],'policy':'local wins; conflicting incoming values retained in merge_conflicts'}
+            'projects':{},'stock_only':stock_only,'unsupported':[],
+            'excluded':['private/','host grants','graph/pair caches','unknown files'],'policy':'local wins; conflicting incoming values retained in merge_conflicts'}
     with tempfile.TemporaryDirectory(prefix='stocknexus-merge-') as tmp, contextlib.ExitStack() as stack:
-        tmp=Path(tmp);prepared=[]
+        tmp=Path(tmp);prepared=[];pending={}
+        if stock_only:report['excluded']+=['projects','documents','research Wikis']
+        selected={source/r[0] for r in entries}
+        report['skipped_caches']=[]
+        for directory in [source,source/'graph',source/'llm_wiki',source/'research']:
+            for pattern in ('*.sqlite3','*/*.sqlite3'):
+                for path in directory.glob(pattern):
+                    rel=path.relative_to(source)
+                    if path in selected or rel.parts[0] in ('private','projects') or path.name in ('project.sqlite3','projects.sqlite3'):continue
+                    if path.name.endswith(('.pairs.sqlite3','.graphs.sqlite3')):
+                        report['skipped_caches'].append(str(rel))
+                        continue
+                    if stock_only and path.name in ('documents.sqlite3','wiki.sqlite3'):continue
+                    report['unsupported'].append(str(rel))
+        if projects:
+            registry,actions=merge_projects.prepare(project_root,projects,project_target,tmp,stack,report,project_conflict)
         for i,(source_rel,kind,rel) in enumerate(entries):
             dstpath=target/rel
             if dstpath.resolve()!=dstpath:raise ValueError('Symlink targets are not supported')
             snap=tmp/f'source-{i}.sqlite3';stage=tmp/f'stage-{i}.sqlite3';base=tmp/f'base-{i}.sqlite3'
             s=stack.enter_context(contextlib.closing(connect(snap)))
             with contextlib.closing(connect(source/source_rel,True)) as original:original.backup(s)
-            tables(s)
+            if kind!='documents':tables(s)
+            symbol=canonical[i][2].parent.name
+            if kind in ('news','wiki'):stock_identity(s,kind,symbol,known)
+            if kind=='wiki' and folder_name(metadata(s,'instrument'))!=symbol:
+                raise ValueError('Wiki identity changed during import')
             if s.execute('PRAGMA quick_check').fetchone()[0]!='ok':raise ValueError('Invalid source database')
             d=None
             if dstpath.exists():
                 d=stack.enter_context(contextlib.closing(connect(dstpath)))
                 d.execute('BEGIN IMMEDIATE') # Hold out writers until all databases are validated.
                 if kind=='wiki':busy(d)
+                if kind in ('news','wiki'):stock_identity(d,kind,symbol,known)
                 with contextlib.closing(connect(dstpath,True)) as original,contextlib.closing(connect(base)) as b:original.backup(b)
                 with contextlib.closing(connect(base,True)) as b,contextlib.closing(connect(stage)) as out:b.backup(out)
             else:
                 if kind=='news':Store(stage)
+                elif kind=='prices':
+                    with contextlib.closing(connect(stage)) as out:
+                        out.execute('CREATE TABLE series (key TEXT PRIMARY KEY,payload TEXT NOT NULL,fetched REAL NOT NULL)')
+                elif kind=='documents':
+                    with contextlib.closing(connect(stage)) as out:out.executescript(documents.SCHEMA)
                 elif kind=='wiki':
                     name=json.loads(s.execute("SELECT value FROM metadata WHERE key='instrument'").fetchone()[0])
                     fresh=WikiStore(tmp/f'init-{i}',name)
                     with contextlib.closing(connect(fresh.path,True)) as b,contextlib.closing(connect(stage)) as out:b.backup(out)
             with contextlib.closing(connect(stage)) as out:
                 stats=merge(s,out,kind,stamp);out.commit()
+            if kind=='documents':
+                pending[rel]=attachments(s,(source/source_rel).parent,dstpath.parent,tmp/f'files-{i}')
+                stats['new_attachments']=len(pending[rel])
+            stats['source_version']=s.execute('PRAGMA user_version').fetchone()[0]
             report['databases'][str(rel)]=stats
             prepared.append((rel,kind,s,d,stage,base,snap))
+        check_dependencies(root,report,known)
+        report['instruments']=known
+        report['blocked_projects']=[k for k,v in report['projects'].items() if v['action']=='stop']
         if dry_run:return report
+        if report['blocked_projects']:
+            raise ValueError('Divergent Project '+','.join(report['blocked_projects'])+'; review --dry-run and select --project-conflict keep-local or use-source')
         target.mkdir(parents=True,exist_ok=True)
         backup=target/'.merge-backups'/(dt.datetime.now().strftime('%Y%m%d-%H%M%S')+'-'+uuid.uuid4().hex[:8]);backup.mkdir(parents=True,mode=0o700)
         report['backup']=str(backup)
@@ -438,11 +538,14 @@ def run(source,target,dry_run=False):
                 dest=backup/label/rel;dest.parent.mkdir(parents=True,exist_ok=True)
                 with contextlib.closing(connect(path,True)) as original,contextlib.closing(connect(dest)) as out:original.backup(out)
         def save_report():
-            (backup/'report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n')
+            temporary=backup/'report.tmp'
+            temporary.write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n')
+            temporary.replace(backup/'report.json')
         save_report()
         for rel,kind,s,d,stage,base,snap in prepared:
             report['pending_database']=str(rel);save_report()
             dstpath=target/rel
+            for staged,dest in pending.get(rel,[]):publish_file(staged,dest)
             if d is not None:
                 merge(s,d,kind,stamp);d.commit()
             else:
@@ -454,18 +557,21 @@ def run(source,target,dry_run=False):
                     os.chmod(ready,0o600)
                     os.link(ready,dstpath)
             report['committed'].append(str(rel));report['pending_database']=None;save_report()
+        if projects:merge_projects.publish(project_target,registry,actions,backup,report,save_report)
         report['ui_refresh']='Saved Wiki choices refresh based on activity. Focus the stock selector to refresh now; current selections are preserved.'
         save_report()
         return report
 
 def main():
-    parser=argparse.ArgumentParser(description='Union stock data. The web UI may stay open; pause target Wiki jobs/watchers first; local conflicting values are retained, incoming conflicts archived. Never copies private credentials or calls LLMs.')
-    parser.add_argument('--from',dest='source',required=True,help='Source data, graph, llm_wiki, or stock directory')
+    parser=argparse.ArgumentParser(description='Merge data, documents and Projects. Stop Project work before import; pause target Wiki jobs/watchers first; local conflicting values are retained, incoming conflicts archived. Never copies private credentials or calls LLMs.')
+    parser.add_argument('--from',dest='source',required=True,help='Source data, graph, llm_wiki, projects, or a single stock, collection or registered Project directory')
     parser.add_argument('--to',dest='target',required=True,help='Target data, graph, llm_wiki, or stock directory')
     parser.add_argument('--dry-run',action='store_true',help='Preview only. To apply the merge, run the same command again without --dry-run.')
+    parser.add_argument('--stock-only',action='store_true',help='Only news, prices and stock Wiki databases')
+    parser.add_argument('--project-conflict',choices=['stop','keep-local','use-source'],default='stop',help='Policy for divergent Project IDs. use-source replaces the complete Project after backup.')
     args=parser.parse_args()
-    try:print(json.dumps(run(args.source,args.target,args.dry_run),ensure_ascii=False,indent=2))
-    except (ValueError,sqlite3.Error,OSError,KeyError,TypeError) as e:
+    try:print(json.dumps(run(args.source,args.target,args.dry_run,stock_only=args.stock_only,project_conflict=args.project_conflict),ensure_ascii=False,indent=2))
+    except (ValueError,sqlite3.Error,OSError,KeyError,TypeError,IndexError,AttributeError) as e:
         print('Merge stopped: '+str(e)+'\nExisting committed databases, if any, are listed in .merge-backups/*/report.json. No automatic background work was started.',file=sys.stderr);return 1
     return 0
 

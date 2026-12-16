@@ -96,6 +96,7 @@ def handle(handler):
                 ident = body.get('project')
                 if action=='choose-folder':result=projects.wiki.bridge_request('/projects/folders',{'action':'choose','path':body.get('path')})
                 elif action=='create': result=projects.create(body)
+                elif action=='reconnect': result=projects.reconnect(ident,body.get('folder_grant'))
                 elif action=='configure': result=projects.configure(ident,body)
                 elif action=='taxonomy': result=projects.edit_taxonomy(ident,body)
                 elif action=='scan': result=projects.scan(ident)

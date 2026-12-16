@@ -175,6 +175,27 @@ class Projects(SemanticProjects):
         result['excluded_files']=state.get('excluded_files',[])
         return result
 
+    def reconnect(self, ident, grant):
+        """Replace detached upload mode only after a fresh host folder selection."""
+        with self.lock:
+            folder = self.folder(ident)
+            source = self.wiki.bridge_request('/projects/folders',{'action':'info','grant':grant})['path']
+            with self.connect() as db:
+                db.execute('ATTACH DATABASE ? AS project_state',(str(folder/'project.sqlite3'),))
+                db.execute('BEGIN IMMEDIATE')
+                row = db.execute('SELECT mode,directory FROM projects WHERE id=?',(ident,)).fetchone()
+                state = json.loads(db.execute("SELECT value FROM project_state.state WHERE key='state'").fetchone()[0])
+                if not row or tuple(row)!=('upload',folder.name) or not state.get('imported_project'):
+                    raise ValueError('Only detached imported Projects can reconnect')
+                if any((state.get(k) or {}).get('status') in ('queued','running') for k in ('job','semantic_job')):
+                    raise ValueError('Wait for Project processing to finish')
+                if db.execute('SELECT 1 FROM projects WHERE source=?',(source,)).fetchone():
+                    raise ValueError('This folder already has a Project')
+                state.update(folder_grant=grant,scan_status='waiting',observations={},waiting=[])
+                db.execute("UPDATE project_state.state SET value=? WHERE key='state'",(encode(state),))
+                db.execute("UPDATE projects SET source=?,mode='host' WHERE id=?",(source,ident))
+            return self.get(ident)
+
     def configure(self, ident, body):
         with self.lock:
             state = self.state(ident)

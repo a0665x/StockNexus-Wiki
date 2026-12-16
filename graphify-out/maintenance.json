@@ -11,119 +11,11 @@
     "view": "graphify-out/spec-graph.html"
   },
   "notes": {
-    "summary": "News WebGL2 instancing, local worker layout and linear pointer picking. Global evidence scope preserved.",
-    "next": "Try News rotation, source grouping, dragging and selection in the target browser. Project and Wiki keep their own renderers.",
-    "validation": "64 Python tests, 11 Node suites, 97 isolated Chromium checks. RTX 2080 Ti synthetic 2400-node test reached 60 FPS on rotation with 2 calls. Local 8765 healthy, 7 assets matched and 21 SQLite contents unchanged."
+    "summary": "跨機合併現支援股票、文件集合、混合 Wiki、Project 發佈圖和 L1／L2，匯入後需重新授權主機資料夾。",
+    "next": "替換前停服並以 --dry-run 檢查 blocked_projects。來源與目標各庫獨立提交。",
+    "validation": "118 Python tests, 8 Project DOM suites, live CLI Chromium import, isolated data replay and Project backup reopen. No production merge."
   },
   "history": [
-    {
-      "at": "2026-12-11T11:12:30.602674+00:00",
-      "action": "update",
-      "phase": "running",
-      "git": {
-        "branch": "main",
-        "head": "4fcd960571ff9d4938eec7c8228760f2d2132b28"
-      },
-      "observation": {
-        "status": "stale",
-        "files": 504,
-        "pending": {
-          "code": [
-            "dist/document-shell.js",
-            "dist/projects.js",
-            "dist/wiki-view.js",
-            "tests/browser_chat_language.py",
-            "tests/browser_workbench_language.py"
-          ],
-          "semantic": [
-            "spec/PROJECT_MAP.md",
-            "spec/references/workbench-language-state-20261211.md"
-          ],
-          "removed": [],
-          "display_review": []
-        },
-        "graph": "graphify-out/graph.json",
-        "views": {
-          "status": "fresh",
-          "graph_match": true,
-          "changed": []
-        }
-      },
-      "graph_sha256": "eeef54ea58383364b9cad67bcf565a743742ffd6cdcd8bc5af72f6cfee734178"
-    },
-    {
-      "at": "2026-12-11T11:12:46.027503+00:00",
-      "action": "update",
-      "phase": "pending",
-      "git": {
-        "branch": "main",
-        "head": "4fcd960571ff9d4938eec7c8228760f2d2132b28"
-      },
-      "observation": {
-        "status": "stale",
-        "files": 504,
-        "pending": {
-          "code": [],
-          "semantic": [
-            "README.md",
-            "README.zh-TW.md",
-            "skills/stocknexus-document-import/SKILL.md",
-            "spec/PROJECT_MAP.md",
-            "spec/references/arena-asset-cleanup.md",
-            "spec/references/workbench-language-state-20261211.md"
-          ],
-          "removed": [
-            "package-lock.json"
-          ],
-          "display_review": []
-        },
-        "graph": "graphify-out/graph.json",
-        "views": {
-          "status": "fresh",
-          "graph_match": true,
-          "changed": []
-        }
-      },
-      "graph_sha256": "db33da7b610454e5bd4861833faf26f913f7b17123e709fec318d27036c85344"
-    },
-    {
-      "at": "2026-12-11T11:16:05.034511+00:00",
-      "action": "update",
-      "phase": "running",
-      "git": {
-        "branch": "main",
-        "head": "4fcd960571ff9d4938eec7c8228760f2d2132b28"
-      },
-      "observation": {
-        "status": "stale",
-        "files": 504,
-        "pending": {
-          "code": [
-            "dist/document-shell.js",
-            "tests/project_wiki_mode_dom.cjs"
-          ],
-          "semantic": [
-            "README.md",
-            "README.zh-TW.md",
-            "skills/stocknexus-document-import/SKILL.md",
-            "spec/PROJECT_MAP.md",
-            "spec/references/arena-asset-cleanup.md",
-            "spec/references/workbench-language-state-20261211.md"
-          ],
-          "removed": [
-            "package-lock.json"
-          ],
-          "display_review": []
-        },
-        "graph": "graphify-out/graph.json",
-        "views": {
-          "status": "fresh",
-          "graph_match": true,
-          "changed": []
-        }
-      },
-      "graph_sha256": "db33da7b610454e5bd4861833faf26f913f7b17123e709fec318d27036c85344"
-    },
     {
       "at": "2026-12-11T11:16:12.463470+00:00",
       "action": "update",
@@ -724,28 +616,134 @@
         "next": "Try News rotation, source grouping, dragging and selection in the target browser. Project and Wiki keep their own renderers.",
         "validation": "64 Python tests, 11 Node suites, 97 isolated Chromium checks. RTX 2080 Ti synthetic 2400-node test reached 60 FPS on rotation with 2 calls. Local 8765 healthy, 7 assets matched and 21 SQLite contents unchanged."
       }
+    },
+    {
+      "at": "2026-12-16T02:01:41.103310+00:00",
+      "action": "update",
+      "phase": "running",
+      "git": {
+        "branch": "perf/news-graph-batching",
+        "head": "af2a0acf49ca7845e23101d7d9eb0133dea7a0fa"
+      },
+      "observation": {
+        "status": "stale",
+        "files": 508,
+        "pending": {
+          "code": [
+            "dist/projects.js",
+            "news_atlas/openapi.py",
+            "news_atlas/project_http.py",
+            "news_atlas/projects.py",
+            "scripts/docker_launch.py",
+            "scripts/merge_data.py",
+            "scripts/merge_documents.py",
+            "scripts/merge_projects.py",
+            "scripts/merge_sqlite.py",
+            "tests/browser_live_merge.py",
+            "tests/project_uploads_dom.cjs",
+            "tests/test_merge_portable.py"
+          ],
+          "semantic": [
+            "dist/projects.html",
+            "spec/DATA_MERGE.md",
+            "spec/RUNTIME.md"
+          ],
+          "removed": [],
+          "display_review": []
+        },
+        "graph": "graphify-out/graph.json",
+        "views": {
+          "status": "fresh",
+          "graph_match": true,
+          "changed": []
+        }
+      },
+      "graph_sha256": "3691f8e3a21c1367dc22ec9c5db6ba9868b39bef332cc7602dbea9c2d783ed1d"
+    },
+    {
+      "at": "2026-12-16T02:01:55.260668+00:00",
+      "action": "update",
+      "phase": "pending",
+      "git": {
+        "branch": "perf/news-graph-batching",
+        "head": "af2a0acf49ca7845e23101d7d9eb0133dea7a0fa"
+      },
+      "observation": {
+        "status": "stale",
+        "files": 508,
+        "pending": {
+          "code": [],
+          "semantic": [
+            "dist/projects.html",
+            "spec/DATA_MERGE.md",
+            "spec/RUNTIME.md"
+          ],
+          "removed": [
+            "package-lock.json"
+          ],
+          "display_review": []
+        },
+        "graph": "graphify-out/graph.json",
+        "views": {
+          "status": "fresh",
+          "graph_match": true,
+          "changed": []
+        }
+      },
+      "graph_sha256": "bd563006105ad089d10f02eebde4b4c6b716479422471c3dfa8dab060a417d9f"
+    },
+    {
+      "at": "2026-12-16T02:04:18.216896+00:00",
+      "action": "finalize",
+      "phase": "complete",
+      "git": {
+        "branch": "perf/news-graph-batching",
+        "head": "af2a0acf49ca7845e23101d7d9eb0133dea7a0fa"
+      },
+      "observation": {
+        "status": "fresh",
+        "files": 508,
+        "pending": {
+          "code": [],
+          "semantic": [],
+          "removed": [],
+          "display_review": []
+        },
+        "graph": "graphify-out/graph.json",
+        "views": {
+          "status": "fresh",
+          "graph_match": true,
+          "changed": []
+        }
+      },
+      "graph_sha256": "bea318b9b73dfdc70d546766fcfae44243c79c85fd04fc2657b8feabc331552b",
+      "notes": {
+        "summary": "跨機合併現支援股票、文件集合、混合 Wiki、Project 發佈圖和 L1／L2，匯入後需重新授權主機資料夾。",
+        "next": "替換前停服並以 --dry-run 檢查 blocked_projects。來源與目標各庫獨立提交。",
+        "validation": "118 Python tests, 8 Project DOM suites, live CLI Chromium import, isolated data replay and Project backup reopen. No production merge."
+      }
     }
   ],
   "views": {
-    "graph_sha256": "3691f8e3a21c1367dc22ec9c5db6ba9868b39bef332cc7602dbea9c2d783ed1d",
+    "graph_sha256": "bea318b9b73dfdc70d546766fcfae44243c79c85fd04fc2657b8feabc331552b",
     "source_status": "fresh",
-    "at": "2026-12-15T09:43:58.276816+00:00",
+    "at": "2026-12-16T02:04:18.216896+00:00",
     "files": {
-      "graph.html": "0b70f431e00aecb7dbc3ffbe3ada905aa2519728e28c3d239abe6775207c6fbe",
-      "spec-graph.html": "f91d10738c4dbe714306b4681a46b9dbbfeffdc614e226391b2ffbd8b02575ff"
+      "graph.html": "0831f4d920bf63ab4ddb269b1d32a40ab654fe61c1aad115ebda464148793451",
+      "spec-graph.html": "70e5f44bd95fbc705fab1a7f8351aeb57b445bdc16d41e50e3a45dd2380a2271"
     }
   },
   "latest": {
-    "at": "2026-12-15T09:43:58.276816+00:00",
+    "at": "2026-12-16T02:04:18.216896+00:00",
     "action": "finalize",
     "phase": "complete",
     "git": {
       "branch": "perf/news-graph-batching",
-      "head": "378e464ba6580edb2f3dd6c32083bc42516094ec"
+      "head": "af2a0acf49ca7845e23101d7d9eb0133dea7a0fa"
     },
     "observation": {
       "status": "fresh",
-      "files": 504,
+      "files": 508,
       "pending": {
         "code": [],
         "semantic": [],
@@ -759,11 +757,11 @@
         "changed": []
       }
     },
-    "graph_sha256": "3691f8e3a21c1367dc22ec9c5db6ba9868b39bef332cc7602dbea9c2d783ed1d",
+    "graph_sha256": "bea318b9b73dfdc70d546766fcfae44243c79c85fd04fc2657b8feabc331552b",
     "notes": {
-      "summary": "News WebGL2 instancing, local worker layout and linear pointer picking. Global evidence scope preserved.",
-      "next": "Try News rotation, source grouping, dragging and selection in the target browser. Project and Wiki keep their own renderers.",
-      "validation": "64 Python tests, 11 Node suites, 97 isolated Chromium checks. RTX 2080 Ti synthetic 2400-node test reached 60 FPS on rotation with 2 calls. Local 8765 healthy, 7 assets matched and 21 SQLite contents unchanged."
+      "summary": "跨機合併現支援股票、文件集合、混合 Wiki、Project 發佈圖和 L1／L2，匯入後需重新授權主機資料夾。",
+      "next": "替換前停服並以 --dry-run 檢查 blocked_projects。來源與目標各庫獨立提交。",
+      "validation": "118 Python tests, 8 Project DOM suites, live CLI Chromium import, isolated data replay and Project backup reopen. No production merge."
     }
   }
 }
