@@ -2,6 +2,7 @@
 (() => {
  const i18n=window.AtlasI18n;if(!i18n)return;
  i18n.extend({
+ '調整席庫寬度':'Resize character library','調整索引與對話寬度':'Resize sources and chat','調整庭次紀錄高度':'Resize hearing history',
  '拖曳旋轉 · 滾輪縮放':'Drag to rotate · Scroll to zoom','重設視角':'Reset view',
  '這是封存庭次，請先沿用本庭配置。':'Reuse this archived setup to edit seats.',
  '席位已滿，請先移出一位角色。':'All seats are taken. Remove a character first.',

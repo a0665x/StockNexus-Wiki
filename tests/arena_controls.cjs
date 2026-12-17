@@ -27,3 +27,27 @@ test('Stopping while awaiting reviewers retains four completed rounds instead of
  const {w,$}=await court(t,run);$('history').value=run.id;$('history').dispatchEvent(new w.Event('change'));await tick();
  assert.equal($('hearingProgress').max,4);assert.equal($('hearingProgress').value,4);assert.match($('progressText').textContent,/4 \/ 4.*已停止/);assert.match($('progressLabel').textContent,/四輪/);
 });
+test('Only published speech is expanded, round numbers follow protocol phases and other hearings start clean',async t=>{
+ const {w,$}=await court(t),seats={'pro-scout':{name:'A'},'con-scout':{name:'B'},'judge-1':{name:'J'}};
+ const run={id:'one',seats,phase:'opening',status:'running',turns:[]};
+ const render=()=>w.ArenaProgress.render(run,id=>id,key=>({opening:'立論',rebuttal:'攻防',closing:'總答辯',deepen:'深化'})[key]||key);
+ run.turns.push({seat:'pro-scout',phase:'opening',status:'done',claim:{statement:'<em>Published</em> statement',reason:'Only verified reasons'}},
+  {seat:'con-scout',phase:'opening',status:'running',claim:{statement:'Unpublished'}});
+ render();
+ const btn=$('speechLayer').querySelector('[data-speaker="pro-scout"]');
+ assert.ok(btn.textContent.endsWith('…'));assert.equal($('speech-pro-scout').hidden,true);
+ btn.focus();assert.equal($('speech-pro-scout').hidden,false);
+ assert.match($('speech-pro-scout').textContent,/Only verified reasons/);
+ assert.equal($('speechLayer').querySelector('em'),null);assert.doesNotMatch($('speechLayer').textContent,/Unpublished/);
+ w.document.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Escape'}));assert.equal($('speech-pro-scout').hidden,true);
+ run.turns[1].status='failed';render();assert.equal($('speech-con-scout'),null);
+ for(const [phase,pattern] of [['opening',/1 \/ 4/],['rebuttal',/2 \/ 4/],['regroup',/第 2 輪後/],['deepen',/3 \/ 4/],['closing',/4 \/ 4/]]){
+  run.phase=phase;render();assert.match($('roundBoard').textContent,pattern);
+ }
+ run.turns.push({seat:'pro-scout',phase:'regroup',status:'done',note:'Updated team note'});
+ run.phase='judge';run.turns.push({seat:'judge-1',phase:'judge',status:'done',reviews:[{claim:'C1',reason:'Review reason'}]});
+ render();assert.match($('speech-pro-scout').textContent,/Updated team note/);assert.match($('speech-judge-1').textContent,/Review reason/);
+ assert.match($('roundBoard').textContent,/評審 · 1 \/ 1/);
+ run.id='two';run.turns=[];render();assert.equal($('speechLayer').childElementCount,0);
+ w.ArenaProgress.render(null);assert.equal($('roundBoard').hidden,true);
+});

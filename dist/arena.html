@@ -11,7 +11,8 @@
 <div class="workspace">
 <aside class="library" id="library" data-drop-zone="reserve"><header><h2>代理人席庫</h2><label>研究標的<select id="instrument"><option value="">無指定標的</option></select></label><button id="openConnections" type="button">模型連線</button><p id="connectionSummary"></p></header>
 <div id="reserveDrop"><div id="palette" class="palette"></div><section id="savedSection" hidden><h3>我的代理人</h3><div id="saved" class="palette"></div></section></div></aside>
-<div class="middle"><section class="court-wrap" aria-label="法庭配置">
+<div role="separator" tabindex="0" class="arena-divider" id="splitLeft" aria-label="調整席庫寬度" aria-orientation="vertical" aria-controls="library"></div>
+<div class="middle" id="courtColumn"><section class="court-wrap" aria-label="法庭配置">
 <header class="court-head"><h1>資訊辯論場</h1><span id="count" data-own-i18n="true"></span><button id="reuseRun" type="button" hidden>沿用本庭配置</button><button id="openEvents" type="button" aria-expanded="false" aria-controls="eventsWindow">法庭事件</button></header>
 <div class="scene-toolbar"><p id="sceneStatus" class="scene-status"></p>
 <p id="ready" data-own-i18n="true" aria-live="polite"></p><small id="modelCost" data-own-i18n="true"></small></div>
@@ -29,12 +30,16 @@
 <label for="topic">研究命題</label><textarea id="topic" maxlength="360" rows="4" placeholder="寫下雙方可以辯論的研究命題…"></textarea>
 <div><button id="cancelTopic" type="button">取消書寫</button><button id="finishTopic" type="submit">完成書寫</button></div></form>
 <button id="gavel" type="button" disabled aria-describedby="ready modelCost" data-own-i18n="true">開始辯論</button>
+<div id="roundBoard" data-own-i18n="true" hidden></div>
+<div id="speechLayer" data-own-i18n="true"></div>
 <span id="boardCue" aria-hidden="true"></span>
 </div><p id="topicInk" hidden data-own-i18n="true"></p>
 <p id="notice" role="status"></p><p id="resultBanner" hidden></p></section>
+<div role="separator" tabindex="0" class="arena-divider" id="splitBottom" aria-label="調整庭次紀錄高度" aria-orientation="horizontal" aria-controls="hearings"></div>
 <section id="hearings" class="hearings"><header><h2>庭次紀錄</h2><button id="draftMode" type="button" hidden>返回排席</button><select id="history" aria-label="選擇庭次"><option value="">選擇庭次</option></select></header>
 <section id="roundSummary" data-own-i18n="true" hidden></section><div id="record">尚未選取庭次。</div></section>
 </div>
+<div role="separator" tabindex="0" class="arena-divider" id="splitRight" aria-label="調整索引與對話寬度" aria-orientation="vertical" aria-controls="inspector"></div>
 <aside class="inspector" id="inspector"><div class="inspector-tabs" role="tablist">
 <button role="tab" aria-controls="sourcePane" aria-selected="true" id="sourceTab">索引來源</button>
 <button role="tab" aria-controls="observerPane" aria-selected="false" id="observerTab">Chat Agent</button></div>

@@ -11,180 +11,11 @@
     "view": "graphify-out/spec-graph.html"
   },
   "notes": {
-    "summary": "Arena uses translated 3D signs, next-step cues and a gavel for debate and review. News and Wiki books use the News 3D worker with separate library and frozen scopes.",
-    "next": "For live visual acceptance compare a stock with saved news edges to a sealed hearing. Use a model only on explicit start.",
-    "validation": "Isolated Chrome WebGL guide and atelier passed, including native drop, single request, both books and compact 390px controls. Desktop screenshots reviewed. 12 Arena Python tests and four Node suites passed, including 600-node depth."
+    "summary": "Arena keeps the gavel visible, supports direct book picking and three persistent pane dividers, and shows a round sign and per-seat speech previews.",
+    "next": "Future changes should keep the four protocol phases separate from task counts, ensure all seats can reach books and preserve per-hearing isolation.",
+    "validation": "Passed 5 Node suites and Chrome GUIDE, PANES, ATELIER, LATENCY (1200 articles) and workbench with isolated SQLite. Reviewed desktop hover and 390px layout. No live model calls."
   },
   "history": [
-    {
-      "at": "2026-12-14T04:29:21.519392+00:00",
-      "action": "update",
-      "phase": "running",
-      "git": {
-        "branch": "main",
-        "head": "2c8270bc686e00f377d43e943f4fac1bd8ad6563"
-      },
-      "observation": {
-        "status": "stale",
-        "files": 504,
-        "pending": {
-          "code": [
-            "news_atlas/chat_proxy.py",
-            "news_atlas/openapi.py",
-            "news_atlas/wiki/http.py",
-            "server.py",
-            "tests/test_chat_proxy.py"
-          ],
-          "semantic": [
-            "README.md",
-            "README.zh-TW.md",
-            "spec/RUNTIME.md",
-            "spec/references/operation-guide.md"
-          ],
-          "removed": [],
-          "display_review": []
-        },
-        "graph": "graphify-out/graph.json",
-        "views": {
-          "status": "fresh",
-          "graph_match": true,
-          "changed": []
-        }
-      },
-      "graph_sha256": "198e7b627a25657a6c77dfbe73c296e639738e4cd4798949a9c5b57e10ccfec4"
-    },
-    {
-      "at": "2026-12-14T04:29:35.685259+00:00",
-      "action": "update",
-      "phase": "pending",
-      "git": {
-        "branch": "main",
-        "head": "2c8270bc686e00f377d43e943f4fac1bd8ad6563"
-      },
-      "observation": {
-        "status": "stale",
-        "files": 504,
-        "pending": {
-          "code": [],
-          "semantic": [
-            "README.md",
-            "README.zh-TW.md",
-            "spec/RUNTIME.md",
-            "spec/references/operation-guide.md"
-          ],
-          "removed": [
-            "package-lock.json"
-          ],
-          "display_review": []
-        },
-        "graph": "graphify-out/graph.json",
-        "views": {
-          "status": "fresh",
-          "graph_match": true,
-          "changed": []
-        }
-      },
-      "graph_sha256": "e85fd8c9f79e18cfeca4ad891c665c4e5000e9fd64dc4313bc2cc3789a887126"
-    },
-    {
-      "at": "2026-12-14T04:34:08.778562+00:00",
-      "action": "finalize",
-      "phase": "complete",
-      "git": {
-        "branch": "main",
-        "head": "2c8270bc686e00f377d43e943f4fac1bd8ad6563"
-      },
-      "observation": {
-        "status": "fresh",
-        "files": 504,
-        "pending": {
-          "code": [],
-          "semantic": [],
-          "removed": [],
-          "display_review": []
-        },
-        "graph": "graphify-out/graph.json",
-        "views": {
-          "status": "fresh",
-          "graph_match": true,
-          "changed": []
-        }
-      },
-      "graph_sha256": "4f275e2b20bd56907c04a8033b9d79f0c4fd5acaf23ed34c85de16171e145c2c",
-      "notes": {
-        "summary": "Bilingual screenshot strip, first-use guide, npm dependency refresh and bound-port local API fix",
-        "next": "No paid inference or production deployment. Docker uses 8765. Check hosted rendering after publication.",
-        "validation": "Isolated GitHub clone, Docker build/start, local 18766 endpoints, 114 Python tests, 29 Chat tests, npm audit clean, Chrome README previews 375/960, Google RSS returned 259 articles with limit flag"
-      }
-    },
-    {
-      "at": "2026-12-14T04:41:07.021999+00:00",
-      "action": "update",
-      "phase": "running",
-      "git": {
-        "branch": "main",
-        "head": "43b7b7a03696aefd7bbc51a688030c95a2def513"
-      },
-      "observation": {
-        "status": "stale",
-        "files": 504,
-        "pending": {
-          "code": [
-            "server.py",
-            "tests/arena_assets.cjs",
-            "tests/test_arena_models.py"
-          ],
-          "semantic": [
-            "spec/references/arena-asset-cleanup.md"
-          ],
-          "removed": [],
-          "display_review": []
-        },
-        "graph": "graphify-out/graph.json",
-        "views": {
-          "status": "fresh",
-          "graph_match": true,
-          "changed": []
-        }
-      },
-      "graph_sha256": "4f275e2b20bd56907c04a8033b9d79f0c4fd5acaf23ed34c85de16171e145c2c",
-      "notes": {
-        "summary": "Retire selection gallery and Paperclip sprites, keep selected Arena designs"
-      }
-    },
-    {
-      "at": "2026-12-14T04:41:21.172948+00:00",
-      "action": "update",
-      "phase": "pending",
-      "git": {
-        "branch": "main",
-        "head": "43b7b7a03696aefd7bbc51a688030c95a2def513"
-      },
-      "observation": {
-        "status": "stale",
-        "files": 504,
-        "pending": {
-          "code": [],
-          "semantic": [
-            "spec/references/arena-asset-cleanup.md"
-          ],
-          "removed": [
-            "package-lock.json"
-          ],
-          "display_review": []
-        },
-        "graph": "graphify-out/graph.json",
-        "views": {
-          "status": "fresh",
-          "graph_match": true,
-          "changed": []
-        }
-      },
-      "graph_sha256": "e5686c554c3ccf7532065b0488575a89eb83ead38a0bc45d5df6cdddf81af41b",
-      "notes": {
-        "summary": "Retire selection gallery and Paperclip sprites, keep selected Arena designs"
-      }
-    },
     {
       "at": "2026-12-14T04:42:42.199301+00:00",
       "action": "finalize",
@@ -736,24 +567,205 @@
         "next": "For live visual acceptance compare a stock with saved news edges to a sealed hearing. Use a model only on explicit start.",
         "validation": "Isolated Chrome WebGL guide and atelier passed, including native drop, single request, both books and compact 390px controls. Desktop screenshots reviewed. 12 Arena Python tests and four Node suites passed, including 600-node depth."
       }
+    },
+    {
+      "at": "2026-12-17T03:51:51.999970+00:00",
+      "action": "update",
+      "phase": "running",
+      "git": {
+        "branch": "perf/news-graph-batching",
+        "head": "d0dae13fc94a15203b5e47645992788fe6d8ed45"
+      },
+      "observation": {
+        "status": "stale",
+        "files": 508,
+        "pending": {
+          "code": [
+            "dist/arena-i18n.js",
+            "dist/arena-motion.js",
+            "dist/arena-panels.js",
+            "dist/arena-progress.js",
+            "dist/arena-scene.js",
+            "dist/arena.js",
+            "tests/arena_atelier.cjs",
+            "tests/arena_browser.cjs",
+            "tests/arena_camera.cjs",
+            "tests/arena_controls.cjs",
+            "tests/arena_latency.cjs",
+            "tests/arena_production.cjs",
+            "tests/arena_workbench.cjs",
+            "tests/helpers/arena-input.cjs",
+            "tests/journeys/arena-core.cjs",
+            "tests/journeys/arena-interactions.cjs"
+          ],
+          "semantic": [
+            "dist/arena.html",
+            "spec/DEBATE_ARENA.md"
+          ],
+          "removed": [],
+          "display_review": [
+            "dist/arena.css"
+          ]
+        },
+        "graph": "graphify-out/graph.json",
+        "views": {
+          "status": "fresh",
+          "graph_match": true,
+          "changed": []
+        }
+      },
+      "graph_sha256": "63d98ae3aeb6c70ae92baef152f5d739797e876eeb84eeb6b7f905c38380df11"
+    },
+    {
+      "at": "2026-12-17T03:52:06.734351+00:00",
+      "action": "update",
+      "phase": "pending",
+      "git": {
+        "branch": "perf/news-graph-batching",
+        "head": "d0dae13fc94a15203b5e47645992788fe6d8ed45"
+      },
+      "observation": {
+        "status": "stale",
+        "files": 508,
+        "pending": {
+          "code": [],
+          "semantic": [
+            "dist/arena.html",
+            "spec/DEBATE_ARENA.md"
+          ],
+          "removed": [
+            "package-lock.json"
+          ],
+          "display_review": [
+            "dist/arena.css"
+          ]
+        },
+        "graph": "graphify-out/graph.json",
+        "views": {
+          "status": "fresh",
+          "graph_match": true,
+          "changed": []
+        }
+      },
+      "graph_sha256": "393ccd54848b08662617c4c2dbc5f6c39b9e1b75aff25c67bd8286a155c183ed"
+    },
+    {
+      "at": "2026-12-17T03:52:59.937658+00:00",
+      "action": "update",
+      "phase": "running",
+      "git": {
+        "branch": "perf/news-graph-batching",
+        "head": "d0dae13fc94a15203b5e47645992788fe6d8ed45"
+      },
+      "observation": {
+        "status": "stale",
+        "files": 508,
+        "pending": {
+          "code": [
+            "tests/arena_browser.cjs",
+            "tests/arena_latency.cjs"
+          ],
+          "semantic": [
+            "dist/arena.html",
+            "spec/DEBATE_ARENA.md"
+          ],
+          "removed": [
+            "package-lock.json"
+          ],
+          "display_review": [
+            "dist/arena.css"
+          ]
+        },
+        "graph": "graphify-out/graph.json",
+        "views": {
+          "status": "fresh",
+          "graph_match": true,
+          "changed": []
+        }
+      },
+      "graph_sha256": "393ccd54848b08662617c4c2dbc5f6c39b9e1b75aff25c67bd8286a155c183ed"
+    },
+    {
+      "at": "2026-12-17T03:53:07.144610+00:00",
+      "action": "update",
+      "phase": "pending",
+      "git": {
+        "branch": "perf/news-graph-batching",
+        "head": "d0dae13fc94a15203b5e47645992788fe6d8ed45"
+      },
+      "observation": {
+        "status": "stale",
+        "files": 508,
+        "pending": {
+          "code": [],
+          "semantic": [
+            "dist/arena.html",
+            "spec/DEBATE_ARENA.md"
+          ],
+          "removed": [
+            "package-lock.json"
+          ],
+          "display_review": [
+            "dist/arena.css"
+          ]
+        },
+        "graph": "graphify-out/graph.json",
+        "views": {
+          "status": "fresh",
+          "graph_match": true,
+          "changed": []
+        }
+      },
+      "graph_sha256": "0c2fd5fe57d4e8a024f3a8628f3f6bc807e49ae1b413582a94acd6e92a144784"
+    },
+    {
+      "at": "2026-12-17T03:53:28.557756+00:00",
+      "action": "finalize",
+      "phase": "complete",
+      "git": {
+        "branch": "perf/news-graph-batching",
+        "head": "d0dae13fc94a15203b5e47645992788fe6d8ed45"
+      },
+      "observation": {
+        "status": "fresh",
+        "files": 508,
+        "pending": {
+          "code": [],
+          "semantic": [],
+          "removed": [],
+          "display_review": []
+        },
+        "graph": "graphify-out/graph.json",
+        "views": {
+          "status": "fresh",
+          "graph_match": true,
+          "changed": []
+        }
+      },
+      "graph_sha256": "7a9488b83cafedaac61ea4ab59bd26db3922e87bdb2de483ba8c8a54f1e60f57",
+      "notes": {
+        "summary": "Arena keeps the gavel visible, supports direct book picking and three persistent pane dividers, and shows a round sign and per-seat speech previews.",
+        "next": "Future changes should keep the four protocol phases separate from task counts, ensure all seats can reach books and preserve per-hearing isolation.",
+        "validation": "Passed 5 Node suites and Chrome GUIDE, PANES, ATELIER, LATENCY (1200 articles) and workbench with isolated SQLite. Reviewed desktop hover and 390px layout. No live model calls."
+      }
     }
   ],
   "views": {
-    "graph_sha256": "63d98ae3aeb6c70ae92baef152f5d739797e876eeb84eeb6b7f905c38380df11",
+    "graph_sha256": "7a9488b83cafedaac61ea4ab59bd26db3922e87bdb2de483ba8c8a54f1e60f57",
     "source_status": "fresh",
-    "at": "2026-12-17T03:08:07.968796+00:00",
+    "at": "2026-12-17T03:53:28.557756+00:00",
     "files": {
-      "graph.html": "3f86ab21b99b3dcf67a1774ffc81dd9eb2304e8f142f82c98a8814fdb82003f6",
-      "spec-graph.html": "fca58ca751862bacb410a9b71542c54e021d8f0651983dfd5f812575e06c7db2"
+      "graph.html": "00accb78d7954a73ba3d506ff728ccaa3bac9c892fc032179e2d04a9c07868dd",
+      "spec-graph.html": "b06b83e7330d4e62d76989162a5639c0d2b0156014bca10ab026be12f55dfdfa"
     }
   },
   "latest": {
-    "at": "2026-12-17T03:08:07.968796+00:00",
+    "at": "2026-12-17T03:53:28.557756+00:00",
     "action": "finalize",
     "phase": "complete",
     "git": {
       "branch": "perf/news-graph-batching",
-      "head": "10e5919dd17d2aa21d843b31105c4c23da19645d"
+      "head": "d0dae13fc94a15203b5e47645992788fe6d8ed45"
     },
     "observation": {
       "status": "fresh",
@@ -771,11 +783,11 @@
         "changed": []
       }
     },
-    "graph_sha256": "63d98ae3aeb6c70ae92baef152f5d739797e876eeb84eeb6b7f905c38380df11",
+    "graph_sha256": "7a9488b83cafedaac61ea4ab59bd26db3922e87bdb2de483ba8c8a54f1e60f57",
     "notes": {
-      "summary": "Arena uses translated 3D signs, next-step cues and a gavel for debate and review. News and Wiki books use the News 3D worker with separate library and frozen scopes.",
-      "next": "For live visual acceptance compare a stock with saved news edges to a sealed hearing. Use a model only on explicit start.",
-      "validation": "Isolated Chrome WebGL guide and atelier passed, including native drop, single request, both books and compact 390px controls. Desktop screenshots reviewed. 12 Arena Python tests and four Node suites passed, including 600-node depth."
+      "summary": "Arena keeps the gavel visible, supports direct book picking and three persistent pane dividers, and shows a round sign and per-seat speech previews.",
+      "next": "Future changes should keep the four protocol phases separate from task counts, ensure all seats can reach books and preserve per-hearing isolation.",
+      "validation": "Passed 5 Node suites and Chrome GUIDE, PANES, ATELIER, LATENCY (1200 articles) and workbench with isolated SQLite. Reviewed desktop hover and 390px layout. No live model calls."
     }
   }
 }

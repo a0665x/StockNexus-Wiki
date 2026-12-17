@@ -1,3 +1,4 @@
+const {clickBook}=require('../helpers/arena-input.cjs');
 const assert=require('node:assert/strict');
 module.exports=({open,court,step,shown,until,delay,getPage,live})=>({
  network:{fixtureOnly:true,given:'讀取背景新聞時遇到一次 HTTP 503；書堆與背景同步的成功狀態不可混為一談。',async run(){
@@ -11,7 +12,7 @@ module.exports=({open,court,step,shown,until,delay,getPage,live})=>({
  }},
  stocks:{fixtureOnly:true,given:'使用者閱讀來源時連續換股；一個先前選股的真實 HTTP 回覆刻意延後。',async run(){
   await open();const page=getPage(),f=court();
-  await step({when:'打開新聞書堆並選第二個節點',then:'星圖、來源內容與可開啟的原文連結出現',action:async()=>{await f.locator('#newsBook').click();await f.locator('#graphNodes button').nth(1).click();},expect:async()=>({ok:await shown(f.locator('#galaxy'))&&await f.locator('#nodeDetail a').count()>0&&/NVDA|TSLA/.test(await f.locator('#nodeDetail').innerText()),detail:await f.locator('#nodeDetail').innerText()})});
+  await step({when:'打開新聞書堆並選第二個節點',then:'星圖、來源內容與可開啟的原文連結出現',action:async()=>{await clickBook(f,'news');await f.locator('#graphNodes button').nth(1).click();},expect:async()=>({ok:await shown(f.locator('#galaxy'))&&await f.locator('#nodeDetail a').count()>0&&/NVDA|TSLA/.test(await f.locator('#nodeDetail').innerText()),detail:await f.locator('#nodeDetail').innerText()})});
   await step({when:'按 Escape 關閉星圖',then:'對話框關閉，書堆入口可再操作',action:()=>page.keyboard.press('Escape'),expect:async()=>({ok:!await shown(f.locator('#galaxy'))&&await shown(f.locator('#newsBook'))})});
   let completed=Promise.resolve(),late;
   if(!live){
@@ -25,9 +26,9 @@ module.exports=({open,court,step,shown,until,delay,getPage,live})=>({
    for(const instrument of ['NASDAQ:TSLA','NASDAQ:AMD','NASDAQ:NVDA'])await f.locator('#instrument').selectOption(instrument);
    if(!live)await Promise.race([completed,delay(6000).then(()=>{throw Error('The delayed TSLA request was not exercised');})]);
   },expect:async()=>({ok:await f.locator('#instrument').inputValue()==='NASDAQ:NVDA'&&await f.locator('#sourceIndex').getAttribute('aria-busy')==='false'&&/NVDA/.test(await f.locator('#sourceIndex').innerText())&&!/TSLA/.test(await f.locator('#sourceIndex').innerText()),source:await f.locator('#sourceIndex').innerText()})});
-  await step({when:'開啟 Wiki 書堆，再關閉並切到 News',then:'兩個入口均顯示最後選擇的 NVDA',action:async()=>{await f.locator('#wikiBook').click();await f.locator('#graphNodes button').first().click();assert.match(await f.locator('#nodeDetail').innerText(),/NVDA/);await page.keyboard.press('Escape');await page.locator('#modeNetwork').click();},expect:async()=>({ok:await getPage().locator('#ticker').inputValue()==='NASDAQ:NVDA'&&await shown(getPage().locator('#graph canvas')),stock:await getPage().locator('#ticker').inputValue()})});
+  await step({when:'開啟 Wiki 書堆，再關閉並切到 News',then:'兩個入口均顯示最後選擇的 NVDA',action:async()=>{await clickBook(f,'wiki');await f.locator('#graphNodes button').first().click();assert.match(await f.locator('#nodeDetail').innerText(),/NVDA/);await page.keyboard.press('Escape');await page.locator('#modeNetwork').click();},expect:async()=>({ok:await getPage().locator('#ticker').inputValue()==='NASDAQ:NVDA'&&await shown(getPage().locator('#graph canvas')),stock:await getPage().locator('#ticker').inputValue()})});
   await step({when:'在新聞清單點選目前股票的原文',then:'清單與詳情確實是 NVDA 資料，不只股票選單值正確',action:async()=>{if(!await shown(page.locator('#list [data-article-id]').first()))await page.locator('#openResults').click();await page.locator('#list [data-article-id]').first().click();},expect:async()=>({ok:await page.locator('#list [data-article-id]').count()===3&&/NVDA stored evidence/.test(await page.locator('#article').innerText())&&!/AMD stored|TSLA stored/.test(await page.locator('#list').innerText()),article:await page.locator('#article').innerText()})});
-  await step({when:'返回 Arena 後選擇沒有 Wiki 的 AMD 並打開 Wiki 書堆',then:'明確顯示無資料，沒有 NVDA 節點混入',budgetMs:6000,action:async()=>{await page.locator('#modeArena').click();await f.locator('#instrument').selectOption('NASDAQ:AMD');await until(async()=>await f.locator('#sourceIndex').getAttribute('aria-busy')==='false');await f.locator('#wikiBook').click();},expect:async()=>({ok:await f.locator('#graphNodes button').count()===0&&/尚無|No /.test(await f.locator('#constellation').innerText()),message:await f.locator('#constellation').innerText()})});
+  await step({when:'返回 Arena 後選擇沒有 Wiki 的 AMD 並打開 Wiki 書堆',then:'明確顯示無資料，沒有 NVDA 節點混入',budgetMs:6000,action:async()=>{await page.locator('#modeArena').click();await f.locator('#instrument').selectOption('NASDAQ:AMD');await until(async()=>await f.locator('#sourceIndex').getAttribute('aria-busy')==='false');await clickBook(f,'wiki');},expect:async()=>({ok:await f.locator('#graphNodes button').count()===0&&/尚無|No /.test(await f.locator('#constellation').innerText()),message:await f.locator('#constellation').innerText()})});
  }},
  editor:{fixtureOnly:true,given:'使用者快速排席，編輯自己的代理人，切換執行環境；取消草稿應保留已儲存設定。',async run(){
   await open();const page=getPage(),f=court();

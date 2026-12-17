@@ -3,9 +3,82 @@ window.ArenaProgress=(()=>{
  const $=id=>document.getElementById(id),rounds=['opening','rebuttal','deepen','closing'];
  const t=(zh,en)=>window.AtlasI18n?.language()==='en'?en:zh;
  const node=(tag,text)=>{const n=document.createElement(tag);if(text)n.textContent=text;return n;};
+ const layer=$('speechLayer'),board=$('roundBoard'),clouds=new Map();
+ let pinned=null,active=null,hearing='';
+ function closeCloud(){
+  if(active){active.button.setAttribute('aria-expanded','false');active.detail.hidden=true;}
+  active=pinned=null;
+ }
+ function expand(c,lock=false){
+  if(pinned&&!lock&&pinned!==c)return;
+  if(active!==c)closeCloud();
+  active=c;if(lock)pinned=c;
+  c.button.setAttribute('aria-expanded','true');c.detail.hidden=false;
+  const bounds=layer.getBoundingClientRect(),b=c.button.getBoundingClientRect();
+  const left=Math.max(5,Math.min(bounds.width-c.detail.offsetWidth-5,b.left+b.width/2-bounds.left-c.detail.offsetWidth/2));
+  c.detail.style.left=left+'px';
+  const above=b.top-bounds.top,below=bounds.bottom-b.bottom;
+  c.detail.style.maxHeight=Math.min(230,Math.max(above,below)-10)+'px';
+  c.detail.style.top=(above>below?above-c.detail.offsetHeight+1:b.bottom-bounds.top-1)+'px';
+ }
+ function makeCloud(id){
+  const button=node('button'),detail=node('div'),title=node('strong'),body=node('p');
+  const preview=node('span');button.append(preview);
+  button.type='button';button.className='speech-cloud';button.dataset.speaker=id;
+  button.dataset.side=id.split('-')[0];button.setAttribute('aria-expanded','false');
+  detail.className='speech-detail';detail.id='speech-'+id;detail.hidden=true;
+  button.setAttribute('aria-controls',detail.id);detail.append(title,body);layer.append(button,detail);
+  const c={button,detail,title,body,preview};
+  button.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')expand(c);});
+  button.addEventListener('focus',()=>expand(c));
+  button.addEventListener('click',()=>pinned===c?closeCloud():expand(c,true));
+  function leave(e){
+   if(active===c&&!pinned&&e.relatedTarget!==button&&!detail.contains(e.relatedTarget))closeCloud();
+  }
+  button.addEventListener('pointerleave',leave);detail.addEventListener('pointerleave',leave);
+  button.addEventListener('blur',()=>{if(!pinned&&active===c)closeCloud();});
+  clouds.set(id,c);return c;
+ }
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&active)closeCloud();});
+ document.addEventListener('pointerdown',e=>{if(active&&!layer.contains(e.target))closeCloud();},true);
+ window.addEventListener('resize',closeCloud);
+ function speech(run,phaseName,who){
+  if(!run||hearing!==run.id){closeCloud();layer.replaceChildren();clouds.clear();hearing=run?.id;}
+  if(!run)return;
+  const messages=new Map();
+  for(const turn of run.turns||[]){
+   const id=turn.seat;
+   if(!run.seats?.[id]||!/^(pro|con|judge)-/.test(id))continue;
+   const waiting=turn.status==='running'&&run.status==='running';
+   if(!waiting&&turn.status!=='done')continue;
+   const text=waiting?t('正在整理發言…','Preparing a response…'):
+    [turn.note,turn.claim?.statement,turn.claim?.reason,...(turn.reviews||[]).map(r=>r.reason&&[r.claim,r.reason].filter(Boolean).join(' · '))].filter(Boolean).join('\n\n').trim();
+   if(!text)continue;
+   messages.delete(id);messages.set(id,{text,waiting,phase:turn.phase});
+  }
+  for(const [id,c] of clouds)if(!messages.has(id)){
+   if(active===c)closeCloud();c.button.remove();c.detail.remove();clouds.delete(id);
+  }
+  const recent=[...messages.keys()].slice(-2);
+  for(const [id,{text,waiting,phase}] of messages){
+   const c=clouds.get(id)||makeCloud(id);
+   const name=run.seats[id].name||who(id);
+   const label=[name,phase&&t(phaseName(phase),window.AtlasI18n?.t(phaseName(phase))||phase)].filter(Boolean).join(' · ');
+   const chars=Array.from(text.replace(/\s+/g,' '));
+   const short=waiting||!recent.includes(id)?'…':chars.slice(0,12).join('')+(chars.length>12?'…':'');
+   if(c.preview.textContent!==short)c.preview.textContent=short;
+   c.button.dataset.waiting=String(waiting);
+   c.button.setAttribute('aria-label',label+' · '+text.slice(0,100));
+   if(c.body.textContent!==text){c.body.textContent=text;c.detail.scrollTop=0;}
+   c.title.textContent=label;
+  }
+  if(active)expand(active);
+  layer.dispatchEvent(new CustomEvent('arena-speech',{bubbles:true}));
+ }
  let latest=null;
  function render(run,seatName,phaseName){
-  latest=run?{run,seatName,phaseName}:null;$('hearingStatus').hidden=!run;$('roundSummary').hidden=!run;if(!run)return;
+  latest=run?{run,seatName,phaseName}:null;$('hearingStatus').hidden=!run;$('roundSummary').hidden=!run;
+  board.hidden=!run;if(!run){board.textContent='';speech(null);return;}
   const phase=run.phase,turns=run.turns||[],rows=turns.filter(x=>x.phase===phase),ended=rows.filter(x=>['done','failed','cancelled','interrupted'].includes(x.status));
   const terminal=['completed','partial','cancelled','interrupted'].includes(run.status),waiting=run.status==='awaiting_review',debated=phase==='awaiting_review';
   const total=phase==='prepare'?4:phase==='judge'?Object.keys(run.seats).filter(k=>k.startsWith('judge-')).length:phase==='regroup'?new Set(turns.filter(x=>x.regroup).map(x=>x.seat.split('-')[0])).size:2;
@@ -14,6 +87,12 @@ window.ArenaProgress=(()=>{
   const progress=$('hearingProgress');progress.max=debated?4:Math.max(1,total,rows.length);progress.value=debated?4:ended.length;
   const failed=ended.filter(x=>x.status!=='done').length,running=rows.filter(x=>x.status==='running').map(x=>x.seat);
   const who=id=>t(seatName(id),(id.startsWith('judge-')?'Reviewer '+id.slice(-1):(id.startsWith('pro-')?'For':'Against')+' · '+({scout:'Researcher',challenger:'Challenger',planner:'Planner',lead:'Lead'})[id.split('-')[1]]));
+  const sign=terminal?t(({completed:'已結束',partial:'部分完成',cancelled:'已停止',interrupted:'服務中斷'})[run.status],run.status):
+   waiting?t('4 / 4 · 等待評審','4 / 4 · Awaiting review'):
+   phase==='regroup'?t('第 2 輪後 · 隊內重整','After round 2 · Regroup'):
+   phase==='judge'?t('評審','Review')+' · '+ended.length+' / '+progress.max:label;
+  if(board.textContent!==sign)board.textContent=sign;
+  speech(run,phaseName,who);
   const state=waiting?t('可加入一至三位評審','Add one to three reviewers'):terminal?t(({completed:'已結束',partial:'部分完成',cancelled:'已停止',interrupted:'服務中斷'})[run.status],run.status):running.length?t('執行中：','Running: ')+running.map(who).join(' · '):t('正在安排下一項工作','Scheduling next turn');
   const text=(debated?'4 / 4':ended.length+' / '+progress.max)+(debated?t(' 輪已結束',' rounds finished'):t(' 項已結束',' turns finished'))+(failed?t(' · 失敗／中止 ',' · Failed or stopped ')+failed:'')+' · '+state;
   if($('progressText').textContent!==text)$('progressText').textContent=text;

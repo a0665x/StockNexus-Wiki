@@ -345,7 +345,7 @@
   let updates=null;
   function stopUpdates(){updates?.close();updates=null;clearTimeout(poll);}
   async function view(id) {
-    if(!id)window.ArenaProgress?.render(null);
+    if(!id||id!==selectedRun)window.ArenaProgress?.render(null);
     if(id!==selectedRun||!id){$('notice').textContent='';closeBoard(false,false);}
     const epoch=++generation;stopUpdates();selectedRun=id;write(prefix+'lastRun',id);
     if(!id){observed=null;reviewDraft=null;$('record').textContent='尚未選取庭次。';$('draftMode').hidden=true;$('reuseRun').hidden=true;

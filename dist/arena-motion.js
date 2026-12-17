@@ -6,13 +6,15 @@
  const homes=Object.fromEntries(['pro','con'].flatMap(side=>roles.map((role,i)=>[side+'-'+role,{x:side==='pro'?-5:5,z:[-3,2,6.5,10.5][i]}])));
  room.reviewers.forEach((p,i)=>homes['judge-'+(i+1)]={...p});
  const destinations=Object.fromEntries(Object.entries(room.books).map(([k,p])=>[k,{x:p.x,z:p.z+2.2}]));
- const obstacles=[...[-1,1].flatMap(side=>roles.flatMap((_,i)=>[
+ // Leave half-grid aisles at z=-3.5 and z=-1 on both sides of the low plinth.
+ const podium={x:0,z:-2.25,width:2.68,depth:.76,clearanceZ:.86};
+ const obstacles=[podium,...[-1,1].flatMap(side=>roles.flatMap((_,i)=>[
   {x:side*room.deskX,z:room.deskRows[i],width:2.5,depth:1.18},{x:side*room.deskX,z:room.deskRows[i]-1.3,width:1.5,depth:1.2}])),
   ...room.reviewers.flatMap(p=>[{x:p.x,z:p.z+(room.reviewDeskOffset??-1.5),width:2.5,depth:1.18},{x:p.x,z:p.z+(room.reviewChairOffset??-2.8),width:1.5,depth:1.2}]),
   {x:room.board.x,z:room.board.z,width:room.board.width+.8,depth:1.3},
   ...Object.values(room.books).map(p=>({x:p.x,z:p.z,width:room.bookSize.width+.2,depth:room.bookSize.depth+.2})),
   ...[[-9,2.3],[9,2.3],[-9,-6.7],[-11,10.5],[10.8,11.5],[-6,-10.5],[5,-10.5]].map(([x,z])=>({x,z,width:1.8,depth:1.1}))];
- const walkable=p=>p.x>=-14&&p.x<=14&&p.z>=-10&&p.z<=12&&!obstacles.some(o=>Math.abs(p.x-o.x)<o.width/2+1.15&&Math.abs(p.z-o.z)<o.depth/2+1.15);
+ const walkable=p=>p.x>=-14&&p.x<=14&&p.z>=-10&&p.z<=12&&!obstacles.some(o=>Math.abs(p.x-o.x)<o.width/2+1.15&&Math.abs(p.z-o.z)<o.depth/2+(o.clearanceZ??1.15));
  const snap=p=>({x:Math.round(p.x*2)/2,z:Math.round(p.z*2)/2});
  function safePlacement(desired,occupied=[],destination=null){
   // A precise landing must also be clear after navigation snaps to its half-unit grid.
@@ -101,6 +103,6 @@
   return v.reviews.every(r=>run.seats?.[r.seat]&&r.finding===v.finding&&r.citations?.length&&r.citations.every(c=>run.packet?.sources?.some(s=>s.id===c.id&&c.quote?.length>=3&&s.text.includes(c.quote))));
  }).map(v=>({key:v.claim+':'+v.finding,seats:v.reviews.map(r=>r.seat)}));}
 
- const api={homes,destinations,obstacles,walkable,route,advance,follow,meetingPoint,layout,layoutSteps,initialLayout,heightAt,agreements,safePlacement};
+ const api={homes,destinations,podium,obstacles,walkable,route,advance,follow,meetingPoint,layout,layoutSteps,initialLayout,heightAt,agreements,safePlacement};
  if(typeof module==='object')module.exports=api;else root.ArenaMotion=api;
 })(globalThis);

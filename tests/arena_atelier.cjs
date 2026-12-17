@@ -1,4 +1,4 @@
-const {clickBoard,cameraKey,toggleMotion}=require('./helpers/arena-input.cjs');
+const {clickBook,clickBoard,cameraKey,toggleMotion}=require('./helpers/arena-input.cjs');
 /* Acceptance uses real mouse capture, native drag/drop, and the actual rendering loop. */
 const assert=require('node:assert/strict');
 module.exports=async function atelier(page,run){
@@ -15,7 +15,7 @@ module.exports=async function atelier(page,run){
  await cameraKey(page,'ArrowRight');await cameraKey(page,'ArrowRight');await page.waitForFunction(before=>JSON.stringify(ArenaDiagnostics().actors.map(a=>a.model.view))!==JSON.stringify(before),views);
  s=await state();assert.deepEqual(s.actors.map(a=>a.model.heading),headings);assert.notDeepEqual(s.actors.map(a=>a.model.view),views);await cameraKey(page,'Home');
  await page.evaluate(()=>ArenaGraphLayout.clear());
- for(const [id,n]of [['newsBook',3],['wikiBook',2]]){const layouts=await page.evaluate(()=>ArenaGraphLayout.stats.jobs);await page.locator('#'+id).click();await page.waitForFunction(n=>document.querySelectorAll('#graphNodes button').length===n,n);assert.equal(await page.locator('#constellation canvas').count(),1);await page.waitForFunction(()=>document.querySelector('#constellation').getAttribute('aria-busy')==='false');assert.equal(await page.evaluate(()=>ArenaGraphLayout.stats.fallbackJobs),0,'the News 3D worker loaded');
+ for(const [id,n]of [['newsBook',3],['wikiBook',2]]){const layouts=await page.evaluate(()=>ArenaGraphLayout.stats.jobs);await clickBook(page,id.slice(0,-4));await page.waitForFunction(n=>document.querySelectorAll('#graphNodes button').length===n,n);assert.equal(await page.locator('#constellation canvas').count(),1);await page.waitForFunction(()=>document.querySelector('#constellation').getAttribute('aria-busy')==='false');assert.equal(await page.evaluate(()=>ArenaGraphLayout.stats.fallbackJobs),0,'the News 3D worker loaded');
   const canvas=page.locator('#constellation canvas');
   await canvas.press('ArrowRight');await canvas.press('+');
   await page.locator('#fitBook').click();

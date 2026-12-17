@@ -6,8 +6,8 @@ module.exports=async function cameraAcceptance(page,court=page){
  await cameraKey(court,'Home');
  await court.waitForFunction(()=>!ArenaDiagnostics().scheduled);
  const original=await state(),canvas=court.locator('.court>canvas');
- const labels=await court.locator('.bench h2').evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect();return {left:r.left,right:r.right};}));
- assert.ok(labels[0].right<labels[1].left,'For and Against headings must retain separate left/right anchors');
+ const labels=await court.locator('.bench .court-target').evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect();return {left:r.left,right:r.right};}));
+ assert.ok(labels[0].right<labels[1].left,'For and Against signs must retain separate left/right anchors');
  const box=await canvas.boundingBox(),x=box.x+box.width*.5,y=box.y+box.height*.78;
  assert.equal(original.actors.filter(a=>a.id.startsWith('judge')).length,3);
  assert.ok(original.actors.filter(a=>a.id.startsWith('judge')).every(a=>Math.abs(a.floor-.9)<1e-8));

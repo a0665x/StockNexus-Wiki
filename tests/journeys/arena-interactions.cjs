@@ -1,4 +1,4 @@
-const {clickBoard,cameraKey,toggleMotion}=require('../helpers/arena-input.cjs');
+const {clickBook,clickBoard,cameraKey,toggleMotion}=require('../helpers/arena-input.cjs');
 const assert=require('node:assert/strict');
 const {admit,topic,pickup,dropAt}=require('./actions.cjs');
 module.exports=({open,court,courtFrame,step,shown,until,getPage,seed})=>({
@@ -31,7 +31,7 @@ module.exports=({open,court,courtFrame,step,shown,until,getPage,seed})=>({
     if(action==='news'){await page.locator('#modeNetwork').click();assert.ok(await shown(page.locator('#graph canvas')));await page.locator('#modeArena').click();}
     else if(action==='wiki'){await page.locator('#modeWiki').click();await page.locator('#modeArena').click();}
     else if(action==='events'){await f.locator('#openEvents').click();assert.ok(await shown(f.locator('#eventsWindow')));await f.locator('#moveEvents').press('ArrowLeft');await f.locator('#moveEvents').press('Escape');}
-    else {await cameraKey(f,'+');await cameraKey(f,'Home');await f.locator('#newsBook').click();assert.ok(await shown(f.locator('#galaxy')));await page.keyboard.press('Escape');}
+    else {await cameraKey(f,'+');await cameraKey(f,'Home');await clickBook(f,'news');assert.ok(await shown(f.locator('#galaxy')));await page.keyboard.press('Escape');}
    },expect:async()=>({ok:await shown(f.locator('.court[data-renderer=webgl]'))&&!await shown(f.locator('#galaxy'))&&!await shown(f.locator('#eventsWindow'))&&!await shown(f.locator('.seat .figure').first()),stock:await f.locator('#instrument').inputValue()})});
   }
  }}

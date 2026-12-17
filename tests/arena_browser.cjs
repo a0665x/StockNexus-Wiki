@@ -10,6 +10,10 @@ const roles=['scout','challenger','planner','lead'];
 const seats=Object.fromEntries(['pro','con'].flatMap(side=>roles.map(role=>[side+'-'+role,{avatar:role,name:({'scout':'立論員','challenger':'駁論員','planner':'推論規劃員','lead':'總答辯員'})[role],runtime:'codex',model:'fixture',weight:1}])));
 for(let i=1;i<=3;i++)seats['judge-'+i]={avatar:'judge',name:'評審 '+i,runtime:'codex',model:'fixture',weight:1};
 const packet={as_of:'2026-11-28',wiki_version:7,graph_snapshot:'fixture-snapshot',sources:[{id:'E1',revision:'article-a',title:'Orders',text:'Orders rose.'},{id:'E2',revision:'article-b',title:'Sales',text:'Sales fell.'},{id:'E3',revision:'article-c',title:'Inventory',text:'Inventory stable.'}],context:[{layer:'News Graph',id:'edge-ab',statement:'shared entity',sources:['E1','E2']},{layer:'L1',id:'opinion-a',statement:'Demand may improve.',sources:['E1']}],wiki_edges:[]};
+// Books open the stock library, which is fetched before the user chooses a hearing.
+const library=process.env.ARENA_LATENCY_ONLY?{...packet,context:[],sources:Array.from({length:1200},(_,i)=>({
+ id:'E'+(i+1),revision:'article-'+i,title:'Source '+i,text:'Actual fixture source '+i
+}))}:packet;
 let run={id:'fixture-hearing',instrument:'NASDAQ:NVDA',topic:'需求是否改善？',status:'completed',phase:'prepare',packet,seats,turns:[],events:[],verdicts:[]},posts=0;
 let child,browser,debugPage;
 (async()=>{
@@ -20,13 +24,44 @@ let child,browser,debugPage;
  await page.route('**/api/**',async route=>{const u=new URL(route.request().url());let data={};if(route.request().method()==='POST')posts++;
   if(u.pathname==='/api/arena/catalog')data={adapters:[{id:'codex',models:['fixture'],available:true,name:'Codex',connection:'fixture'}]};
   if(u.pathname==='/api/context/catalog')data={instruments:[{instrument:'NASDAQ:NVDA'}]};
-  if(['/api/arena/packet','/api/arena/library'].includes(u.pathname))data=packet;
+  if(u.pathname==='/api/arena/packet')data=packet;
+  if(u.pathname==='/api/arena/library')data=library;
   if(u.pathname==='/api/arena/runs')data={runs:[run]};if(u.pathname==='/api/arena/run')data=run;
   await route.fulfill({contentType:'application/json',body:JSON.stringify(data)});
  });
  if(process.env.ARENA_LATENCY_ONLY)await page.addInitScript(()=>{window.__streams=[];window.EventSource=class{constructor(){__streams.push(this);}close(){this.closed=true;}};});
  await page.goto(base+'/arena/court',{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>window.ArenaDiagnostics?.().renderer==='webgl',null,{timeout:60000});
  await page.waitForFunction(()=>document.querySelectorAll('.seat').length===11);
+ if(process.env.ARENA_PANES_ONLY){
+  const read=selector=>page.locator(selector).boundingBox();
+  for(const [edge,pane,dx,dy] of [['Left','#library',55,0],['Right','#inspector',-35,0],['Bottom','#hearings',0,-60]]){
+   const h=await read('#split'+edge),before=await read(pane);
+   const x=h.x+h.width/2,y=h.y+h.height/2;
+   await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x+dx,y+dy,{steps:4});await page.mouse.up();
+   const now=await read(pane);
+   assert.ok((dy?now.height-before.height:now.width-before.width)>=Math.abs(dx||dy)-2,edge+' resizes');
+  }
+  const width=(await read('#library')).width;
+  await page.reload();await page.waitForFunction(()=>window.ArenaDiagnostics?.().renderer==='webgl');
+  assert.equal((await read('#library')).width,width);
+  await page.locator('#splitLeft').press('Home');
+  assert.ok((await read('#library')).width<width);
+  run.status='running';run.phase='opening';
+  run.turns=[{seat:'pro-scout',phase:'opening',status:'done',claim:{id:'C1',statement:'Opening argument about the market',reason:'Because the order book grew',citations:[]}}];
+  await page.locator('#history').selectOption(run.id);
+  const bubble=page.locator('[data-speaker=pro-scout]');
+  await bubble.hover({timeout:8000});assert.match(await page.locator('.speech-detail:visible').innerText(),/order book/);
+  await page.mouse.move(10,10);await page.locator('.speech-detail').waitFor({state:'hidden'});
+  assert.match(await page.locator('#roundBoard').innerText(),/1 \/ 4/);
+  run.phase='rebuttal';run.turns.push({seat:'con-scout',phase:'rebuttal',status:'done',note:'New counterpoint'});
+  await page.waitForFunction(()=>document.querySelector('#roundBoard').textContent.includes('2 / 4'),null,{timeout:10000});
+  await page.locator('[data-speaker=con-scout]').focus();
+  assert.match(await page.locator('.speech-detail:visible').innerText(),/counterpoint/);
+  await page.keyboard.press('Escape');assert.equal(await page.locator('.speech-detail:visible').count(),0);
+  assert.deepEqual(errors,[]);assert.equal(posts,0);
+  console.log('PASS three persistent dividers, opening → rebuttal, hover, focus and dismissal');
+  return;
+ }
  if(process.env.ARENA_GUIDE_ONLY){
   const cue=name=>page.locator('.court[data-cue="'+name+'"]').waitFor({timeout:10000});
   const arrow=id=>page.locator('#'+id).evaluate(b=>getComputedStyle(b,'::before').content!=='none');
@@ -51,6 +86,7 @@ let child,browser,debugPage;
   await page.mouse.dblclick(x,y);
   await page.waitForFunction(()=>ArenaDiagnostics().gavel.strikes===1);
   await page.locator('#reuseRun').waitFor();
+  await page.waitForFunction(()=>{const g=ArenaDiagnostics().gavel;return g.visible&&Math.abs(g.angle+.23)<.001;},null,{timeout:3500});
   assert.equal(starts.length,1);assert.equal(starts[0].protocol,3);
   assert.deepEqual(Object.keys(starts[0].seats).sort(),['con-scout','pro-scout']);
   assert.equal(await page.evaluate(()=>ArenaDiagnostics().gavel.strikes),1);

@@ -14,4 +14,12 @@ async function toggleMotion(page,court=page){
  // Media changes and their resize/render callbacks are asynchronous browser work.
  await court.locator('.court').evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))));
 }
-module.exports={clickBoard,cameraKey,toggleMotion};
+async function clickBook(court,book){
+ const canvas=court.locator('.court > canvas');
+ if(await canvas.isVisible()){
+  const point=await canvas.evaluate((_,name)=>window.ArenaDiagnostics().books[name],book);
+  await canvas.click({position:point,timeout:5000});
+ }else await court.locator('#'+book+'Book').click();
+ await court.locator('#galaxy[open]').waitFor({timeout:5000});
+}
+module.exports={clickBook,clickBoard,cameraKey,toggleMotion};

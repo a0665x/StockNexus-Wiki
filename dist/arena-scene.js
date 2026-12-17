@@ -119,9 +119,9 @@ window.ArenaScene=(()=>{
   }
   plaque('judge',0,5.46,-8.6,3.35,1.18,'#684529');
   join(fixed);fixed.length=0;
-  const z=-3.05;
-  box(2.53,.39,1.42,walnut,0,.195,z);box(2.58,.075,1.49,gold,0,.39,z);
-  box(2.68,.16,1.56,oak,0,.5,z);
+  const {z,width,depth}=M.podium;
+  box(2.53,.39,depth-.08,walnut,0,.195,z);box(2.58,.075,depth-.04,gold,0,.39,z);
+  box(width,.16,depth,oak,0,.5,z);
   disc(fixed,.79,.12,bronze,-.53,.64,z);disc(fixed,.71,.12,walnut,-.53,.76,z);
   for(const [y,r,h,c] of [[0,.38,.89,oak],[0,.39,.28,gold],[-.49,.46,.22,walnut],[.49,.46,.22,walnut],[-.38,.45,.09,gold],[.38,.45,.09,gold],[-.59,.42,.05,bronze],[.59,.42,.05,bronze]]){
    disc(moving,r,h,c,-1.53,y);
@@ -134,8 +134,6 @@ window.ArenaScene=(()=>{
   let start=null,strikes=0;
   function strike(){strikes++;if(!reduced()){start=performance.now();wake();}}
   host.addEventListener('arena-strike',strike);
-  const cueObserver=new MutationObserver(wake);
-  cueObserver.observe(host,{attributes:true,attributeFilter:["data-cue"]});
   function pin(button,point,w){
    const p=project(point,point.y),edge=project({...point,x:point.x+w/2},point.y);
    const size=Math.max(44,Math.min(210,Math.hypot(edge.x-p.x,edge.y-p.y)*2));
@@ -148,14 +146,15 @@ window.ArenaScene=(()=>{
    const lift=t<.24?.23+.63*Math.sin(t/.24*Math.PI/2):t<.52?.86*(1-((t-.24)/.28)**2):.23*Math.sin((t-.52)/.48*Math.PI/2);
    hammer.rotation.z=-lift;
    if(t===1)start=null;
-   // Clear the center aisle for agents visiting the books after the strike.
-   stand.visible=hammer.visible=start!==null||!!host.dataset.cue;
-   for(const sign of signs)pin(sign.button,sign.point,sign.w);
-   pin(gavel,{x:0,y:1.61,z},3.3);pin(boardCue,L.board,1);
+   locate();
    return start!==null;
   }
-  return {draw,state:()=>({strikes,angle:hammer.rotation.z}),paint(){signs.forEach(s=>s.paint());},dispose(){
-   cueObserver.disconnect();host.removeEventListener('arena-strike',strike);
+  function locate(){
+   for(const sign of signs)pin(sign.button,sign.point,sign.w);
+   pin(gavel,{x:0,y:1.61,z},3.3);pin(boardCue,L.board,1);
+  }
+  return {draw,locate,state:()=>({strikes,angle:hammer.rotation.z,visible:stand.visible&&hammer.visible}),paint(){signs.forEach(s=>s.paint());},dispose(){
+   host.removeEventListener('arena-strike',strike);
    for(const s of signs){s.observer.disconnect();s.map.dispose();}
   }};
  }
@@ -226,23 +225,46 @@ window.ArenaScene=(()=>{
   function stop(){cancelAnimationFrame(request);request=0;last=0;simulation.reset();wasActive=false;clearTimeout(retryTimer);retryTimer=0;clearTimeout(ambientTimer);ambientTimer=0;}
   function wake(){clearTimeout(ambientTimer);ambientTimer=0;if(alive&&!request&&!document.hidden&&visible&&!skipped&&assets)request=requestAnimationFrame(frame);}
   function project(point,y=1){const v=new T.Vector3(point.x,y,point.z).project(camera);return {x:(v.x+1)*width/2,y:(1-v.y)*height/2};}
-  function place(node,p,y){
-   if(!node)return;const id=node.dataset.seat,compact=width<600,label=id?node.lastElementChild:null;
-   let q=project(p,y);
-   if(id){q=project(p,M.heightAt(p)+1.25);q.y-=22;}
-   if(compact){
-    const side=id?.split('-')[0],index=id?['scout','challenger','planner','lead'].indexOf(id.split('-')[1]):-1;
-    const w=side==='judge'?(width-40)/3:(width-36)/2;
-    q=id?{x:side==='judge'?12+(Number(id.at(-1))-.5)*w+(Number(id.at(-1))-1)*8:side==='pro'?12+w/2:width-12-w/2,y:side==='judge'?478:532+index*48}:{x:node.id==='newsBook'?12+w/2:width-12-w/2,y:host.dataset.seatControls==='open'?734:478};
-    node.style.width=w+'px';node.style.setProperty('--control-width',w+'px');if(label){label.style.left='';label.style.top='';}
-   }else if(id){
-    const judge=id.startsWith('judge'),index=judge?Number(id.at(-1))-1:['scout','challenger','planner','lead'].indexOf(id.split('-')[1]);
-    const left=judge?width/2-162+index*112:id.startsWith('pro')?18:width-130,top=judge?52:height*.46+index*46;
-    // Seat controls live in screen space. A camera crossing the actor projection
-    // must never fling its configuration button off-screen or clip its label.
-    q={x:left+50,y:top};label.style.left='0';label.style.top='0';node.style.width='100px';
-   }else{q={x:width/2+(node.id==='newsBook'?-60:60),y:height-56};node.style.width='108px';}
-   node.style.left='0';node.style.top='0';node.style.transform='translate3d('+q.x+'px,'+q.y+'px,0) translate(-50%,0)';
+  const layer=host.querySelector('#speechLayer');
+  host.addEventListener('arena-speech',wake);
+  function placeClouds(){
+   if(!layer.childElementCount)return;
+   const small=width<600;
+   for(const c of layer.querySelectorAll('.speech-cloud')){
+    const a=actors.get(c.dataset.speaker),p=a?.display||a?.position;
+    if(!a?.model||a.dragging){c.hidden=true;continue;}
+    const q=project(p,M.heightAt(p)+2.53);
+    c.hidden=q.x<0||q.x>width||q.y<0||q.y>height;
+    if(c.hidden)continue;
+    const half=small?15:Math.min(48,width/18);
+    const offset=small&&c.dataset.side!=='judge'?(c.dataset.side==='pro'?-14:14):0;
+    const x=Math.max(half+2,Math.min(width-half-2,q.x+offset));
+    c.style.transform='translate3d('+x+'px,'+Math.max(33,q.y-4)+'px,0) translate(-50%,-100%)';
+   }
+  }
+  function placeBooks(){
+   for(const [id,p] of Object.entries(L.books)){
+    const q=project(p,p.height*.6),target=document.getElementById(id+'Book');
+    target.style.transform='translate3d('+q.x+'px,'+q.y+'px,0) translate(-50%,-50%)';
+   }
+  }
+  function place(node){
+   if(!node)return;
+   const id=node.dataset.seat,side=id.split('-')[0],judge=side==='judge';
+   const index=judge?Number(id.at(-1))-1:['scout','challenger','planner','lead'].indexOf(id.split('-')[1]);
+   const label=node.lastElementChild;
+   let x,y;
+   if(width<600){
+    const w=judge?(width-40)/3:(width-36)/2;
+    x=judge?12+index*(w+8)+w/2:side==='pro'?12+w/2:width-12-w/2;
+    y=height+(judge?58:112+index*48);
+    node.style.width=w+'px';node.style.setProperty('--control-width',w+'px');label.style.left='';label.style.top='';
+   }else{
+    x=judge?width/2-112+index*112:side==='pro'?68:width-80;
+    y=judge?52:Math.min(height*.46,height-188)+index*46;
+    label.style.left='0';label.style.top='0';node.style.width='100px';
+   }
+   node.style.left='0';node.style.top='0';node.style.transform='translate3d('+x+'px,'+y+'px,0) translate(-50%,0)';
   }
   const occupied=id=>[...actors.values()].filter(a=>a.id!==id&&a.model).map(a=>a.position);
   function next(actor){
@@ -335,9 +357,9 @@ window.ArenaScene=(()=>{
     a.display=window.ArenaPerformance.interpolate(previous,a.position,alpha);
     a.model.root.position.x=a.display.x;a.model.root.position.z=a.display.z;
     a.model.orient(camera);
-    place(host.querySelector('[data-seat="'+id+'"]'),a.display,M.heightAt(a.display)+2.3);
+
    }
-   for(const [book,p] of Object.entries(M.destinations))place(document.getElementById(book+'Book'),{x:p.x,z:4.1},.1);
+   placeBooks();placeClouds();
    if(props.draw(time,calm))moving=true;
    if(!calm){galaxyTime.value=time/1000;galaxy.rotation.value.set(Math.cos(time*.000018),Math.sin(time*.000018));}spatial.layoutEditor();r.render(scene,camera);frames++;
    if(host.dataset.renderer==='loading'){stageState('webgl');status.textContent='';}
@@ -352,19 +374,28 @@ window.ArenaScene=(()=>{
     if(a.dragging&&(!occupied||a.model?.role!==role||a.model?.form!==form))spatial.cancel();
     if(a.model&&(!occupied||a.model.role!==role||a.model.form!==form)){release(a);a.model.dispose();a.model=null;a.task=null;a.path=[];a.queue=[];}
     if(occupied&&assets&&!a.model){a.position=M.safePlacement(a.position,[...actors.values()].filter(other=>other.id!==id&&other.model).map(other=>other.position))||{...M.homes[id]};a.home={...M.homes[id]};a.model=window.ArenaModels.actor(assets.characters[form],role,form,camera);scene.add(a.model.root);a.model.face(-a.position.x,2-a.position.z,5);}
-    node.dataset.model=String(!!a.model);
+    node.dataset.model=String(!!a.model);place(node);
    }
    wake();
   }
   function reset(){simulation.reset();last=0;spatial.cancel();reservations.clear();for(const [id,a] of actors){Object.assign(a,{position:{...M.homes[id]},previous:null,display:null,home:{...M.homes[id]},queue:[],path:[],task:null,settle:0,speed:0,reservation:null,resumePending:false,dragging:false});a.model?.face(-a.position.x,2-a.position.z,5);a.model?.pose('Idle',0,true);if(a.model)a.model.root.rotation.y=0;}wake();}
   function fallback(message){
-   stop();alive=false;props.dispose();spatial.dispose();cameraControl.dispose();host.classList.remove('is-3d','woodland');stageState('fallback');status.textContent=message;r.domElement.hidden=true;
+   stop();alive=false;host.removeEventListener('arena-speech',wake);props.dispose();spatial.dispose();cameraControl.dispose();host.classList.remove('is-3d','woodland');stageState('fallback');status.textContent=message;r.domElement.hidden=true;
    for(const n of host.querySelectorAll('[data-seat],.book-stack')){n.style.left='';n.style.top='';n.style.transform='';delete n.dataset.moving;delete n.dataset.model;}
   }
   function size(){
-   if(!host.clientWidth||!host.clientHeight){stop();return;}width=host.clientWidth;const compact=width<600;host.dataset.compact=String(compact);height=compact?420:host.clientHeight;resize(r,host,camera,height,quality.scale);
-   cameraControl.resize();spatial.layoutEditor();for(const [id,a] of actors)place(host.querySelector('[data-seat="'+id+'"]'),a.position,M.heightAt(a.position)+2.3);
-   for(const [book,p] of Object.entries(M.destinations))place(document.getElementById(book+'Book'),{x:p.x,z:4.1},.1);
+   if(!host.clientWidth||!host.clientHeight){stop();return;}width=host.clientWidth;
+   const compact=width<600,narrowing=compact&&host.dataset.compact==='false';
+   host.dataset.compact=String(compact);
+   height=host.clientHeight-(compact?(host.dataset.seatControls==='open'?306:56):0);
+   layer.style.height=height+'px';
+   if(compact)document.getElementById('toggleSeats').style.top=height+5+'px';
+   else document.getElementById('toggleSeats').style.top='';
+   resize(r,host,camera,height,quality.scale);
+   if(narrowing&&!spatial.editing())cameraControl.home();else cameraControl.resize();
+   props.locate();spatial.layoutEditor();
+   for(const node of host.querySelectorAll('[data-seat]'))place(node);
+   placeBooks();placeClouds();
    wake();
   }
   const ro=new ResizeObserver(size);ro.observe(host);
@@ -393,7 +424,7 @@ window.ArenaScene=(()=>{
     a.queue.push(evt);if(!a.task&&!a.dragging)next(a);wake();},
    packet(value,makeGraph){if(packet===value)return;packet=value;for(const book of ['news','wiki']){const data=makeGraph(value||{sources:[],context:[]},book);document.getElementById(book+'BookCount').textContent=data.nodes.length+' 節點 · '+data.links.length+' 關聯';}wake();},
    state(){return {gavel:props.state(),resolutionScale:quality.scale,frameMs:quality.frameMs,renderer:host.dataset.renderer,scene:L.scene,trees:Object.keys(M.homes).length,paused:reduced(),scheduled:!!request,floor:'continuous-glass',ambientTime:galaxyTime.value,sceneLines:scene.children.filter(n=>n.isLine||n.isLineSegments).length,models:assets?['Atelier-slices',...Object.keys(assets.characters)]:[],frames,drawCalls:r.info.render.calls,triangles:r.info.render.triangles,buffer:[r.domElement.width,r.domElement.height],camera:cameraControl.state(),board:{...boardText,point:project({x:L.board.x,z:L.board.z+.2},L.board.y),editing:spatial.editing()},books:Object.fromEntries(Object.entries(L.books).map(([id,p])=>[id,project(p,p.height*.6)])),actors:[...actors].map(([id,a])=>({id,position:{...a.position},home:{...a.home},task:a.task?{...a.task}:null,returning:!!a.returning,dragging:!!a.dragging,resuming:!!a.resumePending,screen:project(a.display||a.position,M.heightAt(a.display||a.position)+1.2),floor:M.heightAt(a.position),moving:!!a.task,queued:a.queue.length,reservation:a.reservation||null,model:a.model?.state()||null}))};},
-   dispose(){alive=false;stop();props.dispose();releaseTextures();glowTexture.dispose();seatToggle.removeEventListener('click',toggleSeats);spatial.dispose();cameraControl.dispose();ro.disconnect();observer.disconnect();activityObserver.disconnect();inkObserver.disconnect();inkTexture.dispose();shadeTexture.dispose();document.removeEventListener('visibilitychange',visibility);host.removeEventListener('contentvisibilityautostatechange',contentVisibility);mq.removeEventListener('change',wake);for(const event of ['pointerdown','pointermove','wheel','keydown','dragstart','dragover','dragleave','drop','dragend','focusin','focusout'])host.removeEventListener(event,attention);for(const a of actors.values())a.model?.dispose();dispose(scene);r.dispose();r.domElement.remove();}
+   dispose(){alive=false;stop();host.removeEventListener('arena-speech',wake);props.dispose();releaseTextures();glowTexture.dispose();seatToggle.removeEventListener('click',toggleSeats);spatial.dispose();cameraControl.dispose();ro.disconnect();observer.disconnect();activityObserver.disconnect();inkObserver.disconnect();inkTexture.dispose();shadeTexture.dispose();document.removeEventListener('visibilitychange',visibility);host.removeEventListener('contentvisibilityautostatechange',contentVisibility);mq.removeEventListener('change',wake);for(const event of ['pointerdown','pointermove','wheel','keydown','dragstart','dragover','dragleave','drop','dragend','focusin','focusout'])host.removeEventListener(event,attention);for(const a of actors.values())a.model?.dispose();dispose(scene);r.dispose();r.domElement.remove();}
   };
  }
  function galaxy(host,data,{selected,keys,onSelect,scope}){

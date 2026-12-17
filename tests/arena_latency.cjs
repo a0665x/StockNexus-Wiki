@@ -1,20 +1,22 @@
-const {clickBoard,cameraKey,toggleMotion}=require('./helpers/arena-input.cjs');
+const {clickBook,clickBoard,cameraKey,toggleMotion}=require('./helpers/arena-input.cjs');
 const assert=require('node:assert/strict');
 module.exports=async(page,run)=>{
- run.packet={...run.packet,sources:Array.from({length:160},(_,i)=>({id:'E'+(i+1),revision:'article-'+i,title:'Source '+i,text:'Actual fixture source '+i})),context:[]};
  await page.locator('#history').selectOption(run.id);await page.waitForFunction(()=>ArenaDiagnostics().actors.filter(a=>a.model).length===11);
  await toggleMotion(page);await page.waitForFunction(()=>ArenaDiagnostics().paused&&!ArenaDiagnostics().scheduled);
  await page.evaluate(()=>{window.layoutPulses=0;window.layoutTimer=setInterval(()=>{if(document.querySelector('#constellation').getAttribute('aria-busy')==='true')layoutPulses++;},10);});
  const jobs=await page.evaluate(()=>ArenaGraphLayout.stats.jobs);
- await page.locator('#newsBook').click();await page.locator('#graphNodes button').last().click();
+ await clickBook(page,'news');
+ assert.match(await page.locator('#galaxyScope').innerText(),/1200/);
+ await page.locator('#bookSearch').fill('Source 1199');
+ await page.locator('#graphNodes button').last().click();
  await page.waitForFunction(()=>document.querySelector('#constellation').getAttribute('aria-busy')==='false',null,{timeout:30000});
  const state=await page.evaluate(()=>({pulses:layoutPulses,jobs:ArenaGraphLayout.stats.jobs,workers:ArenaGraphLayout.stats.workerJobs}));
- assert.ok(state.pulses>=3,'The UI must keep servicing input/timers during first layout');assert.equal(state.jobs,jobs+1);assert.ok(state.workers>0);assert.match(await page.locator('#nodeDetail').innerText(),/Source 159/);
- await page.locator('#closeGalaxy').click();await page.locator('#newsBook').click();await page.waitForFunction(()=>document.querySelector('#constellation').getAttribute('aria-busy')==='false');assert.equal(await page.evaluate(()=>ArenaGraphLayout.stats.jobs),state.jobs);
+ assert.ok(state.pulses>=3,'The UI must keep servicing input/timers during first layout');assert.equal(state.jobs,jobs+1);assert.ok(state.workers>0);assert.match(await page.locator('#nodeDetail').innerText(),/Source 1199/);
+ await page.locator('#closeGalaxy').click();await clickBook(page,'news');await page.waitForFunction(()=>document.querySelector('#constellation').getAttribute('aria-busy')==='false');assert.equal(await page.evaluate(()=>ArenaGraphLayout.stats.jobs),state.jobs);
  console.log('PASS worker layout leaves UI responsive; selection survives completion; reopen uses the versioned cache',JSON.stringify(state));
  await page.locator('#closeGalaxy').click();
  await page.evaluate(()=>{ArenaGraphLayout.clear();window.savedWorker=Worker;window.Worker=class{constructor(){throw Error('worker unavailable');}};layoutPulses=0;});
- await page.locator('#newsBook').click();await page.waitForFunction(()=>document.querySelector('#constellation').getAttribute('aria-busy')==='false',null,{timeout:30000});
+ await clickBook(page,'news');await page.waitForFunction(()=>document.querySelector('#constellation').getAttribute('aria-busy')==='false',null,{timeout:30000});
  const fallback=await page.evaluate(()=>({pulses:layoutPulses,...ArenaGraphLayout.stats}));
  assert.ok(fallback.pulses>=3&&fallback.fallbackJobs>0,JSON.stringify(fallback));
  await page.locator('#closeGalaxy').click();await page.evaluate(()=>{Worker=savedWorker;clearInterval(layoutTimer);});

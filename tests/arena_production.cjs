@@ -1,4 +1,4 @@
-const {clickBoard,cameraKey,toggleMotion}=require('./helpers/arena-input.cjs');
+const {clickBook,clickBoard,cameraKey,toggleMotion}=require('./helpers/arena-input.cjs');
 /* Read-only production acceptance. Requires ARENA_RUN_ID for an already completed hearing. */
 const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('node:fs');
 (async()=>{let browser;try{
@@ -36,7 +36,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  await court.evaluate(()=>document.fonts.ready);await page.screenshot({path:'/tmp/arena-v2-real-library.png'});
  await court.locator('#history').selectOption(run);await court.waitForFunction(()=>document.querySelector('#record').textContent.includes('已結束'));
  await page.waitForURL(u=>u.searchParams.get('run')===run,{timeout:30000});assert.equal(new URL(page.url()).searchParams.get('run'),run);assert.equal(await court.locator('.seat .occupant').count(),Object.keys(recorded.seats).length);
- assert.ok((await court.locator('#record').innerText()).includes(turns+' 回合完成'));await court.locator('#newsBook').click();assert.match(await court.locator('#galaxyScope').innerText(),/標的資料庫/);await court.locator('#bookScope').selectOption('hearing');assert.match(await court.locator('#galaxyScope').innerText(),/本庭封存/);await court.locator('#closeGalaxy').click();
+ assert.ok((await court.locator('#record').innerText()).includes(turns+' 回合完成'));await clickBook(court,'news');assert.match(await court.locator('#galaxyScope').innerText(),/標的資料庫/);await court.locator('#bookScope').selectOption('hearing');assert.match(await court.locator('#galaxyScope').innerText(),/本庭封存/);await court.locator('#closeGalaxy').click();
  await court.locator('.court').scrollIntoViewIfNeeded();await court.waitForFunction(n=>ArenaDiagnostics().renderer==='webgl'&&ArenaDiagnostics().actors.filter(a=>a.model).length===n,Object.keys(recorded.seats).length,{timeout:60000});
  const modelState=await court.evaluate(()=>ArenaDiagnostics());assert.equal(modelState.scene,'deep-sky-atelier');assert.equal(modelState.floor,'continuous-glass');assert.equal(modelState.sceneLines,0);assert.ok(modelState.actors.filter(a=>a.model).every(a=>a.model.representation==='directional-slices'));assert.ok(modelState.triangles<80000);assert.equal(new Set(modelState.actors.filter(a=>a.model).map(a=>a.model.form)).size,6);console.log('MODELS',JSON.stringify({scene:modelState.scene,actors:modelState.actors.filter(a=>a.model).length,triangles:modelState.triangles,drawCalls:modelState.drawCalls}));
  assert.equal(await court.locator('#roundSummary details').count(),4);assert.ok(await court.locator('#hearingStatus').isVisible());

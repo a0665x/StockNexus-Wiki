@@ -17,3 +17,61 @@
  panel.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close();}});
  window.addEventListener('resize',()=>{if(open){sizer.constrain();place();}});
 })();
+
+// Keep Arena preferences independent from the News/Wiki widths supplied by the shell.
+(()=>{
+ const grid=document.querySelector('.workspace'),column=document.getElementById('courtColumn');
+ const key='arenaPanes',saved=window.AtlasUI.read(key,{})||{},sizes={};
+ const axes=['Left','Right','Bottom'];
+ const handles=Object.fromEntries(axes.map(k=>[k,document.getElementById('split'+k)]));
+ const clamp=(n,lo,hi)=>Math.round(Math.max(lo,Math.min(hi,n)));
+ function bounds(k){
+  if(k==='Bottom')return [68,Math.max(68,column.clientHeight-355)];
+  const other=k==='Left'?'Right':'Left';
+  return [180,Math.max(180,Math.min(620,grid.clientWidth-332-sizes[other]))];
+ }
+ function apply(){
+  for(const k of axes){
+   grid.style.setProperty('--pane-'+k.toLowerCase(),sizes[k]+'px');
+   const [min,max]=bounds(k),bar=handles[k];
+   bar.setAttribute('aria-valuemin',min);bar.setAttribute('aria-valuemax',max);bar.setAttribute('aria-valuenow',sizes[k]);
+  }
+ }
+ function fit(){
+  if(!grid.clientWidth)return;
+  const css=getComputedStyle(grid);
+  for(const k of ['Left','Right']){
+   const inherited=parseFloat(css.getPropertyValue('--arena-'+k.toLowerCase()))||280;
+   sizes[k]=clamp(Number.isFinite(saved[k])?saved[k]:inherited,180,620);
+  }
+  const excess=Math.max(0,sizes.Left+sizes.Right+332-grid.clientWidth);
+  if(excess){
+   const space=sizes.Left+sizes.Right-360;
+   sizes.Left=Math.max(180,sizes.Left-Math.round(excess*(sizes.Left-180)/(space||1)));
+   sizes.Right=Math.max(180,grid.clientWidth-332-sizes.Left);
+  }
+  sizes.Bottom=clamp(Number.isFinite(saved.Bottom)?saved.Bottom:column.clientHeight*.24,...bounds('Bottom'));
+  apply();
+ }
+ const persist=k=>{saved[k]=sizes[k];window.AtlasUI.write(key,saved);};
+ for(const k of axes){
+  const el=handles[k],vertical=k==='Bottom',sign=k==='Left'?1:-1;
+  const coord=e=>vertical?e.clientY:e.clientX;
+  const change=value=>{sizes[k]=clamp(value,...bounds(k));apply();};
+  const reset=()=>{delete saved[k];window.AtlasUI.write(key,saved);fit();};
+  window.AtlasUI.bindWindowDrag(el,{
+   start(e){return {at:coord(e),size:sizes[k]};},
+   move(e,s){change(s.size+sign*(coord(e)-s.at));},
+   finish(e,s,cancel){if(cancel)change(s.size);else persist(k);}
+  });
+  el.addEventListener('dblclick',reset);
+  el.addEventListener('keydown',e=>{
+   const step=(vertical?{ArrowUp:-16,ArrowDown:16}:{ArrowLeft:-16,ArrowRight:16})[e.key];
+   if(e.key==='Home'){e.preventDefault();reset();}
+   else if(step){e.preventDefault();change(sizes[k]+step*sign);persist(k);}
+  });
+ }
+ new ResizeObserver(fit).observe(grid);
+ new MutationObserver(fit).observe(document.documentElement,{attributes:true,attributeFilter:['style']});
+ fit();
+})();
