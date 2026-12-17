@@ -11,200 +11,11 @@
     "view": "graphify-out/spec-graph.html"
   },
   "notes": {
-    "summary": "Arena hearing nodes follow persisted turns. Validated judge preferences choose report focus and visual, archived rulings power a bilingual newspaper and a ray-picked 3D letterpress.",
-    "next": "Inspect editorial preferences on the next user-initiated live review. This change did not call a live model.",
-    "validation": "54 JS and 20 Python tests passed. Chrome EDITION, STOPPED, PANES, GUIDE and LATENCY passed. Live 8765 read-only click on legacy press opened eight claim rulings and no invented winner. All five hearing checksums unchanged."
+    "summary": "Arena flow pulses identify live work and clicked seats. A draggable press stays at front center and offers offline HTML after a valid review.",
+    "next": "For Arena flow and press interactions use the EDITION and ATELIER modes in tests/arena_browser.cjs.",
+    "validation": "55 JS tests and 20 Python tests passed. All six targeted Chromium suites passed, including the full cast idle draw budget, drag cancellation, paper picking and scriptless offline reading. Read-only local deployment check verified all five stored hearing hashes and opened eight rulings."
   },
   "history": [
-    {
-      "at": "2026-12-16T02:04:18.216896+00:00",
-      "action": "finalize",
-      "phase": "complete",
-      "git": {
-        "branch": "perf/news-graph-batching",
-        "head": "af2a0acf49ca7845e23101d7d9eb0133dea7a0fa"
-      },
-      "observation": {
-        "status": "fresh",
-        "files": 508,
-        "pending": {
-          "code": [],
-          "semantic": [],
-          "removed": [],
-          "display_review": []
-        },
-        "graph": "graphify-out/graph.json",
-        "views": {
-          "status": "fresh",
-          "graph_match": true,
-          "changed": []
-        }
-      },
-      "graph_sha256": "bea318b9b73dfdc70d546766fcfae44243c79c85fd04fc2657b8feabc331552b",
-      "notes": {
-        "summary": "跨機合併現支援股票、文件集合、混合 Wiki、Project 發佈圖和 L1／L2，匯入後需重新授權主機資料夾。",
-        "next": "替換前停服並以 --dry-run 檢查 blocked_projects。來源與目標各庫獨立提交。",
-        "validation": "118 Python tests, 8 Project DOM suites, live CLI Chromium import, isolated data replay and Project backup reopen. No production merge."
-      }
-    },
-    {
-      "at": "2026-12-17T03:05:50.090841+00:00",
-      "action": "update",
-      "phase": "running",
-      "git": {
-        "branch": "perf/news-graph-batching",
-        "head": "10e5919dd17d2aa21d843b31105c4c23da19645d"
-      },
-      "observation": {
-        "status": "stale",
-        "files": 508,
-        "pending": {
-          "code": [
-            "dist/arena-i18n.js",
-            "dist/arena-layout-worker.js",
-            "dist/arena-live.js",
-            "dist/arena-motion.js",
-            "dist/arena-scene.js",
-            "dist/arena.js",
-            "tests/arena_atelier.cjs",
-            "tests/arena_board_language_dom.cjs",
-            "tests/arena_browser.cjs",
-            "tests/arena_motion.test.cjs",
-            "tests/arena_ui.cjs",
-            "tests/journeys/arena-hearing.cjs",
-            "tests/journeys/arena-interactions.cjs",
-            "tests/test_arena_stream.py"
-          ],
-          "semantic": [
-            "dist/arena.html",
-            "spec/DEBATE_ARENA.md"
-          ],
-          "removed": [],
-          "display_review": [
-            "dist/arena.css"
-          ]
-        },
-        "graph": "graphify-out/graph.json",
-        "views": {
-          "status": "fresh",
-          "graph_match": true,
-          "changed": []
-        }
-      },
-      "graph_sha256": "bea318b9b73dfdc70d546766fcfae44243c79c85fd04fc2657b8feabc331552b"
-    },
-    {
-      "at": "2026-12-17T03:06:12.212112+00:00",
-      "action": "update",
-      "phase": "pending",
-      "git": {
-        "branch": "perf/news-graph-batching",
-        "head": "10e5919dd17d2aa21d843b31105c4c23da19645d"
-      },
-      "observation": {
-        "status": "stale",
-        "files": 508,
-        "pending": {
-          "code": [],
-          "semantic": [
-            "dist/arena.html",
-            "spec/DEBATE_ARENA.md"
-          ],
-          "removed": [
-            "package-lock.json"
-          ],
-          "display_review": [
-            "dist/arena.css"
-          ]
-        },
-        "graph": "graphify-out/graph.json",
-        "views": {
-          "status": "fresh",
-          "graph_match": true,
-          "changed": []
-        }
-      },
-      "graph_sha256": "2ea635d31bdee61eda477ec662a061aac2dd5745b0134dd123d13ffe8bf28efc"
-    },
-    {
-      "at": "2026-12-17T03:08:07.968796+00:00",
-      "action": "finalize",
-      "phase": "complete",
-      "git": {
-        "branch": "perf/news-graph-batching",
-        "head": "10e5919dd17d2aa21d843b31105c4c23da19645d"
-      },
-      "observation": {
-        "status": "fresh",
-        "files": 508,
-        "pending": {
-          "code": [],
-          "semantic": [],
-          "removed": [],
-          "display_review": []
-        },
-        "graph": "graphify-out/graph.json",
-        "views": {
-          "status": "fresh",
-          "graph_match": true,
-          "changed": []
-        }
-      },
-      "graph_sha256": "63d98ae3aeb6c70ae92baef152f5d739797e876eeb84eeb6b7f905c38380df11",
-      "notes": {
-        "summary": "Arena uses translated 3D signs, next-step cues and a gavel for debate and review. News and Wiki books use the News 3D worker with separate library and frozen scopes.",
-        "next": "For live visual acceptance compare a stock with saved news edges to a sealed hearing. Use a model only on explicit start.",
-        "validation": "Isolated Chrome WebGL guide and atelier passed, including native drop, single request, both books and compact 390px controls. Desktop screenshots reviewed. 12 Arena Python tests and four Node suites passed, including 600-node depth."
-      }
-    },
-    {
-      "at": "2026-12-17T03:51:51.999970+00:00",
-      "action": "update",
-      "phase": "running",
-      "git": {
-        "branch": "perf/news-graph-batching",
-        "head": "d0dae13fc94a15203b5e47645992788fe6d8ed45"
-      },
-      "observation": {
-        "status": "stale",
-        "files": 508,
-        "pending": {
-          "code": [
-            "dist/arena-i18n.js",
-            "dist/arena-motion.js",
-            "dist/arena-panels.js",
-            "dist/arena-progress.js",
-            "dist/arena-scene.js",
-            "dist/arena.js",
-            "tests/arena_atelier.cjs",
-            "tests/arena_browser.cjs",
-            "tests/arena_camera.cjs",
-            "tests/arena_controls.cjs",
-            "tests/arena_latency.cjs",
-            "tests/arena_production.cjs",
-            "tests/arena_workbench.cjs",
-            "tests/helpers/arena-input.cjs",
-            "tests/journeys/arena-core.cjs",
-            "tests/journeys/arena-interactions.cjs"
-          ],
-          "semantic": [
-            "dist/arena.html",
-            "spec/DEBATE_ARENA.md"
-          ],
-          "removed": [],
-          "display_review": [
-            "dist/arena.css"
-          ]
-        },
-        "graph": "graphify-out/graph.json",
-        "views": {
-          "status": "fresh",
-          "graph_match": true,
-          "changed": []
-        }
-      },
-      "graph_sha256": "63d98ae3aeb6c70ae92baef152f5d739797e876eeb84eeb6b7f905c38380df11"
-    },
     {
       "at": "2026-12-17T03:52:06.734351+00:00",
       "action": "update",
@@ -712,24 +523,197 @@
         "next": "Inspect editorial preferences on the next user-initiated live review. This change did not call a live model.",
         "validation": "54 JS and 20 Python tests passed. Chrome EDITION, STOPPED, PANES, GUIDE and LATENCY passed. Live 8765 read-only click on legacy press opened eight claim rulings and no invented winner. All five hearing checksums unchanged."
       }
+    },
+    {
+      "at": "2026-12-17T09:49:01.906858+00:00",
+      "action": "update",
+      "phase": "running",
+      "git": {
+        "branch": "perf/news-graph-batching",
+        "head": "22a78d6030b1886b7f26176a20eed89cd97ab899"
+      },
+      "observation": {
+        "status": "stale",
+        "files": 510,
+        "pending": {
+          "code": [
+            "dist/arena-edition.js",
+            "dist/arena-motion.js",
+            "dist/arena-press.js",
+            "dist/arena-scene.js",
+            "dist/arena-spatial.js",
+            "dist/arena.js",
+            "tests/arena_browser.cjs",
+            "tests/arena_motion.test.cjs"
+          ],
+          "semantic": [
+            "dist/arena.html",
+            "spec/DEBATE_ARENA.md"
+          ],
+          "removed": [],
+          "display_review": [
+            "dist/arena-edition.css"
+          ]
+        },
+        "graph": "graphify-out/graph.json",
+        "views": {
+          "status": "fresh",
+          "graph_match": true,
+          "changed": []
+        }
+      },
+      "graph_sha256": "c4146593285c1b73c4a24b3d6485264e7604c4047f749f41292a8883da316d59"
+    },
+    {
+      "at": "2026-12-17T09:49:20.514074+00:00",
+      "action": "update",
+      "phase": "pending",
+      "git": {
+        "branch": "perf/news-graph-batching",
+        "head": "22a78d6030b1886b7f26176a20eed89cd97ab899"
+      },
+      "observation": {
+        "status": "stale",
+        "files": 510,
+        "pending": {
+          "code": [],
+          "semantic": [
+            "dist/arena.html",
+            "spec/DEBATE_ARENA.md"
+          ],
+          "removed": [
+            "package-lock.json"
+          ],
+          "display_review": [
+            "dist/arena-edition.css"
+          ]
+        },
+        "graph": "graphify-out/graph.json",
+        "views": {
+          "status": "fresh",
+          "graph_match": true,
+          "changed": []
+        }
+      },
+      "graph_sha256": "831f04d984f6f4190c4cdf853e985d5433a32f30fec5dd0f3d99d92aec5428ea"
+    },
+    {
+      "at": "2026-12-17T09:52:08.576753+00:00",
+      "action": "update",
+      "phase": "running",
+      "git": {
+        "branch": "perf/news-graph-batching",
+        "head": "22a78d6030b1886b7f26176a20eed89cd97ab899"
+      },
+      "observation": {
+        "status": "stale",
+        "files": 510,
+        "pending": {
+          "code": [
+            "dist/arena-press.js",
+            "dist/arena-spatial.js"
+          ],
+          "semantic": [
+            "dist/arena.html",
+            "spec/DEBATE_ARENA.md"
+          ],
+          "removed": [
+            "package-lock.json"
+          ],
+          "display_review": [
+            "dist/arena-edition.css"
+          ]
+        },
+        "graph": "graphify-out/graph.json",
+        "views": {
+          "status": "fresh",
+          "graph_match": true,
+          "changed": []
+        }
+      },
+      "graph_sha256": "831f04d984f6f4190c4cdf853e985d5433a32f30fec5dd0f3d99d92aec5428ea"
+    },
+    {
+      "at": "2026-12-17T09:52:15.715158+00:00",
+      "action": "update",
+      "phase": "pending",
+      "git": {
+        "branch": "perf/news-graph-batching",
+        "head": "22a78d6030b1886b7f26176a20eed89cd97ab899"
+      },
+      "observation": {
+        "status": "stale",
+        "files": 510,
+        "pending": {
+          "code": [],
+          "semantic": [
+            "dist/arena.html",
+            "spec/DEBATE_ARENA.md"
+          ],
+          "removed": [
+            "package-lock.json"
+          ],
+          "display_review": [
+            "dist/arena-edition.css"
+          ]
+        },
+        "graph": "graphify-out/graph.json",
+        "views": {
+          "status": "fresh",
+          "graph_match": true,
+          "changed": []
+        }
+      },
+      "graph_sha256": "3c8f539166f012baa8d3c95fac45840932a27fd9cda1b1b431eb1f40f96c80b3"
+    },
+    {
+      "at": "2026-12-17T09:54:13.498543+00:00",
+      "action": "finalize",
+      "phase": "complete",
+      "git": {
+        "branch": "perf/news-graph-batching",
+        "head": "22a78d6030b1886b7f26176a20eed89cd97ab899"
+      },
+      "observation": {
+        "status": "fresh",
+        "files": 510,
+        "pending": {
+          "code": [],
+          "semantic": [],
+          "removed": [],
+          "display_review": []
+        },
+        "graph": "graphify-out/graph.json",
+        "views": {
+          "status": "fresh",
+          "graph_match": true,
+          "changed": []
+        }
+      },
+      "graph_sha256": "26c19ce30d1b91ebe73695882e8fe0a27848a4e597893f1ee0a63b76522c4c5c",
+      "notes": {
+        "summary": "Arena flow pulses identify live work and clicked seats. A draggable press stays at front center and offers offline HTML after a valid review.",
+        "next": "For Arena flow and press interactions use the EDITION and ATELIER modes in tests/arena_browser.cjs.",
+        "validation": "55 JS tests and 20 Python tests passed. All six targeted Chromium suites passed, including the full cast idle draw budget, drag cancellation, paper picking and scriptless offline reading. Read-only local deployment check verified all five stored hearing hashes and opened eight rulings."
+      }
     }
   ],
   "views": {
-    "graph_sha256": "c4146593285c1b73c4a24b3d6485264e7604c4047f749f41292a8883da316d59",
+    "graph_sha256": "26c19ce30d1b91ebe73695882e8fe0a27848a4e597893f1ee0a63b76522c4c5c",
     "source_status": "fresh",
-    "at": "2026-12-17T08:43:05.481806+00:00",
+    "at": "2026-12-17T09:54:13.498543+00:00",
     "files": {
-      "graph.html": "29b60a4f58b0bea68d486a22d36186318645d97922be6f38759570189dac29a7",
-      "spec-graph.html": "1a1885fcfd5004f8347fbe9ef978354f87c0f33d419009978f3fe6ffd9799a59"
+      "graph.html": "6bb0a74ccde698ca1dacf8ad94411b76602b18c749b74712719cde46a92b02a7",
+      "spec-graph.html": "55fafb006f216ec3420c94fd1ce47bb1d3f987fe81a78ba537de35a811034364"
     }
   },
   "latest": {
-    "at": "2026-12-17T08:43:05.481806+00:00",
+    "at": "2026-12-17T09:54:13.498543+00:00",
     "action": "finalize",
     "phase": "complete",
     "git": {
       "branch": "perf/news-graph-batching",
-      "head": "b238537ac487a5f81affd591c9247b5b7880955d"
+      "head": "22a78d6030b1886b7f26176a20eed89cd97ab899"
     },
     "observation": {
       "status": "fresh",
@@ -747,11 +731,11 @@
         "changed": []
       }
     },
-    "graph_sha256": "c4146593285c1b73c4a24b3d6485264e7604c4047f749f41292a8883da316d59",
+    "graph_sha256": "26c19ce30d1b91ebe73695882e8fe0a27848a4e597893f1ee0a63b76522c4c5c",
     "notes": {
-      "summary": "Arena hearing nodes follow persisted turns. Validated judge preferences choose report focus and visual, archived rulings power a bilingual newspaper and a ray-picked 3D letterpress.",
-      "next": "Inspect editorial preferences on the next user-initiated live review. This change did not call a live model.",
-      "validation": "54 JS and 20 Python tests passed. Chrome EDITION, STOPPED, PANES, GUIDE and LATENCY passed. Live 8765 read-only click on legacy press opened eight claim rulings and no invented winner. All five hearing checksums unchanged."
+      "summary": "Arena flow pulses identify live work and clicked seats. A draggable press stays at front center and offers offline HTML after a valid review.",
+      "next": "For Arena flow and press interactions use the EDITION and ATELIER modes in tests/arena_browser.cjs.",
+      "validation": "55 JS tests and 20 Python tests passed. All six targeted Chromium suites passed, including the full cast idle draw budget, drag cancellation, paper picking and scriptless offline reading. Read-only local deployment check verified all five stored hearing hashes and opened eight rulings."
     }
   }
 }

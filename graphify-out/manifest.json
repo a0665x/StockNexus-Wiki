@@ -156,9 +156,9 @@
     "semantic_hash": "fb20ce5f0cfea451d922fa80bf19ba9e"
   },
   "dist/arena-motion.js": {
-    "mtime": 1797479117.2868707,
-    "seen": 1797479525.9094515,
-    "ast_hash": "0d588d6c5da948ddc83408581405d2dd",
+    "mtime": 1797500591.807394,
+    "seen": 1797500959.602572,
+    "ast_hash": "cdda7c1ec9a1589646660e086340f504",
     "semantic_hash": ""
   },
   "dist/arena-panels.js": {
@@ -180,9 +180,9 @@
     "semantic_hash": ""
   },
   "dist/arena-scene.js": {
-    "mtime": 1797496454.6971636,
-    "seen": 1797496884.4489684,
-    "ast_hash": "9b05cb0553c9c1b7798632ab24865c68",
+    "mtime": 1797500904.8921309,
+    "seen": 1797500959.6025803,
+    "ast_hash": "ce79915e3b22e4041942de701026ce46",
     "semantic_hash": ""
   },
   "dist/arena-shell.js": {
@@ -192,9 +192,9 @@
     "semantic_hash": "96c98215732e4ab826d62b61eefd745b"
   },
   "dist/arena-spatial.js": {
-    "mtime": 1797496635.624353,
-    "seen": 1797496884.4489722,
-    "ast_hash": "01bfdefa0660c7a5cbc79866962c3a13",
+    "mtime": 1797501121.0487034,
+    "seen": 1797501134.9576411,
+    "ast_hash": "0db6502a24b5b0d2693591187f70a7d5",
     "semantic_hash": ""
   },
   "dist/arena-updates.js": {
@@ -204,9 +204,9 @@
     "semantic_hash": "9a9d45d199cdfec21917ed78c2bb9dfe"
   },
   "dist/arena.js": {
-    "mtime": 1797496819.185574,
-    "seen": 1797496884.448976,
-    "ast_hash": "d83ce641b4117aa5ae7a4e22ee7891c9",
+    "mtime": 1797500591.807394,
+    "seen": 1797500959.602587,
+    "ast_hash": "bc6842669e765bf908475b89d6f56c8e",
     "semantic_hash": ""
   },
   "dist/background-tasks.js": {
@@ -1068,9 +1068,9 @@
     "semantic_hash": ""
   },
   "tests/arena_browser.cjs": {
-    "mtime": 1797496847.1489124,
-    "seen": 1797496884.449243,
-    "ast_hash": "34b3756d338e8a7b1c6f89417e77e913",
+    "mtime": 1797500904.893131,
+    "seen": 1797500959.6030023,
+    "ast_hash": "1ce01f56cc41689ec2943f2f1d08698a",
     "semantic_hash": ""
   },
   "tests/arena_camera.cjs": {
@@ -1128,9 +1128,9 @@
     "semantic_hash": ""
   },
   "tests/arena_motion.test.cjs": {
-    "mtime": 1797476616.0358324,
-    "seen": 1797476771.4350193,
-    "ast_hash": "ea7c70cb28c60963ba11a221465c2d5e",
+    "mtime": 1797500787.1507292,
+    "seen": 1797500959.6030195,
+    "ast_hash": "c10ac21a01e4ca9949f8ba149b69a4b3",
     "semantic_hash": ""
   },
   "tests/arena_performance.test.cjs": {
@@ -2346,10 +2346,10 @@
     "semantic_hash": "e6bedf88b49eafff69d44ac111341007"
   },
   "dist/arena.html": {
-    "mtime": 1797496299.4592853,
-    "seen": 1797496972.0024698,
-    "ast_hash": "d9914273da11ab24350e234b9a618f28",
-    "semantic_hash": "d9914273da11ab24350e234b9a618f28"
+    "mtime": 1797500591.807394,
+    "seen": 1797501148.9071834,
+    "ast_hash": "0554e8db30b33b1426f2f2c549816ea0",
+    "semantic_hash": "0554e8db30b33b1426f2f2c549816ea0"
   },
   "dist/docs.html": {
     "mtime": 1795413295.005722,
@@ -2490,10 +2490,10 @@
     "semantic_hash": "a1d8c36873675b112cbd03979ad87caf"
   },
   "spec/DEBATE_ARENA.md": {
-    "mtime": 1797496847.200913,
-    "seen": 1797496972.002474,
-    "ast_hash": "85a75e291a9977915a6af6de7cf9c9ee",
-    "semantic_hash": "85a75e291a9977915a6af6de7cf9c9ee"
+    "mtime": 1797500807.9139767,
+    "seen": 1797501148.907187,
+    "ast_hash": "2a439da752d8e2286075062b4119768e",
+    "semantic_hash": "2a439da752d8e2286075062b4119768e"
   },
   "spec/DOCUMENT_IMPORT.md": {
     "mtime": 1796608683.5163,
@@ -3048,15 +3048,15 @@
     "semantic_hash": ""
   },
   "dist/arena-edition.js": {
-    "mtime": 1797496819.185574,
-    "seen": 1797496884.448946,
-    "ast_hash": "bf0c23ecf403f9dabf43d1150197bd59",
+    "mtime": 1797500904.893131,
+    "seen": 1797500959.6025572,
+    "ast_hash": "cb5349e8cc041549830910f661e79473",
     "semantic_hash": ""
   },
   "dist/arena-press.js": {
-    "mtime": 1797496703.98018,
-    "seen": 1797496884.448965,
-    "ast_hash": "66c1d6e247266cb9bacbc027d62cfc4e",
+    "mtime": 1797501112.9256067,
+    "seen": 1797501134.9576342,
+    "ast_hash": "3c9385e56c094a1749dd51bac7192e53",
     "semantic_hash": ""
   }
 }

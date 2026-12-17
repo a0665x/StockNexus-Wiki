@@ -48,9 +48,19 @@ window.ArenaEdition=(()=>{
   return ({done:t('完成','Done'),active:t('執行中','Live'),waiting:t('待入席','Waiting'),stopped:t('已停止','Stopped'),
    issue:t('有缺漏','Incomplete'),pending:t('未開始','Pending'),printed:t('閱讀報紙','Read issue'),missing:t('無結果','No result')})[s];
  }
+ function pulse(k){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const button=path.querySelector('[data-step="'+k+'"]');
+  button?.animate([{transform:'translateY(0)'},{transform:'translate(-1px,-4px)'},{transform:'translate(1px,1px)'},{transform:'translateY(0)'}],340);
+  const target=k==='report'?paper:$('record');
+  target.animate([{boxShadow:'inset 0 0 0 2px #75e7ff, inset 0 0 38px #65ddff33'},{boxShadow:'none'}],800);
+  if(k==='report')return;
+  const seats=[...new Set(run.turns.filter(x=>phase(x)===k).map(x=>x.seat))];
+  document.querySelector('.court').dispatchEvent(new CustomEvent('arena-highlight',{detail:{k,seats}}));
+ }
  function select(k){
   if(k==='report'){open();return;}
-  selected=k;filter(true);
+  selected=k;filter(true);pulse(k||current(run));
  }
  function filter(expand=false){
   const k=selected||current(run),all=k==='all';
@@ -77,6 +87,7 @@ window.ArenaEdition=(()=>{
    document.querySelector('.court').dispatchEvent(new CustomEvent('arena-print',{detail:ready?next.id:null}));
   }
   run=next;$('hearingFlow').hidden=!run;
+  $('paperHint').textContent=t('點報紙閱讀及另存','Read & save paper');
   if(!run)return;
   const keys=steps(run);
   for(const [i,k] of keys.entries()){
@@ -97,12 +108,33 @@ window.ArenaEdition=(()=>{
   if(dialog.open)compose(run);
  }
  $('flowAll').onclick=()=>select('all');$('flowFollow').onclick=()=>select('');
+ $('paperHint').onclick=open;
+ $('saveEdition').onclick=save;
  $('closeEdition').onclick=()=>dialog.close();
  dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close();});
  window.addEventListener('atlas-language',()=>queueMicrotask(()=>{if(run)render(run);}));
  function open(){
   if(!canPrint||!run)return;
-  compose(run);dialog.showModal();dialog.scrollTop=0;
+  compose(run);dialog.showModal();dialog.scrollTop=0;pulse('report');
+ }
+ // Export only the composed article. No scripts, live UI, private profiles or raw packet.
+ function save(){
+  if(!run||!canPrint||!dialog.open)return;
+  const doc=document.implementation.createHTMLDocument($('editionTitle').textContent+' · '+run.instrument);
+  doc.documentElement.lang=document.documentElement.lang;
+  const meta=doc.createElement('meta');meta.setAttribute('charset','utf-8');doc.head.prepend(meta);
+  const viewport=doc.createElement('meta');viewport.name='viewport';viewport.content='width=device-width,initial-scale=1';doc.head.append(viewport);
+  const style=doc.createElement('style');
+  const rules=Array.from($('editionStyles').sheet.cssRules);
+  style.textContent=rules.slice(rules.findIndex(r=>r.selectorText==='#edition')).map(r=>r.cssText).join('\n')+
+   '\nbody{margin:0;background:#e7decb}#edition{box-sizing:border-box;margin:auto;max-height:none;box-shadow:none}summary{cursor:pointer}'+
+   '@media print{#edition{width:100%;border:0}#paper{padding:0}.trail{display:block}blockquote,tr{break-inside:avoid}}';
+  doc.head.append(style);
+  const page=doc.createElement('main');page.id='edition';page.append(paper.cloneNode(true));doc.body.append(page);
+  const file=new Blob(['<!doctype html>\n',doc.documentElement.outerHTML],{type:'text/html;charset=utf-8'});
+  const link=el('a');link.href=URL.createObjectURL(file);
+  link.download=['Arena',run.instrument||'issue',run.id.slice(0,8),doc.documentElement.lang].join('-').replace(/[^a-z0-9_-]/gi,'_')+'.html';
+  document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),30000);
  }
  // Each valid reviewer gets one editorial preference, independent of voting weights.
  function editorial(r){
@@ -169,6 +201,7 @@ window.ArenaEdition=(()=>{
   const {chart:kind,focus}=editorial(r);
   const openClaims=new Set([...paper.querySelectorAll('details[open]')].map(n=>n.dataset.claim));
   $('editionLabel').textContent=t('最終報告  /  庭次封存','Final report  /  Hearing archive');
+  $('saveEdition').textContent=t('↓ 另存 HTML','↓ Save HTML');
   $('closeEdition').textContent=t('關閉  ×','Close  ×');
   paper.replaceChildren();
   const mast=put(paper,'div',null,'mast');

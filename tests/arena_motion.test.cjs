@@ -1,6 +1,20 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
 const motion=require('../dist/arena-motion.js');
+test('A full court can visit both archives with the front press centered or moved to any corner',()=>{
+ const press=motion.pressBase,original={...press};
+ try{
+  assert.equal(press.x,0);
+  for(const [x,z] of [[0,press.z],[-2.25,6.75],[2.25,6.75],[-2.25,8.5],[2.25,8.5]]){
+   Object.assign(press,{x,z});
+   assert.equal(motion.walkable(press),false);
+   for(const home of Object.values(motion.homes)){
+    const others=Object.values(motion.homes).filter(p=>p!==home);
+    for(const to of Object.values(motion.destinations))assert.ok(motion.route(home,to,others).length>1);
+   }
+  }
+ }finally{Object.assign(press,original);}
+});
 test('Given occupied desks, when an agent visits an archive, then every step stays in a walkable aisle',()=>{
  for(const home of Object.values(motion.homes))for(const goal of Object.values(motion.destinations)){
   const route=motion.route(home,goal);

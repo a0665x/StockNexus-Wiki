@@ -9,11 +9,11 @@ window.ArenaSpatial=(()=>{
   function aim(e){const r=canvas.getBoundingClientRect();pointer.set((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2);camera.updateMatrixWorld();ray.setFromCamera(pointer,camera);}
   function pick(e){
    aim(e);const objects=[board,...books],printer=printingPress?.target();
-   if(printer)objects.push(printer);
+   if(printer)objects.push(...printer.children.filter(mesh=>mesh.visible));
    for(const a of actors.values())if(a.model){a.model.model.userData.seat=a.id;a.model.root.updateMatrixWorld(true);objects.push(a.model.model);}
    const hits=ray.intersectObjects(objects,true),hit=hits.find(h=>!h.object.userData.hitTest||h.object.userData.hitTest(h.uv));if(!hit)return null;
    const blocker=environment()&&ray.intersectObject(environment(),true)[0];if(blocker&&blocker.distance<hit.distance-.12)return null;
-   if(printer&&hit.object.parent===printer)return {kind:'printer'};
+   if(printer&&hit.object.parent===printer)return {kind:'printer',anchor:hit.point};
    if(hit.object===board)return {kind:'board'};
    if(hit.object.userData.book)return {kind:'book',id:hit.object.userData.book};
    for(let n=hit.object;n;n=n.parent)if(n.userData.seat)return {kind:'actor',id:n.userData.seat};
@@ -31,18 +31,42 @@ window.ArenaSpatial=(()=>{
    if(Math.abs(M.heightAt(p)-M.heightAt(a.position))>.31)return false;
    const ok=allowed(id,p);if(ok){lift(a);preview(a,p);finish(a);wake();}emit('arena-move-result',{ok});return ok;
   }
+  // Keep the old obstacle until release. Accept only if current jobs remain navigable.
+  function dropPress(){
+   const base=M.pressBase,prior={x:base.x,z:base.z},to=printingPress.position();
+   base.x=Math.round(to.x*4)/4;base.z=Math.round(to.z*4)/4;
+   const cast=[...actors.values()].filter(a=>a.model),paths=new Map();
+   for(const a of cast){
+    const goal=a.returning?a.home:a.destination;
+    if(!M.walkable(a.position)){Object.assign(base,prior);return false;}
+    if(!a.path.length||!goal)continue;
+    const path=M.route(a.position,goal,cast.filter(b=>b!==a).map(b=>b.position));
+    if(!path.length){Object.assign(base,prior);return false;}
+    paths.set(a,path.slice(1));
+   }
+   for(const [a,path] of paths)a.path=path;
+   return true;
+  }
   function down(e){
    if(e.button!==0||!e.isPrimary||editing){if(press)cancel();return;}
    const hit=pick(e);if(!hit)return;
    const p=hit.kind==='actor'?floorPoint(e):null,a=actors.get(hit.id);
    press={...hit,idPointer:e.pointerId,x:e.clientX,y:e.clientY,moved:false,original:a?{...a.position}:null,home:a?{...a.home}:null,offset:p&&a?{x:a.position.x-p.x,z:a.position.z-p.z}:null};
+   if(hit.kind==='printer')press.original=printingPress.position();
    if(a){a.pressed=true;canvas.classList.add('pressing-actor');wake();}
    if(hit.kind!=='book'){canvas.focus({preventScroll:true});e.preventDefault();e.stopImmediatePropagation();control.enable(false);canvas.setPointerCapture(e.pointerId);}
   }
   function moving(e){
-   if(!press){const hit=pick(e);canvas.classList.toggle('over-book',['book','board','printer'].includes(hit?.kind));canvas.classList.toggle('over-actor',hit?.kind==='actor');for(const n of host.querySelectorAll('[data-seat]'))n.classList.toggle('is-pointed',hit?.kind==='actor'&&hit.id===n.dataset.seat);return;}
+   if(!press){const hit=pick(e);canvas.classList.toggle('over-book',['book','board'].includes(hit?.kind));canvas.classList.toggle('over-press',hit?.kind==='printer');canvas.classList.toggle('over-actor',hit?.kind==='actor');for(const n of host.querySelectorAll('[data-seat]'))n.classList.toggle('is-pointed',hit?.kind==='actor'&&hit.id===n.dataset.seat);return;}
    if(e.pointerId!==press.idPointer)return;
    if(Math.hypot(e.clientX-press.x,e.clientY-press.y)>5)press.moved=true;
+   if(press.kind==='printer'&&press.moved){
+    host.classList.add('moving-press');aim(e);
+    const {origin,direction}=ray.ray,{original,anchor}=press;
+    if(Math.abs(direction.y)<.001)return;
+    const distance=(anchor.y-origin.y)/direction.y;
+    if(distance>0)printingPress.preview({x:original.x+origin.x+direction.x*distance-anchor.x,z:original.z+origin.z+direction.z*distance-anchor.z});
+   }
    if(press.kind==='actor'&&press.moved){
     e.preventDefault();const a=actors.get(press.id),p=floorPoint(e);if(!a.dragging)lift(a);canvas.classList.add('moving-actor');document.body.classList.add('arena-lifting');
     // Carrying is not walking: furniture constrains the landing, not the held pointer.
@@ -51,13 +75,19 @@ window.ArenaSpatial=(()=>{
   }
   function end(e){if(!press||e.pointerId!==press.idPointer)return;const p=press;press=null;const pressed=actors.get(p.id);if(pressed)pressed.pressed=false;canvas.classList.remove('pressing-actor');control.enable(true);canvas.classList.remove('moving-actor');document.body.classList.remove('arena-lifting');
    if(canvas.hasPointerCapture(e.pointerId))canvas.releasePointerCapture(e.pointerId);
-   if(p.kind==='actor'){
+   if(p.kind==='printer'&&p.moved){
+    host.classList.remove('moving-press');
+    if(!dropPress())document.getElementById('cameraAnnouncement').textContent=window.AtlasI18n?.language()==='en'?'A character needs that space. Press returned.':'角色需要通行，印刷機已回到原位。';
+    printingPress.restore();
+   }else if(p.kind==='actor'){
     const a=actors.get(p.id),zone=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-drop-zone]')?.dataset.dropZone;
     if(p.moved){if(zone){finish(a,p.original);emit('arena-transfer',{seat:p.id,zone});}else {const occupied=[...actors.values()].filter(other=>other.id!==a.id&&other.model).map(other=>other.position);finish(a,M.safePlacement(a.position,occupied,a.returning||!a.task?a.home:a.destination)||p.original);emit('arena-position',{seat:p.id,position:{...a.position}});}}else emit('arena-select-seat',{seat:p.id});
    }else if(!p.moved){if(p.kind==='printer')window.ArenaEdition.open();else if(p.kind==='board')emit('arena-edit-board');else {const b=document.getElementById(p.id+'Book');b.focus({preventScroll:true});b.click();}}
    wake();
   }
-  function cancel(){if(!press)return;const p=press;press=null;canvas.classList.remove('pressing-actor');const a=actors.get(p.id);if(a)a.pressed=false;if(a&&p.original){if(a.dragging)finish(a,p.original);}control.enable(true);canvas.classList.remove('moving-actor');document.body.classList.remove('arena-lifting');if(canvas.hasPointerCapture(p.idPointer))canvas.releasePointerCapture(p.idPointer);wake();}
+  function cancel(){if(!press)return;const p=press;press=null;
+   if(p.kind==='printer'){host.classList.remove('moving-press');printingPress.restore();}
+   canvas.classList.remove('pressing-actor');const a=actors.get(p.id);if(a)a.pressed=false;if(a&&p.original){if(a.dragging)finish(a,p.original);}control.enable(true);canvas.classList.remove('moving-actor');document.body.classList.remove('arena-lifting');if(canvas.hasPointerCapture(p.idPointer))canvas.releasePointerCapture(p.idPointer);wake();}
   function escape(e){if(press&&e.key==='Escape'){e.preventDefault();e.stopPropagation();cancel();}}
   function key(e){if(e.key==='Escape'&&press){e.preventDefault();cancel();return;}const id=e.target.closest('[data-seat]')?.dataset.seat;
    const steps={ArrowLeft:[-.5,0],ArrowRight:[.5,0],ArrowUp:[0,-.5],ArrowDown:[0,.5]};if(id&&steps[e.key]){e.preventDefault();move(id,...steps[e.key]);}

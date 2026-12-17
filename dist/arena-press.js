@@ -1,10 +1,10 @@
-/* Desktop letterpress. Batch the stationary frame and the flywheel separately.
+/* Desktop letterpress. A single idle batch splits into moving parts at print time.
    The printing cycle shares the court's visibility-aware ambient frame clock. */
 window.ArenaPress=(()=>{
  const T=window.ArenaThree;
  function build(){
   const root=new T.Group();
-  root.position.set(1.85,.015,7.35);root.rotation.y=-.42;
+  root.scale.setScalar(.79);root.rotation.y=-.29;
   const wood=0x873823,dark=0x431e1d,copper=0xc17737,gold=0xffcf7b,iron=0x422823;
   const fixed=[],wheel=[],ram=[];
   function part(list,geometry,color,x,y,z,rx=0,rz=0){
@@ -46,9 +46,14 @@ window.ArenaPress=(()=>{
    if(!(i%4))part(wheel,new T.BoxGeometry(.11,.5,.055),gold,0,.25*Math.cos(a),.25*Math.sin(a),a);
   }
   rod(0,0,0,.17,.34,gold,true,wheel);rod(.18,0,.48,.075,.4,dark,true,wheel);ball(.4,0,.48,.084,gold,wheel);
-  join(fixed);const fly=join(wheel),platen=join(ram);fly.position.set(1.79,1.05,-.13);
-  const stock=new T.Mesh(new T.PlaneGeometry(2.16,2.24),new T.MeshStandardMaterial({color:0xfff5d9,side:T.DoubleSide}));
-  stock.rotation.x=-.39;stock.position.set(0,2.09,-.66);root.add(stock);
+  const frame=join(fixed),fly=join(wheel),platen=join(ram);fly.position.set(1.79,1.05,-.13);
+  const blank=[];part(blank,new T.BoxGeometry(2.16,2.24,.012),0xfff5d9,0,0,0);
+  const stock=join(blank);stock.rotation.x=-.39;stock.position.set(0,2.2,-.66);
+  const pieces=[frame,fly,platen,stock];
+  const idle=join(pieces.map(mesh=>{
+   mesh.updateMatrix();mesh.visible=false;
+   return mesh.geometry.clone().applyMatrix4(mesh.matrix);
+  }));
   const canvas=document.createElement('canvas');canvas.width=384;canvas.height=480;
   const ink=canvas.getContext('2d');ink.fillStyle='#fff2d5';ink.fillRect(0,0,384,480);
   ink.fillStyle='#272332';ink.font='bold 40px Georgia';ink.fillText('The Arena Ledger',20,57,344);
@@ -62,7 +67,11 @@ window.ArenaPress=(()=>{
   const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;
   const sheet=new T.PlaneGeometry(2.18,1,1,18);
   const paper=new T.Mesh(sheet,new T.MeshBasicMaterial({map,side:T.DoubleSide,toneMapped:false,transparent:true}));
-  paper.frustumCulled=false;root.add(paper);
+  paper.material.forceSinglePass=true;paper.frustumCulled=false;paper.visible=false;root.add(paper);
+  function printing(on){
+   idle.visible=!on;paper.visible=on;
+   for(const mesh of pieces)mesh.visible=on;
+  }
   function draw(time,calm){
    const p=calm?.72:(time%5200)/5200;
    const feed=Math.min(1,p/.72);
@@ -74,26 +83,49 @@ window.ArenaPress=(()=>{
     position.setY(i,.84-.44*d+.06*Math.sin(d*Math.PI)-.17*Math.max(0,p-.78)*4);
     position.setZ(i,.73+2.25*d);uv.setY(i,feed-d);
    }
-   position.needsUpdate=uv.needsUpdate=true;
+   position.needsUpdate=uv.needsUpdate=true;sheet.computeBoundingSphere();
    paper.material.opacity=Math.min(1,(1-p)*8);
    return feed;
   }
-  return {root,draw,dispose:()=>map.dispose()};
+  return {root,draw,printing,dispose:()=>map.dispose()};
  }
  function mount(scene,host,wake,project){
-  let machine,feed=0,start=0;
-  const pivot={x:1.85,z:7.35};
+  const machine=build(),base=window.ArenaMotion.pressBase,hint=document.getElementById('paperHint');
+  const root=machine.root;
+  let feed=0,start=0,ready=false;
+  root.position.set(base.x,.015,base.z);scene.add(root);
   function change(e){
-   if(e.detail&&!machine){machine=build();scene.add(machine.root);}
-   if(machine){machine.root.visible=!!e.detail;start=performance.now();wake();}
+   ready=!!e.detail;feed=0;start=performance.now();
+   machine.printing(ready);hint.hidden=!ready;
+   machine.draw(0,false);wake();
+  }
+  function preview(p){
+   const clamp=(x,min,max)=>Math.max(min,Math.min(max,x));
+   root.position.x=clamp(p.x,-2.25,2.25);
+   root.position.z=clamp(p.z,6.75,8.5);
+   root.updateMatrixWorld(true);wake();
+  }
+  function point(){return project(root.position,1.1);}
+  function paperPoint(distance=.73+1.26*feed,y=.57){
+   const p=new T.Vector3(0,y,distance);
+   root.localToWorld(p);return project(p,p.y);
   }
   host.addEventListener('arena-print',change);
-  const visible=()=>machine?.root.visible===true;
   return {
-   draw(time,calm){if(visible())feed=machine.draw(Math.max(0,time-start),calm);},
-   target:()=>visible()?machine.root:null,
-   state:()=>({visible:visible(),feed,point:project(pivot,1.32)}),
-   dispose(){host.removeEventListener('arena-print',change);machine?.dispose();}
+   draw(time,calm,width,height){
+    if(!ready)return;
+    feed=machine.draw(Math.max(0,time-start),calm);
+    // Anchor beyond a fully fed sheet so the prompt stays still between cycles.
+    const q=paperPoint(3,.25);
+    hint.style.left=Math.max(75,Math.min(width-75,q.x))+'px';
+    hint.style.top=Math.min(height-35,q.y+8)+'px';
+    hint.style.visibility=q.x<0||q.x>width||q.y<0||q.y>height+15?'hidden':'';
+   },
+   target:()=>root,preview,
+   restore:()=>preview(base),
+   position:()=>({x:root.position.x,z:root.position.z}),
+   state:()=>({visible:root.visible,ready,feed,point:point(),paper:paperPoint(),x:root.position.x,z:root.position.z}),
+   dispose(){host.removeEventListener('arena-print',change);machine.dispose();}
   };
  }
  return {mount};

@@ -90,7 +90,7 @@
     else if(observed?.status==='running')hint=t('本庭進行中，請等候本階段完成。','Hearing in progress. Wait for this stage to finish.');
     else if(observed&&window.ArenaEdition?.publishable(observed)){
       cue='report';
-      hint=t('評審已結束。點印刷機或「終刊」閱讀最終報告。','Review complete. Click the press or Final report to read the issue.');
+      hint=t('評審已結束。點出紙處的報紙或「終刊」，即可閱讀及另存報告。','Review complete. Click the paper or Final report to read and save the issue.');
     }
     else if(observed&&!review){
       cue='reuse';

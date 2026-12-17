@@ -8,7 +8,9 @@
  const destinations=Object.fromEntries(Object.entries(room.books).map(([k,p])=>[k,{x:p.x,z:p.z+2.2}]));
  // Leave half-grid aisles at z=-3.5 and z=-1 on both sides of the low plinth.
  const podium={x:0,z:-2.25,width:2.68,depth:.76,clearanceZ:.86};
- const obstacles=[podium,...[-1,1].flatMap(side=>roles.flatMap((_,i)=>[
+ // The press fits between the two half-grid paths at x = ±2.5.
+ const pressBase={x:0,z:7.75,width:2.68,depth:2};
+ const obstacles=[podium,pressBase,...[-1,1].flatMap(side=>roles.flatMap((_,i)=>[
   {x:side*room.deskX,z:room.deskRows[i],width:2.5,depth:1.18},{x:side*room.deskX,z:room.deskRows[i]-1.3,width:1.5,depth:1.2}])),
   ...room.reviewers.flatMap(p=>[{x:p.x,z:p.z+(room.reviewDeskOffset??-1.5),width:2.5,depth:1.18},{x:p.x,z:p.z+(room.reviewChairOffset??-2.8),width:1.5,depth:1.2}]),
   {x:room.board.x,z:room.board.z,width:room.board.width+.8,depth:1.3},
@@ -103,6 +105,6 @@
   return v.reviews.every(r=>run.seats?.[r.seat]&&r.finding===v.finding&&r.citations?.length&&r.citations.every(c=>run.packet?.sources?.some(s=>s.id===c.id&&c.quote?.length>=3&&s.text.includes(c.quote))));
  }).map(v=>({key:v.claim+':'+v.finding,seats:v.reviews.map(r=>r.seat)}));}
 
- const api={homes,destinations,podium,obstacles,walkable,route,advance,follow,meetingPoint,layout,layoutSteps,initialLayout,heightAt,agreements,safePlacement};
+ const api={homes,destinations,podium,pressBase,obstacles,walkable,route,advance,follow,meetingPoint,layout,layoutSteps,initialLayout,heightAt,agreements,safePlacement};
  if(typeof module==='object')module.exports=api;else root.ArenaMotion=api;
 })(globalThis);

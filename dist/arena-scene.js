@@ -228,6 +228,31 @@ window.ArenaScene=(()=>{
   function project(point,y=1){const v=new T.Vector3(point.x,y,point.z).project(camera);return {x:(v.x+1)*width/2,y:(1-v.y)*height/2};}
   const layer=host.querySelector('#speechLayer');
   host.addEventListener('arena-speech',wake);
+  // Echo a selected stage at its participants without replaying their tasks.
+  const echoes=new Map();
+  function clearEchoes(){
+   for(const ring of echoes.keys())ring.remove();
+   echoes.clear();
+  }
+  function highlight({detail:{k,seats}}){
+   clearEchoes();
+   if(reduced()||spatial.editing())return;
+   function ringAt(point){
+    const ring=document.createElement('span');ring.className='stage-echo';ring.setAttribute('aria-hidden','true');
+    echoes.set(ring,point);host.append(ring);
+    ring.animate([{scale:.45,opacity:0},{scale:1,opacity:1,offset:.32},{scale:1.45,opacity:0}],940)
+     .onfinish=()=>{echoes.delete(ring);ring.remove();};
+   }
+   if(k==='packet'||k==='prepare')for(const p of Object.values(L.books))ringAt(()=>project(p,p.height*.5));
+   if(k==='judge'&&!seats.length)for(const p of L.reviewers)ringAt(()=>project(p,1.9));
+   for(const id of seats){
+    const a=actors.get(id);
+    if(a?.model)ringAt(()=>{const p=a.display||a.position;return project(p,M.heightAt(p)+1.1);});
+   }
+   wake();
+  }
+  host.addEventListener('arena-highlight',highlight);
+  host.addEventListener('arena-print',clearEchoes);
   function placeClouds(){
    if(!layer.childElementCount)return;
    const small=width<600;
@@ -361,7 +386,10 @@ window.ArenaScene=(()=>{
 
    }
    placeBooks();placeClouds();
-   press.draw(time,calm);
+   for(const [ring,point] of echoes){
+    const p=point();ring.style.left=p.x+'px';ring.style.top=p.y+'px';
+   }
+   press.draw(time,calm,width,height);
    if(props.draw(time,calm))moving=true;
    if(!calm){galaxyTime.value=time/1000;galaxy.rotation.value.set(Math.cos(time*.000018),Math.sin(time*.000018));}spatial.layoutEditor();r.render(scene,camera);frames++;
    if(host.dataset.renderer==='loading'){stageState('webgl');status.textContent='';}
@@ -426,7 +454,7 @@ window.ArenaScene=(()=>{
     a.queue.push(evt);if(!a.task&&!a.dragging)next(a);wake();},
    packet(value,makeGraph){if(packet===value)return;packet=value;for(const book of ['news','wiki']){const data=makeGraph(value||{sources:[],context:[]},book);document.getElementById(book+'BookCount').textContent=data.nodes.length+' 節點 · '+data.links.length+' 關聯';}wake();},
    state(){return {press:press.state(),gavel:props.state(),resolutionScale:quality.scale,frameMs:quality.frameMs,renderer:host.dataset.renderer,scene:L.scene,trees:Object.keys(M.homes).length,paused:reduced(),scheduled:!!request,floor:'continuous-glass',ambientTime:galaxyTime.value,sceneLines:scene.children.filter(n=>n.isLine||n.isLineSegments).length,models:assets?['Atelier-slices',...Object.keys(assets.characters)]:[],frames,drawCalls:r.info.render.calls,triangles:r.info.render.triangles,buffer:[r.domElement.width,r.domElement.height],camera:cameraControl.state(),board:{...boardText,point:project({x:L.board.x,z:L.board.z+.2},L.board.y),editing:spatial.editing()},books:Object.fromEntries(Object.entries(L.books).map(([id,p])=>[id,project(p,p.height*.6)])),actors:[...actors].map(([id,a])=>({id,position:{...a.position},home:{...a.home},task:a.task?{...a.task}:null,returning:!!a.returning,dragging:!!a.dragging,resuming:!!a.resumePending,screen:project(a.display||a.position,M.heightAt(a.display||a.position)+1.2),floor:M.heightAt(a.position),moving:!!a.task,queued:a.queue.length,reservation:a.reservation||null,model:a.model?.state()||null}))};},
-   dispose(){alive=false;stop();host.removeEventListener('arena-speech',wake);props.dispose();press.dispose();releaseTextures();glowTexture.dispose();seatToggle.removeEventListener('click',toggleSeats);spatial.dispose();cameraControl.dispose();ro.disconnect();observer.disconnect();activityObserver.disconnect();inkObserver.disconnect();inkTexture.dispose();shadeTexture.dispose();document.removeEventListener('visibilitychange',visibility);host.removeEventListener('contentvisibilityautostatechange',contentVisibility);mq.removeEventListener('change',wake);for(const event of ['pointerdown','pointermove','wheel','keydown','dragstart','dragover','dragleave','drop','dragend','focusin','focusout'])host.removeEventListener(event,attention);for(const a of actors.values())a.model?.dispose();dispose(scene);r.dispose();r.domElement.remove();}
+   dispose(){alive=false;stop();host.removeEventListener('arena-speech',wake);host.removeEventListener('arena-highlight',highlight);host.removeEventListener('arena-print',clearEchoes);clearEchoes();props.dispose();press.dispose();releaseTextures();glowTexture.dispose();seatToggle.removeEventListener('click',toggleSeats);spatial.dispose();cameraControl.dispose();ro.disconnect();observer.disconnect();activityObserver.disconnect();inkObserver.disconnect();inkTexture.dispose();shadeTexture.dispose();document.removeEventListener('visibilitychange',visibility);host.removeEventListener('contentvisibilityautostatechange',contentVisibility);mq.removeEventListener('change',wake);for(const event of ['pointerdown','pointermove','wheel','keydown','dragstart','dragover','dragleave','drop','dragend','focusin','focusout'])host.removeEventListener(event,attention);for(const a of actors.values())a.model?.dispose();dispose(scene);r.dispose();r.domElement.remove();}
   };
  }
  function galaxy(host,data,{selected,keys,onSelect,scope}){
