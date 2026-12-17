@@ -6,10 +6,10 @@
     "semantic_hash": "45210cc489132e51013c165ae0eadb2d"
   },
   "chat/arena-protocol.mjs": {
-    "mtime": 1796007221.941706,
-    "seen": 1796871389.3405144,
-    "ast_hash": "db3d43672ba4c1ac7d31de490e90fee8",
-    "semantic_hash": "db3d43672ba4c1ac7d31de490e90fee8"
+    "mtime": 1797496785.3971653,
+    "seen": 1797496884.448908,
+    "ast_hash": "9dc09147a77e764a43568838fc13011c",
+    "semantic_hash": ""
   },
   "chat/arena-stream.mjs": {
     "mtime": 1796007221.941706,
@@ -18,9 +18,9 @@
     "semantic_hash": "73c9c0a6b16e93a2a0feadd13aa8258f"
   },
   "chat/arena.mjs": {
-    "mtime": 1797493401.935224,
-    "seen": 1797493604.3413293,
-    "ast_hash": "c790bf866f0cb53474e80c0c3be73e56",
+    "mtime": 1797496299.4592853,
+    "seen": 1797496884.4489136,
+    "ast_hash": "56bc6a849ad89590b17e4bdf9f3261a4",
     "semantic_hash": ""
   },
   "chat/document-segmentation.mjs": {
@@ -174,15 +174,15 @@
     "semantic_hash": "fe8eed8a453b1fdce544b580e8b54a61"
   },
   "dist/arena-progress.js": {
-    "mtime": 1797493535.6978428,
-    "seen": 1797493604.3413737,
-    "ast_hash": "875be352b635beb1cb747f894c776a64",
+    "mtime": 1797496703.98018,
+    "seen": 1797496884.448967,
+    "ast_hash": "47dde77d8c8233fa2c2555cc20d628db",
     "semantic_hash": ""
   },
   "dist/arena-scene.js": {
-    "mtime": 1797479313.6602306,
-    "seen": 1797479525.9094577,
-    "ast_hash": "d1c0c2101af1cbc6e10dcb5a1550562b",
+    "mtime": 1797496454.6971636,
+    "seen": 1797496884.4489684,
+    "ast_hash": "9b05cb0553c9c1b7798632ab24865c68",
     "semantic_hash": ""
   },
   "dist/arena-shell.js": {
@@ -192,10 +192,10 @@
     "semantic_hash": "96c98215732e4ab826d62b61eefd745b"
   },
   "dist/arena-spatial.js": {
-    "mtime": 1796007222.016707,
-    "seen": 1796871389.340563,
-    "ast_hash": "88b81347fdb326087b42e69ae85a13fc",
-    "semantic_hash": "88b81347fdb326087b42e69ae85a13fc"
+    "mtime": 1797496635.624353,
+    "seen": 1797496884.4489722,
+    "ast_hash": "01bfdefa0660c7a5cbc79866962c3a13",
+    "semantic_hash": ""
   },
   "dist/arena-updates.js": {
     "mtime": 1796007222.016707,
@@ -204,9 +204,9 @@
     "semantic_hash": "9a9d45d199cdfec21917ed78c2bb9dfe"
   },
   "dist/arena.js": {
-    "mtime": 1797493379.0639474,
-    "seen": 1797493604.341382,
-    "ast_hash": "36bd3ccf24ff1854e19e1a420f50c979",
+    "mtime": 1797496819.185574,
+    "seen": 1797496884.448976,
+    "ast_hash": "d83ce641b4117aa5ae7a4e22ee7891c9",
     "semantic_hash": ""
   },
   "dist/background-tasks.js": {
@@ -966,9 +966,9 @@
     "semantic_hash": "909c37a7cbfa5e073008690c0cfda493"
   },
   "server.py": {
-    "mtime": 1797327480.422375,
-    "seen": 1797327709.2768333,
-    "ast_hash": "b01313fa5ba33026e06c020dfbe4b35f",
+    "mtime": 1797496299.4592853,
+    "seen": 1797496884.4492142,
+    "ast_hash": "7039860e3e806b6d5cf103e94548b9f4",
     "semantic_hash": ""
   },
   "skills/stocknexus-document-import/scripts/convert_folder.py": {
@@ -1044,9 +1044,9 @@
     "semantic_hash": "6e163ab27ca14656cac327ee2ed985d6"
   },
   "tests/arena.test.mjs": {
-    "mtime": 1797493465.1719894,
-    "seen": 1797493604.3416247,
-    "ast_hash": "3d340da0115cc6b3000491715c6b77e7",
+    "mtime": 1797496647.2734938,
+    "seen": 1797496884.4492357,
+    "ast_hash": "95f4902359c5d2950b999e931369c25b",
     "semantic_hash": ""
   },
   "tests/arena_assets.cjs": {
@@ -1068,9 +1068,9 @@
     "semantic_hash": ""
   },
   "tests/arena_browser.cjs": {
-    "mtime": 1797493465.145989,
-    "seen": 1797493604.3416314,
-    "ast_hash": "c66d17b3017c5168350e0be16270c534",
+    "mtime": 1797496847.1489124,
+    "seen": 1797496884.449243,
+    "ast_hash": "34b3756d338e8a7b1c6f89417e77e913",
     "semantic_hash": ""
   },
   "tests/arena_camera.cjs": {
@@ -2346,10 +2346,10 @@
     "semantic_hash": "e6bedf88b49eafff69d44ac111341007"
   },
   "dist/arena.html": {
-    "mtime": 1797492478.9380555,
-    "seen": 1797492825.8553276,
-    "ast_hash": "72cf395b318cc0e9ad61b7e4cf22f44f",
-    "semantic_hash": "72cf395b318cc0e9ad61b7e4cf22f44f"
+    "mtime": 1797496299.4592853,
+    "seen": 1797496972.0024698,
+    "ast_hash": "d9914273da11ab24350e234b9a618f28",
+    "semantic_hash": "d9914273da11ab24350e234b9a618f28"
   },
   "dist/docs.html": {
     "mtime": 1795413295.005722,
@@ -2490,10 +2490,10 @@
     "semantic_hash": "a1d8c36873675b112cbd03979ad87caf"
   },
   "spec/DEBATE_ARENA.md": {
-    "mtime": 1797493574.6053135,
-    "seen": 1797493675.7164364,
-    "ast_hash": "b751145d0097b7827bb49081002e6d29",
-    "semantic_hash": "b751145d0097b7827bb49081002e6d29"
+    "mtime": 1797496847.200913,
+    "seen": 1797496972.002474,
+    "ast_hash": "85a75e291a9977915a6af6de7cf9c9ee",
+    "semantic_hash": "85a75e291a9977915a6af6de7cf9c9ee"
   },
   "spec/DOCUMENT_IMPORT.md": {
     "mtime": 1796608683.5163,
@@ -3045,6 +3045,18 @@
     "mtime": 1797386375.5353067,
     "seen": 1797386514.4824522,
     "ast_hash": "5231229be9c841b4254046db66bd199d",
+    "semantic_hash": ""
+  },
+  "dist/arena-edition.js": {
+    "mtime": 1797496819.185574,
+    "seen": 1797496884.448946,
+    "ast_hash": "bf0c23ecf403f9dabf43d1150197bd59",
+    "semantic_hash": ""
+  },
+  "dist/arena-press.js": {
+    "mtime": 1797496703.98018,
+    "seen": 1797496884.448965,
+    "ast_hash": "66c1d6e247266cb9bacbc027d62cfc4e",
     "semantic_hash": ""
   }
 }

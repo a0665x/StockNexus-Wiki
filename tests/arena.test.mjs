@@ -119,6 +119,21 @@ test('Debate and review use the selected language, excluding optional captions f
  assert.equal(prompts.length,13);assert.match(prompts.at(-1),/一律使用繁體中文/);
  assert.doesNotMatch(prompts.at(-1),/顯示用短句/);assert.equal(run.turns.at(-1).caption.en,'Review caption');
 });
+test('Reviewers can suggest one existing claim and chart without changing votes or adding calls',async t=>{
+ const req=hearing(2),calls=[];
+ const arena=createArena({adapters:{catalog,async turn(p,prompt){
+  calls.push(prompt);
+  const data=JSON.parse(response(p,prompt).text);
+  if(p.avatar==='judge')data.edition={focus:p.name==='judge-1'?'C1':'not-a-claim',chart:'rounds',votes:500};
+  return {text:JSON.stringify(data)};
+ }}});t.after(()=>arena.close());
+ const run=await finish(await arena.start(req));
+ assert.equal(calls.length,14);assert.equal(run.status,'completed');
+ assert.equal(calls.filter(p=>p.includes('edition')).length,2);
+ assert.deepEqual(run.turns.find(t=>t.seat==='judge-1').edition,{focus:'C1',chart:'rounds'});
+ assert.equal(run.turns.find(t=>t.seat==='judge-2').edition,undefined);
+ assert.equal(run.decision.winner,'undecided');assert.equal(run.decision.weights.abstain,2);
+});
 test('team preparation precedes alternating exchanges, the second speaker targets the first and jurors vote independently',async()=>{
   const seen=[], req=hearing(3);
   const arena=createArena({chooseFirst:()=>'con',adapters:{catalog,async turn(p,prompt){

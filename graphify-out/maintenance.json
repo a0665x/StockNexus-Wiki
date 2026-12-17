@@ -11,117 +11,11 @@
     "view": "graphify-out/spec-graph.html"
   },
   "notes": {
-    "summary": "Arena shows the stopped stage, cancelled tasks, locked gavel and reuse guidance. Debate and review accept UI language, with optional display captions and original disclosure.",
-    "next": "Optional check of model-generated caption quality on a new authorized hearing. No live inference used in this change.",
-    "validation": "33 JS and 20 Python tests passed. STOPPED, PANES and GUIDE Chromium scenarios passed. Local 8765 isolated read-only English and Chinese hearing checks passed, including original disclosure. Hearing checksum unchanged."
+    "summary": "Arena hearing nodes follow persisted turns. Validated judge preferences choose report focus and visual, archived rulings power a bilingual newspaper and a ray-picked 3D letterpress.",
+    "next": "Inspect editorial preferences on the next user-initiated live review. This change did not call a live model.",
+    "validation": "54 JS and 20 Python tests passed. Chrome EDITION, STOPPED, PANES, GUIDE and LATENCY passed. Live 8765 read-only click on legacy press opened eight claim rulings and no invented winner. All five hearing checksums unchanged."
   },
   "history": [
-    {
-      "at": "2026-12-15T09:43:58.276816+00:00",
-      "action": "finalize",
-      "phase": "complete",
-      "git": {
-        "branch": "perf/news-graph-batching",
-        "head": "378e464ba6580edb2f3dd6c32083bc42516094ec"
-      },
-      "observation": {
-        "status": "fresh",
-        "files": 504,
-        "pending": {
-          "code": [],
-          "semantic": [],
-          "removed": [],
-          "display_review": []
-        },
-        "graph": "graphify-out/graph.json",
-        "views": {
-          "status": "fresh",
-          "graph_match": true,
-          "changed": []
-        }
-      },
-      "graph_sha256": "3691f8e3a21c1367dc22ec9c5db6ba9868b39bef332cc7602dbea9c2d783ed1d",
-      "notes": {
-        "summary": "News WebGL2 instancing, local worker layout and linear pointer picking. Global evidence scope preserved.",
-        "next": "Try News rotation, source grouping, dragging and selection in the target browser. Project and Wiki keep their own renderers.",
-        "validation": "64 Python tests, 11 Node suites, 97 isolated Chromium checks. RTX 2080 Ti synthetic 2400-node test reached 60 FPS on rotation with 2 calls. Local 8765 healthy, 7 assets matched and 21 SQLite contents unchanged."
-      }
-    },
-    {
-      "at": "2026-12-16T02:01:41.103310+00:00",
-      "action": "update",
-      "phase": "running",
-      "git": {
-        "branch": "perf/news-graph-batching",
-        "head": "af2a0acf49ca7845e23101d7d9eb0133dea7a0fa"
-      },
-      "observation": {
-        "status": "stale",
-        "files": 508,
-        "pending": {
-          "code": [
-            "dist/projects.js",
-            "news_atlas/openapi.py",
-            "news_atlas/project_http.py",
-            "news_atlas/projects.py",
-            "scripts/docker_launch.py",
-            "scripts/merge_data.py",
-            "scripts/merge_documents.py",
-            "scripts/merge_projects.py",
-            "scripts/merge_sqlite.py",
-            "tests/browser_live_merge.py",
-            "tests/project_uploads_dom.cjs",
-            "tests/test_merge_portable.py"
-          ],
-          "semantic": [
-            "dist/projects.html",
-            "spec/DATA_MERGE.md",
-            "spec/RUNTIME.md"
-          ],
-          "removed": [],
-          "display_review": []
-        },
-        "graph": "graphify-out/graph.json",
-        "views": {
-          "status": "fresh",
-          "graph_match": true,
-          "changed": []
-        }
-      },
-      "graph_sha256": "3691f8e3a21c1367dc22ec9c5db6ba9868b39bef332cc7602dbea9c2d783ed1d"
-    },
-    {
-      "at": "2026-12-16T02:01:55.260668+00:00",
-      "action": "update",
-      "phase": "pending",
-      "git": {
-        "branch": "perf/news-graph-batching",
-        "head": "af2a0acf49ca7845e23101d7d9eb0133dea7a0fa"
-      },
-      "observation": {
-        "status": "stale",
-        "files": 508,
-        "pending": {
-          "code": [],
-          "semantic": [
-            "dist/projects.html",
-            "spec/DATA_MERGE.md",
-            "spec/RUNTIME.md"
-          ],
-          "removed": [
-            "package-lock.json"
-          ],
-          "display_review": []
-        },
-        "graph": "graphify-out/graph.json",
-        "views": {
-          "status": "fresh",
-          "graph_match": true,
-          "changed": []
-        }
-      },
-      "graph_sha256": "bd563006105ad089d10f02eebde4b4c6b716479422471c3dfa8dab060a417d9f"
-    },
     {
       "at": "2026-12-16T02:04:18.216896+00:00",
       "action": "finalize",
@@ -711,28 +605,135 @@
         "next": "Optional check of model-generated caption quality on a new authorized hearing. No live inference used in this change.",
         "validation": "33 JS and 20 Python tests passed. STOPPED, PANES and GUIDE Chromium scenarios passed. Local 8765 isolated read-only English and Chinese hearing checks passed, including original disclosure. Hearing checksum unchanged."
       }
+    },
+    {
+      "at": "2026-12-17T08:41:05.696487+00:00",
+      "action": "update",
+      "phase": "running",
+      "git": {
+        "branch": "perf/news-graph-batching",
+        "head": "b238537ac487a5f81affd591c9247b5b7880955d"
+      },
+      "observation": {
+        "status": "stale",
+        "files": 510,
+        "pending": {
+          "code": [
+            "chat/arena-protocol.mjs",
+            "chat/arena.mjs",
+            "dist/arena-edition.js",
+            "dist/arena-press.js",
+            "dist/arena-progress.js",
+            "dist/arena-scene.js",
+            "dist/arena-spatial.js",
+            "dist/arena.js",
+            "server.py",
+            "tests/arena.test.mjs",
+            "tests/arena_browser.cjs"
+          ],
+          "semantic": [
+            "dist/arena.html",
+            "spec/DEBATE_ARENA.md"
+          ],
+          "removed": [],
+          "display_review": [
+            "dist/arena-edition.css"
+          ]
+        },
+        "graph": "graphify-out/graph.json",
+        "views": {
+          "status": "fresh",
+          "graph_match": true,
+          "changed": []
+        }
+      },
+      "graph_sha256": "79ee85041ec1c2c3ecd47c65a16aba5d8fb8e5fc3f9b95afe5ea037ea4072ae1"
+    },
+    {
+      "at": "2026-12-17T08:41:25.613807+00:00",
+      "action": "update",
+      "phase": "pending",
+      "git": {
+        "branch": "perf/news-graph-batching",
+        "head": "b238537ac487a5f81affd591c9247b5b7880955d"
+      },
+      "observation": {
+        "status": "stale",
+        "files": 510,
+        "pending": {
+          "code": [],
+          "semantic": [
+            "dist/arena.html",
+            "spec/DEBATE_ARENA.md"
+          ],
+          "removed": [
+            "package-lock.json"
+          ],
+          "display_review": [
+            "dist/arena-edition.css"
+          ]
+        },
+        "graph": "graphify-out/graph.json",
+        "views": {
+          "status": "fresh",
+          "graph_match": true,
+          "changed": []
+        }
+      },
+      "graph_sha256": "4b78de53299d0bf58f44783958d93d3865e4971a50d8888d1eefbf774656fcae"
+    },
+    {
+      "at": "2026-12-17T08:43:05.481806+00:00",
+      "action": "finalize",
+      "phase": "complete",
+      "git": {
+        "branch": "perf/news-graph-batching",
+        "head": "b238537ac487a5f81affd591c9247b5b7880955d"
+      },
+      "observation": {
+        "status": "fresh",
+        "files": 510,
+        "pending": {
+          "code": [],
+          "semantic": [],
+          "removed": [],
+          "display_review": []
+        },
+        "graph": "graphify-out/graph.json",
+        "views": {
+          "status": "fresh",
+          "graph_match": true,
+          "changed": []
+        }
+      },
+      "graph_sha256": "c4146593285c1b73c4a24b3d6485264e7604c4047f749f41292a8883da316d59",
+      "notes": {
+        "summary": "Arena hearing nodes follow persisted turns. Validated judge preferences choose report focus and visual, archived rulings power a bilingual newspaper and a ray-picked 3D letterpress.",
+        "next": "Inspect editorial preferences on the next user-initiated live review. This change did not call a live model.",
+        "validation": "54 JS and 20 Python tests passed. Chrome EDITION, STOPPED, PANES, GUIDE and LATENCY passed. Live 8765 read-only click on legacy press opened eight claim rulings and no invented winner. All five hearing checksums unchanged."
+      }
     }
   ],
   "views": {
-    "graph_sha256": "79ee85041ec1c2c3ecd47c65a16aba5d8fb8e5fc3f9b95afe5ea037ea4072ae1",
+    "graph_sha256": "c4146593285c1b73c4a24b3d6485264e7604c4047f749f41292a8883da316d59",
     "source_status": "fresh",
-    "at": "2026-12-17T07:49:10.713597+00:00",
+    "at": "2026-12-17T08:43:05.481806+00:00",
     "files": {
-      "graph.html": "cb0c68846d476482c49c273b756a9a3aabc6de3cf4de3d189bc76ac4908cb5b7",
-      "spec-graph.html": "71f8d969c7597009a0168102661034e12bbb2405878631eaf9a18f76cddb812b"
+      "graph.html": "29b60a4f58b0bea68d486a22d36186318645d97922be6f38759570189dac29a7",
+      "spec-graph.html": "1a1885fcfd5004f8347fbe9ef978354f87c0f33d419009978f3fe6ffd9799a59"
     }
   },
   "latest": {
-    "at": "2026-12-17T07:49:10.713597+00:00",
+    "at": "2026-12-17T08:43:05.481806+00:00",
     "action": "finalize",
     "phase": "complete",
     "git": {
       "branch": "perf/news-graph-batching",
-      "head": "19237d21fc2c6850b92056447e313010e215ecf8"
+      "head": "b238537ac487a5f81affd591c9247b5b7880955d"
     },
     "observation": {
       "status": "fresh",
-      "files": 508,
+      "files": 510,
       "pending": {
         "code": [],
         "semantic": [],
@@ -746,11 +747,11 @@
         "changed": []
       }
     },
-    "graph_sha256": "79ee85041ec1c2c3ecd47c65a16aba5d8fb8e5fc3f9b95afe5ea037ea4072ae1",
+    "graph_sha256": "c4146593285c1b73c4a24b3d6485264e7604c4047f749f41292a8883da316d59",
     "notes": {
-      "summary": "Arena shows the stopped stage, cancelled tasks, locked gavel and reuse guidance. Debate and review accept UI language, with optional display captions and original disclosure.",
-      "next": "Optional check of model-generated caption quality on a new authorized hearing. No live inference used in this change.",
-      "validation": "33 JS and 20 Python tests passed. STOPPED, PANES and GUIDE Chromium scenarios passed. Local 8765 isolated read-only English and Chinese hearing checks passed, including original disclosure. Hearing checksum unchanged."
+      "summary": "Arena hearing nodes follow persisted turns. Validated judge preferences choose report focus and visual, archived rulings power a bilingual newspaper and a ray-picked 3D letterpress.",
+      "next": "Inspect editorial preferences on the next user-initiated live review. This change did not call a live model.",
+      "validation": "54 JS and 20 Python tests passed. Chrome EDITION, STOPPED, PANES, GUIDE and LATENCY passed. Live 8765 read-only click on legacy press opened eight claim rulings and no invented winner. All five hearing checksums unchanged."
     }
   }
 }

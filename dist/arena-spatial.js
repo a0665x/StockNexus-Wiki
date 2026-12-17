@@ -1,17 +1,19 @@
 /* One interaction arbiter: visible mesh picking, world drag, board focus and input. */
 window.ArenaSpatial=(()=>{
  'use strict';
- function mount({canvas,camera,host,actors,environment,board,books,control,wake,lift,preview,finish,project}){
+ function mount({canvas,camera,host,actors,environment,board,press:printingPress,books,control,wake,lift,preview,finish,project}){
   const T=window.ArenaThree,M=window.ArenaMotion,L=window.ArenaLayout;
   const ray=new T.Raycaster(),pointer=new T.Vector2(),editor=document.getElementById('boardEditor');
   let press=null,savedCamera=null,editing=false;
   const emit=(name,detail)=>host.dispatchEvent(new CustomEvent(name,{bubbles:true,detail}));
   function aim(e){const r=canvas.getBoundingClientRect();pointer.set((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2);camera.updateMatrixWorld();ray.setFromCamera(pointer,camera);}
   function pick(e){
-   aim(e);const objects=[board,...books];
+   aim(e);const objects=[board,...books],printer=printingPress?.target();
+   if(printer)objects.push(printer);
    for(const a of actors.values())if(a.model){a.model.model.userData.seat=a.id;a.model.root.updateMatrixWorld(true);objects.push(a.model.model);}
    const hits=ray.intersectObjects(objects,true),hit=hits.find(h=>!h.object.userData.hitTest||h.object.userData.hitTest(h.uv));if(!hit)return null;
    const blocker=environment()&&ray.intersectObject(environment(),true)[0];if(blocker&&blocker.distance<hit.distance-.12)return null;
+   if(printer&&hit.object.parent===printer)return {kind:'printer'};
    if(hit.object===board)return {kind:'board'};
    if(hit.object.userData.book)return {kind:'book',id:hit.object.userData.book};
    for(let n=hit.object;n;n=n.parent)if(n.userData.seat)return {kind:'actor',id:n.userData.seat};
@@ -38,7 +40,7 @@ window.ArenaSpatial=(()=>{
    if(hit.kind!=='book'){canvas.focus({preventScroll:true});e.preventDefault();e.stopImmediatePropagation();control.enable(false);canvas.setPointerCapture(e.pointerId);}
   }
   function moving(e){
-   if(!press){const hit=pick(e);canvas.classList.toggle('over-book',hit?.kind==='book'||hit?.kind==='board');canvas.classList.toggle('over-actor',hit?.kind==='actor');for(const n of host.querySelectorAll('[data-seat]'))n.classList.toggle('is-pointed',hit?.kind==='actor'&&hit.id===n.dataset.seat);return;}
+   if(!press){const hit=pick(e);canvas.classList.toggle('over-book',['book','board','printer'].includes(hit?.kind));canvas.classList.toggle('over-actor',hit?.kind==='actor');for(const n of host.querySelectorAll('[data-seat]'))n.classList.toggle('is-pointed',hit?.kind==='actor'&&hit.id===n.dataset.seat);return;}
    if(e.pointerId!==press.idPointer)return;
    if(Math.hypot(e.clientX-press.x,e.clientY-press.y)>5)press.moved=true;
    if(press.kind==='actor'&&press.moved){
@@ -52,7 +54,7 @@ window.ArenaSpatial=(()=>{
    if(p.kind==='actor'){
     const a=actors.get(p.id),zone=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-drop-zone]')?.dataset.dropZone;
     if(p.moved){if(zone){finish(a,p.original);emit('arena-transfer',{seat:p.id,zone});}else {const occupied=[...actors.values()].filter(other=>other.id!==a.id&&other.model).map(other=>other.position);finish(a,M.safePlacement(a.position,occupied,a.returning||!a.task?a.home:a.destination)||p.original);emit('arena-position',{seat:p.id,position:{...a.position}});}}else emit('arena-select-seat',{seat:p.id});
-   }else if(!p.moved){if(p.kind==='board')emit('arena-edit-board');else {const b=document.getElementById(p.id+'Book');b.focus({preventScroll:true});b.click();}}
+   }else if(!p.moved){if(p.kind==='printer')window.ArenaEdition.open();else if(p.kind==='board')emit('arena-edit-board');else {const b=document.getElementById(p.id+'Book');b.focus({preventScroll:true});b.click();}}
    wake();
   }
   function cancel(){if(!press)return;const p=press;press=null;canvas.classList.remove('pressing-actor');const a=actors.get(p.id);if(a)a.pressed=false;if(a&&p.original){if(a.dragging)finish(a,p.original);}control.enable(true);canvas.classList.remove('moving-actor');document.body.classList.remove('arena-lifting');if(canvas.hasPointerCapture(p.idPointer))canvas.releasePointerCapture(p.idPointer);wake();}

@@ -182,6 +182,10 @@ export function createArena({directory,adapters,timeout=180000,chooseFirst=()=>b
     record.note=string(data.note,1200);
    }else if(judge){
     record.reviews=ballot(data,prior,run.packet);
+    // Editorial choices never affect the vote. A missing or invalid suggestion is harmless.
+    const choice=data.edition;
+    if(record.reviews.some(r=>r.claim===choice?.focus)&&['findings','votes','rounds','none'].includes(choice.chart))
+     record.edition={focus:choice.focus,chart:choice.chart};
    }else{
     if(target && data.responds_to!==target)throw bad('回應必須指向上一個對方命題 '+target);
     const citations=quote(data.citations,context.material);

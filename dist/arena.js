@@ -88,6 +88,10 @@
     let cue='',hint='';
     if(busy)hint=t('正在送出…','Submitting…');
     else if(observed?.status==='running')hint=t('本庭進行中，請等候本階段完成。','Hearing in progress. Wait for this stage to finish.');
+    else if(observed&&window.ArenaEdition?.publishable(observed)){
+      cue='report';
+      hint=t('評審已結束。點印刷機或「終刊」閱讀最終報告。','Review complete. Click the press or Final report to read the issue.');
+    }
     else if(observed&&!review){
       cue='reuse';
       const state=({cancelled:t('本庭已停止','Hearing stopped'),interrupted:t('本庭已中斷','Hearing interrupted'),
@@ -313,7 +317,9 @@
     const jury=Object.entries(r.seats).filter(([k])=>k.startsWith('judge'));
     if(new Set(jury.map(([,p])=>p.runtime+'/'+p.model)).size<jury.length)box.append(el('p','有評審使用相同模型，票數可能反映共同偏誤。'));
     for(const turn of r.turns) {
-      const details=section((turn.phase||'')+turn.seat+turn.task);details.append(el('summary',(turn.phase?live.phaseName(turn.phase)+' · ':'')+seatName(turn.seat)+' · '+statuses[turn.status]));if(turn.claim)details.firstElementChild.append(rawEl('span',' · '+turn.claim.statement));
+      const details=section((turn.phase||'')+turn.seat+turn.task);
+      details.dataset.phase=turn.phase||window.ArenaEdition?.legacyPhase(turn.seat)||'';
+      details.append(el('summary',(turn.phase?live.phaseName(turn.phase)+' · ':'')+seatName(turn.seat)+' · '+statuses[turn.status]));if(turn.claim)details.firstElementChild.append(rawEl('span',' · '+turn.claim.statement));
       details.append(el('p',r.seats[turn.seat].name+' · '+r.seats[turn.seat].runtime+' / '+r.seats[turn.seat].model));
       if(turn.note)details.append(el('small',turn.task==='research'?'研究筆記':'隊內簡報'),rawEl('p',turn.note));
       if(turn.claim?.responds_to)details.append(el('small','回應 '+turn.claim.responds_to));
@@ -350,12 +356,13 @@
       box.append(detail);
     }
     if(window.ArenaUpdates)window.ArenaUpdates.reconcile(recordBox,box);else recordBox.replaceChildren(box);
+    window.ArenaEdition?.render(r);
     readiness();
   }
   let updates=null;
   function stopUpdates(){updates?.close();updates=null;clearTimeout(poll);}
   async function view(id) {
-    if(!id||id!==selectedRun)window.ArenaProgress?.render(null);
+    if(!id||id!==selectedRun){window.ArenaProgress?.render(null);window.ArenaEdition?.render(null);}
     if(id!==selectedRun||!id){$('notice').textContent='';closeBoard(false,false);}
     const epoch=++generation;stopUpdates();selectedRun=id;write(prefix+'lastRun',id);
     if(!id){observed=null;reviewDraft=null;$('record').textContent='尚未選取庭次。';$('draftMode').hidden=true;$('reuseRun').hidden=true;

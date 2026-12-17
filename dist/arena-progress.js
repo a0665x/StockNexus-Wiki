@@ -105,7 +105,7 @@ window.ArenaProgress=(()=>{
  function render(run,seatName,phaseName){
   latest=run?{run,seatName,phaseName}:null;$('hearingStatus').hidden=!run;$('roundSummary').hidden=!run;
   board.hidden=!run;if(!run){board.textContent='';speech(null);return;}
-  const phase=run.phase,turns=run.turns||[],rows=turns.filter(x=>x.phase===phase),ended=rows.filter(x=>['done','failed','cancelled','interrupted'].includes(x.status));
+  const phase=run.phase,turns=(run.turns||[]).map(x=>x.phase||!window.ArenaEdition?x:{...x,phase:window.ArenaEdition.legacyPhase(x.seat)}),rows=turns.filter(x=>x.phase===phase),ended=rows.filter(x=>['done','failed','cancelled','interrupted'].includes(x.status));
   const terminal=['completed','partial','cancelled','interrupted'].includes(run.status),waiting=run.status==='awaiting_review',debated=phase==='awaiting_review';
   const total=phase==='prepare'?4:phase==='judge'?Object.keys(run.seats).filter(k=>k.startsWith('judge-')).length:phase==='regroup'?new Set(turns.filter(x=>x.regroup).map(x=>x.seat.split('-')[0])).size:2;
   const label=debated?t('四輪攻防已結束','Four rounds finished')+(waiting?t(' · 等待評審',' · Awaiting reviewers'):''):phase==='judge'?t('獨立評審','Independent review'):rounds.includes(phase)?t('第 '+(rounds.indexOf(phase)+1)+' / 4 輪 · ','Round '+(rounds.indexOf(phase)+1)+' / 4 · ')+t(phaseName(phase),({opening:'Opening',rebuttal:'Rebuttal',deepen:'Investigation',closing:'Closing'})[phase]):t(phaseName(phase),phase==='prepare'?'Preparation':'Regroup');
