@@ -316,11 +316,41 @@ dialog:modal{overscroll-behavior:contain}dialog::backdrop{overflow:hidden;oversc
 .court-wrap .court.woodland[data-compact=true][data-seat-controls=open]{flex-basis:626px}
 .arena-divider{position:relative;cursor:col-resize;background:#1d2224;touch-action:none;user-select:none;z-index:1}
 .arena-divider::after{content:'';position:absolute;border-radius:3px;background:#687477;inset:calc(50% - 20px) 3px}
-#splitBottom{cursor:row-resize}
-#splitBottom::after{inset:3px calc(50% - 20px)}
-.arena-divider:is(:hover,:focus-visible,:active){background:#304342;outline:none}
-.arena-divider:is(:hover,:focus-visible,:active)::after{background:var(--pro)}
+.arena-divider[aria-orientation=horizontal]{cursor:row-resize}
+.arena-divider[aria-orientation=horizontal]::after{inset:3px calc(50% - 20px)}
+.arena-divider:is(:hover,:focus-visible,:active,.is-resizing){background:#304342;outline:none}
+.arena-divider:is(:hover,:focus-visible,:active,.is-resizing)::after{background:var(--pro)}
 @media(max-width:800px){#splitLeft,#splitRight{display:none}}
+/* Independent sections in the two sidebars. Only render a grip between visible sections. */
+@media(min-width:801px){.workspace>.library,.workspace>.inspector{display:flex}}
+@media(max-width:800px){
+ body[data-mobile-pane=library] .workspace .library,body[data-mobile-pane=sources] .workspace .inspector{display:flex}
+}
+.workspace>.library,.workspace>.inspector{flex-direction:column;min-width:0;min-height:0;scrollbar-gutter:auto}
+#reserveDrop,#observerPane,#sourcePane{display:flex;flex-direction:column;flex:1;min-height:0;min-width:0}
+.inspector-tabs{flex:none}
+.inspector-tabs button{min-width:0;overflow-wrap:anywhere}
+#librarySetup,#palette,#savedSection,#sourceOverview,#researchBrief,#observerMessages,#observerForm{
+ min-height:0;overflow:auto;scrollbar-width:thin;overscroll-behavior:contain;overflow-wrap:anywhere}
+#librarySetup,#sourceOverview,#palette{flex:0 0 auto}
+#savedSection,#researchBrief,#observerMessages{flex:1 1 0}
+#palette{align-content:start}
+#splitPalette:has(+ #savedSection[hidden]),#splitSources:has(+ #researchBrief:is([hidden],:empty)){display:none}
+#reserveDrop:has(#savedSection[hidden]) #palette,#sourcePane:has(#researchBrief:is([hidden],:empty)) #sourceOverview{flex:1 1 0!important;max-height:none!important;min-height:0!important}
+#researchBrief{border:0;margin:0;padding:0}
+#researchBrief h3,#savedSection h3{margin-top:6px}
+#observerInfo{overflow-wrap:anywhere;max-height:4lh;overflow:auto}
+#observerMessages{margin:6px 0}
+#observerForm{display:flex;flex-direction:column;flex:0 0 152px}
+#observerForm label,#observerSend{flex:none}
+#observerQuestion{resize:none;flex:1;min-height:40px}
+:is(.library,.inspector) .arena-divider{
+ flex:0 0 12px;margin:3px -10px;background:linear-gradient(var(--line),var(--line)) center/100% 1px no-repeat}
+:is(.library,.inspector) .arena-divider::after{inset:5px calc(50% - 20px)}
+:is(.library,.inspector) .arena-divider:is(:hover,:focus-visible,:active,.is-resizing){background:#304342}
+@media(pointer:coarse){:is(.library,.inspector) .arena-divider{flex-basis:20px}
+ :is(.library,.inspector) .arena-divider::after{inset:9px calc(50% - 20px)}}
+body.arena-resizing,body.arena-resizing *{cursor:var(--arena-resize-cursor)!important;user-select:none!important}
 /* Mouse gestures go through the canvas raycaster. Tab focuses the book itself. */
 .court.is-3d .archives .book-stack{left:0;top:0;pointer-events:none;width:44px!important;min-width:0;
  height:44px;padding:0;opacity:0;overflow:hidden;border:0;background:none;box-shadow:none}

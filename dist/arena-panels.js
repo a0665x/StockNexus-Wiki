@@ -54,23 +54,87 @@
   apply();
  }
  const persist=k=>{saved[k]=sizes[k];window.AtlasUI.write(key,saved);};
- for(const k of axes){
-  const el=handles[k],vertical=k==='Bottom',sign=k==='Left'?1:-1;
-  const coord=e=>vertical?e.clientY:e.clientX;
-  const change=value=>{sizes[k]=clamp(value,...bounds(k));apply();};
-  const reset=()=>{delete saved[k];window.AtlasUI.write(key,saved);fit();};
-  window.AtlasUI.bindWindowDrag(el,{
-   start(e){return {at:coord(e),size:sizes[k]};},
-   move(e,s){change(s.size+sign*(coord(e)-s.at));},
-   finish(e,s,cancel){if(cancel)change(s.size);else persist(k);}
+ // A divider grows the panel before it, or the panel after it for bottom/right anchors.
+ function bind(k,el,sign,read,change,reset){
+  const horizontal=el.getAttribute('aria-orientation')==='horizontal';
+  const coord=e=>horizontal?e.clientY:e.clientX;
+  let drag=null;
+  function finish(cancel){
+   if(!drag)return;
+   const {id,size}=drag;drag=null;
+   if(cancel)change(size);else persist(k);
+   el.classList.remove('is-resizing');
+   document.body.classList.remove('arena-resizing');
+   document.body.style.removeProperty('--arena-resize-cursor');
+   if(el.hasPointerCapture(id))el.releasePointerCapture(id);
+  }
+  el.addEventListener('pointerdown',e=>{
+   if(drag||e.button!==0||!e.isPrimary)return;
+   drag={id:e.pointerId,at:coord(e),size:read()};
+   el.setPointerCapture(e.pointerId);
+   el.focus({preventScroll:true});e.preventDefault();
+   el.classList.add('is-resizing');
+   document.body.style.setProperty('--arena-resize-cursor',horizontal?'row-resize':'col-resize');
+   document.body.classList.add('arena-resizing');
   });
-  el.addEventListener('dblclick',reset);
+  el.addEventListener('pointermove',e=>{
+   if(drag?.id===e.pointerId)change(drag.size+sign*(coord(e)-drag.at));
+  });
+  for(const type of ['pointerup','pointercancel','lostpointercapture']){
+   el.addEventListener(type,e=>{if(drag?.id===e.pointerId)finish(type!=='pointerup');});
+  }
+  window.addEventListener('blur',()=>finish(true));
+  const restore=()=>{delete saved[k];window.AtlasUI.write(key,saved);reset();};
+  el.addEventListener('dblclick',restore);
   el.addEventListener('keydown',e=>{
-   const step=(vertical?{ArrowUp:-16,ArrowDown:16}:{ArrowLeft:-16,ArrowRight:16})[e.key];
-   if(e.key==='Home'){e.preventDefault();reset();}
-   else if(step){e.preventDefault();change(sizes[k]+step*sign);persist(k);}
+   if(e.key==='Escape'&&drag){e.preventDefault();finish(true);return;}
+   const step=(horizontal?{ArrowUp:-16,ArrowDown:16}:{ArrowLeft:-16,ArrowRight:16})[e.key];
+   if(e.key==='Home'){e.preventDefault();restore();}
+   else if(step){e.preventDefault();change(read()+step*sign);persist(k);}
   });
  }
+ for(const k of axes){
+  bind(k,handles[k],k==='Left'?1:-1,()=>sizes[k],value=>{
+   sizes[k]=clamp(value,...bounds(k));apply();
+  },fit);
+ }
+ // Measure the two adjacent rows only. Tabs, labels and mobile drawers take up
+ // different amounts of space as the available width and language change.
+ function rows(k,minimum,otherMinimum,sign=1){
+  const bar=document.getElementById('split'+k);
+  const target=document.getElementById(bar.getAttribute('aria-controls'));
+  const other=sign===1?bar.nextElementSibling:bar.previousElementSibling;
+  const read=()=>target.offsetHeight;
+  // Apply the preference before a hidden tab is painted. Bound it once the row has a size.
+  if(Number.isFinite(saved[k]))target.style.flexBasis=saved[k]+'px';
+  function resize(preferred){
+   if(!bar.offsetHeight)return;
+   const parent=bar.parentElement;
+   const style=getComputedStyle(parent);
+   const occupied=Array.from(parent.children).reduce((sum,n)=>{
+    if(n===target||n===other||!n.offsetHeight)return sum;
+    const css=getComputedStyle(n);
+    return sum+n.offsetHeight+parseFloat(css.marginTop)+parseFloat(css.marginBottom);
+   },0);
+   const available=Math.max(0,Math.floor(parent.clientHeight-parseFloat(style.paddingTop)-parseFloat(style.paddingBottom)-occupied));
+   const min=Math.min(minimum,Math.floor(available*.6));
+   const max=Math.max(min,available-otherMinimum);
+   target.style.minHeight=min+'px';target.style.maxHeight=max+'px';
+   target.style.flexBasis=Number.isFinite(preferred)?clamp(preferred,min,max)+'px':'';
+   sizes[k]=read();
+   bar.setAttribute('aria-valuemin',min);bar.setAttribute('aria-valuemax',max);
+   bar.setAttribute('aria-valuenow',sizes[k]);
+  }
+  const refresh=()=>{if(!bar.classList.contains('is-resizing'))resize(saved[k]);};
+  const observer=new ResizeObserver(refresh);
+  for(const node of [bar.parentElement,...bar.parentElement.children])observer.observe(node);
+  bind(k,bar,sign,read,resize,refresh);
+  refresh();
+ }
+ rows('Setup',72,150);
+ rows('Palette',66,100);
+ rows('Sources',78,90);
+ rows('Chat',120,64,-1);
  new ResizeObserver(fit).observe(grid);
  new MutationObserver(fit).observe(document.documentElement,{attributes:true,attributeFilter:['style']});
  fit();

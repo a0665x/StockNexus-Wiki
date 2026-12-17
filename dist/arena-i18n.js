@@ -2,6 +2,8 @@
 (() => {
  const i18n=window.AtlasI18n;if(!i18n)return;
  i18n.extend({
+ '調整標的與模型設定高度':'Resize instrument and model settings','調整角色清單高度':'Resize character list',
+ '調整本庭來源高度':'Resize hearing sources','調整對話輸入區高度':'Resize chat input area',
  '調整席庫寬度':'Resize character library','調整索引與對話寬度':'Resize sources and chat','調整庭次紀錄高度':'Resize hearing history',
  '拖曳旋轉 · 滾輪縮放':'Drag to rotate · Scroll to zoom','重設視角':'Reset view',
  '這是封存庭次，請先沿用本庭配置。':'Reuse this archived setup to edit seats.',

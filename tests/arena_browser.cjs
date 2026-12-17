@@ -34,16 +34,43 @@ let child,browser,debugPage;
  await page.waitForFunction(()=>document.querySelectorAll('.seat').length===11);
  if(process.env.ARENA_PANES_ONLY){
   const read=selector=>page.locator(selector).boundingBox();
-  for(const [edge,pane,dx,dy] of [['Left','#library',55,0],['Right','#inspector',-35,0],['Bottom','#hearings',0,-60]]){
-   const h=await read('#split'+edge),before=await read(pane);
+  const dragPane=async(edge,pane,dx,dy)=>{
+   const bar=page.locator('#split'+edge);
+   await bar.hover({timeout:5000});
+   assert.equal(await bar.evaluate(el=>getComputedStyle(el).cursor),dx?'col-resize':'row-resize');
+   const h=await bar.boundingBox(),before=await read(pane);
    const x=h.x+h.width/2,y=h.y+h.height/2;
    await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x+dx,y+dy,{steps:4});await page.mouse.up();
    const now=await read(pane);
-   assert.ok((dy?now.height-before.height:now.width-before.width)>=Math.abs(dx||dy)-2,edge+' resizes');
-  }
+   assert.ok(Math.abs((dy?now.height-before.height:now.width-before.width)-Math.abs(dx||dy))<=2,
+    edge+' resizes '+JSON.stringify({before,now}));
+  };
+  await dragPane('Left','#library',55,0);
+  await dragPane('Right','#inspector',-35,0);
+  await dragPane('Bottom','#hearings',0,-60);
+  await dragPane('Setup','#librarySetup',0,42);
+  assert.equal(await page.locator('#splitPalette').isVisible(),false);
+  await page.locator('#sourceIndex[aria-busy=false]').waitFor();
+  await dragPane('Sources','#sourceOverview',0,45);
+  await page.locator('#observerTab').click();
+  const logHeight=(await read('#observerMessages')).height;
+  await page.locator('#observerQuestion').fill('Keep this draft');
+  await dragPane('Chat','#observerQuestion',0,-70);
+  assert.equal((await read('#observerMessages')).height,logHeight-70);
+  assert.equal(await page.locator('#observerQuestion').inputValue(),'Keep this draft');
+  const inputHeight=(await read('#observerQuestion')).height;
+  await page.locator('#sourceTab').click();await page.locator('#observerTab').click();
+  assert.equal((await read('#observerQuestion')).height,inputHeight);
   const width=(await read('#library')).width;
   await page.reload();await page.waitForFunction(()=>window.ArenaDiagnostics?.().renderer==='webgl');
   assert.equal((await read('#library')).width,width);
+  await page.locator('#observerTab').click();
+  assert.equal((await read('#observerQuestion')).height,inputHeight);
+  await page.locator('#splitChat').press('ArrowDown');
+  assert.equal((await read('#observerQuestion')).height,inputHeight-16);
+  await page.locator('#splitChat').dblclick();
+  assert.equal((await read('#observerQuestion')).height,inputHeight-70);
+  await page.locator('#sourceTab').click();
   await page.locator('#splitLeft').press('Home');
   assert.ok((await read('#library')).width<width);
   run.status='running';run.phase='opening';
@@ -59,7 +86,11 @@ let child,browser,debugPage;
   assert.match(await page.locator('.speech-detail:visible').innerText(),/counterpoint/);
   await page.keyboard.press('Escape');assert.equal(await page.locator('.speech-detail:visible').count(),0);
   assert.deepEqual(errors,[]);assert.equal(posts,0);
-  console.log('PASS three persistent dividers, opening → rebuttal, hover, focus and dismissal');
+  await page.setViewportSize({width:390,height:844});
+  await page.locator('#showInspector').click();await page.locator('#observerTab').click();
+  await dragPane('Chat','#observerQuestion',0,-45);
+  assert.ok((await read('#observerSend')).y<844);
+  console.log('PASS pane dividers, mobile chat, opening → rebuttal, hover, focus and dismissal');
   return;
  }
  if(process.env.ARENA_GUIDE_ONLY){
@@ -72,6 +103,13 @@ let child,browser,debugPage;
    await page.locator('#palette [data-avatar=scout]').dragTo(page.locator('#'+side+'Target'));
    await page.locator('#binding [type=submit]').click();
    await cue(side==='pro'?'con':'gavel');
+   if(side==='pro'){
+    const divider=page.locator('#splitPalette');
+    await divider.waitFor();const height=await page.locator('#palette').evaluate(n=>n.offsetHeight);
+    await divider.press('ArrowUp');
+    assert.equal(await page.locator('#palette').evaluate(n=>n.offsetHeight),height-16);
+    await divider.press('Home');
+   }
    assert.equal(await arrow('proTarget'),false);assert.equal(await arrow('conTarget'),side==='pro');
   }
   assert.ok(await arrow('gavel'));

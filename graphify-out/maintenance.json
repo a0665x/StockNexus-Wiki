@@ -11,216 +11,11 @@
     "view": "graphify-out/spec-graph.html"
   },
   "notes": {
-    "summary": "Arena keeps the gavel visible, supports direct book picking and three persistent pane dividers, and shows a round sign and per-seat speech previews.",
-    "next": "Future changes should keep the four protocol phases separate from task counts, ensure all seats can reach books and preserve per-hearing isolation.",
-    "validation": "Passed 5 Node suites and Chrome GUIDE, PANES, ATELIER, LATENCY (1200 articles) and workbench with isolated SQLite. Reviewed desktop hover and 390px layout. No live model calls."
+    "summary": "Arena supports seven persistent dividers, including the Chat Agent composer, source preview and agent lists. Hidden adjacent sections have no grip.",
+    "next": "Keep sidebar dimensions independent of News and Wiki and validate saved sizes across hidden tabs and mobile drawers.",
+    "validation": "Five Node suites, Chrome PANES and GUIDE passed. Live localhost 8765 tested with API writes blocked. Measured +80px input and -80px messages, Home reset and zero JS errors. Mobile drawer also tested."
   },
   "history": [
-    {
-      "at": "2026-12-14T04:42:42.199301+00:00",
-      "action": "finalize",
-      "phase": "complete",
-      "git": {
-        "branch": "main",
-        "head": "43b7b7a03696aefd7bbc51a688030c95a2def513"
-      },
-      "observation": {
-        "status": "fresh",
-        "files": 504,
-        "pending": {
-          "code": [],
-          "semantic": [],
-          "removed": [],
-          "display_review": []
-        },
-        "graph": "graphify-out/graph.json",
-        "views": {
-          "status": "fresh",
-          "graph_match": true,
-          "changed": []
-        }
-      },
-      "graph_sha256": "176bab6ddcfdd4f96469cdccfd1eacb06d250fc53fa54697e9daa9475c180f01",
-      "notes": {
-        "summary": "Retire Arena selection gallery and legacy Paperclip avatars. Keep selected designs under design and preserve current scene and preview exports.",
-        "next": "Historical Git versions retain previous artwork. Deployment is separate.",
-        "validation": "56 Python tests passed. Chrome WebGL court and six-form preview passed without browser errors or inference. Git release asset checks passed."
-      }
-    },
-    {
-      "at": "2026-12-14T04:50:34.011609+00:00",
-      "action": "update",
-      "phase": "running",
-      "git": {
-        "branch": "main",
-        "head": "0d36f496b20b905b1bcecfd14e6103a2bfe3e318"
-      },
-      "observation": {
-        "status": "stale",
-        "files": 500,
-        "pending": {
-          "code": [
-            "scripts/record_arena_cosmos_provenance.py",
-            "tests/arena_assets.cjs",
-            "tests/arena_orientation.cjs"
-          ],
-          "semantic": [
-            "spec/CHANGELOG.md",
-            "spec/CURRENT_STATE.md",
-            "spec/DEBATE_ARENA.md",
-            "spec/TESTING.md",
-            "spec/ai-dev-experience-preferences.md",
-            "spec/codegraph/QUERIES.md",
-            "spec/methods/source-notes.md",
-            "spec/references/arena-interaction-recovery.md",
-            "spec/references/wiki-timeline-workbench.md"
-          ],
-          "removed": [
-            "scripts/build_arena_cosmos_cast.py",
-            "scripts/build_arena_models.py",
-            "scripts/build_arena_woodland.py",
-            "scripts/prepare_arena_sprites.cjs",
-            "spec/references/arena-asset-cleanup.md"
-          ],
-          "display_review": []
-        },
-        "graph": "graphify-out/graph.json",
-        "views": {
-          "status": "fresh",
-          "graph_match": true,
-          "changed": []
-        }
-      },
-      "graph_sha256": "176bab6ddcfdd4f96469cdccfd1eacb06d250fc53fa54697e9daa9475c180f01",
-      "notes": {
-        "summary": "Arena runtime and release file checks"
-      }
-    },
-    {
-      "at": "2026-12-14T04:50:48.305350+00:00",
-      "action": "update",
-      "phase": "pending",
-      "git": {
-        "branch": "main",
-        "head": "0d36f496b20b905b1bcecfd14e6103a2bfe3e318"
-      },
-      "observation": {
-        "status": "stale",
-        "files": 500,
-        "pending": {
-          "code": [],
-          "semantic": [
-            "spec/CHANGELOG.md",
-            "spec/CURRENT_STATE.md",
-            "spec/DEBATE_ARENA.md",
-            "spec/TESTING.md",
-            "spec/ai-dev-experience-preferences.md",
-            "spec/codegraph/QUERIES.md",
-            "spec/methods/source-notes.md",
-            "spec/references/arena-interaction-recovery.md",
-            "spec/references/wiki-timeline-workbench.md"
-          ],
-          "removed": [
-            "package-lock.json"
-          ],
-          "display_review": []
-        },
-        "graph": "graphify-out/graph.json",
-        "views": {
-          "status": "fresh",
-          "graph_match": true,
-          "changed": []
-        }
-      },
-      "graph_sha256": "920277a1aabf41c573933e5535b8615e5521f20d713eaec5c0aa12eb49835d47",
-      "notes": {
-        "summary": "Arena runtime and release file checks"
-      }
-    },
-    {
-      "at": "2026-12-14T04:51:55.166204+00:00",
-      "action": "update",
-      "phase": "running",
-      "git": {
-        "branch": "main",
-        "head": "0d36f496b20b905b1bcecfd14e6103a2bfe3e318"
-      },
-      "observation": {
-        "status": "stale",
-        "files": 500,
-        "pending": {
-          "code": [
-            "tests/arena_assets.cjs"
-          ],
-          "semantic": [
-            "spec/CHANGELOG.md",
-            "spec/CURRENT_STATE.md",
-            "spec/DEBATE_ARENA.md",
-            "spec/TESTING.md",
-            "spec/ai-dev-experience-preferences.md",
-            "spec/codegraph/QUERIES.md",
-            "spec/methods/source-notes.md",
-            "spec/references/arena-interaction-recovery.md",
-            "spec/references/wiki-timeline-workbench.md"
-          ],
-          "removed": [
-            "package-lock.json"
-          ],
-          "display_review": []
-        },
-        "graph": "graphify-out/graph.json",
-        "views": {
-          "status": "fresh",
-          "graph_match": true,
-          "changed": []
-        }
-      },
-      "graph_sha256": "920277a1aabf41c573933e5535b8615e5521f20d713eaec5c0aa12eb49835d47",
-      "notes": {
-        "summary": "Arena source and runtime verification"
-      }
-    },
-    {
-      "at": "2026-12-14T04:52:04.694613+00:00",
-      "action": "update",
-      "phase": "pending",
-      "git": {
-        "branch": "main",
-        "head": "0d36f496b20b905b1bcecfd14e6103a2bfe3e318"
-      },
-      "observation": {
-        "status": "stale",
-        "files": 500,
-        "pending": {
-          "code": [],
-          "semantic": [
-            "spec/CHANGELOG.md",
-            "spec/CURRENT_STATE.md",
-            "spec/DEBATE_ARENA.md",
-            "spec/TESTING.md",
-            "spec/ai-dev-experience-preferences.md",
-            "spec/codegraph/QUERIES.md",
-            "spec/methods/source-notes.md",
-            "spec/references/arena-interaction-recovery.md",
-            "spec/references/wiki-timeline-workbench.md"
-          ],
-          "removed": [
-            "package-lock.json"
-          ],
-          "display_review": []
-        },
-        "graph": "graphify-out/graph.json",
-        "views": {
-          "status": "fresh",
-          "graph_match": true,
-          "changed": []
-        }
-      },
-      "graph_sha256": "6200b697cc69626a6bbcb5130a4ead976b45129546fb922a9281ac15411b5d3b",
-      "notes": {
-        "summary": "Arena source and runtime verification"
-      }
-    },
     {
       "at": "2026-12-14T04:53:11.237023+00:00",
       "action": "finalize",
@@ -748,24 +543,191 @@
         "next": "Future changes should keep the four protocol phases separate from task counts, ensure all seats can reach books and preserve per-hearing isolation.",
         "validation": "Passed 5 Node suites and Chrome GUIDE, PANES, ATELIER, LATENCY (1200 articles) and workbench with isolated SQLite. Reviewed desktop hover and 390px layout. No live model calls."
       }
+    },
+    {
+      "at": "2026-12-17T07:31:07.046171+00:00",
+      "action": "update",
+      "phase": "running",
+      "git": {
+        "branch": "perf/news-graph-batching",
+        "head": "6a0690f064c19412ce77a5baacfe8f6c20810bd9"
+      },
+      "observation": {
+        "status": "stale",
+        "files": 508,
+        "pending": {
+          "code": [
+            "dist/arena-i18n.js",
+            "dist/arena-panels.js",
+            "tests/arena_browser.cjs"
+          ],
+          "semantic": [
+            "dist/arena.html",
+            "spec/DEBATE_ARENA.md"
+          ],
+          "removed": [],
+          "display_review": [
+            "dist/arena.css"
+          ]
+        },
+        "graph": "graphify-out/graph.json",
+        "views": {
+          "status": "fresh",
+          "graph_match": true,
+          "changed": []
+        }
+      },
+      "graph_sha256": "7a9488b83cafedaac61ea4ab59bd26db3922e87bdb2de483ba8c8a54f1e60f57"
+    },
+    {
+      "at": "2026-12-17T07:31:21.520086+00:00",
+      "action": "update",
+      "phase": "pending",
+      "git": {
+        "branch": "perf/news-graph-batching",
+        "head": "6a0690f064c19412ce77a5baacfe8f6c20810bd9"
+      },
+      "observation": {
+        "status": "stale",
+        "files": 508,
+        "pending": {
+          "code": [],
+          "semantic": [
+            "dist/arena.html",
+            "spec/DEBATE_ARENA.md"
+          ],
+          "removed": [
+            "package-lock.json"
+          ],
+          "display_review": [
+            "dist/arena.css"
+          ]
+        },
+        "graph": "graphify-out/graph.json",
+        "views": {
+          "status": "fresh",
+          "graph_match": true,
+          "changed": []
+        }
+      },
+      "graph_sha256": "1b3f11558fa5326b614679ac18bce430696c618c3d1942483740bc708214c92f"
+    },
+    {
+      "at": "2026-12-17T07:33:32.363924+00:00",
+      "action": "update",
+      "phase": "running",
+      "git": {
+        "branch": "perf/news-graph-batching",
+        "head": "6a0690f064c19412ce77a5baacfe8f6c20810bd9"
+      },
+      "observation": {
+        "status": "stale",
+        "files": 508,
+        "pending": {
+          "code": [
+            "dist/arena-panels.js"
+          ],
+          "semantic": [
+            "dist/arena.html",
+            "spec/DEBATE_ARENA.md"
+          ],
+          "removed": [
+            "package-lock.json"
+          ],
+          "display_review": [
+            "dist/arena.css"
+          ]
+        },
+        "graph": "graphify-out/graph.json",
+        "views": {
+          "status": "fresh",
+          "graph_match": true,
+          "changed": []
+        }
+      },
+      "graph_sha256": "1b3f11558fa5326b614679ac18bce430696c618c3d1942483740bc708214c92f"
+    },
+    {
+      "at": "2026-12-17T07:33:39.268477+00:00",
+      "action": "update",
+      "phase": "pending",
+      "git": {
+        "branch": "perf/news-graph-batching",
+        "head": "6a0690f064c19412ce77a5baacfe8f6c20810bd9"
+      },
+      "observation": {
+        "status": "stale",
+        "files": 508,
+        "pending": {
+          "code": [],
+          "semantic": [
+            "dist/arena.html",
+            "spec/DEBATE_ARENA.md"
+          ],
+          "removed": [
+            "package-lock.json"
+          ],
+          "display_review": [
+            "dist/arena.css"
+          ]
+        },
+        "graph": "graphify-out/graph.json",
+        "views": {
+          "status": "fresh",
+          "graph_match": true,
+          "changed": []
+        }
+      },
+      "graph_sha256": "3fb97799b150ca178544c727ce07397a30156154a10a31bc80e8b56ba906a8d9"
+    },
+    {
+      "at": "2026-12-17T07:34:48.778205+00:00",
+      "action": "finalize",
+      "phase": "complete",
+      "git": {
+        "branch": "perf/news-graph-batching",
+        "head": "6a0690f064c19412ce77a5baacfe8f6c20810bd9"
+      },
+      "observation": {
+        "status": "fresh",
+        "files": 508,
+        "pending": {
+          "code": [],
+          "semantic": [],
+          "removed": [],
+          "display_review": []
+        },
+        "graph": "graphify-out/graph.json",
+        "views": {
+          "status": "fresh",
+          "graph_match": true,
+          "changed": []
+        }
+      },
+      "graph_sha256": "1ec7c9c823e2e30d94cf82e0ce73ca4853a449e691410b78efecffbc5f9aeb94",
+      "notes": {
+        "summary": "Arena supports seven persistent dividers, including the Chat Agent composer, source preview and agent lists. Hidden adjacent sections have no grip.",
+        "next": "Keep sidebar dimensions independent of News and Wiki and validate saved sizes across hidden tabs and mobile drawers.",
+        "validation": "Five Node suites, Chrome PANES and GUIDE passed. Live localhost 8765 tested with API writes blocked. Measured +80px input and -80px messages, Home reset and zero JS errors. Mobile drawer also tested."
+      }
     }
   ],
   "views": {
-    "graph_sha256": "7a9488b83cafedaac61ea4ab59bd26db3922e87bdb2de483ba8c8a54f1e60f57",
+    "graph_sha256": "1ec7c9c823e2e30d94cf82e0ce73ca4853a449e691410b78efecffbc5f9aeb94",
     "source_status": "fresh",
-    "at": "2026-12-17T03:53:28.557756+00:00",
+    "at": "2026-12-17T07:34:48.778205+00:00",
     "files": {
-      "graph.html": "00accb78d7954a73ba3d506ff728ccaa3bac9c892fc032179e2d04a9c07868dd",
-      "spec-graph.html": "b06b83e7330d4e62d76989162a5639c0d2b0156014bca10ab026be12f55dfdfa"
+      "graph.html": "c4c80f4fd3f3a146491228cbae4bcab56d28dad0b1dd074112aa4e9e0c78162b",
+      "spec-graph.html": "9d66d7480a08ec4a0032def63774f9e17620e868c2f82313f7423a9637383d26"
     }
   },
   "latest": {
-    "at": "2026-12-17T03:53:28.557756+00:00",
+    "at": "2026-12-17T07:34:48.778205+00:00",
     "action": "finalize",
     "phase": "complete",
     "git": {
       "branch": "perf/news-graph-batching",
-      "head": "d0dae13fc94a15203b5e47645992788fe6d8ed45"
+      "head": "6a0690f064c19412ce77a5baacfe8f6c20810bd9"
     },
     "observation": {
       "status": "fresh",
@@ -783,11 +745,11 @@
         "changed": []
       }
     },
-    "graph_sha256": "7a9488b83cafedaac61ea4ab59bd26db3922e87bdb2de483ba8c8a54f1e60f57",
+    "graph_sha256": "1ec7c9c823e2e30d94cf82e0ce73ca4853a449e691410b78efecffbc5f9aeb94",
     "notes": {
-      "summary": "Arena keeps the gavel visible, supports direct book picking and three persistent pane dividers, and shows a round sign and per-seat speech previews.",
-      "next": "Future changes should keep the four protocol phases separate from task counts, ensure all seats can reach books and preserve per-hearing isolation.",
-      "validation": "Passed 5 Node suites and Chrome GUIDE, PANES, ATELIER, LATENCY (1200 articles) and workbench with isolated SQLite. Reviewed desktop hover and 390px layout. No live model calls."
+      "summary": "Arena supports seven persistent dividers, including the Chat Agent composer, source preview and agent lists. Hidden adjacent sections have no grip.",
+      "next": "Keep sidebar dimensions independent of News and Wiki and validate saved sizes across hidden tabs and mobile drawers.",
+      "validation": "Five Node suites, Chrome PANES and GUIDE passed. Live localhost 8765 tested with API writes blocked. Measured +80px input and -80px messages, Home reset and zero JS errors. Mobile drawer also tested."
     }
   }
 }

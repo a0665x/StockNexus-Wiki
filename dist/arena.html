@@ -9,8 +9,11 @@
 <main>
 <div class="mobile-panes"><button id="showLibrary" type="button">代理人席庫</button><button id="showInspector" type="button">索引 ／ Chat</button></div>
 <div class="workspace">
-<aside class="library" id="library" data-drop-zone="reserve"><header><h2>代理人席庫</h2><label>研究標的<select id="instrument"><option value="">無指定標的</option></select></label><button id="openConnections" type="button">模型連線</button><p id="connectionSummary"></p></header>
-<div id="reserveDrop"><div id="palette" class="palette"></div><section id="savedSection" hidden><h3>我的代理人</h3><div id="saved" class="palette"></div></section></div></aside>
+<aside class="library" id="library" data-drop-zone="reserve"><header id="librarySetup"><h2>代理人席庫</h2><label>研究標的<select id="instrument"><option value="">無指定標的</option></select></label><button id="openConnections" type="button">模型連線</button><p id="connectionSummary"></p></header>
+<div role="separator" tabindex="0" class="arena-divider" id="splitSetup" aria-label="調整標的與模型設定高度" aria-orientation="horizontal" aria-controls="librarySetup"></div>
+<div id="reserveDrop"><div id="palette" class="palette"></div>
+<div role="separator" tabindex="0" class="arena-divider" id="splitPalette" aria-label="調整角色清單高度" aria-orientation="horizontal" aria-controls="palette"></div>
+<section id="savedSection" hidden><h3>我的代理人</h3><div id="saved" class="palette"></div></section></div></aside>
 <div role="separator" tabindex="0" class="arena-divider" id="splitLeft" aria-label="調整席庫寬度" aria-orientation="vertical" aria-controls="library"></div>
 <div class="middle" id="courtColumn"><section class="court-wrap" aria-label="法庭配置">
 <header class="court-head"><h1>資訊辯論場</h1><span id="count" data-own-i18n="true"></span><button id="reuseRun" type="button" hidden>沿用本庭配置</button><button id="openEvents" type="button" aria-expanded="false" aria-controls="eventsWindow">法庭事件</button></header>
@@ -43,10 +46,14 @@
 <aside class="inspector" id="inspector"><div class="inspector-tabs" role="tablist">
 <button role="tab" aria-controls="sourcePane" aria-selected="true" id="sourceTab">索引來源</button>
 <button role="tab" aria-controls="observerPane" aria-selected="false" id="observerTab">Chat Agent</button></div>
-<section id="sourcePane" role="tabpanel" aria-labelledby="sourceTab"><h3>本庭來源</h3><div id="sourceIndex" aria-busy="false"></div><p id="syncStatus" role="status"></p><button id="syncRetry" type="button" hidden>同步背景資料</button><div id="researchBrief"></div>
+<section id="sourcePane" role="tabpanel" aria-labelledby="sourceTab"><div id="sourceOverview"><h3>本庭來源</h3><div id="sourceIndex" aria-busy="false"></div><p id="syncStatus" role="status"></p><button id="syncRetry" type="button" hidden>同步背景資料</button></div>
+<div role="separator" tabindex="0" class="arena-divider" id="splitSources" aria-label="調整本庭來源高度" aria-orientation="horizontal" aria-controls="sourceOverview"></div>
+<div id="researchBrief"></div>
 </section>
 <section id="observerPane" role="tabpanel" aria-labelledby="observerTab" hidden><h3>法庭觀察員</h3><p id="observerInfo"></p>
-<div id="observerMessages" aria-live="polite"></div><form id="observerForm"><label for="observerQuestion">詢問本庭進度、攻防或引用</label>
+<div id="observerMessages" aria-live="polite"></div>
+<div role="separator" tabindex="0" class="arena-divider" id="splitChat" aria-label="調整對話輸入區高度" aria-orientation="horizontal" aria-controls="observerForm"></div>
+<form id="observerForm"><label for="observerQuestion">詢問本庭進度、攻防或引用</label>
 <textarea id="observerQuestion" rows="3" maxlength="1200" placeholder="反方剛才查了哪份資料？"></textarea><button id="observerSend">送出</button></form></section></aside>
 </div></main>
 <dialog id="eventsWindow" popover="manual" aria-labelledby="eventsTitle" class="events-window"><header><h2 id="eventsTitle">法庭事件</h2><button id="moveEvents" type="button" aria-label="移動事件視窗">移動</button><button id="resetEvents" type="button">重設位置</button><button id="closeEvents" type="button" aria-label="收起事件視窗">×</button></header><ol id="eventLog"></ol><p id="eventsAnnouncement" class="visually-hidden" role="status"></p></dialog>

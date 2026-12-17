@@ -120,9 +120,9 @@
     "semantic_hash": "3343fc4b8fbd910f1c670730ad303b65"
   },
   "dist/arena-i18n.js": {
-    "mtime": 1797479117.2868707,
-    "seen": 1797479525.909441,
-    "ast_hash": "5c1e08db1a947f064098c8dd86ca8b80",
+    "mtime": 1797492478.9380555,
+    "seen": 1797492680.7607987,
+    "ast_hash": "e0f45a1bce4e4e41e7d3fad23fde139d",
     "semantic_hash": ""
   },
   "dist/arena-layout-worker.js": {
@@ -162,9 +162,9 @@
     "semantic_hash": ""
   },
   "dist/arena-panels.js": {
-    "mtime": 1797479160.5863907,
-    "seen": 1797479525.909453,
-    "ast_hash": "e9d1eb5fd6b5829bb52dde0421757e97",
+    "mtime": 1797492710.3318555,
+    "seen": 1797492818.5159776,
+    "ast_hash": "d2a1b2de757af40ea37cc70022ced199",
     "semantic_hash": ""
   },
   "dist/arena-performance.js": {
@@ -1068,9 +1068,9 @@
     "semantic_hash": ""
   },
   "tests/arena_browser.cjs": {
-    "mtime": 1797479563.9542408,
-    "seen": 1797479586.3857336,
-    "ast_hash": "c35597e016e7a68c3b4d63fc35afaef7",
+    "mtime": 1797492534.6287293,
+    "seen": 1797492680.7610703,
+    "ast_hash": "2a4b60c3b3a77856a97519f24d8d40b4",
     "semantic_hash": ""
   },
   "tests/arena_camera.cjs": {
@@ -2346,10 +2346,10 @@
     "semantic_hash": "e6bedf88b49eafff69d44ac111341007"
   },
   "dist/arena.html": {
-    "mtime": 1797479117.2868707,
-    "seen": 1797479599.448302,
-    "ast_hash": "3c996a9db27884ae6878942336d2e592",
-    "semantic_hash": "3c996a9db27884ae6878942336d2e592"
+    "mtime": 1797492478.9380555,
+    "seen": 1797492825.8553276,
+    "ast_hash": "72cf395b318cc0e9ad61b7e4cf22f44f",
+    "semantic_hash": "72cf395b318cc0e9ad61b7e4cf22f44f"
   },
   "dist/docs.html": {
     "mtime": 1795413295.005722,
@@ -2490,10 +2490,10 @@
     "semantic_hash": "a1d8c36873675b112cbd03979ad87caf"
   },
   "spec/DEBATE_ARENA.md": {
-    "mtime": 1797479454.780928,
-    "seen": 1797479599.4483056,
-    "ast_hash": "8d1f0dfdc514f7027719432e24cf46dc",
-    "semantic_hash": "8d1f0dfdc514f7027719432e24cf46dc"
+    "mtime": 1797492631.5809026,
+    "seen": 1797492825.8553317,
+    "ast_hash": "30bf6363aa3a274d0f4e16063942c84f",
+    "semantic_hash": "30bf6363aa3a274d0f4e16063942c84f"
   },
   "spec/DOCUMENT_IMPORT.md": {
     "mtime": 1796608683.5163,
