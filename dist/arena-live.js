@@ -106,7 +106,8 @@ window.ArenaLive = (() => {
       if(changed){graphView?.dispose();graphView=null;graphKey=signature;plot.replaceChildren();}
       $('graphNodes').replaceChildren();
       const query=$('bookSearch').value.trim().toLowerCase();
-      const results=query?nodes.filter(n=>[n.label,n.text,n.id,n.kind,n.layer,n.question].some(v=>v?.toLowerCase().includes(query))):nodes;
+      const match=(n,q)=>[n.label,n.text,n.id,n.kind,n.layer,n.question].some(v=>v?.toLowerCase().includes(q));
+      const results=query?nodes.filter(n=>match(n,query)):nodes;
       if(!nodes.some(n=>n.id===chosen))chosen=(nodes.find(matches)||results[0])?.id;
       if(locate&&chosen){const i=results.findIndex(n=>n.id===chosen);if(i>=0)page=Math.floor(i/pageSize);}
       const pages=Math.ceil(results.length/pageSize);
@@ -118,7 +119,7 @@ window.ArenaLive = (() => {
         if(!sealed&&previewError){const retry=el('button',t('重試讀取'));retry.onclick=()=>preview(previewStock);plot.append(retry);}
         $('nodeDetail').replaceChildren();return;
       }
-      const focus=id=>{chosen=id;if(query&&!results.some(n=>n.id===id))$('bookSearch').value='';drawGalaxy(true);[...$('graphNodes').children].find(n=>n.dataset.node===id)?.focus({preventScroll:true});};
+      const focus=id=>{chosen=id;const q=$('bookSearch').value.trim().toLowerCase();if(q&&!nodes.some(n=>n.id===id&&match(n,q)))$('bookSearch').value='';drawGalaxy(true);[...$('graphNodes').children].find(n=>n.dataset.node===id)?.focus({preventScroll:true});};
       if(changed||!graphView)graphView=window.ArenaScene?.galaxy(plot,{nodes,links},{selected:chosen,keys,onSelect:focus,scope:signature});
       else graphView.select(chosen,keys);
       for(const n of results.slice(page*pageSize,(page+1)*pageSize)){const button=el('button',[...n.keys].join('、')+' · '+n.label);button.classList.add('raw');button.type='button';button.dataset.node=n.id;button.classList.toggle('hit',matches(n));button.setAttribute('aria-pressed',String(n.id===chosen));button.onclick=()=>focus(n.id);$('graphNodes').append(button);}
@@ -209,6 +210,7 @@ window.ArenaLive = (() => {
     $('bookSearch').oninput=()=>{page=0;drawGalaxy();};
     $('bookPrev').onclick=()=>{page--;drawGalaxy();};$('bookNext').onclick=()=>{page++;drawGalaxy();};
     $('bookScope').onchange=()=>{pinned=null;chosen=null;page=0;$('bookSearch').value='';drawGalaxy();};
+    $('fitBook').onclick=()=>graphView?.reset();
     $('closeGalaxy').onclick=()=>$('galaxy').close();
     $('galaxy').addEventListener('close',()=>{graphView?.dispose();graphView=null;graphKey='';});
     $('constellation').addEventListener('graph-unavailable',()=>{graphView?.dispose();graphView=null;window.ArenaScene.galaxy=()=>null;drawGalaxy();});

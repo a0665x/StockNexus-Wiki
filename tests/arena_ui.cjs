@@ -54,22 +54,24 @@ test('empty court, audition, drag to seat, cancel move, remove, keyboard setup a
     drops.get(node)({preventDefault(){},dataTransfer:{getData:()=>JSON.stringify(p)}});
   }
   assert.equal(d.querySelectorAll('.seat').length,11);assert.equal(d.querySelectorAll('.occupant').length,0);
-  assert.equal($('gavel').disabled,true);assert.equal(posts.length,0);
+  const cue=()=>d.querySelector('.court').dataset.cue;
+  assert.equal(cue(),'both');assert.equal($('gavel').disabled,true);assert.equal(posts.length,0);
   drop(seat('pro-scout'),{avatar:'planner'});assert.equal($('soul').open,true);
   assert.equal($('authSetup').open,false);assert.match($('authCommand').textContent,/codex login/);
   $('runtime').value='gemini';$('runtime').dispatchEvent(new w.Event('change'));
   assert.equal($('authSetup').open,true);assert.match($('authHint').textContent,/agy models/);assert.match($('authLink').href,/antigravity/);
   $('manualModel').value='custom-id';await $('refresh').onclick();assert.equal($('manualModel').value,'custom-id');
   $('runtime').value='codex';$('runtime').dispatchEvent(new w.Event('change'));
-  $('agentName').value='Aria';submit();
+  $('agentName').value='Aria';submit();assert.equal(cue(),'con');
   assert.match(seat('pro-scout').textContent,/Aria/);assert.match($('saved').textContent,/Aria/);
   drop(seat('con-scout'),{avatar:'planner',from:'pro-scout',name:'Aria',runtime:'codex',model:'test-model'});
   $('dismiss').click();assert.match(seat('pro-scout').textContent,/Aria/);assert.match(seat('con-scout').textContent,/空席/);
   drop($('library'),{avatar:'planner',from:'pro-scout'});assert.match(seat('pro-scout').textContent,/空席/);
-  $('saved').querySelector('button').click();assert.equal($('soul').open,true);submit();seat('con-lead').click();submit();assert.match(seat('con-lead').textContent,/Aria/);
+  $('saved').querySelector('button').click();assert.equal($('soul').open,true);submit();seat('con-lead').click();submit();assert.match(seat('con-lead').textContent,/Aria/);assert.equal(cue(),'pro');
   for(const s of [...d.querySelectorAll('.seat')].map(n=>n.dataset.seat).filter(s=>!['con-lead','judge-2','judge-3'].includes(s))){seat(s).click();submit();}
   $('editTopic').click();$('topic').value='Does the filing support the claim?';$('boardEditor').dispatchEvent(new w.Event('submit',{cancelable:true}));
-  assert.equal($('gavel').disabled,false);$('gavel').click();await tick();
+  assert.equal(cue(),'gavel');assert.equal($('gavel').disabled,false);
+  $('gavel').click();assert.equal(cue(),'');$('gavel').click();await tick();
   assert.equal(posts.length,1);assert.equal(posts[0].instrument,'NASDAQ:NVDA');assert.equal(Object.keys(posts[0].seats).length,9);
   assert.match($('record').textContent,/已結束/);
 });
@@ -155,7 +157,7 @@ test('Given an archived hearing, reuse creates a draft; partial debate then admi
  $('history').value='archived';$('history').dispatchEvent(new w.Event('change'));await tick();
  const clone=JSON.stringify(archived);d.querySelector('[data-drop-zone=con]').click();assert.match($('notice').textContent,/封存庭次/);
  await $('reuseRun').onclick();assert.equal($('gavel').disabled,false,'one actor per side suffices');assert.equal($('topic').value,archived.topic);
- await $('gavel').onclick();await tick();assert.equal(posts[0].body.protocol,3);assert.equal(Object.keys(posts[0].body.seats).length,2);assert.match($('ready').textContent,/加入一至三位評審/);assert.equal($('gavel').disabled,true);
+ await $('gavel').onclick();await tick();assert.equal(posts[0].body.protocol,3);assert.equal(Object.keys(posts[0].body.seats).length,2);assert.match($('ready').textContent,/加入一至三位評審/);assert.equal(d.querySelector('.court').dataset.cue,'judge');assert.equal($('gavel').disabled,true);
  d.querySelector('[data-seat="pro-lead"]').click();assert.equal($('model').disabled,true);$('dismiss').click();
  d.querySelector('[data-drop-zone=judge]').click();assert.equal($('model').disabled,false);$('binding').dispatchEvent(new w.Event('submit',{cancelable:true}));assert.equal($('gavel').disabled,false);
  await $('gavel').onclick();await tick();assert.equal(posts[1].url,'/api/arena/review');assert.deepEqual(Object.keys(posts[1].body.seats),['judge-1']);assert.equal(JSON.stringify(archived),clone);assert.equal(posts.length,2);

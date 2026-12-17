@@ -25,7 +25,6 @@ label{display:grid;gap:4px;margin:8px 0}textarea,select,input{min-width:0;width:
 .court{display:grid;grid-template-columns:minmax(78px,1fr) minmax(105px,1.3fr) minmax(78px,1fr);gap:10px clamp(5px,1vw,18px);padding:12px clamp(6px,1.3vw,22px) 14px;background:radial-gradient(ellipse at 50% 65%,#23332d60,transparent 68%)}
 .jury{grid-column:1/-1;text-align:center;color:var(--gold)}.jury h2,.bench h2{margin:2px 0 7px;font-size:12px}.jury>div{display:flex;justify-content:center;gap:5px}.jury .seat{width:min(31%,155px)}.bench>div{display:grid;gap:7px}.bench h2{text-align:center}.pro{--ink:var(--pro)}.con{--ink:var(--con)}.bench h2,.seat{color:var(--ink,var(--gold))}
 .seat{width:100%;height:56px;justify-content:center;gap:3px;padding:3px;line-height:1.2;border-bottom:3px solid var(--line);background:var(--panel)}.seat .figure{width:37px;height:40px}.seat:disabled{opacity:1}.seat strong,.seat small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px}.action-state:empty{display:none}.seat .action-state{color:var(--accent)}.vacant{font-weight:300;color:var(--quiet)}
-.center{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;min-width:0}.board{width:100%;padding:6px 9px;background:#22342e;border:3px solid #635b4a;border-radius:4px}.board label{color:#ebe9dc;font-weight:600;margin:2px 0}.board textarea{background:transparent;border:0;color:#e4e8db;padding:3px 0;resize:vertical;min-height:50px;font-size:12px}.board textarea::placeholder{color:#b1bcae}.center #ready{text-align:center;font-size:11px}#gavel{background:#3b352b;color:var(--gold);border-color:#675b46;display:flex;gap:6px;align-items:center;padding:4px 9px}.gavel-art{position:relative;width:22px;height:22px}.gavel-art i{position:absolute;left:4px;top:3px;width:13px;height:8px;border-radius:2px;background:#dcad72;transform:rotate(-40deg)}.gavel-art i:after{content:"";position:absolute;top:7px;left:5px;width:3px;height:13px;background:#c6955b}.gavel-art b{position:absolute;width:13px;height:3px;background:#cfaa7e;left:0;bottom:0}
 .archives{display:flex;justify-content:center;gap:5px}.book-stack{border:0;background:transparent;display:grid;justify-items:center;gap:2px;padding:3px;min-height:38px;font-size:11px}.book-stack i{position:relative;width:27px;height:6px;border-radius:2px;background:linear-gradient(90deg,var(--spine) 0 17%,#dfd7bc 17% 88%,var(--spine) 88%);border-block:1px solid var(--spine);box-shadow:2px -4px 0 var(--cover),-2px -8px 0 var(--spine);transform:rotate(-5deg);margin:9px 0 0}.news-book{--spine:#7db49c;--cover:#506f64}.wiki-book{--spine:#99b9da;--cover:#59687f}
 #notice,#resultBanner{margin:4px 14px;color:var(--pro)}#resultBanner{background:var(--raised);padding:8px;border-radius:6px;color:var(--gold)}.hearings{border-top:1px solid var(--line)}.hearings header{flex-wrap:wrap}.hearings header select{flex:1;min-width:88px}.hearings p,.hearings details{margin:6px 0}.hearings details{border-top:1px solid var(--line);padding:5px 0}.hearings summary{cursor:pointer}.hearings blockquote,.review{border-left:1px solid var(--pro);margin:6px 0;padding-left:10px;overflow-wrap:anywhere}.review{border-color:var(--con)}
 .inspector-tabs{display:flex;gap:4px}.inspector-tabs button{flex:1;font-size:12px;padding-inline:4px}.inspector-tabs [aria-selected=true]{border-bottom:2px solid var(--pro)}.inspector h3{margin:16px 0 8px}.inspector #sourceIndex{display:grid;gap:4px}.inspector #sourceIndex button{text-align:left}.inspector ol{padding:0;list-style:none}.inspector li{display:grid;padding:6px 0;border-top:1px solid var(--line)}.inspector time{font-size:11px!important}.inspector li button{min-height:20px;font-size:12px;color:var(--pro);text-align:left;padding:0;border:0;background:transparent}.utterance{padding:6px 0;white-space:pre-wrap;overflow-wrap:anywhere}.utterance.user{background:var(--raised);border-radius:8px;padding:8px}.utterance.assistant{margin-bottom:10px}#observerMessages{margin:12px 0}#observerForm button{margin-top:6px}
@@ -51,9 +50,6 @@ dialog{color:var(--text);background:var(--panel);border:1px solid var(--line);bo
 .scene-status{padding:0 14px 8px;color:var(--muted);font-size:11px}
 .court{min-height:350px;grid-template-columns:1fr 1fr;background:var(--bg)}
 .court .archives{grid-column:1/-1;grid-row:3;gap:24px}
-.center{padding:14px 18px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;border-top:1px solid var(--line);background:var(--panel)}
-.center .board{grid-row:1/3;padding:0;border:0;background:transparent}.board label{color:var(--text);margin:0 0 6px}.board textarea{background:var(--bg);border:1px solid var(--line);padding:10px;min-height:76px;height:76px;resize:vertical;font-size:13px}.board textarea::placeholder{color:var(--muted)}
-.center #ready{max-width:190px;text-align:left;font-size:11px}.center #gavel{min-height:40px;justify-self:start;padding:8px 12px}
 .book-stack small{font-size:11px;color:var(--muted);white-space:nowrap}.book-stack{min-height:44px;padding:6px;font-size:12px}
 .court.is-3d{height:clamp(480px,49vw,620px);min-height:0;display:block;padding:0;overflow:hidden;isolation:isolate}
 .court>canvas{position:absolute;inset:0;z-index:-1;pointer-events:none}
@@ -98,7 +94,6 @@ body{scrollbar-color:#63706b var(--panel)}::selection{background:#86d5bf;color:#
 .is-3d .pro .seat{border-bottom-color:#86d5bf}.is-3d .con .seat{border-bottom-color:#b4a2cf}.is-3d .jury .seat{border-bottom-color:#d6c396}
 .library header #openConnections{width:100%;text-align:left;margin-top:8px;padding:9px 12px;border-color:#536d6b;color:var(--accent)}
 #connectionSummary{font-size:11px;margin:5px 0 0;color:var(--muted)}
-.center .board{background:#e3e7de;border:1px solid #b9c5b8;border-radius:3px;padding:12px 16px;box-shadow:inset 0 0 0 3px #d4ddd2;color:#243b37;min-width:0}
 .board header{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:5px}
 .board header label{color:#4d625b;font-size:11px;letter-spacing:.07em;margin:0}
 #topicInk{display:block;width:100%;border:0;box-shadow:none;padding:5px 0 9px;background:transparent;color:#263e39;text-align:left;font:400 clamp(20px,1.8vw,26px)/1.6 'Arena Hand','KaiTi','STKaiti',cursive;white-space:pre-wrap;overflow-wrap:anywhere;min-height:64px}
@@ -107,7 +102,6 @@ body{scrollbar-color:#63706b var(--panel)}::selection{background:#86d5bf;color:#
 #boardHint{font-size:10px;line-height:1.5;color:#4f655d;margin:0}
 .board textarea{background:#f0f3ec;color:#243b37;border-color:#8ba89c;font-size:16px;min-height:96px;resize:vertical}
 #finishTopic{background:#d1ded1;color:#243b37;border-color:#6f8d80;font-size:11px;padding:4px 8px}
-.center #gavel{align-self:start;margin-top:6px}.center #ready{color:var(--muted);line-height:1.7}
 #sourceIndex>button{display:block;width:100%;margin:8px 0;text-align:left;line-height:1.5;font-size:12px}
 #sourceIndex p,#syncStatus{font-size:11px;line-height:1.7;color:var(--muted)}#syncStatus{color:var(--accent)}
 #researchBrief{border-top:1px solid var(--line);margin-top:18px;padding-top:4px}#researchBrief small{font-size:10px;color:var(--muted)}
@@ -199,15 +193,8 @@ dialog:modal{overscroll-behavior:contain}dialog::backdrop{overflow:hidden;oversc
 .court.woodland .seat[data-occupied=false]{visibility:hidden;pointer-events:none;border:0}
 .court.woodland .seat[data-occupied=false]::after{display:none}
 .court.woodland[data-seat-controls=open] .seat[data-occupied=false]{visibility:visible;pointer-events:auto;border:1px solid var(--line)}
-.admission{display:grid;grid-template-columns:1fr 1.2fr 1fr auto;gap:8px;padding:12px;background:var(--bg)}
-.admission button{min-height:56px;border:1px solid #556778;background:#1b2836;border-radius:8px;color:#e3e9ee}
-.admission small{display:block;font-size:11px;color:#aab9c6}
-.admission [data-drop-zone=pro]{border-bottom:3px solid #8dbdb0}.admission [data-drop-zone=con]{border-bottom:3px solid #b7a4cf}
-.admission [data-drop-zone=reserve]{background:#17212a}.admission [data-drop-zone=judge]{border-bottom:3px solid #c6aa78}
-.arena-lifting .admission button,.dragging-agent .admission button{background:#2a3c4c;box-shadow:inset 0 0 0 1px #8195a8}
 .arena-lifting [data-drop-zone],.figure,.court canvas{-webkit-user-select:none;user-select:none}
 .court-head{flex-wrap:wrap;gap:8px}.court-head #reuseRun{margin-left:auto;font-size:12px}
-@media(max-width:800px){.admission{grid-template-columns:1fr 1fr;gap:6px}.admission [data-drop-zone=reserve]{order:3}.admission [data-drop-zone=judge]{order:4}.admission button{min-height:52px}}
 .court.woodland:not([data-compact=true]) .seat>span:last-child{opacity:0;visibility:hidden;transition:opacity .15s}
 .court.woodland:not([data-compact=true]) .seat.is-pointed>span:last-child,.court.woodland:not([data-compact=true]) .seat:focus-within>span:last-child,.court.woodland:not([data-compact=true]) .seat[data-state=speak]>span:last-child{opacity:1;visibility:visible}
 @media(prefers-reduced-motion:reduce){.court .seat>span:last-child{transition:none}}
@@ -216,7 +203,6 @@ dialog:modal{overscroll-behavior:contain}dialog::backdrop{overflow:hidden;oversc
 
 /* Immediate input feedback remains legible while the graph worker refines its layout. */
 .court canvas.pressing-actor{cursor:grabbing}
-.admission button:active,.avatar-card:active{filter:brightness(1.16);transform:translateY(1px)}
 /* Do not flash the flat fallback seats while the first 3D frame is still loading. */
 .court[data-renderer=loading]{height:clamp(480px,49vw,620px);min-height:0;display:block;overflow:hidden}
 .court[data-renderer=loading]>:not(canvas){visibility:hidden!important}
@@ -259,11 +245,60 @@ dialog:modal{overscroll-behavior:contain}dialog::backdrop{overflow:hidden;oversc
 
 .topic-fallback{display:none}.court[data-renderer=fallback] .topic-fallback{display:block}.scene-status:empty{display:none}
 
-/* Side placards stay beside the benches, below the seat-control toolbar. */
-.court .bench h2.side-placard{position:relative;display:table;min-width:88px;margin:0 auto 30px;padding:7px 13px;border:1px solid var(--ink);border-bottom:3px solid var(--ink);border-radius:4px;background:#202b29;color:var(--ink);font-size:13px;line-height:1.4;font-weight:600;white-space:nowrap;box-shadow:0 4px 10px #0004;pointer-events:none}
-.court .side-placard::before{content:'';position:absolute;top:100%;left:calc(50% - 3px);width:6px;height:20px;background:#a99b79;border-inline:1px solid #d2c7aa}
-.court .side-placard::after{content:'';position:absolute;top:calc(100% + 18px);left:20%;width:60%;height:5px;border-radius:50%;background:#a99b79;box-shadow:0 3px 5px #0006}
-.court.is-3d .bench h2.side-placard{position:absolute;top:calc(46% - 74px);margin:0;z-index:1}
-.court.is-3d .pro h2.side-placard{left:20px;right:auto}
-.court.is-3d .con h2.side-placard{right:20px;left:auto}
-.court.woodland[data-compact=true] .bench h2.side-placard{top:344px}
+/* Court controls follow the actual desk props. The HTML remains usable without WebGL. */
+.court-head{justify-content:flex-start;gap:10px}
+.court-head #count{margin-right:auto}
+.court-head button{font-size:12px;min-height:32px}
+.scene-toolbar{flex-wrap:wrap;gap:4px 12px;align-items:baseline}
+.scene-toolbar:has(#ready:empty):has(#sceneStatus:empty),#ready:empty,#modelCost:empty,#phaseTrack[hidden],#notice:empty{display:none}
+.scene-toolbar #ready{margin:0;padding:1px 0 10px;color:#f0d79f;font-size:14px;line-height:1.5}
+.scene-toolbar #modelCost{color:var(--muted);font-size:11px;margin-bottom:8px}
+.needs-model{outline:1px solid var(--gold)}
+.court-target{color:var(--ink,var(--gold));width:100%;margin-bottom:6px}
+#judgeTarget{max-width:145px}
+#boardCue{pointer-events:none}
+#galaxy .book-tools,.book-view,.book-index{min-width:0}
+#galaxy{width:min(1150px,96vw);max-height:94dvh}
+.book-view{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(240px,1fr);gap:18px}
+#constellation.graph-3d{height:clamp(305px,57vh,690px);background:radial-gradient(ellipse at 52% 44%,#192839,#0b1018);margin:0}
+.book-index{max-height:calc(57vh + 45px);overflow:auto;scrollbar-gutter:stable}
+.book-index .graph-nodes{display:grid;max-height:155px;gap:3px;overflow-x:hidden;grid-template-columns:minmax(0,1fr)}
+.book-index .graph-nodes button{display:block;font-size:12px;overflow:hidden}
+.book-space{min-width:0}
+.book-tools{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--muted);padding-top:6px}
+.book-tools button{font-size:12px}
+.book-space:not(:has(.graph-3d)) .book-tools{display:none}
+@media(max-width:760px){
+ .book-view{grid-template-columns:minmax(0,1fr);gap:10px}
+ #constellation.graph-3d{height:40dvh;min-height:245px}
+ .book-index{max-height:none;overflow:visible}
+ .book-index .graph-nodes{max-height:80px}
+}
+.court:not(.is-3d) #gavel{grid-column:1/-1;justify-self:center;color:var(--gold)}
+.court.is-3d :is(.court-target,#gavel,#boardCue){
+ position:absolute;transform:translate(-50%,-50%);z-index:2;min-width:44px;min-height:44px;
+ margin:0;padding:0;border:0;background:transparent!important;box-shadow:none;opacity:1;
+ font-size:0;color:transparent;overflow:visible;transition:none;
+}
+.court.is-3d #gavel:disabled{pointer-events:none}
+.court.is-3d :is(.court-target,#gavel):enabled:is(:hover,:focus-visible,.drop-on){
+ outline:2px solid #ffe1a7b0;outline-offset:3px;box-shadow:0 0 22px #f9bc5640;cursor:pointer;
+}
+.court.is-3d[data-view=board] :is(.court-target,#gavel,#boardCue){visibility:hidden}
+.court.is-3d[data-cue=both] :is(#proTarget,#conTarget)::before,
+.court.is-3d[data-cue=pro] #proTarget::before,
+.court.is-3d[data-cue=con] #conTarget::before,
+.court.is-3d[data-cue=judge] #judgeTarget::before,
+.court.is-3d[data-cue=board] #boardCue::before,
+.court.is-3d[data-cue=gavel] #gavel::before{
+ content:'';position:absolute;left:50%;bottom:calc(100% + 5px);width:28px;height:34px;
+ background:linear-gradient(#ffe6a66b,#ffdb87e8);clip-path:polygon(32% 0,68% 0,68% 51%,100% 51%,50% 100%,0 51%,32% 51%);pointer-events:none;transform:translateX(-50%);
+ animation:guide-bob 1.6s ease-in-out infinite;
+}
+.court.is-3d[data-cue=gavel] #gavel::before{bottom:auto;top:calc(100% + 12px);transform:translateX(-50%) rotate(180deg)}
+@keyframes guide-bob{50%{translate:0 -7px;opacity:.68}}
+@media(prefers-reduced-motion:reduce){.court.is-3d [id]::before{animation:none!important}}
+.court.woodland[data-compact=true]:not([data-seat-controls=open]){height:533px}
+
+.book-tip{position:absolute;pointer-events:none;max-width:min(300px,95%);overflow-wrap:anywhere;
+ padding:6px 10px;background:#101922ed;color:#fff5da;font-size:13px;border-radius:6px;border:1px solid #aa926b}

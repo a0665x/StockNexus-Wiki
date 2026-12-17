@@ -15,7 +15,11 @@ module.exports=async function atelier(page,run){
  await cameraKey(page,'ArrowRight');await cameraKey(page,'ArrowRight');await page.waitForFunction(before=>JSON.stringify(ArenaDiagnostics().actors.map(a=>a.model.view))!==JSON.stringify(before),views);
  s=await state();assert.deepEqual(s.actors.map(a=>a.model.heading),headings);assert.notDeepEqual(s.actors.map(a=>a.model.view),views);await cameraKey(page,'Home');
  await page.evaluate(()=>ArenaGraphLayout.clear());
- for(const [id,n]of [['newsBook',3],['wikiBook',2]]){const layouts=await page.evaluate(()=>ArenaGraphLayout.stats.jobs);await page.locator('#'+id).click();await page.waitForFunction(n=>document.querySelectorAll('#graphNodes button').length===n,n);assert.equal(await page.locator('#constellation canvas').count(),1);await page.waitForFunction(()=>document.querySelector('#constellation').getAttribute('aria-busy')==='false');await page.locator('#graphNodes button').last().click();assert.equal(await page.evaluate(()=>ArenaGraphLayout.stats.jobs),layouts+1,'selection reuses the same graph layout');await page.locator('#closeGalaxy').click();}
+ for(const [id,n]of [['newsBook',3],['wikiBook',2]]){const layouts=await page.evaluate(()=>ArenaGraphLayout.stats.jobs);await page.locator('#'+id).click();await page.waitForFunction(n=>document.querySelectorAll('#graphNodes button').length===n,n);assert.equal(await page.locator('#constellation canvas').count(),1);await page.waitForFunction(()=>document.querySelector('#constellation').getAttribute('aria-busy')==='false');assert.equal(await page.evaluate(()=>ArenaGraphLayout.stats.fallbackJobs),0,'the News 3D worker loaded');
+  const canvas=page.locator('#constellation canvas');
+  await canvas.press('ArrowRight');await canvas.press('+');
+  await page.locator('#fitBook').click();
+  await page.locator('#graphNodes button').last().click();assert.equal(await page.evaluate(()=>ArenaGraphLayout.stats.jobs),layouts+1,'selection reuses the same graph layout');await page.locator('#closeGalaxy').click();}
  if(process.env.ARENA_GRAPH_ONLY)return;
  // Archive removal is explained and leaves its 11 sealed profiles intact.
  console.log('PASS no tiled geometry or main-scene lines; camera changes views without turning actors; source graphs retain real edges');
@@ -62,6 +66,7 @@ module.exports=async function atelier(page,run){
  await page.locator('.court').evaluate(e=>e.style.display='none');await page.waitForTimeout(300);s=await state();await page.waitForTimeout(300);assert.equal((await state()).frames,s.frames);await page.locator('.court').evaluate(e=>e.style.display='');
  await page.locator('.court').scrollIntoViewIfNeeded();await page.locator('#draftMode').click();await clickBoard(page);await page.locator('#topic').fill('哪些證據支持目前觀點？');await page.locator('#topic').press('Control+Enter');assert.equal((await state()).board.text,'哪些證據支持目前觀點？');
  await page.setViewportSize({width:390,height:844});await page.waitForFunction(()=>document.querySelector('.court').dataset.compact==='true');
- for(const el of await page.locator('.admission button').all()){const b=await el.boundingBox();assert.ok(b.x>=0&&b.x+b.width<=390&&b.height>=44);}
+ const controls=page.locator('.court-target,#gavel');assert.equal(await controls.count(),4);
+ for(const el of await controls.all()){const b=await el.boundingBox();assert.ok(b.x>=0&&b.x+b.width<=390&&b.height>=44);}
  console.log('PASS flowing glass, depth-aware views, real book graphs, Chinese board, motion pause and mobile drop targets');
 };

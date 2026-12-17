@@ -77,16 +77,38 @@
   const currentSeats=()=>reviewing()?{...Object.fromEntries(Object.entries(observed.seats).filter(([id])=>!id.startsWith('judge-'))),...(reviewDraft?.seats||{})}:observed?.seats||draft.seats;
   function saveReview(){delete reviewDraft.requestId;write(prefix+'review.'+observed.id,reviewDraft);}
   function readiness() {
-    const seats=Object.entries(currentSeats()), team=seats.filter(([key])=>!key.startsWith('judge')).length;
-    const jury=seats.length-team;
-    $('count').textContent='辯方 '+team+'/8　評審 '+jury+'/3';
-    $('gavel').lastElementChild.textContent=reviewing()?'開始評審':'敲槌開庭';
-    if(reviewing()){const judges=Object.values(reviewDraft?.seats||{});$('gavel').disabled=busy||!bridge||!judges.length||judges.some(p=>!able(p));$('ready').textContent='攻防已完成；加入一至三位評審後按「開始評審」。會使用所選模型額度。';return;}
-    const message=observed?'正在檢視庭次，可返回排席配置下一庭':busy?'正在送出開庭請求':
-      !draft.topic.trim()?'請先填寫辯論主題':!seats.some(([id])=>id.startsWith('pro-'))||!seats.some(([id])=>id.startsWith('con-'))?'雙方至少各一位；在席角色會兼任空缺職責':
-      !bridge?'請啟動主機橋接並檢查連線':seats.some(([,p])=>!able(p))?'部分席位的執行環境或模型無法使用':'';
-    $('gavel').disabled=Boolean(message);
-    $('ready').textContent=message||'準備與攻防最多 30 次模型呼叫；評審另計，每位最多 2 次。封存材料會送至所選模型。';
+    const data=currentSeats(),count=side=>Object.keys(data).filter(id=>id.startsWith(side+'-')).length;
+    const pro=count('pro'),con=count('con'),jury=count('judge'),review=reviewing();
+    const t=(zh,en)=>language()==='en'?en:zh;
+    const gavel=$('gavel'),cost=$('modelCost');
+    $('count').textContent=t('支持 ','Pro ')+pro+' · '+t('反對 ','Con ')+con+' · '+t('評審 ','Jury ')+jury;
+    $('phaseTrack').hidden=!observed;
+    const action=review?t('開始評審','Start review'):t('開始辯論','Start debate');
+    gavel.textContent=action;gavel.title=action;
+    let cue='',hint='';
+    if(busy)hint=t('正在送出…','Submitting…');
+    else if(observed&&!review)hint='';
+    else if(!review&&!draft.topic.trim()){
+      cue='board';hint=t('點黑板寫下辯題','Click the board to write the question');
+    }else if(review&&!jury){
+      cue='judge';hint=t('請拖曳加入一至三位評審','Drag one to three reviewers to the bench');
+    }else if(!review&&(!pro||!con)){
+      cue=!pro&&!con?'both':!pro?'pro':'con';
+      hint=cue==='both'?t('拖曳角色到兩側，各一位即可開始','Drag one character to each side to begin'):
+       !pro?t('還缺一位支持方，拖曳角色到左側','Drag one more character to the left for the supporting side'):
+            t('還缺一位反對方，拖曳角色到右側','Drag one more character to the right for the opposing side');
+    }else if(!bridge||Object.entries(data).some(([id,p])=>(!review||id.startsWith('judge-'))&&!able(p))){
+      cue='model';hint=t('請檢查模型連線與席位設定','Check model connections and seat settings');
+    }else{
+      cue='gavel';hint=t('點法槌'+action,'Click the gavel to '+action.toLowerCase());
+    }
+    court.dataset.cue=cue;
+    gavel.disabled=cue!=='gavel';
+    $('ready').textContent=hint;
+    cost.textContent=cue!=='gavel'?'':review?t('每位評審最多 2 次模型呼叫','Up to 2 model calls per reviewer'):
+      t('將傳送材料至所選模型，最多 30 次呼叫','Evidence goes to the selected models · up to 30 calls');
+    $('openConnections').classList.toggle('needs-model',cue==='model');
+    for(const id of ['pro','con','judge'])$(id+'Target').disabled=busy;
   }
   function drag(node,payload) {
     node.draggable=true;
@@ -142,11 +164,11 @@
       });
       $(role==='judge'?'jury':seat.split('-')[0]).append(button);
     }
-    for(const side of ['pro','con','judge'])$(side+'Capacity').textContent=Object.keys(currentSeats()).filter(id=>id.startsWith(side+'-')).length+' / '+(side==='judge'?3:4);
+
     live.seats();readiness();
   }
   function removeSeat(seat) {
-    if(busy)return;if(!editable(seat)){sealedNotice();return;}const target=reviewing()?reviewDraft.seats:draft.seats,p=target[seat];if(!p)return;profiles=[p,...profiles.filter(other=>other.name!==p.name)].slice(0,32);write(prefix+'profiles',profiles);delete target[seat];reviewing()?saveReview():markChanged();drawPalette();drawSeats();$('notice').textContent=p.name+' 已回到預備區，模型設定已保留。';
+    if(busy)return;if(!editable(seat)){sealedNotice();return;}const target=reviewing()?reviewDraft.seats:draft.seats,p=target[seat];if(!p)return;profiles=[p,...profiles.filter(other=>other.name!==p.name)].slice(0,32);write(prefix+'profiles',profiles);delete target[seat];reviewing()?saveReview():markChanged();drawPalette();drawSeats();$('notice').textContent='';
   }
   function modelOptions(id,manualId,adapter,value){
     const values=[...adapter.models];if(adapter.manualModel)values.push('__manual');
@@ -324,7 +346,7 @@
   function stopUpdates(){updates?.close();updates=null;clearTimeout(poll);}
   async function view(id) {
     if(!id)window.ArenaProgress?.render(null);
-    if(id!==selectedRun||!id)closeBoard(false,false);
+    if(id!==selectedRun||!id){$('notice').textContent='';closeBoard(false,false);}
     const epoch=++generation;stopUpdates();selectedRun=id;write(prefix+'lastRun',id);
     if(!id){observed=null;reviewDraft=null;$('record').textContent='尚未選取庭次。';$('draftMode').hidden=true;$('reuseRun').hidden=true;
       $('instrument').disabled=false;$('instrument').value=stock;$('topic').readOnly=false;live.render(null);restore();if(parent!==window)parent.postMessage({arenaStock:stock},location.origin);history().catch(()=>{});return;}
@@ -348,7 +370,7 @@
     if(!seat){profiles=[p,...profiles.filter(other=>other.name!==editing.profileName&&other.name!==p.name)].slice(0,32);write(prefix+'profiles',profiles);selected=p;drawPalette();$('soul').close();$('notice').textContent='代理人已儲存，可拖曳入席。';return;}
     const target=reviewing()?reviewDraft.seats:draft.seats;if(from&&from!==seat)delete target[from];target[seat]=p;
     profiles=[p,...profiles.filter(other=>other.name!==p.name)].slice(0,32);write(prefix+'profiles',profiles);
-    selected=null;reviewing()?saveReview():markChanged();drawPalette();drawSeats();$('soul').close();live.arrive?.(seat,entry);const seated=document.querySelector('[data-seat="'+seat+'"]');seated.classList.add('just-seated');setTimeout(()=>seated.classList.remove('just-seated'),650);$('notice').textContent=p.name+' 已入席。';
+    selected=null;reviewing()?saveReview():markChanged();drawPalette();drawSeats();$('soul').close();live.arrive?.(seat,entry);const seated=document.querySelector('[data-seat="'+seat+'"]');seated.classList.add('just-seated');setTimeout(()=>seated.classList.remove('just-seated'),650);$('notice').textContent='';
   };
   $('dismiss').onclick=()=>$('soul').close();
   $('appearance').onchange=()=>$('portrait').replaceChildren(portrait(editing.avatar,$('appearance').value));
@@ -378,7 +400,7 @@
   };
   $('syncRetry').onclick=()=>{if(parent!==window)parent.postMessage({arenaStock:stock,arenaRun:selectedRun||undefined,arenaRetry:true},location.origin);};
   window.addEventListener('message',e=>{if(e.source!==parent||e.origin!==location.origin||e.data?.arenaSync?.instrument!==stock)return;const failed=[e.data.arenaSync.news,e.data.arenaSync.wiki].includes('rejected');$('syncStatus').textContent=failed?'背景資料讀取失敗，請重試':'背景資料已同步';$('syncRetry').hidden=!failed;$('syncStatus').dataset.error=e.data.arenaSync.error||'';});
-  function sealedNotice(){$('notice').textContent='這是封存庭次；請先選「沿用本庭配置」，再調整入席與預備區。';$('reuseRun').focus({preventScroll:true});}
+  function sealedNotice(){$('notice').textContent='這是封存庭次，請先沿用本庭配置。';$('reuseRun').focus({preventScroll:true});}
   function admit(zone,payload,entry=null){
     if(busy){$('notice').textContent='請等待本次請求完成。';return;}
     if(observed&&!(reviewing()&&(zone==='judge'||zone==='reserve'&&payload?.from?.startsWith('judge-')))){sealedNotice();return;}
@@ -386,7 +408,7 @@
     const p=payload||selected||{avatar:zone==='judge'?'judge':'scout'};
     const empty=slots.filter(id=>id.startsWith(zone+'-')&&!currentSeats()[id]);
     const seat=empty.find(id=>roleOf(id)===p.avatar)||empty[0];
-    if(!seat){$('notice').textContent='這一側已滿，請先將角色提回預備區。';return;}
+    if(!seat){$('notice').textContent='席位已滿，請先移出一位角色。';return;}
     if(p.from&&currentSeats()[p.from]){const target=reviewing()?reviewDraft.seats:draft.seats,profile=target[p.from];if(!profile){sealedNotice();return;}delete target[p.from];target[seat]=profile;reviewing()?saveReview():markChanged();drawSeats();live.arrive?.(seat,entry);$('notice').textContent=profile.name+' 已換席，正在前往自己的位置。';}
     else openSeat(seat,{...p,entry});
   }
@@ -397,21 +419,25 @@
   drop(court,(p,e)=>{
     const point=live.dropPoint?.(e.clientX,e.clientY),rect=court.getBoundingClientRect();
     const left=point?point.x<0:e.clientX<rect.left+rect.width/2;
-    const zone=p.avatar==='judge'?'judge':left?'pro':'con';
+    const zone=reviewing()||p.avatar==='judge'||point&&point.z < -4.5&&Math.abs(point.x)<5?'judge':left?'pro':'con';
     if(p.from?.startsWith(zone+'-')&&currentSeats()[p.from]){
       live.arrive?.(p.from,point);return;
     }
     admit(zone,p,point);
   });
   court.addEventListener('arena-transfer',e=>{const {seat,zone}=e.detail,p=currentSeats()[seat];if(p)admit(zone,{...p,from:seat});});
-  $('reuseRun').onclick=async()=>{if(!observed)return;const clone={topic:observed.topic,topicOrigin:'custom',seats:JSON.parse(JSON.stringify(observed.seats))};await view('');draft=clone;markChanged();$('topic').value=draft.topic;paintBoard();drawSeats();$('notice').textContent='已複製成本機草稿。可換席、提回預備區或修改模型；原庭次保持封存。';};
+  $('reuseRun').onclick=async()=>{if(!observed)return;const clone={topic:observed.topic,topicOrigin:'custom',seats:JSON.parse(JSON.stringify(observed.seats))};await view('');draft=clone;markChanged();$('topic').value=draft.topic;paintBoard();drawSeats();$('notice').textContent='';};
   $('draftMode').onclick=()=>{ $('history').value='';view(''); };
   $('history').onchange=()=>view($('history').value);
-  $('gavel').onclick=async()=>{
+  let press;
+  $('gavel').onpointerdown=e=>{press={x:e.clientX,y:e.clientY};};
+  $('gavel').onclick=async e=>{
+    if(e?.detail&&press&&Math.hypot(e.clientX-press.x,e.clientY-press.y)>6)return;
     if($('gavel').disabled)return;
+    if(writing||$('soul').open)return;
     const scope={generation,stock,draft,run:observed?.id};
     const stillHere=()=>generation===scope.generation&&stock===scope.stock&&draft===scope.draft;
-    busy=true;readiness();
+    busy=true;court.dispatchEvent(new CustomEvent('arena-strike'));readiness();
     try{
       if(reviewing()){const requestId=reviewDraft.requestId||crypto.randomUUID();reviewDraft.requestId=requestId;write(prefix+'review.'+observed.id,reviewDraft);const r=await api('/api/arena/review',{id:observed.id,requestId,seats:reviewDraft.seats});if(stillHere()&&observed?.id===scope.run)await view(r.id);else history().catch(()=>{});return;}
       const requestId=draft.requestId||crypto.randomUUID();draft.requestId=requestId;remember();
@@ -433,6 +459,6 @@
     else if(parent!==window)parent.postMessage({arenaStock:stock,arenaRun:new URLSearchParams(location.search).get('run')||undefined},location.origin);
     if(stock)$('instrument').querySelector('option[value=""]').disabled=true;
   }).catch(()=>{});
-  window.addEventListener('atlas-language',()=>{syncDefaultTopic();if(!writing)paintBoard();history().catch(()=>{});});
+  window.addEventListener('atlas-language',()=>{syncDefaultTopic();if(!writing)paintBoard();readiness();history().catch(()=>{});});
   history().then(runs=>{const requested=new URLSearchParams(location.search).get('run');if(requested&&runs.some(r=>r.id===requested&&r.instrument===stock)){ $('history').value=requested;view(requested); }}).catch(()=>{$('record').textContent='連上主機橋接後即可讀取庭次紀錄。';});
 })();

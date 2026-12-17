@@ -1,6 +1,6 @@
-# 資訊辯論場 — December 5, 2026
+# 資訊辯論場 — December 17, 2026
 
-正式 UI 改名為「資訊辯論場 / Information Debate Arena」，移除可見視角切換、動畫展示／暫停與操作提示。保留原生鼠鍵互動、角色／黑板直接點擊及無 3D 備援。[現行契約](references/arena-viewport-controls.md) · [驗測證據](../design/workbench-interactions-20261205/README.md)。
+正式 UI 改名為「資訊辯論場 / Information Debate Arena」，移除可見視角切換、動畫展示／暫停等控制項。排席時只提示下一步。保留原生鼠鍵互動、角色／黑板直接點擊及無 3D 備援。[現行契約](references/arena-viewport-controls.md) · [驗測證據](../design/workbench-interactions-20261205/README.md)。
 
 # Interaction recovery — November 29, 2026
 
@@ -34,11 +34,11 @@ Acceptance: deterministic frame-rate navigation; worker responsiveness/cancel/ca
 
 ## 玻璃星河與 protocol 3（2026-11-29）
 
-最新契約與實作：無地磚、無主場景連線的連續玻璃／流動星河；選定毛絨外貌的八方向切片；左右各四席及三個評審。左右廣域入席、可提回預備區、封存庭次明確複製草稿、臨時拖動保留原任務和事件佇列。[資產、表示方式、互動與效能邊界](methods/source-notes.md)。
+最新契約與實作：無地磚、無主場景連線的連續玻璃／流動星河；選定毛絨外貌的八方向切片；左右各四席及三個評審。左右廣域入席、可拖回席庫、封存庭次明確複製草稿、臨時拖動保留原任務和事件佇列。[資產、表示方式、互動與效能邊界](methods/source-notes.md)。
 
 protocol 3 允許左右各一位，使用在席角色兼任空缺的立論、駁論、規劃、答辯職責，事件 recipient 與觀察員使用實際存在的席位。攻防完成後持久化 `awaiting_review`。POST `/api/arena/review` 只接受一至三個評審與獨立 `requestId`；再次驗證模型、封存評審設定、開始評審，相同請求不會重複模型呼叫。保存失敗回復待評審狀態；取消不能在 catalog 回應後被重新啟動。舊 protocol 2 與封存紀錄維持原義。
 
-拖動只暫停空間表現，保留原 home、task、dwell 與 queue。放到地面重新找原目的地，交談使用對象當前位置；放到預備區才退出可編輯席位。歷史或正在執行的答辯不能改配置；待評審階段只允許編輯評審。角色之間維持安全距離、家具碰撞與資料區排隊。相同 seq 去重，不按書堆刪掉不同事件。無引文、資料不足、未達最終一致的 finding 不觸發共識慶祝。
+拖動只暫停空間表現，保留原 home、task、dwell 與 queue。放到地面重新找原目的地，交談使用對象當前位置；放到席庫才退出可編輯席位。歷史或正在執行的答辯不能改配置；待評審階段只允許編輯評審。角色之間維持安全距離、家具碰撞與資料區排隊。相同 seq 去重，不按書堆刪掉不同事件。無引文、資料不足、未達最終一致的 finding 不觸發共識慶祝。
 
 ## 1. 從 Paperclip 借用什麼
 
@@ -54,10 +54,17 @@ protocol 3 允許左右各一位，使用在席角色兼任空缺的立論、駁
 ## 2. 如何開庭
 
 1. 從工作台頂部開啟 **資訊辯論場**。首次開啟為空庭。選定研究標的，在中央黑板填寫可受證據檢驗的命題，例如「NVDA 本季資料中心收入成長主要由出貨量增加帶動」。
-2. 將左側角色拖到空席，或先點角色再點席位。雙方各有立論員、駁論員、推論規劃員、總答辯員。上方一至三個評審席可各選不同環境、模型及權重。角色可以跨色、跨職務入席，以席位所示職責為準。
+2. 將左側角色拖到場景中的支持方或反對方立牌，也能先點角色再點立牌或指定席位。雙方各有立論員、駁論員、推論規劃員、總答辯員。上方一至三個評審席可各選不同環境、模型及權重。角色可以跨色、跨職務入席，以席位所示職責為準。
 3. 在配置視窗填入代理人名稱、runtime、模型及額外角色指示。確認後，代理人會進入此瀏覽器可重用的席庫。點已入席角色可編輯；拖回席庫或按「移出席位」即可離席。設定另一個席位時按關閉可放棄該次變更。
-4. 正反雙方各有至少一席配置完成，且主機可偵測所選環境與模型後，點 **敲槌開庭**。黑板下列出本庭的發言呼叫上限。每個已選服務都會收到本庭封存材料，可能包括綁定到該股票的研究文件原文。
+4. 正反雙方各有至少一席配置完成，且主機可偵測所選環境與模型後，點 **審判台上的法槌** 開始辯論。畫面上方會列出本庭的發言呼叫上限。每個已選服務都會收到本庭封存材料，可能包括綁定到該股票的研究文件原文。
 5. 從「庭次紀錄」檢視來源、每席回應、回合失敗、引用、判決與個別票。重大爭點可留下未決結果。既有庭次保留當時的席位配置，後續改動瀏覽器的草稿不會改寫已開庭紀錄。
+
+### 場內操作與驗收
+
+- 辯題空白時指向黑板。有辯題後，半透明箭頭只標出還缺人的一方。雙方各有一位並且模型可用後，箭頭指向法槌。模型未連線時提示檢查設定。
+- 點一下法槌，敲擊一次並送出一次請求。送出中鎖定，拖動不開庭。開始後收起槌座以保持取書通道暢通。待評審時引導使用者安排一至三位評審，再點法槌。鍵盤可用相同控制項，減少動態效果時省略敲擊動畫。WebGL 不可用時保留文字操作。
+- 兩本書分別檢視新聞及 Wiki，預設為標的資料庫，從庭次事件進入則顯示封存證據。共享新聞的三維力導向引擎，在背景排列既有節點及連線。旋轉、縮放、重設視角、懸停讀標題與選取高亮直接鄰居都不改寫來源或加入開庭材料。沒有快照時不補造新聞關聯，位置與距離不代表因果。
+- 驗收指令為 `ARENA_GUIDE_ONLY=1 node tests/arena_browser.cjs`（入席與法槌）、`ARENA_ATELIER_ONLY=1 node tests/arena_browser.cjs`（取書與圖譜）和 `node --test tests/arena_motion.test.cjs tests/arena_ui.cjs`（路徑、深度、分階段送出）。
 
 | Runtime | 模型與認證方式 | 可用性判讀 |
 | --- | --- | --- |
@@ -80,7 +87,7 @@ protocol 3 允許左右各一位，使用在席角色兼任空缺的立論、駁
 
 準備四席、公開交替八席、評審一至三席。加上至多兩席隊內重整與八次補查後的追加呼叫，每庭上限為 32–36 次席位模型呼叫，含每次發言／評核至多一次格式修正。每席 180 秒期限涵蓋補查與格式修正。逾時或失敗會記錄於該席，下一席可接續已成功的論點。觀察員只在使用者提問時另行呼叫，並行讀取當時的庭次快照。
 
-**法庭工作台**　保留原頁首、圖譜模式按鈕和已載入的背景工作區。左欄排席，中欄觀看法庭，右欄在「索引來源」和「Chat Agent」之間切換。角色以帽子、煙斗、書、領帶、評審假髮區分。實際的調閱、引文核對與簡報交接事件會驅動席位與書堆動作；偏好減少動畫時保留文字與高亮。點書堆顯示本庭封存的新聞快照邊、Wiki 節點／關係與引用。點某一條歷史調閱事件可看到當時的高亮。沒有節點或快照邊時如實顯示。
+**法庭工作台**　保留原頁首、圖譜模式按鈕和已載入的背景工作區。左欄排席，中欄觀看法庭，右欄在「索引來源」和「Chat Agent」之間切換。角色沿用席位選定的毛絨外貌。實際的調閱、引文核對與簡報交接事件會驅動席位與書堆動作；偏好減少動畫時保留文字與高亮。點書堆可查閱所選股票的新聞圖或 Wiki。點歷史調閱事件則只顯示本庭封存的節點、關聯與引用，並高亮當時的選取。沒有節點或快照邊時如實顯示。
 
 **上層 Chat Agent**　使用該庭支持方總答辯席的 runtime 和模型，另開唯讀詢問。可讀取雙方簡報、命題、正在執行的席位、查證紀錄及裁決。回答依送出問題時的紀錄，無法更動發言、排程與票數。
 
@@ -142,8 +149,8 @@ The second authorized run (`ed8ebfda-70f5-462a-b697-4ad9c1b2ec14`) used Codex `g
 - Topic matching uses title and text terms. A user can pin older or differently worded material in the draft before opening the hearing.
 - The sample has one reviewer. Judge diversity, calibration, shared-source/model bias and semantic relevance of technically valid quotations still need research evaluation.
 
-## Side placards — December 10, 2026
+## Side placards and gavel
 
-The two `h2.side-placard` headings in `dist/arena.html` identify For / Against (支持方／反對方). `dist/arena.css` renders a post and base beside each bench, below the top seat-control toolbar. Labels remain real translated DOM text, do not receive pointer input, and remain visible with seat controls open or closed. Compact courts place both signs above the expandable controls. The native fallback uses the same headings in document flow. No changes to seats, saved hearings, model calls or evidence.
+The bench signs and reviewer plaque use translated button labels on 3D surfaces. Their click and drop targets follow the camera. Native buttons remain available to keyboard users and as the fallback without WebGL. The gavel starts a debate or review only after the corresponding prerequisites are met. Readiness, model use and the next target are shown together.
 
-BDD: open Arena → both side signs visible; open/close seat controls → neither label overlaps the toggle or seats; switch Chinese/English → both labels change; compact and desktop layouts → labels stay within the court; existing seat actions remain clickable.
+Given a new court with a question, dragging a character onto one sign leaves only the other sign highlighted. Once both sides have a configured character, clicking the gavel twice during submission starts one discussion. The review step requires a separate click. Opening a saved hearing preserves the sealed record.

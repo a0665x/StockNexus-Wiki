@@ -32,7 +32,7 @@ class ArenaStreamTests(unittest.TestCase):
             threading.Thread(target=server.serve_forever, daemon=True).start()
             conn = http.client.HTTPConnection('127.0.0.1', server.server_port, timeout=2)
             try:
-                conn.request('GET', '/api/arena/events?id=11111111-1111-4111-8111-111111111111', headers={'Host':'127.0.0.1:8765'})
+                conn.request('GET', '/api/arena/events?id=11111111-1111-4111-8111-111111111111')
                 response = conn.getresponse()
                 self.assertEqual(response.status, 200)
                 self.assertEqual(response.getheader('Content-Type'), 'text/event-stream')

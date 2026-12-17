@@ -27,6 +27,37 @@ let child,browser,debugPage;
  if(process.env.ARENA_LATENCY_ONLY)await page.addInitScript(()=>{window.__streams=[];window.EventSource=class{constructor(){__streams.push(this);}close(){this.closed=true;}};});
  await page.goto(base+'/arena/court',{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>window.ArenaDiagnostics?.().renderer==='webgl',null,{timeout:60000});
  await page.waitForFunction(()=>document.querySelectorAll('.seat').length===11);
+ if(process.env.ARENA_GUIDE_ONLY){
+  const cue=name=>page.locator('.court[data-cue="'+name+'"]').waitFor({timeout:10000});
+  const arrow=id=>page.locator('#'+id).evaluate(b=>getComputedStyle(b,'::before').content!=='none');
+  const gavel=page.locator('#gavel');
+  await cue('both');assert.ok(await arrow('proTarget')&&await arrow('conTarget'));
+  assert.ok(await gavel.isDisabled());
+  for(const side of ['pro','con']){
+   await page.locator('#palette [data-avatar=scout]').dragTo(page.locator('#'+side+'Target'));
+   await page.locator('#binding [type=submit]').click();
+   await cue(side==='pro'?'con':'gavel');
+   assert.equal(await arrow('proTarget'),false);assert.equal(await arrow('conTarget'),side==='pro');
+  }
+  assert.ok(await arrow('gavel'));
+  const box=await gavel.boundingBox(),x=box.x+box.width/2,y=box.y+box.height/2;
+  await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x+13,y);await page.mouse.up();
+  assert.equal(await page.evaluate(()=>ArenaDiagnostics().gavel.strikes),0);
+  const starts=[];
+  await page.route('**/api/arena/start',async r=>{
+   starts.push(r.request().postDataJSON());
+   await r.fulfill({json:{id:run.id}});
+  });
+  await page.mouse.dblclick(x,y);
+  await page.waitForFunction(()=>ArenaDiagnostics().gavel.strikes===1);
+  await page.locator('#reuseRun').waitFor();
+  assert.equal(starts.length,1);assert.equal(starts[0].protocol,3);
+  assert.deepEqual(Object.keys(starts[0].seats).sort(),['con-scout','pro-scout']);
+  assert.equal(await page.evaluate(()=>ArenaDiagnostics().gavel.strikes),1);
+  assert.deepEqual(errors,[]);assert.equal(posts,0);
+  console.log('PASS in-scene arrows, native two-side drag, mouse movement guard, single strike and request');
+  return;
+ }
  if(process.env.ARENA_CAPTURE_ONLY){
   await page.locator('#history').selectOption(run.id);await page.waitForFunction(()=>ArenaDiagnostics().actors.filter(a=>a.model).length===11);
   await toggleMotion(page);await page.waitForFunction(()=>ArenaDiagnostics().paused&&!ArenaDiagnostics().scheduled);

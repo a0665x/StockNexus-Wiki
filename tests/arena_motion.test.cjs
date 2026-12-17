@@ -102,3 +102,21 @@ test('Outer drops on either side land in the original task’s connected aisle, 
   }
  }
 });
+test('Large books retain depth before and after the News 3D worker, without changing saved edges',()=>{
+ const vm=require('node:vm'),fs=require('node:fs');
+ const nodes=Array.from({length:600},(_,i)=>({id:'N'+i}));
+ const links=nodes.slice(1).map(({id},i)=>['N'+Math.floor(i/3),id]);
+ const before=JSON.stringify({nodes,links});
+ let reply;
+ const ctx=vm.createContext({setTimeout,clearTimeout,setInterval,clearInterval,performance,postMessage:x=>{reply=x;}});
+ ctx.self=ctx;ctx.importScripts=(...paths)=>paths.forEach(file=>vm.runInContext(fs.readFileSync('dist'+file,'utf8'),ctx));
+ vm.runInContext(fs.readFileSync('dist/arena-layout-worker.js','utf8'),ctx);
+ ctx.onmessage({data:{nodes,links}});
+ assert.equal(reply.error,undefined);
+ for(const positions of [motion.initialLayout(nodes),new Map(reply.positions)]){
+  assert.equal(positions.size,nodes.length);
+  const span=k=>{const values=[...positions.values()].map(p=>p[k]);return Math.max(...values)-Math.min(...values);};
+  assert.ok(span('z')>.45*Math.max(span('x'),span('y')));
+ }
+ assert.equal(JSON.stringify({nodes,links}),before);
+});

@@ -11,7 +11,7 @@
   ...room.reviewers.flatMap(p=>[{x:p.x,z:p.z+(room.reviewDeskOffset??-1.5),width:2.5,depth:1.18},{x:p.x,z:p.z+(room.reviewChairOffset??-2.8),width:1.5,depth:1.2}]),
   {x:room.board.x,z:room.board.z,width:room.board.width+.8,depth:1.3},
   ...Object.values(room.books).map(p=>({x:p.x,z:p.z,width:room.bookSize.width+.2,depth:room.bookSize.depth+.2})),
-  ...[[-9,-6.7],[-11,10.5],[10.8,11.5],[-6,-10.5],[5,-10.5]].map(([x,z])=>({x,z,width:1.8,depth:1.1}))];
+  ...[[-9,2.3],[9,2.3],[-9,-6.7],[-11,10.5],[10.8,11.5],[-6,-10.5],[5,-10.5]].map(([x,z])=>({x,z,width:1.8,depth:1.1}))];
  const walkable=p=>p.x>=-14&&p.x<=14&&p.z>=-10&&p.z<=12&&!obstacles.some(o=>Math.abs(p.x-o.x)<o.width/2+1.15&&Math.abs(p.z-o.z)<o.depth/2+1.15);
  const snap=p=>({x:Math.round(p.x*2)/2,z:Math.round(p.z*2)/2});
  function safePlacement(desired,occupied=[],destination=null){
@@ -70,7 +70,14 @@
    remaining-=step;if(d<=step+.000001){point={...target};path.shift();}else break;
   }return point;
  }
- function initialLayout(nodes){return new Map(nodes.map((n,i)=>[n.id,{x:Math.cos(i*2.399)*Math.sqrt(i+1),y:Math.sin(i*2.399)*Math.sqrt(i+1)*.7,z:Math.sin(i*1.73)*1.8}]));}
+ // A volume-filling seed keeps the first frame and non-worker fallback three-dimensional.
+ function initialLayout(nodes){
+  return new Map(nodes.map((n,i)=>{
+   const r=nodes.length===1?0:1.3*Math.cbrt(i+1),z=2*((i*.754877666+.5)%1)-1;
+   const xy=r*Math.sqrt(1-z*z),angle=i*2.39996323;
+   return [n.id,{x:Math.cos(angle)*xy,y:Math.sin(angle)*xy,z:z*r}];
+  }));
+ }
  function* layoutSteps(nodes,links){
   const point=initialLayout(nodes);
   const large=nodes.length>300;
