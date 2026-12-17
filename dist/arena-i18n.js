@@ -50,6 +50,7 @@
  '暫停動態':'Pause motion','繼續動態':'Resume motion','等待評審':'Awaiting review',
  '請等待本次請求完成。':'Please wait for the current request to finish.',
  "沿用本庭配置":"Reuse this hearing’s setup",
+ '研究筆記':'Research notes','項工作完成':'tasks completed','使用者停止本庭':'Hearing stopped by request',
  "等待評審入席":"Awaiting reviewers",
  "開始評審":"Begin review",
  "角色已放下，正在返回原任務或自己的位置。":"Character released; resuming its task or returning home.",

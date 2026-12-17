@@ -84,6 +84,7 @@ def specification(port=8765):
         paths['/api/context/'+resource]['get']['responses']['403']={'description':'Origin is not allowed'}
         paths['/api/context/'+resource]['get']['responses']['503']={'description':'Database temporarily unavailable'}
     arena_id={'type':'string','format':'uuid'}
+    arena_language={'type':'string','enum':['zh-Hant','en'],'description':'Language for model prose. Evidence quotes remain verbatim.'}
     seat=obj({'name':string(60),'avatar':{'enum':['scout','challenger','planner','lead','judge']},
               'runtime':{'enum':['codex','claude','ollama','gemini']},'model':string(128),
               'persona':string(800),'weight':{'type':'integer','minimum':1,'maximum':5}},['name','avatar','runtime','model'])
@@ -92,14 +93,17 @@ def specification(port=8765):
     operation('/api/arena/run','get','arena_run','Read sealed sources, arguments and independent ballots','Debate Arena',
               parameters=[{'name':'id','in':'query','required':True,'schema':arena_id}])
     operation('/api/arena/start','post','arena_start','Freeze available evidence and start a hearing','Debate Arena',
-              obj({'id':arena_id,'topic':string(360),'instrument':string(40),'seats':{'type':'object','additionalProperties':seat}},
+              obj({'id':arena_id,'topic':string(360),'instrument':string(40),'language':arena_language,'protocol':{'enum':[2,3]},'seats':{'type':'object','additionalProperties':seat}},
                   ['id','topic','seats']),writes=True,network=True,code='202')
+    operation('/api/arena/review','post','arena_review','Begin independent review of a hearing awaiting reviewers','Debate Arena',
+              obj({'id':arena_id,'requestId':arena_id,'language':arena_language,'seats':{'type':'object','additionalProperties':seat}},
+                  ['id','requestId','seats']),writes=True,network=True,code='202')
     operation('/api/arena/cancel','post','arena_cancel','Stop the hearing and cancel active turns','Debate Arena',
               obj({'id':arena_id},['id']),writes=True)
     operation('/api/arena/observe','post','arena_observe','Ask a read-only observer about a sealed hearing snapshot','Debate Arena',
               obj({'id':arena_id,'question':string(1200),'history':arr(obj({'role':string(12),'text':string(2400)}),6)},
                   ['id','question']),network=True)
-    for action in ('catalog','runs','run','start','cancel','observe'):
+    for action in ('catalog','runs','run','start','review','cancel','observe'):
         operation_spec=next(iter(paths['/api/arena/'+action].values()))
         operation_spec['responses'].update({'403':{'description':'Same-origin local access required'},
                                            '503':{'description':'Host bridge or source database unavailable'}})

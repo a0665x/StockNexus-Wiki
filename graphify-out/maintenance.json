@@ -11,111 +11,11 @@
     "view": "graphify-out/spec-graph.html"
   },
   "notes": {
-    "summary": "Arena supports seven persistent dividers, including the Chat Agent composer, source preview and agent lists. Hidden adjacent sections have no grip.",
-    "next": "Keep sidebar dimensions independent of News and Wiki and validate saved sizes across hidden tabs and mobile drawers.",
-    "validation": "Five Node suites, Chrome PANES and GUIDE passed. Live localhost 8765 tested with API writes blocked. Measured +80px input and -80px messages, Home reset and zero JS errors. Mobile drawer also tested."
+    "summary": "Arena shows the stopped stage, cancelled tasks, locked gavel and reuse guidance. Debate and review accept UI language, with optional display captions and original disclosure.",
+    "next": "Optional check of model-generated caption quality on a new authorized hearing. No live inference used in this change.",
+    "validation": "33 JS and 20 Python tests passed. STOPPED, PANES and GUIDE Chromium scenarios passed. Local 8765 isolated read-only English and Chinese hearing checks passed, including original disclosure. Hearing checksum unchanged."
   },
   "history": [
-    {
-      "at": "2026-12-14T04:53:11.237023+00:00",
-      "action": "finalize",
-      "phase": "complete",
-      "git": {
-        "branch": "main",
-        "head": "0d36f496b20b905b1bcecfd14e6103a2bfe3e318"
-      },
-      "observation": {
-        "status": "fresh",
-        "files": 500,
-        "pending": {
-          "code": [],
-          "semantic": [],
-          "removed": [],
-          "display_review": []
-        },
-        "graph": "graphify-out/graph.json",
-        "views": {
-          "status": "fresh",
-          "graph_match": true,
-          "changed": []
-        }
-      },
-      "graph_sha256": "f66361351527405036b790d471ae0032dd6f1e4c8176dba472136922f9a68c6a",
-      "notes": {
-        "summary": "Arena runtime, source contracts and tests",
-        "next": "Use spec/DEBATE_ARENA.md and spec/TESTING.md for current contracts.",
-        "validation": "Clean Git export: 81 Python and 19 Node tests passed. Chrome WebGL, character depth, interactions and preview passed."
-      }
-    },
-    {
-      "at": "2026-12-15T09:41:32.303688+00:00",
-      "action": "update",
-      "phase": "running",
-      "git": {
-        "branch": "perf/news-graph-batching",
-        "head": "378e464ba6580edb2f3dd6c32083bc42516094ec"
-      },
-      "observation": {
-        "status": "stale",
-        "files": 504,
-        "pending": {
-          "code": [
-            "dist/app.js",
-            "dist/interaction.js",
-            "dist/news-batches.js",
-            "dist/news-layout.js",
-            "scripts/news-force-entry.mjs",
-            "scripts/news-three-entry.mjs",
-            "server.py",
-            "tests/browser_graph_performance.py"
-          ],
-          "semantic": [
-            "dist/index.html",
-            "spec/references/news-source-grouping-20261209.md"
-          ],
-          "removed": [],
-          "display_review": []
-        },
-        "graph": "graphify-out/graph.json",
-        "views": {
-          "status": "fresh",
-          "graph_match": true,
-          "changed": []
-        }
-      },
-      "graph_sha256": "f66361351527405036b790d471ae0032dd6f1e4c8176dba472136922f9a68c6a"
-    },
-    {
-      "at": "2026-12-15T09:41:50.277200+00:00",
-      "action": "update",
-      "phase": "pending",
-      "git": {
-        "branch": "perf/news-graph-batching",
-        "head": "378e464ba6580edb2f3dd6c32083bc42516094ec"
-      },
-      "observation": {
-        "status": "stale",
-        "files": 504,
-        "pending": {
-          "code": [],
-          "semantic": [
-            "dist/index.html",
-            "spec/references/news-source-grouping-20261209.md"
-          ],
-          "removed": [
-            "package-lock.json"
-          ],
-          "display_review": []
-        },
-        "graph": "graphify-out/graph.json",
-        "views": {
-          "status": "fresh",
-          "graph_match": true,
-          "changed": []
-        }
-      },
-      "graph_sha256": "1648e94bd9b90e0b63b722f29a787aea2c59fc5084f70c89405fbe0becd4dbd0"
-    },
     {
       "at": "2026-12-15T09:43:58.276816+00:00",
       "action": "finalize",
@@ -710,24 +610,125 @@
         "next": "Keep sidebar dimensions independent of News and Wiki and validate saved sizes across hidden tabs and mobile drawers.",
         "validation": "Five Node suites, Chrome PANES and GUIDE passed. Live localhost 8765 tested with API writes blocked. Measured +80px input and -80px messages, Home reset and zero JS errors. Mobile drawer also tested."
       }
+    },
+    {
+      "at": "2026-12-17T07:46:30.184270+00:00",
+      "action": "update",
+      "phase": "running",
+      "git": {
+        "branch": "perf/news-graph-batching",
+        "head": "19237d21fc2c6850b92056447e313010e215ecf8"
+      },
+      "observation": {
+        "status": "stale",
+        "files": 508,
+        "pending": {
+          "code": [
+            "chat/arena.mjs",
+            "dist/arena-i18n.js",
+            "dist/arena-progress.js",
+            "dist/arena.js",
+            "news_atlas/openapi.py",
+            "tests/arena.test.mjs",
+            "tests/arena_browser.cjs"
+          ],
+          "semantic": [
+            "spec/DEBATE_ARENA.md"
+          ],
+          "removed": [],
+          "display_review": [
+            "dist/arena.css"
+          ]
+        },
+        "graph": "graphify-out/graph.json",
+        "views": {
+          "status": "fresh",
+          "graph_match": true,
+          "changed": []
+        }
+      },
+      "graph_sha256": "1ec7c9c823e2e30d94cf82e0ce73ca4853a449e691410b78efecffbc5f9aeb94"
+    },
+    {
+      "at": "2026-12-17T07:46:45.112698+00:00",
+      "action": "update",
+      "phase": "pending",
+      "git": {
+        "branch": "perf/news-graph-batching",
+        "head": "19237d21fc2c6850b92056447e313010e215ecf8"
+      },
+      "observation": {
+        "status": "stale",
+        "files": 508,
+        "pending": {
+          "code": [],
+          "semantic": [
+            "spec/DEBATE_ARENA.md"
+          ],
+          "removed": [
+            "package-lock.json"
+          ],
+          "display_review": [
+            "dist/arena.css"
+          ]
+        },
+        "graph": "graphify-out/graph.json",
+        "views": {
+          "status": "fresh",
+          "graph_match": true,
+          "changed": []
+        }
+      },
+      "graph_sha256": "8832fbd8891b4cde7937e773849a11217e952d3acbb8092628a52956b3a6f892"
+    },
+    {
+      "at": "2026-12-17T07:49:10.713597+00:00",
+      "action": "finalize",
+      "phase": "complete",
+      "git": {
+        "branch": "perf/news-graph-batching",
+        "head": "19237d21fc2c6850b92056447e313010e215ecf8"
+      },
+      "observation": {
+        "status": "fresh",
+        "files": 508,
+        "pending": {
+          "code": [],
+          "semantic": [],
+          "removed": [],
+          "display_review": []
+        },
+        "graph": "graphify-out/graph.json",
+        "views": {
+          "status": "fresh",
+          "graph_match": true,
+          "changed": []
+        }
+      },
+      "graph_sha256": "79ee85041ec1c2c3ecd47c65a16aba5d8fb8e5fc3f9b95afe5ea037ea4072ae1",
+      "notes": {
+        "summary": "Arena shows the stopped stage, cancelled tasks, locked gavel and reuse guidance. Debate and review accept UI language, with optional display captions and original disclosure.",
+        "next": "Optional check of model-generated caption quality on a new authorized hearing. No live inference used in this change.",
+        "validation": "33 JS and 20 Python tests passed. STOPPED, PANES and GUIDE Chromium scenarios passed. Local 8765 isolated read-only English and Chinese hearing checks passed, including original disclosure. Hearing checksum unchanged."
+      }
     }
   ],
   "views": {
-    "graph_sha256": "1ec7c9c823e2e30d94cf82e0ce73ca4853a449e691410b78efecffbc5f9aeb94",
+    "graph_sha256": "79ee85041ec1c2c3ecd47c65a16aba5d8fb8e5fc3f9b95afe5ea037ea4072ae1",
     "source_status": "fresh",
-    "at": "2026-12-17T07:34:48.778205+00:00",
+    "at": "2026-12-17T07:49:10.713597+00:00",
     "files": {
-      "graph.html": "c4c80f4fd3f3a146491228cbae4bcab56d28dad0b1dd074112aa4e9e0c78162b",
-      "spec-graph.html": "9d66d7480a08ec4a0032def63774f9e17620e868c2f82313f7423a9637383d26"
+      "graph.html": "cb0c68846d476482c49c273b756a9a3aabc6de3cf4de3d189bc76ac4908cb5b7",
+      "spec-graph.html": "71f8d969c7597009a0168102661034e12bbb2405878631eaf9a18f76cddb812b"
     }
   },
   "latest": {
-    "at": "2026-12-17T07:34:48.778205+00:00",
+    "at": "2026-12-17T07:49:10.713597+00:00",
     "action": "finalize",
     "phase": "complete",
     "git": {
       "branch": "perf/news-graph-batching",
-      "head": "6a0690f064c19412ce77a5baacfe8f6c20810bd9"
+      "head": "19237d21fc2c6850b92056447e313010e215ecf8"
     },
     "observation": {
       "status": "fresh",
@@ -745,11 +746,11 @@
         "changed": []
       }
     },
-    "graph_sha256": "1ec7c9c823e2e30d94cf82e0ce73ca4853a449e691410b78efecffbc5f9aeb94",
+    "graph_sha256": "79ee85041ec1c2c3ecd47c65a16aba5d8fb8e5fc3f9b95afe5ea037ea4072ae1",
     "notes": {
-      "summary": "Arena supports seven persistent dividers, including the Chat Agent composer, source preview and agent lists. Hidden adjacent sections have no grip.",
-      "next": "Keep sidebar dimensions independent of News and Wiki and validate saved sizes across hidden tabs and mobile drawers.",
-      "validation": "Five Node suites, Chrome PANES and GUIDE passed. Live localhost 8765 tested with API writes blocked. Measured +80px input and -80px messages, Home reset and zero JS errors. Mobile drawer also tested."
+      "summary": "Arena shows the stopped stage, cancelled tasks, locked gavel and reuse guidance. Debate and review accept UI language, with optional display captions and original disclosure.",
+      "next": "Optional check of model-generated caption quality on a new authorized hearing. No live inference used in this change.",
+      "validation": "33 JS and 20 Python tests passed. STOPPED, PANES and GUIDE Chromium scenarios passed. Local 8765 isolated read-only English and Chinese hearing checks passed, including original disclosure. Hearing checksum unchanged."
     }
   }
 }

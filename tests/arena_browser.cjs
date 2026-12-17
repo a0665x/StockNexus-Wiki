@@ -32,6 +32,38 @@ let child,browser,debugPage;
  if(process.env.ARENA_LATENCY_ONLY)await page.addInitScript(()=>{window.__streams=[];window.EventSource=class{constructor(){__streams.push(this);}close(){this.closed=true;}};});
  await page.goto(base+'/arena/court',{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>window.ArenaDiagnostics?.().renderer==='webgl',null,{timeout:60000});
  await page.waitForFunction(()=>document.querySelectorAll('.seat').length===11);
+ if(process.env.ARENA_STOPPED_ONLY){
+  run.status='cancelled';run.seats['pro-scout'].name='支持方・立論員';
+  run.turns=['pro','con'].flatMap(side=>[
+   {seat:side+'-scout',phase:'prepare',status:'done',task:'research',note:'先查核訂單數量。',readIds:['E1'],...(side==='con'&&{caption:{en:'Check orders first.'}})},
+   {seat:side+'-planner',phase:'prepare',status:'cancelled',task:'brief',error:'使用者停止本庭'}
+  ]);
+  await page.locator('#history').selectOption(run.id);
+  await page.locator('#reuseRun.next-action').waitFor({timeout:8000});
+  assert.ok(await page.locator('#gavel').isDisabled());
+  assert.equal(await page.locator('#hearingProgress').evaluate(n=>n.value),2);
+  await page.evaluate(()=>AtlasI18n.setLanguage('en'));
+  assert.match(await page.locator('#ready').innerText(),/stopped.*Reuse this hearing/);
+  assert.match(await page.locator('#roundBoard').innerText(),/Preparation.*Stopped/);
+  assert.match(await page.locator('#progressText').innerText(),/2 \/ 4 tasks completed/);
+  const bubble=page.locator('[data-speaker=pro-scout]'),detail=page.locator('#speech-pro-scout');
+  await bubble.focus();
+  assert.doesNotMatch(await bubble.getAttribute('aria-label'),/\p{Script=Han}/u);
+  assert.match(await detail.innerText(),/Researcher.*Preparation/);
+  assert.doesNotMatch(await detail.innerText(),/先查核/);
+  await detail.locator('summary').click({timeout:5000});
+  assert.match(await detail.innerText(),/先查核/);
+  await page.keyboard.press('Escape');
+  await page.locator('[data-speaker=con-scout]').focus();
+  assert.match(await page.locator('#speech-con-scout').innerText(),/Check orders first/);
+  await page.evaluate(()=>AtlasI18n.setLanguage('zh-Hant'));
+  assert.match(await page.locator('#speech-con-scout').innerText(),/先查核/);
+  assert.match(await page.locator('#ready').innerText(),/已停止.*沿用本庭配置/);
+  await page.locator('#reuseRun').click();
+  assert.equal(await page.locator('.speech-cloud').count(),0);
+  assert.ok(await page.locator('#gavel').isEnabled());assert.equal(posts,0);assert.deepEqual(errors,[]);
+  console.log('PASS stopped hearing, language switch, source disclosure and draft without POST');return;
+ }
  if(process.env.ARENA_PANES_ONLY){
   const read=selector=>page.locator(selector).boundingBox();
   const dragPane=async(edge,pane,dx,dy)=>{
@@ -73,6 +105,7 @@ let child,browser,debugPage;
   await page.locator('#sourceTab').click();
   await page.locator('#splitLeft').press('Home');
   assert.ok((await read('#library')).width<width);
+  await page.evaluate(()=>AtlasI18n.setLanguage('en'));
   run.status='running';run.phase='opening';
   run.turns=[{seat:'pro-scout',phase:'opening',status:'done',claim:{id:'C1',statement:'Opening argument about the market',reason:'Because the order book grew',citations:[]}}];
   await page.locator('#history').selectOption(run.id);

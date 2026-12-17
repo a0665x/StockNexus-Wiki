@@ -87,7 +87,14 @@
     gavel.textContent=action;gavel.title=action;
     let cue='',hint='';
     if(busy)hint=t('正在送出…','Submitting…');
-    else if(observed&&!review)hint='';
+    else if(observed?.status==='running')hint=t('本庭進行中，請等候本階段完成。','Hearing in progress. Wait for this stage to finish.');
+    else if(observed&&!review){
+      cue='reuse';
+      const state=({cancelled:t('本庭已停止','Hearing stopped'),interrupted:t('本庭已中斷','Hearing interrupted'),
+        partial:t('本庭部分完成','Hearing partially completed')})[observed.status]||t('本庭已結束','Hearing closed');
+      hint=state+t('，法槌已鎖定。按「沿用本庭配置」建立草稿，再敲槌開新庭。',
+        '. Gavel locked. Choose “Reuse this hearing’s setup” to draft a new hearing, then click the gavel.');
+    }
     else if(!review&&!draft.topic.trim()){
       cue='board';hint=t('點黑板寫下辯題','Click the board to write the question');
     }else if(review&&!jury){
@@ -104,6 +111,8 @@
     }
     court.dataset.cue=cue;
     gavel.disabled=cue!=='gavel';
+    if(gavel.disabled)gavel.title=hint;
+    $('reuseRun').classList.toggle('next-action',cue==='reuse');
     $('ready').textContent=hint;
     cost.textContent=cue!=='gavel'?'':review?t('每位評審最多 2 次模型呼叫','Up to 2 model calls per reviewer'):
       t('將傳送材料至所選模型，最多 30 次呼叫','Evidence goes to the selected models · up to 30 calls');
@@ -291,7 +300,8 @@
     if(r.instrument && ![...$('instrument').options].some(o=>o.value===r.instrument))$('instrument').append(option(r.instrument,r.instrument));
     $('instrument').value=r.instrument||'';
     if(switched||statusChanged)drawSeats();live.render(r);window.ArenaProgress?.render(r,seatName,live.phaseName);
-    box.replaceChildren(rawEl('h3',r.topic),el('p',(r.instrument||'無指定標的')+' · '+statuses[r.status]+(r.status==='running'?' · '+live.phaseName(r.phase):'')+' · '+r.turns.filter(t=>t.status==='done').length+' 回合完成'));
+    const stage=['running','cancelled','interrupted'].includes(r.status)&&r.phase?' · '+live.phaseName(r.phase):'';
+    box.replaceChildren(rawEl('h3',r.topic),el('p',(r.instrument||'無指定標的')+' · '+statuses[r.status]+stage+' · '+r.turns.filter(t=>t.status==='done').length+(r.phase==='prepare'?' 項工作完成':' 回合完成')));
     if(['running','awaiting_review'].includes(r.status)){
       const stop=el('button','停止本庭');stop.onclick=async()=>{try{await api('/api/arena/cancel',{id:r.id});await view(r.id);}catch(e){$('notice').textContent=e.message;}};box.append(stop);
     }
@@ -305,7 +315,7 @@
     for(const turn of r.turns) {
       const details=section((turn.phase||'')+turn.seat+turn.task);details.append(el('summary',(turn.phase?live.phaseName(turn.phase)+' · ':'')+seatName(turn.seat)+' · '+statuses[turn.status]));if(turn.claim)details.firstElementChild.append(rawEl('span',' · '+turn.claim.statement));
       details.append(el('p',r.seats[turn.seat].name+' · '+r.seats[turn.seat].runtime+' / '+r.seats[turn.seat].model));
-      if(turn.note)details.append(el('small','隊內簡報'),rawEl('p',turn.note));
+      if(turn.note)details.append(el('small',turn.task==='research'?'研究筆記':'隊內簡報'),rawEl('p',turn.note));
       if(turn.claim?.responds_to)details.append(el('small','回應 '+turn.claim.responds_to));
       if(turn.error)details.append(el('p',turn.error));
       if(turn.claim){details.append(rawEl('p',turn.claim.reason));citations(details,turn.claim.citations,r);}
@@ -439,9 +449,9 @@
     const stillHere=()=>generation===scope.generation&&stock===scope.stock&&draft===scope.draft;
     busy=true;court.dispatchEvent(new CustomEvent('arena-strike'));readiness();
     try{
-      if(reviewing()){const requestId=reviewDraft.requestId||crypto.randomUUID();reviewDraft.requestId=requestId;write(prefix+'review.'+observed.id,reviewDraft);const r=await api('/api/arena/review',{id:observed.id,requestId,seats:reviewDraft.seats});if(stillHere()&&observed?.id===scope.run)await view(r.id);else history().catch(()=>{});return;}
+      if(reviewing()){const requestId=reviewDraft.requestId||crypto.randomUUID();reviewDraft.requestId=requestId;write(prefix+'review.'+observed.id,reviewDraft);const r=await api('/api/arena/review',{id:observed.id,requestId,seats:reviewDraft.seats,language:language()});if(stillHere()&&observed?.id===scope.run)await view(r.id);else history().catch(()=>{});return;}
       const requestId=draft.requestId||crypto.randomUUID();draft.requestId=requestId;remember();
-      const r=await api('/api/arena/start',{id:requestId,protocol:3,instrument:stock,seats:draft.seats,topic:draft.topic,materials:draft.materials||[]});
+      const r=await api('/api/arena/start',{id:requestId,protocol:3,instrument:stock,seats:draft.seats,topic:draft.topic,materials:draft.materials||[],language:language()});
       const sameRequest=scope.draft.requestId===requestId,stored=read(prefix+scope.stock,null);
       if(stored?.requestId===requestId){delete stored.requestId;write(prefix+scope.stock,stored);}
       if(sameRequest)delete scope.draft.requestId;

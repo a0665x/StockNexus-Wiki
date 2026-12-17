@@ -254,6 +254,7 @@ dialog:modal{overscroll-behavior:contain}dialog::backdrop{overflow:hidden;oversc
 .scene-toolbar #ready{margin:0;padding:1px 0 10px;color:#f0d79f;font-size:14px;line-height:1.5}
 .scene-toolbar #modelCost{color:var(--muted);font-size:11px;margin-bottom:8px}
 .needs-model{outline:1px solid var(--gold)}
+#reuseRun.next-action{border-color:var(--gold);color:#ffe6b3;background:#493925}
 .court-target{color:var(--ink,var(--gold));width:100%;margin-bottom:6px}
 #judgeTarget{max-width:145px}
 #boardCue{pointer-events:none}
@@ -376,6 +377,7 @@ body.arena-resizing,body.arena-resizing *{cursor:var(--arena-resize-cursor)!impo
 .speech-cloud:is(:hover,:focus-visible,[aria-expanded=true]){background:#fff6df;color:#30241b;z-index:1;outline:2px solid #e6ba76}
 .speech-detail{z-index:2;width:min(310px,96%);overflow:auto;overscroll-behavior:contain;padding:12px;border-radius:10px;font-size:13px;line-height:1.6;overflow-wrap:anywhere}
 .speech-detail p{white-space:pre-wrap;margin:5px 0 0}
+.speech-detail details>summary{cursor:pointer;color:#64451f;font-weight:600;text-decoration:underline;text-underline-offset:3px;margin-top:6px}
 .court[data-compact=true] .speech-cloud{font-size:0;width:30px}
 .court[data-compact=true] .speech-cloud::before{content:'…';font-size:14px}
 .court[data-compact=true] #roundBoard{font-size:12px}

@@ -18,9 +18,9 @@
     "semantic_hash": "73c9c0a6b16e93a2a0feadd13aa8258f"
   },
   "chat/arena.mjs": {
-    "mtime": 1796883221.5187087,
-    "seen": 1796885414.1557326,
-    "ast_hash": "1fd8a034b8967c636a4eed65160a72b4",
+    "mtime": 1797493401.935224,
+    "seen": 1797493604.3413293,
+    "ast_hash": "c790bf866f0cb53474e80c0c3be73e56",
     "semantic_hash": ""
   },
   "chat/document-segmentation.mjs": {
@@ -120,9 +120,9 @@
     "semantic_hash": "3343fc4b8fbd910f1c670730ad303b65"
   },
   "dist/arena-i18n.js": {
-    "mtime": 1797492478.9380555,
-    "seen": 1797492680.7607987,
-    "ast_hash": "e0f45a1bce4e4e41e7d3fad23fde139d",
+    "mtime": 1797493379.0909476,
+    "seen": 1797493604.3413587,
+    "ast_hash": "e5888e8346b10367cad293bd23c40f04",
     "semantic_hash": ""
   },
   "dist/arena-layout-worker.js": {
@@ -174,9 +174,9 @@
     "semantic_hash": "fe8eed8a453b1fdce544b580e8b54a61"
   },
   "dist/arena-progress.js": {
-    "mtime": 1797479313.6612306,
-    "seen": 1797479525.909456,
-    "ast_hash": "c163cdb6411c60648b8abe7b88062a90",
+    "mtime": 1797493535.6978428,
+    "seen": 1797493604.3413737,
+    "ast_hash": "875be352b635beb1cb747f894c776a64",
     "semantic_hash": ""
   },
   "dist/arena-scene.js": {
@@ -204,9 +204,9 @@
     "semantic_hash": "9a9d45d199cdfec21917ed78c2bb9dfe"
   },
   "dist/arena.js": {
-    "mtime": 1797479313.6612306,
-    "seen": 1797479525.9094644,
-    "ast_hash": "af6355e097ab823c23d15c855df414d0",
+    "mtime": 1797493379.0639474,
+    "seen": 1797493604.341382,
+    "ast_hash": "36bd3ccf24ff1854e19e1a420f50c979",
     "semantic_hash": ""
   },
   "dist/background-tasks.js": {
@@ -570,9 +570,9 @@
     "semantic_hash": "643b2833951530bf031dc47e426bd448"
   },
   "news_atlas/openapi.py": {
-    "mtime": 1797386158.9757082,
-    "seen": 1797386514.4820368,
-    "ast_hash": "20c4a684b52db6ed2a077ae12f1dd744",
+    "mtime": 1797493535.723843,
+    "seen": 1797493604.341483,
+    "ast_hash": "57aa391ffddee0f9355f7904f1215e0b",
     "semantic_hash": ""
   },
   "news_atlas/preview.py": {
@@ -1044,10 +1044,10 @@
     "semantic_hash": "6e163ab27ca14656cac327ee2ed985d6"
   },
   "tests/arena.test.mjs": {
-    "mtime": 1796292828.1286385,
-    "seen": 1796871389.3407724,
-    "ast_hash": "fa0428116a18c3ff498314e97053cead",
-    "semantic_hash": "fa0428116a18c3ff498314e97053cead"
+    "mtime": 1797493465.1719894,
+    "seen": 1797493604.3416247,
+    "ast_hash": "3d340da0115cc6b3000491715c6b77e7",
+    "semantic_hash": ""
   },
   "tests/arena_assets.cjs": {
     "mtime": 1797223914.618736,
@@ -1068,9 +1068,9 @@
     "semantic_hash": ""
   },
   "tests/arena_browser.cjs": {
-    "mtime": 1797492534.6287293,
-    "seen": 1797492680.7610703,
-    "ast_hash": "2a4b60c3b3a77856a97519f24d8d40b4",
+    "mtime": 1797493465.145989,
+    "seen": 1797493604.3416314,
+    "ast_hash": "c66d17b3017c5168350e0be16270c534",
     "semantic_hash": ""
   },
   "tests/arena_camera.cjs": {
@@ -2490,10 +2490,10 @@
     "semantic_hash": "a1d8c36873675b112cbd03979ad87caf"
   },
   "spec/DEBATE_ARENA.md": {
-    "mtime": 1797492631.5809026,
-    "seen": 1797492825.8553317,
-    "ast_hash": "30bf6363aa3a274d0f4e16063942c84f",
-    "semantic_hash": "30bf6363aa3a274d0f4e16063942c84f"
+    "mtime": 1797493574.6053135,
+    "seen": 1797493675.7164364,
+    "ast_hash": "b751145d0097b7827bb49081002e6d29",
+    "semantic_hash": "b751145d0097b7827bb49081002e6d29"
   },
   "spec/DOCUMENT_IMPORT.md": {
     "mtime": 1796608683.5163,

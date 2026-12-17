@@ -101,6 +101,24 @@ async function finish(run) {
   for(let n=0;run.status==='running'&&n<300;n++)await delay(5);
   assert.notEqual(run.status,'running');return run;
 }
+test('Debate and review use the selected language, excluding optional captions from evidence and subsequent prompts',async t=>{
+ const prompts=[],req={...hearing(0),protocol:3,topic:'訂單成長嗎？',language:'en'};
+ const arena=createArena({adapters:{catalog,async turn(p,prompt){
+  prompts.push(prompt);
+  const data=JSON.parse(response(p,prompt).text);
+  return {text:JSON.stringify({...data,caption:p.avatar==='judge'?'Review caption':'顯示用短句'})};
+ }}});t.after(()=>arena.close());
+ await assert.rejects(arena.start({...req,language:'arbitrary'}),/語言/);
+ const run=await finish(await arena.start(req));
+ assert.equal(run.status,'awaiting_review');assert.equal(prompts.length,12);
+ assert.ok(prompts.every(p=>p.includes('一律使用英文')&&!p.includes('顯示用短句')));
+ assert.deepEqual(run.turns[0].caption,{'zh-Hant':'顯示用短句'});
+ assert.equal(run.turns.find(t=>t.claim).claim.citations[0].quote,citation.quote);
+ const review={id:run.id,requestId:randomUUID(),language:'zh-Hant',seats:{'judge-1':hearing(1).seats['judge-1']}};
+ await finish(await arena.review(review));
+ assert.equal(prompts.length,13);assert.match(prompts.at(-1),/一律使用繁體中文/);
+ assert.doesNotMatch(prompts.at(-1),/顯示用短句/);assert.equal(run.turns.at(-1).caption.en,'Review caption');
+});
 test('team preparation precedes alternating exchanges, the second speaker targets the first and jurors vote independently',async()=>{
   const seen=[], req=hearing(3);
   const arena=createArena({chooseFirst:()=>'con',adapters:{catalog,async turn(p,prompt){
