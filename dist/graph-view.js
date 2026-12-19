@@ -159,10 +159,22 @@
     }
     return terms;
   }
+  // Chinese market headlines often use different verbs for the same move.
+  // Compare only reported values on existing edges. Never use them as prices.
+  function sessionMove(row,company){
+    const title=String(row.title||'').normalize('NFKC').replaceAll('盘','盤').replaceAll('后','後');
+    const m=title.match(/盤([前後])\s*(上漲|上涨|漲|涨|升|下跌|跌|降)\s*(?:逾|超過|超过|超|約|约|近)?\s*(\d+(?:\.\d+)?)\s*%/u);
+    if(!m)return null;
+    const issuers=new Set((row.entities||[]).filter(e=>e.field==='title').map(e=>e.id));
+    const time=Date.parse(row.published_at);
+    const identified=issuers.size===1&&issuers.has(company);
+    const timed=row.source?.published_precision!=='date'&&/T\d\d:\d\d/.test(row.published_at)&&Number.isFinite(time);
+    return {valid:identified&&timed,time,session:m[1],down:/跌|降/.test(m[2]),percent:Number(m[3])};
+  }
   function relatedNews(row,edges,byId,company){
     const omit=new Set([company,...(issuerTerms[company]||[]),...(row.symbols||[]),...(row.entities||[]).flatMap(x=>[x.id,x.label]),row.source?.publisher]
       .filter(Boolean).flatMap(x=>String(x).toLowerCase().split(/[^\p{L}\p{N}]+/u)));
-    const terms=headlineTerms(row,omit),result=[];
+    const terms=headlineTerms(row,omit),move=sessionMove(row,company),result=[];
     for(const edge of edges){
       if(edge.source!==row.id&&edge.target!==row.id)continue;
       const target=byId.get(edge.source===row.id?edge.target:edge.source);if(!target)continue;
@@ -172,12 +184,16 @@
       const days=Number.isFinite(difference)?Math.abs(difference)/86400000:edge.days_apart??Infinity;
       const similarity=2*overlap.length/Math.max(1,other.size+terms.size);
       // A shared ticker or company alone never qualifies as an event.
-      const candidate=overlap.length>=2&&days<=7;
+      const quote=move&&sessionMove(target,company);
+      const sameMove=!!(quote&&move.valid&&quote.valid&&move.session===quote.session&&
+        move.down===quote.down&&Math.abs(difference)<=3600000&&
+        Math.floor(move.time/86400000)===Math.floor(quote.time/86400000)&&Math.abs(move.percent-quote.percent)<=1);
+      const candidate=quote?sameMove:overlap.length>=2&&days<=7;
       const differentPublisher=!!target.source?.publisher&&!!row.source?.publisher&&target.source.publisher!==row.source.publisher;
-      result.push({edge,target,overlap:overlap.map(w=>terms.get(w)),candidate,differentPublisher,similarity,days});
+      result.push({edge,target,overlap:overlap.map(w=>terms.get(w)),candidate,sameMove,differentPublisher,similarity,days});
     }
     return result.sort((a,b)=>Number(b.candidate)-Number(a.candidate)||
-      b.similarity-a.similarity||Number(b.differentPublisher)-Number(a.differentPublisher)||a.days-b.days);
+      Number(b.sameMove)-Number(a.sameMove)||b.similarity-a.similarity||Number(b.differentPublisher)-Number(a.differentPublisher)||a.days-b.days);
   }
   function rankRoots(rows,query,limit=3,hitIds=null){
     const terms=[...new Set(String(query).normalize('NFKC').toLowerCase().match(/[\p{L}\p{N}_.^-]+/gu)||[])].slice(0,20);

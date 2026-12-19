@@ -291,7 +291,7 @@ function showArticle(n,pin=true,record=true) {
   root.append(el('h3', '與這篇新聞的關聯'));
   const related=AtlasView.relatedNews(n,relations,visibleArticles,graphSymbol());
   if(related.length&&!related[0].candidate)root.append(el('p',tagText('目前連線中沒有同事件候選。以下是公司或主題相關的報導。','No same-event candidates among these links. Showing broader coverage.'),'muted raw'));
-  for(const {edge,target,overlap,candidate} of related){
+  for(const {edge,target,overlap,candidate,sameMove} of related){
     const item=el('div',null,'card related-news'),button=el('button',target.title,'raw');
     button.type='button';button.addEventListener('click',()=>showArticle(target));
     const reason=candidate?tagText('可能同一事件','Possible same event'):
@@ -299,7 +299,10 @@ function showArticle(n,pin=true,record=true) {
     const words=overlap.length?' · '+tagText('共同詞 ','Shared words ')+overlap.slice(0,4).join(' / '):'';
     const more=el('details',null,'news-relation-evidence');
     more.append(el('summary',tagText('查看關聯依據','See relation evidence'),'raw'));
-    if(candidate)more.append(el('p',tagText(
+    if(sameMove)more.append(el('p',tagText(
+      '同一股票、同一 UTC 日和交易時段。兩篇相隔不超過 60 分鐘，漲跌方向相同，標題幅度相差不超過 1 個百分點。報導中的數字不作為收盤報酬。',
+      'Same stock, UTC day and trading session. Published within 60 minutes, with moves in the same direction within one percentage point. Headline moves are not closing returns.'),'muted raw'));
+    else if(candidate)more.append(el('p',tagText(
       '兩篇報導相隔 7 天內，標題至少有 2 個共同關鍵詞。下方分數衡量圖譜關聯強度，無法證明兩篇是獨立採訪。',
       'The headlines share at least two keywords and appeared within seven days. The score below measures graph relevance. It cannot establish independent reporting.'),'muted raw'));
     more.append(el('p',(edge.scope==='cross'?tagText('跨來源 · ','Across feeds · '):'')+

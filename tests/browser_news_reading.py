@@ -15,7 +15,7 @@ import time
 
 from browser_chat_language import Browser
 from news_atlas.graph_storage import GraphRepository
-from news_atlas.model import article
+from news_atlas.model import article, enrich
 from news_atlas.price_lens import measurements
 from news_atlas.wiki.compiler import WikiService
 import server
@@ -33,13 +33,25 @@ def snapshot(symbol):
             stamp = '2026-11-05'
         elif i == 5:
             stamp = '2026-11-12T15:15:00Z'
+        if symbol=='TSM' and i in (6,7,8):
+            title,publisher,stamp={
+                6:('台積電(TSM.US)盤前升超7%','Market Wire','2026-11-06T14:06:25Z'),
+                7:('台積電考慮生產先進記憶體','Markets','2026-11-06T14:06:11Z'),
+                8:('台積電(TSM.N)盤前漲7.5%。','Business Brief','2026-11-06T14:05:43Z')
+            }[i]
         row = article(provider, title, f'https://example.test/report/{i}', stamp, publisher,
                       title+' – '+publisher if not i else 'A distinct summary of this report.', [symbol])
+        if symbol=='TSM' and i in (6,7,8):
+            # RSS rows receive their issuer from the headline, not provider tags.
+            row=enrich({**row,'symbols':[]})
         if i == 80:
             row['source']['via'] = 'google_news_rss'
         rows.append(row)
     edges = [{'source':rows[0]['id'], 'target':rows[i]['id'], 'type':'shared_entity',
               'id':'pair'+str(i), 'weight':.89, 'days_apart':0, 'evidence':[]} for i in [1,2]]
+    if symbol=='TSM':
+        edges.extend({'source':rows[6]['id'],'target':rows[i]['id'],'type':'shared_entity',
+                      'id':'pair'+str(i),'weight':.79,'days_apart':0,'evidence':[]} for i in (7,8))
     days = ['2026-11-'+str(i).zfill(2) for i in (6,9,10,11,12)]
     closes = [100,90,80,70,60] if symbol=='NVDA' else [100,110,120,130,140]
     bars = [dict(date=d,close=c) for d,c in zip(days,closes)]
@@ -157,7 +169,7 @@ def main():
                         print(record,flush=True)
                     if output:
                         (output/'reading.json').write_text(json.dumps(records,ensure_ascii=False,indent=2)+'\n')
-                        if not passed or label in ('event','scope','ticker','missing','retained-article'):
+                        if not passed or label in ('event','scope','ticker','missing','retained-article','session-match'):
                             data=page.call('Page.captureScreenshot',{'format':'png'})['data']
                             (output/(label+'.png')).write_bytes(base64.b64decode(data))
 
@@ -216,6 +228,11 @@ def main():
                 !$('priceChartSummary').textContent.includes('載入股價後')&&!$('priceChart').querySelector('[data-mean]')""")
             check('rss-time',lambda:click('#list button[data-article-id]:nth-of-type(81)'),"""
                 ['整點','Yahoo','經 Google 新聞 RSS'].every(t=>document.querySelector('.selected-news').innerText.includes(t))""")
+            check('session-match',lambda:click('#list button[data-article-id]:nth-of-type(7)'),"""
+                document.querySelector('.related-news button')?.innerText.includes('盤前漲7.5%')&&
+                document.querySelector('.related-news').innerText.includes('可能同一事件')&&
+                document.querySelector('.news-relation-evidence').textContent.includes('60 分鐘')&&
+                document.querySelector('.price-detail').innerText.includes('+20.00%')""")
             check('retained-article',lambda:(search('Cybertruck'),page.wait("$('rootSearchStatus').innerText.includes('命中 2')"),click('#rootHitToggle')),
                   """document.querySelector('.selected-news-label').textContent.includes('未命中「Cybertruck」')&&
                      document.querySelectorAll('#list [data-article-id]').length===2""")

@@ -38,3 +38,30 @@ console.log('PASS: all 1600 articles retained across both years and sources');
 const hidden=view.select(payload,['google'],false);hidden.relations=[];
 const unfiltered=view.snapshot(payload,hidden,['google'],false,{});
 assert.equal(unfiltered.source_graphs.google.relations.length,1);
+
+{
+  const report=(id,title,published_at='2026-11-06T14:06:25Z',symbol='TSM')=>({
+    id,title,published_at,entities:[{field:'title',id:symbol}],source:{provider:'google',publisher:id}
+  });
+  const main=report('a','台積電(TSM.US)盤前升超7%');
+  const more=[
+    report('b','台積電(TSM.N)盤前漲7.5%。','2026-11-06T14:05:43Z'),
+    report('c','台積電正考慮生產先進存儲晶片'),
+    report('d','台積電盤前跌7.5%'),
+    report('e','台積電盤前升超7%','2026-11-05T14:06:25Z'),
+    report('f','台積電盤前升超17%'),
+    report('g','另一公司盤前升超7%',undefined,'NVDA'),
+    report('h','台積電盤後升超7%'),
+    report('i','台積電盤前升超7%','2026-11-06T12:01:22Z'),
+    {...report('j','台積電盤前升超7%'),source:{published_precision:'date'}},
+    report('k','台积电盘前涨约7.3%')
+  ];
+  const byId=new Map([main,...more].map(n=>[n.id,n]));
+  const links=more.map(n=>edge(main.id,n.id)),before=JSON.stringify(links);
+  const ordered=view.relatedNews(main,links,byId,'TSM');
+  assert.deepEqual(ordered.filter(n=>n.candidate).map(n=>n.target.id).sort(),['b','k']);
+  assert.ok(ordered[0].sameMove&&ordered[1].sameMove);
+  assert.equal(JSON.stringify(links),before);
+  assert.equal(view.relatedNews(main,[],byId,'TSM').length,0);
+  console.log('PASS: comparable premarket quotes outrank issuer links without inventing edges');
+}
