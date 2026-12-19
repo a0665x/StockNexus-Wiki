@@ -9,6 +9,22 @@
   box.append(summary,list);header.insertBefore(box,document.getElementById('language'));
   let checked=false,remote=[],arena=[],local=new Map(),unavailable=[],index=0,items=[],paused=false,polling=false,painted='';
   const active=new Set(['queued','running','preparing','debating','judging','reviewing','observing','stopping']);
+  const modes={wiki:'modeWiki',research:'modeWiki',documents:'modeDocuments',project:'modeDocuments',
+    arena:'modeArena',news:'modeNetwork',snapshot:'modeNetwork',graph:'modeNetwork',saving:'modeNetwork'};
+  let courtBusy=false;
+  function markButtons(tasks){
+    const working=new Set(tasks.filter(x=>active.has(x.status)).map(x=>
+      x.kind==='chat'?(x.view==='wiki'?'modeWiki':'modeNetwork'):modes[x.kind]));
+    if(courtBusy)working.add('modeArena');
+    for(const id of new Set(Object.values(modes))){
+      const b=document.getElementById(id);
+      if(!b)continue;
+      const busy=working.has(id);
+      if(busy)b.setAttribute('aria-busy','true');else b.removeAttribute('aria-busy');
+      if(busy)b.setAttribute('aria-description',t('背景工作進行中','Background work in progress'));
+      else b.removeAttribute('aria-description');
+    }
+  }
   const names=()=>({snapshot:t('載入快照','Loading snapshot'),project:t('Project 研究','Project research'),chat:t('對話回覆','Chat reply'),saving:t('儲存圖譜','Saving graph'),news:t('搜尋新聞','Fetching news'),graph:t('生成關聯圖譜','Building graph'),wiki:'LLM Wiki',research:t('Wiki 研究','Wiki research'),documents:t('整理文件','Preparing documents'),arena:t('資訊辯論場','Information Debate Arena')});
   const states=()=>({queued:t('排隊中','Queued'),running:t('進行中','Running'),failed:t('失敗，可重試','Failed · retry available'),interrupted:t('已中斷，可續作','Interrupted · resumable'),stopping:t('停止中','Stopping')});
   function line(item){return [names()[item.kind]||item.kind,item.labels?t(...item.labels):item.label,states()[item.status]||states().running,item.total?`${item.done||0}/${item.total}`:'',item.started_at?Math.max(0,Math.floor((Date.now()-item.started_at)/1000))+t(' 秒',' s'):''].filter(Boolean).join(' · ');}
@@ -28,6 +44,7 @@
     if(runtime?.search)items.push({id:'news',kind:'news',label:runtime.search_ticker||runtime.ticker,status:'running'});
     if(runtime?.relations||runtime?.root_search)items.push({id:'graph',kind:'graph',label:runtime.ticker,status:'running'});
     if(runtime?.saving)items.push({id:'saving',kind:'saving',label:runtime.ticker,status:'running'});
+    markButtons(items);
     const signature=JSON.stringify([window.AtlasI18n.language(),checked,items,unavailable,items.some(x=>x.started_at)?Math.floor(Date.now()/1000):0]);
     if(signature===painted)return;painted=signature;
     const running=items.filter(x=>active.has(x.status)).length;
@@ -62,8 +79,14 @@
     polling=false;draw();return unavailable.length===0;
   }
   const checks=window.AtlasPolling.create({poll,active:()=>items.some(x=>active.has(x.status)),activeInterval:6000});
-  window.AtlasBackgroundTasks={set(task){local.set(task.id,task);draw();},remove(id){local.delete(id);draw();},refresh:()=>checks.refresh()};
+  window.AtlasBackgroundTasks={set(task){local.set(task.id,task);draw();},remove(id){local.delete(id);draw();},refresh:()=>checks.refresh(),draw};
   window.addEventListener('message',event=>{
+    const activity=event.data?.arenaActivity;
+    if(activity&&event.origin===location.origin&&event.source===document.querySelector('#arenaPanel iframe')?.contentWindow){
+      courtBusy=activity.busy===true;
+      if(activity.run&&!active.has(activity.status))arena=arena.filter(x=>x.id!=='arena:'+activity.run);
+      draw();return;
+    }
     const frame=document.querySelector('#documentsPanel iframe');
     if(event.origin!==location.origin||event.source!==frame?.contentWindow)return;
     if(event.data?.documentTasksChanged){checks.refresh();return;}

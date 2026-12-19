@@ -45,7 +45,7 @@ window.ArenaEdition=(()=>{
   return finished(r)?'missing':'pending';
  }
  function statusName(s){
-  return ({done:t('完成','Done'),active:t('執行中','Live'),waiting:t('待入席','Waiting'),stopped:t('已停止','Stopped'),
+  return ({done:t('完成','Done'),active:t('執行中','Live'),waiting:t('待啟動','Not started'),stopped:t('已停止','Stopped'),
    issue:t('有缺漏','Incomplete'),pending:t('未開始','Pending'),printed:t('閱讀報紙','Read issue'),missing:t('無結果','No result')})[s];
  }
  function pulse(k){
@@ -98,6 +98,7 @@ window.ArenaEdition=(()=>{
    }
    const state=status(run,k);
    b.dataset.state=state;
+   b.setAttribute('aria-busy',String(state==='active'));
    b.disabled=state==='pending'||state==='missing';
    b.children[0].textContent=({done:'✓',printed:'▤',issue:'!',stopped:'Ⅱ',missing:'–',waiting:'…'})[state]||String(i+1);
    b.children[1].textContent=phaseName(k);b.children[2].textContent=statusName(state);

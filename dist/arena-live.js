@@ -4,6 +4,7 @@ window.ArenaLive = (() => {
   const winners={pro:'支持方優勝',con:'反對方優勝',tie:'雙方平手',undecided:'未決出優勝方'};
   const NS='http://www.w3.org/2000/svg';
   const $=id=>document.getElementById(id);
+  const t=text=>window.AtlasI18n?.t(text)||text;
   const el=(tag,text)=>{const node=document.createElement(tag);if(text!=null)node.textContent=text;return node;};
   const svg=(tag,attrs)=>{const n=document.createElementNS(NS,tag);for(const [key,v] of Object.entries(attrs))n.setAttribute(key,v);return n;};
   function figure(role,appearance,seat){
@@ -95,7 +96,6 @@ window.ArenaLive = (() => {
       }
       const matches=n=>keys.has(n.id)||[...n.keys].some(k=>keys.has(k));
       $('galaxyTitle').textContent=currentBook==='wiki'?'LLM Wiki 星圖':'新聞節點星圖';
-      const t=text=>window.AtlasI18n?.t(text)||text;
       const meta=packet.library?.[currentBook],counts=nodes.length+' '+t('節點')+' · '+links.length+' '+t('關聯');
       let basis='';
       if(meta)basis=currentBook==='news'?t('已儲存快照')+' × '+(meta.snapshot_count??0):'L1 v'+(packet.wiki_version??0)+' · L2 × '+nodes.filter(n=>n.layer==='L2').length;
@@ -192,6 +192,7 @@ window.ArenaLive = (() => {
       const narrator=run&&(run.seats['pro-lead']||Object.entries(run.seats).find(([id])=>id.startsWith('pro-'))?.[1]);
       $('observerInfo').textContent=run?'讀取本庭事件與公開發言 · '+narrator.runtime+' / '+narrator.model:'選取庭次後可詢問法庭進度。';
       $('observerSend').disabled=!run||asking.has(run.id);
+      for(const id of ['observerSend','observerTab'])$(id).setAttribute('aria-busy',String(asking.has(run?.id)));
       $('observerSend').textContent=asking.has(run?.id)?'觀察員查閱中…':'送出';
     }
     $('observerForm').onsubmit=async e=>{
@@ -221,6 +222,7 @@ window.ArenaLive = (() => {
       if(changed){agreed.clear();pinned=null;chosen=null;seen=0;lastRun=r?.id||'';room?.reset();}
       for(const agreement of (window.ArenaMotion?.agreements(r)||[])){if(!changed&&!agreed.has(agreement.key))room?.agree(agreement.seats);agreed.add(agreement.key);}
       run=r;
+      if(run)for(const id of ['sourceTab','newsBook','wikiBook'])$(id).removeAttribute('aria-busy');
       if(r?.instrument&&r.instrument!==previewStock)preview(r.instrument);
       room?.packet(previewPacket,graph);
       if($('researchBrief'))$('researchBrief').hidden=!!r;
@@ -235,7 +237,7 @@ window.ArenaLive = (() => {
       for(const seat of document.querySelectorAll('.seat')){
         const turn=start&&r.turns.findLast(t=>t.seat===seat.dataset.seat&&t.status==='running');
         seat.dataset.state=turn?(turn.task==='brief'?'discuss':turn.task==='research'?'search':'speak'):'idle';
-        const note=seat.querySelector('.action-state');if(note)note.textContent=turn?phaseName(turn.phase):'';
+        const note=seat.querySelector('.action-state');if(note){note.dataset.phase=turn?.phase||'';note.textContent=turn?t(phaseName(turn.phase)):'';}
       }
       for(const book of ['news','wiki']){
         const recent=readEvents(book).at(-1),button=$(book+'Book');
@@ -278,6 +280,7 @@ window.ArenaLive = (() => {
     });
     window.ArenaDiagnostics=()=>room?.state()||{renderer:'fallback'};
     function previewSummary(){
+      for(const id of ['sourceTab','newsBook','wikiBook'])$(id).setAttribute('aria-busy',String(previewLoading));
       const box=$('sourceIndex');box.replaceChildren();box.setAttribute('aria-busy',String(previewLoading));$('researchBrief')?.replaceChildren();
       if(previewLoading){box.append(el('p','讀取已保存的圖譜…'),el('progress'));return;}
       if(previewError){box.append(el('p','圖譜預覽暫時無法讀取：'+previewError));const retry=el('button','重試讀取');retry.onclick=()=>preview(previewStock);box.append(retry);return;}

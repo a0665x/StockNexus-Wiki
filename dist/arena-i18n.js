@@ -2,6 +2,9 @@
 (() => {
  const i18n=window.AtlasI18n;if(!i18n)return;
  i18n.extend({
+ '請選擇已連線的環境和有效模型，再套用到空席。':'Select a connected runtime and a valid model, then fill the empty seats.',
+ '查閱的索引超出本庭資料範圍':'The requested IDs or quantity exceeded this hearing’s index.',
+ '這次查閱含無效編號或超過 8 筆。可沿用本庭配置重新辯論，原紀錄會保留。':'This lookup included unknown IDs or more than eight items. Reuse the setup to debate again and keep this record.',
  '調整標的與模型設定高度':'Resize instrument and model settings','調整角色清單高度':'Resize character list',
  '調整本庭來源高度':'Resize hearing sources','調整對話輸入區高度':'Resize chat input area',
  '調整席庫寬度':'Resize character library','調整索引與對話寬度':'Resize sources and chat','調整庭次紀錄高度':'Resize hearing history',
@@ -51,7 +54,7 @@
  '請等待本次請求完成。':'Please wait for the current request to finish.',
  "沿用本庭配置":"Reuse this hearing’s setup",
  '研究筆記':'Research notes','項工作完成':'tasks completed','使用者停止本庭':'Hearing stopped by request',
- "等待評審入席":"Awaiting reviewers",
+ "等待開始評審":"Review not started",
  "開始評審":"Begin review",
  "角色已放下，正在返回原任務或自己的位置。":"Character released; resuming its task or returning home.",
  "將場景角色提到這裡，或在角色設定選「移出席位」。":"Lift a scene character here, or choose Remove from seat in its settings.",
@@ -148,6 +151,7 @@
  '連上主機橋接後即可讀取庭次紀錄。':'Connect the host bridge to read discussion history.',
  '目前沒有進行中的庭次。':'No discussion is running.',
  },[
+ [/^調閱校正 · 有效 (\d+) · 無效 (\d+) · 重複 (\d+) · 超額 (\d+) · 格式修正 (\d+)$/, 'Lookup adjusted · accepted $1 · unknown $2 · duplicates $3 · over limit $4 · normalized $5'],
  [/^先進行準備與攻防，完成後再加入評審。最多 (\d+) 次席位呼叫；封存材料會送至所選模型。$/, 'Preparation and debate run first, followed by reviewer admission. Up to $1 model calls; sealed evidence is sent to the selected models.'],
  [/^(.+) 已回到預備區，模型設定已保留。$/, '$1 returned to reserve with its model settings.'],
  [/^(.+) 已換席，正在前往自己的位置。$/, '$1 changed sides and is heading to its assigned position.'],

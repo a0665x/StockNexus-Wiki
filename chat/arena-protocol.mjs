@@ -1,15 +1,33 @@
 // Only records returned by the frozen source gateway can be read or highlighted.
 export const phases = {prepare:'資料準備',opening:'立論',rebuttal:'攻防',regroup:'隊內重整',deepen:'深化攻防',closing:'總答辯',judge:'評審裁決'};
 export const bookFor = item => ['L1','L2'].includes(item.layer) ? 'wiki' : 'news';
+const lookupLimit=8;
 export function index(packet) {
   return [
     ...packet.sources.map(s => ({id:s.id, book:'news', title:s.title || s.id})),
     ...packet.context.map((c,i) => ({id:'K'+(i+1), book:bookFor(c), title:c.title || c.statement.slice(0,160)}))
   ];
 }
+// Model suggestions can mix valid and stale keys. Keep the gateway below strict.
+// A K record can expand to more articles without consuming another requested slot.
+export function selectLookup(catalog, request) {
+  const allowed=new Set(catalog.map(item=>item.id)),seen=new Set(),ids=[];
+  const stats={invalid:0,duplicate:0,overLimit:0,normalized:0};
+  for(const raw of Array.isArray(request)?request:[request]){
+    const id=typeof raw==='string'?raw.trim().toUpperCase():'';
+    if(!allowed.has(id)){stats.invalid++;continue;}
+    if(seen.has(id)){stats.duplicate++;continue;}
+    seen.add(id);
+    if(ids.length>=lookupLimit){stats.overLimit++;continue;}
+    if(raw!==id)stats.normalized++;
+    ids.push(id);
+  }
+  const adjustment=Object.values(stats).some(Boolean)?{...stats,accepted:ids.length}:null;
+  return {ids,adjustment};
+}
 export function readPacket(packet, ids) {
   const catalog=index(packet);
-  if (!Array.isArray(ids) || ids.length>8 || ids.some(id=>!catalog.some(item=>item.id===id))) {
+  if (!Array.isArray(ids) || ids.length>lookupLimit || ids.some(id=>!catalog.some(item=>item.id===id))) {
     throw Error('查閱的索引超出本庭資料範圍');
   }
   const keys=new Set(ids), context=[];
@@ -50,7 +68,7 @@ export function decision(run) {
 }
 export function instructions(stage,task) {
   const citation=' citations 必須是陣列，每一命題或評核最多 3 筆，沒有直接原文可用時傳 []。每筆只含 id 與 quote；id 必須是 material.sources 的 E 編號，不能用 K 編號、Wiki ID 或來源網址。quote 必須從該來源的 text 複製連續 3–600 字元，保留原語言、空白和標點；禁止翻譯、加省略號或改寫。K 項目是模型觀點，不是原始事實。';
-  if(task==='research')return '依據題目與來源目錄指定要實際調閱的資料，最多 8 筆。說明查閱目的、預判對方假設，將工作簡報交給同隊規劃員。回傳 {"ids":["E1","K1"],"note":"..."}，無可用資料時 ids 為空。note 最多 1200 字元。';
+  if(task==='research')return '依據題目調閱資料，ids 只填本次 index 列出的 id 字串，最多 8 個不同編號。說明查閱目的、預判對方假設，將工作簡報交給同隊規劃員。回傳 {"ids":[],"note":"..."}，無可用資料時 ids 為空。note 最多 1200 字元。';
   if(task==='brief')return '閱讀同隊簡報與調閱的材料。提出可公開檢驗的策略摘要、攻防路線與需要追查的問題。回傳 {"note":"..."}。note 最多 1200 字元。';
   if(stage==='judge')return '獨立評審。逐一核對所有公開命題的原文、關聯與時序。可判定雙方均缺乏依據。回傳 {"reviews":[{"claim":"C1","finding":"supported|contradicted|insufficient|abstain","citations":[{"id":"E1","quote":"逐字原句"}],"scores":{"credibility":0,"logic":0,"rebuttal":0,"completeness":0},"reason":"..."}]}。reviews 必須恰好涵蓋所有 prior_claims，每個 claim 一次。finding 選一個列出的值。每項分數為 0–4 整數；reason 最多 700 字元。supported / contradicted 至少一筆有效引文。'+citation+
     '請在同一份 JSON 最外層附加 edition 欄位 {"focus":"C1","chart":"findings"}，選擇最能解釋本次判斷的真實命題 ID 與合適的報紙圖表。chart 可選 findings（逐項裁決分布）、votes（加權票）、rounds（各輪命題裁決）或 none（無需圖表）。不得預測其他評審的票或提供圖表數據。';

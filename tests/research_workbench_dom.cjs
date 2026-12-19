@@ -60,7 +60,7 @@ test('native Project shell shares global modes and keeps the same mounted workbe
 });
 
 test('global tasks collect all stores, rotate vertically, pause on hover and translate status',async()=>{
-  const w=new JSDOM('<header id="workbenchHeader"><select id="language"></select></header>',{url:'http://fixture.local/',runScripts:'outside-only',pretendToBeVisual:true}).window;
+  const w=new JSDOM('<header id="workbenchHeader"><select id="language"></select></header><nav id="workbenchModes"><button id="modeArena"></button><button id="modeNetwork"></button><button id="modeWiki"></button><button id="modeDocuments"></button></nav>',{url:'http://fixture.local/',runScripts:'outside-only',pretendToBeVisual:true}).window;
   const intervals=new Map();let language='zh-Hant';
   Object.assign(w,{AbortSignal,matchMedia:()=>({matches:false}),setInterval:(fn,ms)=>intervals.set(ms,fn),
     AtlasI18n:{language:()=>language},AtlasRuntime:{activity:()=>({search:true,relations:true,saving:true,ticker:'NVDA'})}});
@@ -72,6 +72,13 @@ test('global tasks collect all stores, rotate vertically, pause on hover and tra
     w.eval(read('adaptive-poll.js'));w.eval(read('background-tasks.js'));
     await until(()=>w.document.querySelectorAll('.task-list li').length===6);
     const box=w.document.querySelector('#backgroundTasks'),rail=box.querySelector('.task-rail');
+    assert.equal(w.document.querySelectorAll('#workbenchModes button[aria-busy=true]').length,4);
+    w.AtlasRuntime.activity=()=>({});
+    w.AtlasBackgroundTasks.draw();
+    assert.equal(w.document.querySelector('#modeNetwork').hasAttribute('aria-busy'),false);
+    assert.equal(w.document.querySelectorAll('#workbenchModes button[aria-busy=true]').length,3);
+    w.AtlasRuntime.activity=()=>({search:true,relations:true,saving:true,ticker:'NVDA'});
+    w.AtlasBackgroundTasks.draw();
     assert.match(box.textContent,/整理文件.*1\/10/);
     intervals.get(3500)();assert.equal(rail.style.transform,'translateY(-24px)');
     box.dispatchEvent(new w.Event('mouseenter'));intervals.get(3500)();assert.equal(rail.style.transform,'translateY(-24px)');

@@ -11,196 +11,11 @@
     "view": "graphify-out/spec-graph.html"
   },
   "notes": {
-    "summary": "Verified News stock, time and article attribution and Chinese market-session comparisons, source-filtered matches, browser history and Wiki citation provenance with isolated and real UI journeys.",
-    "next": "Start in spec/references/news-reading-20261219.md and trace graphSymbol, selectionOn, rankKeyword, sessionMove, newsVisible, citation_sources or Store.__init__. Compare browser-ready time separately from HTTP duration on large saved graphs.",
-    "validation": "Chromium 1393x1131 screenshots and pointer tests verified the graph header, draft label, results toggle, visible title/links, and warm-workspace WebGL startup before Wiki. 112 Python checks, 33 News and 7 Wiki readiness checkpoints passed, plus Wiki cache, result, JS and bilingual DOM suites."
+    "summary": "Localized Arena seats, distinct draft and review cues, and bounded source lookups",
+    "next": "Find seatEveryone, profileLabel, readiness, selectLookup and markButtons for related changes.",
+    "validation": "63 tests plus board language checks. Chromium workbench, guidance, edition and mode reentry passed. Checked 4+4+3, mobile width, reduced motion, waiting and judging."
   },
   "history": [
-    {
-      "at": "2026-12-17T09:52:08.576753+00:00",
-      "action": "update",
-      "phase": "running",
-      "git": {
-        "branch": "perf/news-graph-batching",
-        "head": "22a78d6030b1886b7f26176a20eed89cd97ab899"
-      },
-      "observation": {
-        "status": "stale",
-        "files": 510,
-        "pending": {
-          "code": [
-            "dist/arena-press.js",
-            "dist/arena-spatial.js"
-          ],
-          "semantic": [
-            "dist/arena.html",
-            "spec/DEBATE_ARENA.md"
-          ],
-          "removed": [
-            "package-lock.json"
-          ],
-          "display_review": [
-            "dist/arena-edition.css"
-          ]
-        },
-        "graph": "graphify-out/graph.json",
-        "views": {
-          "status": "fresh",
-          "graph_match": true,
-          "changed": []
-        }
-      },
-      "graph_sha256": "831f04d984f6f4190c4cdf853e985d5433a32f30fec5dd0f3d99d92aec5428ea"
-    },
-    {
-      "at": "2026-12-17T09:52:15.715158+00:00",
-      "action": "update",
-      "phase": "pending",
-      "git": {
-        "branch": "perf/news-graph-batching",
-        "head": "22a78d6030b1886b7f26176a20eed89cd97ab899"
-      },
-      "observation": {
-        "status": "stale",
-        "files": 510,
-        "pending": {
-          "code": [],
-          "semantic": [
-            "dist/arena.html",
-            "spec/DEBATE_ARENA.md"
-          ],
-          "removed": [
-            "package-lock.json"
-          ],
-          "display_review": [
-            "dist/arena-edition.css"
-          ]
-        },
-        "graph": "graphify-out/graph.json",
-        "views": {
-          "status": "fresh",
-          "graph_match": true,
-          "changed": []
-        }
-      },
-      "graph_sha256": "3c8f539166f012baa8d3c95fac45840932a27fd9cda1b1b431eb1f40f96c80b3"
-    },
-    {
-      "at": "2026-12-17T09:54:13.498543+00:00",
-      "action": "finalize",
-      "phase": "complete",
-      "git": {
-        "branch": "perf/news-graph-batching",
-        "head": "22a78d6030b1886b7f26176a20eed89cd97ab899"
-      },
-      "observation": {
-        "status": "fresh",
-        "files": 510,
-        "pending": {
-          "code": [],
-          "semantic": [],
-          "removed": [],
-          "display_review": []
-        },
-        "graph": "graphify-out/graph.json",
-        "views": {
-          "status": "fresh",
-          "graph_match": true,
-          "changed": []
-        }
-      },
-      "graph_sha256": "26c19ce30d1b91ebe73695882e8fe0a27848a4e597893f1ee0a63b76522c4c5c",
-      "notes": {
-        "summary": "Arena flow pulses identify live work and clicked seats. A draggable press stays at front center and offers offline HTML after a valid review.",
-        "next": "For Arena flow and press interactions use the EDITION and ATELIER modes in tests/arena_browser.cjs.",
-        "validation": "55 JS tests and 20 Python tests passed. All six targeted Chromium suites passed, including the full cast idle draw budget, drag cancellation, paper picking and scriptless offline reading. Read-only local deployment check verified all five stored hearing hashes and opened eight rulings."
-      }
-    },
-    {
-      "at": "2026-12-19T07:25:14.295845+00:00",
-      "action": "resume",
-      "phase": "complete",
-      "git": {
-        "branch": "perf/news-graph-batching",
-        "head": "5bb3dddd2f4fbeabf129827aeb48d823388e17cc"
-      },
-      "observation": {
-        "status": "fresh",
-        "files": 510,
-        "pending": {
-          "code": [],
-          "semantic": [],
-          "removed": [],
-          "display_review": []
-        },
-        "graph": "graphify-out/graph.json",
-        "views": {
-          "status": "fresh",
-          "graph_match": true,
-          "changed": []
-        }
-      },
-      "graph_sha256": "26c19ce30d1b91ebe73695882e8fe0a27848a4e597893f1ee0a63b76522c4c5c"
-    },
-    {
-      "at": "2026-12-19T07:45:09.900652+00:00",
-      "action": "update",
-      "phase": "running",
-      "git": {
-        "branch": "perf/news-graph-batching",
-        "head": "f3602b8007a2c93932d3233f9852cc378ab1835d"
-      },
-      "observation": {
-        "status": "stale",
-        "files": 514,
-        "pending": {
-          "code": [
-            "dist/app.js",
-            "dist/background-tasks.js",
-            "dist/graph-view.js",
-            "dist/price-lens.js",
-            "dist/wiki-view.js",
-            "news_atlas/model.py",
-            "news_atlas/openapi.py",
-            "news_atlas/price_lens.py",
-            "news_atlas/snapshots.py",
-            "news_atlas/wiki/evidence.py",
-            "news_atlas/wiki/http.py",
-            "news_atlas/wiki/store.py",
-            "tests/browser_detail_language.py",
-            "tests/browser_news_reading.py",
-            "tests/browser_price_dock.py",
-            "tests/browser_wiki_readiness.py",
-            "tests/browser_wiki_results.py",
-            "tests/news-price-context.test.cjs",
-            "tests/test_news_returns_bdd.py",
-            "tests/test_source_workflow.py",
-            "tests/wiki_evidence_chain_dom.cjs"
-          ],
-          "semantic": [
-            "dist/index.html",
-            "spec/PRICE_LENS.md",
-            "spec/PROJECT_MAP.md",
-            "spec/references/news-reading-20261219.md"
-          ],
-          "removed": [],
-          "display_review": [
-            "dist/workbench.css"
-          ]
-        },
-        "graph": "graphify-out/graph.json",
-        "views": {
-          "status": "fresh",
-          "graph_match": true,
-          "changed": []
-        }
-      },
-      "graph_sha256": "26c19ce30d1b91ebe73695882e8fe0a27848a4e597893f1ee0a63b76522c4c5c",
-      "notes": {
-        "summary": "News return attribution, filtered reading and Wiki provenance",
-        "validation": "80 Python checks, timed Chromium reading plus Wiki readiness, cache and result checks passed."
-      }
-    },
     {
       "at": "2026-12-19T07:46:41.937251+00:00",
       "action": "update",
@@ -750,24 +565,216 @@
         "next": "Start in spec/references/news-reading-20261219.md and trace graphSymbol, selectionOn, rankKeyword, sessionMove, newsVisible, citation_sources or Store.__init__. Compare browser-ready time separately from HTTP duration on large saved graphs.",
         "validation": "Chromium 1393x1131 screenshots and pointer tests verified the graph header, draft label, results toggle, visible title/links, and warm-workspace WebGL startup before Wiki. 112 Python checks, 33 News and 7 Wiki readiness checkpoints passed, plus Wiki cache, result, JS and bilingual DOM suites."
       }
+    },
+    {
+      "at": "2026-12-19T10:28:11.161614+00:00",
+      "action": "update",
+      "phase": "running",
+      "git": {
+        "branch": "perf/news-graph-batching",
+        "head": "db01836ed0a9ea186086f8a333aea5095a5ed956"
+      },
+      "observation": {
+        "status": "stale",
+        "files": 514,
+        "pending": {
+          "code": [
+            "chat/arena-protocol.mjs",
+            "chat/arena.mjs",
+            "dist/app.js",
+            "dist/arena-edition.js",
+            "dist/arena-i18n.js",
+            "dist/arena-live.js",
+            "dist/arena-progress.js",
+            "dist/arena.js",
+            "dist/background-tasks.js",
+            "tests/arena.test.mjs",
+            "tests/arena_browser.cjs",
+            "tests/arena_camera.cjs",
+            "tests/arena_reentry.cjs",
+            "tests/arena_ui.cjs",
+            "tests/arena_workbench.cjs",
+            "tests/journeys/arena-core.cjs",
+            "tests/research_workbench_dom.cjs"
+          ],
+          "semantic": [
+            "dist/arena.html",
+            "spec/DEBATE_ARENA.md"
+          ],
+          "removed": [],
+          "display_review": [
+            "dist/arena.css",
+            "dist/workbench.css"
+          ]
+        },
+        "graph": "graphify-out/graph.json",
+        "views": {
+          "status": "fresh",
+          "graph_match": true,
+          "changed": []
+        }
+      },
+      "graph_sha256": "8554c02db6f06d7143f2487cd86ef9d4d674e00e3a7831c581120baee1f6464b",
+      "notes": {
+        "summary": "Arena seat localization, stage cues and bounded evidence lookups"
+      }
+    },
+    {
+      "at": "2026-12-19T10:28:51.669472+00:00",
+      "action": "update",
+      "phase": "pending",
+      "git": {
+        "branch": "perf/news-graph-batching",
+        "head": "db01836ed0a9ea186086f8a333aea5095a5ed956"
+      },
+      "observation": {
+        "status": "stale",
+        "files": 514,
+        "pending": {
+          "code": [],
+          "semantic": [
+            "dist/arena.html",
+            "spec/DEBATE_ARENA.md"
+          ],
+          "removed": [],
+          "display_review": [
+            "dist/arena.css",
+            "dist/workbench.css"
+          ]
+        },
+        "graph": "graphify-out/graph.json",
+        "views": {
+          "status": "fresh",
+          "graph_match": true,
+          "changed": []
+        }
+      },
+      "graph_sha256": "7627b71b58de7b6d07801e31aab37872b35c63996b89b56ecd56f2c42f6c9952",
+      "notes": {
+        "summary": "Arena seat localization, stage cues and bounded evidence lookups"
+      }
+    },
+    {
+      "at": "2026-12-19T10:30:35.696902+00:00",
+      "action": "update",
+      "phase": "running",
+      "git": {
+        "branch": "perf/news-graph-batching",
+        "head": "db01836ed0a9ea186086f8a333aea5095a5ed956"
+      },
+      "observation": {
+        "status": "stale",
+        "files": 514,
+        "pending": {
+          "code": [
+            "dist/arena.js",
+            "tests/arena_ui.cjs"
+          ],
+          "semantic": [
+            "dist/arena.html",
+            "spec/DEBATE_ARENA.md"
+          ],
+          "removed": [],
+          "display_review": [
+            "dist/arena.css",
+            "dist/workbench.css"
+          ]
+        },
+        "graph": "graphify-out/graph.json",
+        "views": {
+          "status": "fresh",
+          "graph_match": true,
+          "changed": []
+        }
+      },
+      "graph_sha256": "7627b71b58de7b6d07801e31aab37872b35c63996b89b56ecd56f2c42f6c9952",
+      "notes": {
+        "summary": "Arena seat localization, stage cues and bounded evidence lookups"
+      }
+    },
+    {
+      "at": "2026-12-19T10:31:12.560290+00:00",
+      "action": "update",
+      "phase": "pending",
+      "git": {
+        "branch": "perf/news-graph-batching",
+        "head": "db01836ed0a9ea186086f8a333aea5095a5ed956"
+      },
+      "observation": {
+        "status": "stale",
+        "files": 514,
+        "pending": {
+          "code": [],
+          "semantic": [
+            "dist/arena.html",
+            "spec/DEBATE_ARENA.md"
+          ],
+          "removed": [],
+          "display_review": [
+            "dist/arena.css",
+            "dist/workbench.css"
+          ]
+        },
+        "graph": "graphify-out/graph.json",
+        "views": {
+          "status": "fresh",
+          "graph_match": true,
+          "changed": []
+        }
+      },
+      "graph_sha256": "a8ebdc3bf4118a0e80038b226b227bfa3b1412fcd48afa8600e71f9466dfed42",
+      "notes": {
+        "summary": "Arena seat localization, stage cues and bounded evidence lookups"
+      }
+    },
+    {
+      "at": "2026-12-19T10:32:22.372962+00:00",
+      "action": "finalize",
+      "phase": "complete",
+      "git": {
+        "branch": "perf/news-graph-batching",
+        "head": "db01836ed0a9ea186086f8a333aea5095a5ed956"
+      },
+      "observation": {
+        "status": "fresh",
+        "files": 514,
+        "pending": {
+          "code": [],
+          "semantic": [],
+          "removed": [],
+          "display_review": []
+        },
+        "graph": "graphify-out/graph.json",
+        "views": {
+          "status": "fresh",
+          "graph_match": true,
+          "changed": []
+        }
+      },
+      "graph_sha256": "32a691fc87aea61fcc305e17505cea658272254febb0b1d1aa18d92abeb2c667",
+      "notes": {
+        "summary": "Localized Arena seats, distinct draft and review cues, and bounded source lookups",
+        "next": "Find seatEveryone, profileLabel, readiness, selectLookup and markButtons for related changes.",
+        "validation": "63 tests plus board language checks. Chromium workbench, guidance, edition and mode reentry passed. Checked 4+4+3, mobile width, reduced motion, waiting and judging."
+      }
     }
   ],
   "views": {
-    "graph_sha256": "8554c02db6f06d7143f2487cd86ef9d4d674e00e3a7831c581120baee1f6464b",
+    "graph_sha256": "32a691fc87aea61fcc305e17505cea658272254febb0b1d1aa18d92abeb2c667",
     "source_status": "fresh",
-    "at": "2026-12-19T08:15:50.984989+00:00",
+    "at": "2026-12-19T10:32:22.372962+00:00",
     "files": {
-      "graph.html": "c55f34ce3e6f734ef53ff084467d3080ce633f860e7c86a5eada55a96e162dcc",
-      "spec-graph.html": "3ee68d2b2189d4fd4c33f601ec91482c042e53a44663f79c7139665572761f9c"
+      "graph.html": "7b1aff8731be8d671b8adf0b19f1b1654b798ad1189ca144f5ea1f6c7fa49150",
+      "spec-graph.html": "cdefc364011b14e0796c4a2d3aee9d245cdee7478164a08e0840759511987dda"
     }
   },
   "latest": {
-    "at": "2026-12-19T08:15:50.984989+00:00",
+    "at": "2026-12-19T10:32:22.372962+00:00",
     "action": "finalize",
     "phase": "complete",
     "git": {
       "branch": "perf/news-graph-batching",
-      "head": "1fa55917e280c0c783ac9e086cc83bdeac45e7d0"
+      "head": "db01836ed0a9ea186086f8a333aea5095a5ed956"
     },
     "observation": {
       "status": "fresh",
@@ -785,11 +792,11 @@
         "changed": []
       }
     },
-    "graph_sha256": "8554c02db6f06d7143f2487cd86ef9d4d674e00e3a7831c581120baee1f6464b",
+    "graph_sha256": "32a691fc87aea61fcc305e17505cea658272254febb0b1d1aa18d92abeb2c667",
     "notes": {
-      "summary": "Verified News stock, time and article attribution and Chinese market-session comparisons, source-filtered matches, browser history and Wiki citation provenance with isolated and real UI journeys.",
-      "next": "Start in spec/references/news-reading-20261219.md and trace graphSymbol, selectionOn, rankKeyword, sessionMove, newsVisible, citation_sources or Store.__init__. Compare browser-ready time separately from HTTP duration on large saved graphs.",
-      "validation": "Chromium 1393x1131 screenshots and pointer tests verified the graph header, draft label, results toggle, visible title/links, and warm-workspace WebGL startup before Wiki. 112 Python checks, 33 News and 7 Wiki readiness checkpoints passed, plus Wiki cache, result, JS and bilingual DOM suites."
+      "summary": "Localized Arena seats, distinct draft and review cues, and bounded source lookups",
+      "next": "Find seatEveryone, profileLabel, readiness, selectLookup and markButtons for related changes.",
+      "validation": "63 tests plus board language checks. Chromium workbench, guidance, edition and mode reentry passed. Checked 4+4+3, mobile width, reduced motion, waiting and judging."
     }
   }
 }

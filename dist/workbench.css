@@ -323,3 +323,24 @@ body.documents-open #newsFloatingTools,body.documents-open #wikiPanel{visibility
 .news-relation-evidence { margin-top:6px; font-size:12px; color:var(--muted) }
 .news-relation-evidence summary { cursor:pointer }
 .task-badge.is-unknown { color:#f3ca83; border-color:currentColor }
+
+/* In-flight work stays visible on its own control, including when another view is open. */
+@keyframes work-current {
+  0%   {background-position:105% 25%,95% 70%,100% 0}
+  50%  {background-position:46% 82%,55% 18%,50% 0}
+  100% {background-position:-5% 25%,5% 70%,0 0}
+}
+:is(#workbenchModes button,button, #flowPath button)[aria-busy=true]:not(#gavel,.book-stack){
+  color:#f2fffd;opacity:1;border-color:#5eaeaa;background-color:#14383d;
+  background-image:radial-gradient(ellipse 16% 85% at center,#7efae354,transparent 95%),
+    radial-gradient(ellipse 13% 84% at center,#8ab4ff45,transparent 96%),
+    linear-gradient(111deg,transparent 38%,#66e1c725 46%,#b7f8ff43 49%,transparent 56%);
+  background-size:250% 155%,280% 175%,245% 100%;background-repeat:no-repeat;
+  background-position:46% 82%,55% 18%,50% 0;
+}
+@media(prefers-reduced-motion:no-preference){
+  button[aria-busy=true]:not(#gavel,.book-stack){animation:work-current 2.7s ease-in-out infinite alternate}
+}
+@media(forced-colors:active){
+  button[aria-busy=true]:not(#gavel,.book-stack){animation:none;outline:2px dashed Highlight;outline-offset:-4px}
+}

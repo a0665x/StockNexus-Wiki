@@ -16,7 +16,10 @@
 <section id="savedSection" hidden><h3>我的代理人</h3><div id="saved" class="palette"></div></section></div></aside>
 <div role="separator" tabindex="0" class="arena-divider" id="splitLeft" aria-label="調整席庫寬度" aria-orientation="vertical" aria-controls="library"></div>
 <div class="middle" id="courtColumn"><section class="court-wrap" aria-label="法庭配置">
-<header class="court-head"><h1>資訊辯論場</h1><span id="count" data-own-i18n="true"></span><button id="reuseRun" type="button" hidden>沿用本庭配置</button><button id="openEvents" type="button" aria-expanded="false" aria-controls="eventsWindow">法庭事件</button></header>
+<header class="court-head"><h1>資訊辯論場</h1><span id="count" data-own-i18n="true"></span>
+<button id="seatAll" type="button" data-own-i18n="true" aria-describedby="ready" aria-controls="pro con jury" hidden>全員入席</button>
+<button id="startReview" type="button" data-own-i18n="true" aria-describedby="ready modelCost" hidden>開始評審</button>
+<button id="reuseRun" type="button" hidden>沿用本庭配置</button><button id="openEvents" type="button" aria-expanded="false" aria-controls="eventsWindow">法庭事件</button></header>
 <div class="scene-toolbar"><p id="sceneStatus" class="scene-status"></p>
 <p id="ready" data-own-i18n="true" aria-live="polite"></p><small id="modelCost" data-own-i18n="true"></small></div>
 <p id="cameraAnnouncement" class="visually-hidden" aria-live="polite"></p>

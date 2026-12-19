@@ -62,7 +62,7 @@ window.ArenaProgress=(()=>{
    turn.claim?t('公開發言','Statement'):t('評核理由','Review notes');
   return {text:task+(turn.readIds?.length?' · '+turn.readIds.slice(0,4).join(', '):''),original:text};
  }
- function speech(run,phaseName,who,seatName){
+ function speech(run,phaseName,who,seatName,profileLabel){
   if(!run||hearing!==run.id){closeCloud();layer.replaceChildren();clouds.clear();hearing=run?.id;}
   if(!run)return;
   const messages=new Map();
@@ -83,7 +83,7 @@ window.ArenaProgress=(()=>{
   for(const [id,{text,waiting,phase,original,summary}] of messages){
    const c=clouds.get(id)||makeCloud(id);
    const saved=run.seats[id].name,standard=seatName(id);
-   const name=!saved||saved===standard||saved===standard.split('・').at(-1)?who(id):saved;
+   const name=profileLabel?profileLabel(run.seats[id],id):(!saved||saved===standard||saved===standard.split('・').at(-1)?who(id):saved);
    const label=[name,phase&&t(phaseName(phase),window.AtlasI18n?.t(phaseName(phase))||phase),summary&&t('摘要','Summary')].filter(Boolean).join(' · ');
    const chars=Array.from(text.replace(/\s+/g,' '));
    const short=waiting||!recent.includes(id)?'…':chars.slice(0,12).join('')+(chars.length>12?'…':'');
@@ -102,8 +102,8 @@ window.ArenaProgress=(()=>{
   layer.dispatchEvent(new CustomEvent('arena-speech',{bubbles:true}));
  }
  let latest=null;
- function render(run,seatName,phaseName){
-  latest=run?{run,seatName,phaseName}:null;$('hearingStatus').hidden=!run;$('roundSummary').hidden=!run;
+ function render(run,seatName,phaseName,profileLabel){
+  latest=run?{run,seatName,phaseName,profileLabel}:null;$('hearingStatus').hidden=!run;$('roundSummary').hidden=!run;
   board.hidden=!run;if(!run){board.textContent='';speech(null);return;}
   const phase=run.phase,turns=(run.turns||[]).map(x=>x.phase||!window.ArenaEdition?x:{...x,phase:window.ArenaEdition.legacyPhase(x.seat)}),rows=turns.filter(x=>x.phase===phase),ended=rows.filter(x=>['done','failed','cancelled','interrupted'].includes(x.status));
   const terminal=['completed','partial','cancelled','interrupted'].includes(run.status),waiting=run.status==='awaiting_review',debated=phase==='awaiting_review';
@@ -121,8 +121,8 @@ window.ArenaProgress=(()=>{
    phase==='regroup'?t('第 2 輪後 · 隊內重整','After round 2 · Regroup'):
    phase==='judge'?t('評審','Review')+' · '+ended.length+' / '+progress.max:label;
   if(board.textContent!==sign)board.textContent=sign;
-  speech(run,phaseName,who,seatName);
-  const state=waiting?t('可加入一至三位評審','Add one to three reviewers'):terminal?finalState:running.length?t('執行中：','Running: ')+running.map(who).join(' · '):t('正在安排下一項工作','Scheduling next turn');
+  speech(run,phaseName,who,seatName,profileLabel);
+  const state=waiting?t('請確認評審名單，再按「開始評審」。','Check the bench, then choose “Start review”.'):terminal?finalState:running.length?t('執行中：','Running: ')+running.map(who).join(' · '):t('正在安排下一項工作','Scheduling next turn');
   if(stopped&&!debated)progress.value=ended.length-failed;
   const stoppedOnly=stopped&&ended.every(x=>x.status==='done'||x.status==='cancelled');
   const failures=stoppedOnly?t(' · 已取消 ',' · Cancelled '):t(' · 失敗／中止 ',' · Failed or stopped ');
@@ -146,6 +146,6 @@ window.ArenaProgress=(()=>{
   }
   if(window.ArenaUpdates)window.ArenaUpdates.reconcile(summary,fragment);else summary.replaceChildren(fragment);
  }
- window.addEventListener('atlas-language',()=>{if(latest)render(latest.run,latest.seatName,latest.phaseName);});
+ window.addEventListener('atlas-language',()=>{if(latest)render(latest.run,latest.seatName,latest.phaseName,latest.profileLabel);});
  return {render};
 })();

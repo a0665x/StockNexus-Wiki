@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { setTimeout as delay } from 'node:timers/promises';
 import { createArena } from '../chat/arena.mjs';
+import { readPacket } from '../chat/arena-protocol.mjs';
 
 const duties=['scout','challenger','planner','lead'];
 const catalog=async()=>[{id:'codex',available:true,models:['test-model']}];
@@ -287,6 +288,63 @@ test('agent-requested reads resolve exact packet nodes; checked citations, winne
   assert.equal((await arena.observe({id:req.id,question:'Who replied?',history:[]})).answer,'C2 responds to C1.');
   assert.equal(captured.snapshot.turns.filter(t=>t.claim).length,8);assert.equal(captured.snapshot.events.length,r.events.length);
   assert.deepEqual(r,before);
+});
+
+test('Given mixed opening lookups, only eight distinct in-scope IDs reach the reader and the same speaker can finish',async()=>{
+  const req=hearing(1),attempts=[];
+  for(let i=2;i<=12;i++)req.packet.sources.push({id:'E'+i,text:'Filing '+i});
+  req.packet.context=[{layer:'L1',statement:'Read the filing',sources:['E12']}];
+  const arena=createArena({adapters:{catalog,turn(p,prompt){
+    const c=JSON.parse(prompt.split('\n').at(-1));
+    if(c.phase==='opening'&&c.seat==='pro-scout'){
+      attempts.push(c);
+      if(attempts.length===1)return {text:JSON.stringify({lookup:['K99',' k1 ','E1','E1','E2','E3','E4','E5','E6','E7','E8',{id:'E9'}]})};
+    }
+    return response(p,prompt);
+  }}});
+  const run=await finish(await arena.start(req)),turn=run.turns.find(t=>t.phase==='opening'&&t.seat==='pro-scout');
+  assert.equal(run.status,'completed');assert.equal(attempts.length,2);
+  assert.equal(turn.status,'done');assert.deepEqual(turn.claim.citations,[citation]);
+  assert.deepEqual(turn.lookupAdjustment,{invalid:2,duplicate:1,overLimit:1,normalized:1,accepted:8});
+  assert.deepEqual(turn.readIds,['K1','E1','E2','E3','E4','E5','E6','E7','E12']);
+  assert.deepEqual(attempts[1].material.context.map(x=>x.key),['K1']);
+  assert.ok(attempts[1].material.sources.some(x=>x.id==='E12'));
+  assert.ok(!run.events.some(e=>e.ids?.includes('K99')));
+  assert.ok(!JSON.stringify(turn).includes('K99'));
+});
+
+test('Given only out-of-range lookup IDs, continue once with verified material without creating read events',async()=>{
+  let calls=0;
+  const arena=createArena({adapters:{catalog,turn(p,prompt){
+    const c=JSON.parse(prompt.split('\n').at(-1));
+    if(c.seat==='pro-scout'&&c.task==='speech'&&++calls===1)return {text:'{"lookup":["K404","E999"]}'};
+    return response(p,prompt);
+  }}});
+  const r=await finish(await arena.start(hearing(1))),turn=r.turns.find(t=>t.phase==='opening'&&t.seat==='pro-scout');
+  assert.equal(calls,2);assert.equal(turn.status,'done');assert.equal(turn.lookupAdjustment.accepted,0);
+  assert.equal(r.events.some(e=>e.kind==='read'&&e.phase==='opening'&&e.seat==='pro-scout'),false);
+  assert.equal(r.status,'completed');
+});
+
+test('Out-of-scope research cannot invent evidence or pass on a false brief, and empty optional lookups cost no extra calls',async()=>{
+  const req=hearing(1);let openings=0;
+  assert.throws(()=>readPacket(req.packet,['E99']),/超出本庭/);
+  assert.throws(()=>readPacket(req.packet,Array(9).fill('E1')),/超出本庭/);
+  const arena=createArena({chooseFirst:()=>'pro',adapters:{catalog,turn(p,prompt){
+    const c=JSON.parse(prompt.split('\n').at(-1));
+    if(c.seat==='pro-scout'&&c.task==='research')return {text:'{"ids":["K999"],"note":"Imaginary evidence"}'};
+    if(c.seat==='pro-scout'&&c.phase==='opening'){
+      openings++;assert.deepEqual(c.material.sources,[]);
+      assert.ok(!JSON.stringify(c.team_notes).includes('Imaginary evidence'));
+      return {text:JSON.stringify({...JSON.parse(response(p,prompt).text),lookup:[],citations:[]})};
+    }
+    return response(p,prompt);
+  }}});
+  const r=await finish(await arena.start(req));
+  const research=r.turns.find(t=>t.seat==='pro-scout'&&t.task==='research');
+  assert.equal(research.status,'done');assert.equal(research.lookupAdjustment.invalid,1);
+  assert.deepEqual(research.readIds,[]);assert.equal(openings,1);
+  assert.equal(r.turns.find(t=>t.seat==='pro-scout'&&t.phase==='opening').status,'done');
 });
 
 test('a speaker cannot attach a made-up reply target or log imaginary source lookups',async()=>{

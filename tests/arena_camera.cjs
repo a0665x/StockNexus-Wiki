@@ -8,13 +8,16 @@ module.exports=async function cameraAcceptance(page,court=page){
  const original=await state(),canvas=court.locator('.court>canvas');
  const labels=await court.locator('.bench .court-target').evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect();return {left:r.left,right:r.right};}));
  assert.ok(labels[0].right<labels[1].left,'For and Against signs must retain separate left/right anchors');
- const box=await canvas.boundingBox(),x=box.x+box.width*.5,y=box.y+box.height*.78;
+ // The movable printing press occupies the foreground centre. Orbit on bare floor.
+ const box=await canvas.boundingBox(),x=box.x+box.width*.39,y=box.y+box.height*.81;
  assert.equal(original.actors.filter(a=>a.id.startsWith('judge')).length,3);
  assert.ok(original.actors.filter(a=>a.id.startsWith('judge')).every(a=>Math.abs(a.floor-.9)<1e-8));
  await page.mouse.move(x,y);await page.mouse.wheel(0,-240);
  await court.waitForFunction(d=>ArenaDiagnostics().camera.distance<d,original.camera.distance);
  const zoomed=await state();assert.deepEqual(zoomed.camera.target,original.camera.target);
- await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x+110,y-30,{steps:7});await page.mouse.up();
+ await page.mouse.move(x,y);
+ assert.equal(await canvas.evaluate(el=>el.matches('.over-actor,.over-press,.over-book')),false,'orbit gesture must start on bare floor');
+ await page.mouse.down();await page.mouse.move(x+110,y-30,{steps:7});await page.mouse.up();
  const orbited=await state();assert.notDeepEqual(orbited.camera.position,zoomed.camera.position);
  assert.ok(Math.abs(orbited.camera.distance-zoomed.camera.distance)<.01);
  await page.mouse.move(x,y);await page.mouse.down({button:'right'});await page.mouse.move(x+55,y,{steps:5});await page.mouse.up({button:'right'});

@@ -4,6 +4,80 @@ const fs=require('node:fs');
 const {JSDOM}=require('jsdom');
 const {randomUUID}=require('node:crypto');
 const tick=()=>new Promise(r=>setTimeout(r,5));
+test('Seat everyone keeps custom names and models, follows language, and only fills open reviewers after debate',async t=>{
+ const w=new JSDOM(fs.readFileSync('dist/arena.html','utf8'),{url:'http://localhost/arena/court?instrument=NASDAQ:NVDA',runScripts:'outside-only',pretendToBeVisual:true}).window;
+ t.after(()=>w.close());
+ const d=w.document,$=id=>d.getElementById(id),key='stocknexus.arena.v1.NASDAQ:NVDA';
+ const agent=(avatar,name)=>({avatar,name,runtime:'codex',model:'my-model',persona:'Keep exactly',weight:1});
+ const seeds={'con-lead':agent('lead','我的答辯人'), 'pro-planner':agent('planner','支持方・推論規劃員')};
+ w.localStorage.setItem(key,JSON.stringify({topic:'手寫命題',seats:seeds}));
+ w.localStorage.setItem('stocknexus.arena.v1.profiles',JSON.stringify([seeds['pro-planner'],seeds['con-lead']]));
+ w.HTMLDialogElement.prototype.showModal=function(){this.open=true;};
+ w.HTMLDialogElement.prototype.close=function(){this.open=false;this.dispatchEvent(new w.Event('close'));};
+ w.HTMLElement.prototype.scrollIntoView=()=>{};
+ const posts=[];let hearing,unlock,online=false;
+ const catalog={adapters:[{id:'codex',name:'Codex',available:true,models:['default','my-model']}]};
+ w.fetch=async(path,options={})=>{
+   let data={};
+   if(path.endsWith('/arena/catalog')){if(!online)throw Error('offline');data=catalog;}
+   if(path.endsWith('/context/catalog'))data={instruments:[{instrument:'NASDAQ:NVDA'}]};
+   if(path.endsWith('/runs'))data={runs:hearing?[hearing]:[]};
+   if(path.includes('/run?'))data=hearing;
+   if(options.body){
+     const body=JSON.parse(options.body);posts.push(body);
+     if(path.endsWith('/start')){
+       await new Promise(resolve=>unlock=resolve);
+       hearing={...body,status:'awaiting_review',phase:'awaiting_review',packet:{sources:[],context:[]},events:[],turns:[],verdicts:[]};
+       hearing.turns.push(
+         {seat:'pro-scout',phase:'prepare',task:'research',status:'done',lookupAdjustment:{accepted:0,invalid:1,duplicate:0,overLimit:0,normalized:0}},
+         {seat:'pro-scout',phase:'opening',task:'speech',status:'failed',error:'查閱的索引超出本庭資料範圍'});
+       // A draft can also arrive here without a full bench.
+       delete hearing.seats['judge-2'];delete hearing.seats['judge-3'];
+     }else hearing={...hearing,phase:'judge',status:'completed',seats:{...hearing.seats,...body.seats}};
+     data=hearing;
+   }
+   return {ok:true,json:async()=>data};
+ };
+ for(const script of ['i18n','arena-i18n','arena-models','arena-live','arena'])w.eval(fs.readFileSync('dist/'+script+'.js','utf8'));
+ await tick();
+ const seat=id=>d.querySelector('[data-seat="'+id+'"]'),count=id=>$(id).querySelectorAll('[data-occupied=true]').length;
+ $('seatAll').click();assert.ok($('connections').open);assert.ok($('fillSeats').disabled);
+ assert.equal(Object.keys(JSON.parse(w.localStorage.getItem(key)).seats).length,2);
+ online=true;await $('recheckConnections').onclick();$('closeConnections').click();
+ $('seatAll').click();$('seatAll').click();await tick();
+ assert.deepEqual(['pro','con','jury'].map(count),[4,4,3]);assert.equal(posts.length,0);
+ const snapshot=w.localStorage.getItem(key);
+ assert.deepEqual(JSON.parse(snapshot).seats['con-lead'],seeds['con-lead']);
+ assert.equal(JSON.parse(snapshot).seats['judge-3'].model,'default');
+ seat('pro-planner').click();w.AtlasI18n.setLanguage('en');await tick();
+ assert.equal($('agentName').value,'For · Planner');
+ assert.equal(seat('pro-planner').querySelector('strong').textContent,'For · Planner');
+ assert.match(seat('judge-3').getAttribute('aria-label'),/Reviewer 3/);
+ assert.match($('saved').textContent,/For · Planner/);assert.match($('saved').textContent,/我的答辯人/);
+ $('agentName').value='草稿 · Reviewer';$('agentName').dispatchEvent(new w.Event('input'));
+ w.AtlasI18n.setLanguage('zh-Hant');await tick();
+ assert.equal($('agentName').value,'草稿 · Reviewer');$('dismiss').click();
+ assert.equal(w.localStorage.getItem(key),snapshot);
+ assert.equal(seat('pro-scout').querySelector('strong').textContent,'支持方・立論員');
+ $('gavel').click();$('gavel').click();assert.equal(posts.length,1);
+ assert.equal($('gavel').getAttribute('aria-busy'),'true');assert.equal(d.querySelector('.court').dataset.cue,'');
+ unlock();await tick();await tick();
+ assert.equal(count('jury'),1);assert.equal(d.querySelector('.court').dataset.cue,'review');
+ assert.match($('record').textContent,/調閱校正 · 有效 0 · 無效 1/);
+ assert.match($('record').textContent,/原紀錄會保留/);
+ w.AtlasI18n.setLanguage('en');await tick();
+ assert.match($('record').textContent,/Lookup adjusted · accepted 0 · unknown 1/);
+ assert.match($('record').textContent,/Reuse the setup/);
+ assert.equal($('record').querySelector('[data-debater]').textContent,'For · Researcher');
+ w.AtlasI18n.setLanguage('zh-Hant');await tick();
+ const archive=JSON.stringify(hearing);$('seatAll').click();assert.equal(count('jury'),3);assert.equal(posts.length,1);
+ assert.equal(JSON.stringify(hearing),archive);assert.equal($('startReview').disabled,false);
+ $('startReview').click();$('startReview').click();await tick();await tick();
+ assert.equal(posts.length,2);assert.deepEqual(Object.keys(posts[1].seats),['judge-1','judge-2','judge-3']);
+ assert.ok($('seatAll').hidden&&$('startReview').hidden&&$('gavel').disabled);
+ assert.notEqual(d.querySelector('.court').dataset.cue,'gavel');
+ assert.equal($('openEvents').hasAttribute('aria-busy'),false);
+});
 test('Incremental English updates preserve an open source section and its focused control',async t=>{
  const dom=new JSDOM('<main id="record"></main>',{url:'http://localhost/',runScripts:'outside-only',pretendToBeVisual:true});t.after(()=>dom.window.close());const w=dom.window,d=w.document;
  for(const file of ['i18n.js','arena-i18n.js','arena-updates.js'])w.eval(fs.readFileSync('dist/'+file,'utf8'));

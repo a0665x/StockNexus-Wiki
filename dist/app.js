@@ -135,6 +135,10 @@ function updateActivity(){
   $('cancelOperation').hidden=!(controller||relationActivity.busy);
   $('retryGraph').hidden=!graphFailure;$('retryGraph').disabled=graphRetryBusy;
   $('modeNetwork').disabled=graphRetryBusy;
+  for(const [id,busy] of [['submit',!!controller],['retryGraph',graphRetryBusy],['relationApply',relationActivity.busy]]){
+    $(id)?.setAttribute('aria-busy',String(!!busy));
+  }
+  globalThis.AtlasBackgroundTasks?.draw?.();
   $('modeNetwork').textContent=AtlasI18n.t('3D news 關聯');
   $('modeNetwork').title=graphFailure?AtlasI18n.t('重試建立 3D；目前新聞會保留。'):'';
 }
@@ -637,6 +641,7 @@ function savedPayload() {
   return payload;
 }
 function syncSnapshotButton(){
+  $('saveDB').setAttribute('aria-busy',String(!!saving));
   $('saveDB').disabled=$('autoSnapshot').checked || saving || !!controller || !focusView.articles.length;
 }
 $('autoSnapshot').checked=AtlasUI.read('autoSnapshot',true);
