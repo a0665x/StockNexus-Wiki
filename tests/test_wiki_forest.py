@@ -71,9 +71,56 @@ class ForestTests(unittest.TestCase):
         self.service.start({'plan_id':plan['plan_id']});self.service.process(self.store)
         self.assertEqual(self.store.jobs()[0]['done'],1)
         self.assertEqual(len(self.calls),1,'Worker limit must not duplicate a single eligible tree')
-        # Enlarging context must not silently enlarge the selected inference budget.
-        with self.assertRaisesRegex(ValueError,'範圍超過10000篇'):
-            self.service.plan({**body,'date_range':None})
+        # Only expanding the selected dates authorizes the other trees.
+        full=self.service.plan({**body,'date_range':None})
+        self.assertEqual((full['selected'],full['pending'],full['reused']),(10001,10000,1))
+
+    def test_large_loaded_archive_filters_dates_and_revisions_before_counting(self):
+        old=row(day='2026-09-19')
+        current=row(day='2026-09-20',suffix='boundary')
+        end=row(day='2026-12-19',suffix='last')
+        later=row(day='2026-12-20',suffix='later')
+        body=dict(instrument='NASDAQ:TSLA',model='fixture',scope='loaded',
+                  articles=[old]*10000+[current,current,end,later],
+                  date_range={'start':'2026-09-20','end':'2026-12-19'})
+        self.assertEqual(self.service.range_counts(body),dict(selected=2,pending=2,reused=0))
+        plan=self.service.plan(body)
+        self.service.start({'plan_id':plan['plan_id']})
+        self.service.process(self.store)
+        self.assertEqual(self.service.range_counts(body),dict(selected=2,pending=0,reused=2))
+        self.assertEqual({a['id'] for a in self.calls},{current['id'],end['id']})
+
+    def test_large_stock_db_all_targets_are_scheduled_once_in_bounded_segments(self):
+        from news_atlas.wiki.forest import groups
+        rows=[row(title='Story '+str(i),suffix=str(i),day='2026-10-02') for i in range(10002)]
+        body=self.body(rows,{'start':'2026-09-20','end':'2026-12-19'})
+        body['graph_settings']['relation_settings']['title']=False
+        body.pop('graph_universe')
+        body.update(news_db=True,workers=3)
+        preview=self.service.range_counts(body)
+        self.assertEqual((preview['selected'],preview['pending']),(10002,10002))
+        plan=self.service.plan(body)
+        frozen=self.service.plans[plan['plan_id']]
+        self.service.start({'plan_id':plan['plan_id']})
+        payload=self.store.jobs()[0]['payload']
+        queue=set(payload['revisions'])
+        self.assertEqual(len(queue),10002)
+        self.assertEqual(queue,{capture(a)['revision_id'] for a in rows})
+        targets=[a for a in frozen['rows'] if a['revision_id'] in queue]
+        credited=[]
+        for evidence,_,covered in groups(targets,frozen['context_rows'],payload['graph_selection']):
+            self.assertLessEqual(len(evidence),12)
+            credited.extend(a['revision_id'] for a in covered)
+        self.assertCountEqual(credited,queue)
+        self.assertFalse(self.calls)
+
+    def test_grounding_order_uses_index_after_upgrade(self):
+        with self.store.connection() as db:
+            db.execute('DROP INDEX IF EXISTS articles_by_capture')
+        upgraded=self.service.store('NASDAQ:TSLA')
+        with upgraded.connection() as db:
+            plan=list(db.execute('EXPLAIN QUERY PLAN SELECT * FROM articles ORDER BY captured_at,id'))
+        self.assertFalse(any('TEMP B-TREE' in r[3] for r in plan),[r[3] for r in plan])
     def test_preview_counts_pending_trees_from_in_range_targets(self):
         rows=[row(title=title,suffix=str(i),day='2026-11-02') for i,title in enumerate([
             'Tesla factory earnings today','Tesla factory earnings growth','Isolated court ruling'])]

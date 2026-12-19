@@ -93,6 +93,10 @@ class WikiStore:
             # Checking first preserves the read-only fast path after migration.
             if 'jobs' in tables and not db.execute("SELECT 1 FROM sqlite_master WHERE type='index' AND name='jobs_created'").fetchone():
                 db.execute('CREATE INDEX IF NOT EXISTS jobs_created ON jobs(created_at DESC)')
+            # Every parallel grounding reader needs the same revision order.
+            # Avoid one temporary sort of the entire article archive per worker.
+            if 'articles' in tables and not db.execute("SELECT 1 FROM sqlite_master WHERE type='index' AND name='articles_by_capture'").fetchone():
+                db.execute('CREATE INDEX IF NOT EXISTS articles_by_capture ON articles(captured_at,id)')
             if 'nodes' in tables and not db.execute("SELECT 1 FROM sqlite_master WHERE name='opinion_lookup'").fetchone():
                 db.execute("CREATE INDEX IF NOT EXISTS opinion_lookup ON nodes(kind,json_extract(payload,'$.title'),json_extract(payload,'$.scope'))")
             if 'edges' in tables and not db.execute("SELECT 1 FROM sqlite_master WHERE name='edges_by_target'").fetchone():
@@ -118,6 +122,7 @@ class WikiStore:
             CREATE TABLE IF NOT EXISTS review_coverage (revision TEXT PRIMARY KEY,evidence_epoch INTEGER NOT NULL);
             CREATE TABLE IF NOT EXISTS reviews (job_id TEXT NOT NULL,revision TEXT NOT NULL,PRIMARY KEY(job_id,revision));
             CREATE INDEX IF NOT EXISTS articles_by_source ON articles(source_id);
+            CREATE INDEX IF NOT EXISTS articles_by_capture ON articles(captured_at,id);
             CREATE TABLE IF NOT EXISTS document_reviews (revision TEXT PRIMARY KEY,version INTEGER NOT NULL,result TEXT NOT NULL);
             CREATE TABLE IF NOT EXISTS wiki_segments (key TEXT PRIMARY KEY,job_id TEXT NOT NULL,root_id TEXT NOT NULL,part INTEGER NOT NULL,version INTEGER NOT NULL);
             CREATE TABLE IF NOT EXISTS calls (id TEXT PRIMARY KEY,day TEXT NOT NULL,job_id TEXT NOT NULL,revision TEXT NOT NULL);
@@ -160,10 +165,13 @@ class WikiStore:
             for a in rows:
                 db.execute('INSERT OR IGNORE INTO articles VALUES (?,?,?,?)',(a['revision_id'],a['provider']+':'+a['id'],stamp,encode(a)))
 
-    def pending(self,model=None,limit=20,revision_ids=None,review=False):
-        # Coverage is evidence-based, not tied to model/prompt/UI settings.
+    def pending_ids(self,revision_ids=None,review=False,limit=None):
+        # Freeze every authorized revision, sorting only keys. Model calls are
+        # separately bounded by evidence groups and tree checkpoints.
+        if limit is None:
+            limit=len(revision_ids) if revision_ids is not None else 10000
         with self.connection() as db:
-            rows=db.execute("""SELECT a.payload FROM articles a WHERE
+            rows=db.execute("""SELECT a.id FROM articles a WHERE
                 (? OR NOT EXISTS (SELECT 1 FROM extractions e WHERE e.revision=a.id))
                 AND (? IS NULL OR a.id IN (SELECT value FROM json_each(?)))
                 AND (NOT ? OR (EXISTS (SELECT 1 FROM extractions e WHERE e.revision=a.id)
@@ -171,7 +179,14 @@ class WikiStore:
                     WHERE l.source=a.id AND n.kind!='ArticleRevision')))
                 ORDER BY json_extract(a.payload,'$.published_at') DESC,a.id LIMIT ?""",
                 (review,None if revision_ids is None else 1,encode(revision_ids or []),review,limit)).fetchall()
-        return [json.loads(r[0]) for r in rows]
+        return [r[0] for r in rows]
+
+    def pending(self,model=None,limit=20,revision_ids=None,review=False):
+        ids=self.pending_ids(revision_ids,review,limit)
+        if not ids:return []
+        with self.connection() as db:
+            return [json.loads(r[0]) for r in db.execute("""SELECT a.payload FROM json_each(?) j
+                JOIN articles a ON a.id=j.value ORDER BY j.key""",(encode(ids),))]
 
     def known(self,rows,model=None):
         with self.connection() as db:
@@ -179,16 +194,16 @@ class WikiStore:
         return [r for r in rows if r['revision_id'] not in known]
 
     @timed('enqueue')
-    def enqueue(self,model,limit=10000,daily_limit=None,revision_ids=None,operation='update'):
+    def enqueue(self,model,limit=None,daily_limit=None,revision_ids=None,operation='update'):
         with self.connection() as db:
             db.execute('BEGIN IMMEDIATE')
             active=db.execute("SELECT id FROM jobs WHERE status IN ('queued','running') LIMIT 1").fetchone()
             if active: return active[0]
-            rows=self.pending(model,limit,revision_ids,review=operation=='review')
+            ids=self.pending_ids(revision_ids,review=operation=='review',limit=limit)
             ident=uuid.uuid4().hex;stamp=now()
             config=self.config()
-            payload={**{k:config[k] for k in ('workers','reasoning_effort','languages','evidence_size','strategy','graph_edges','graph_settings','price_horizon','include_vix','settings_version','graph_selection','graph_universe') if k in config},'context_revisions':config.get('graph_context_revisions',config.get('revision_ids')) if config.get('strategy')=='root' else None,'model':model,'revisions':[r['revision_id'] for r in rows],'prompt_version':PROMPT_VERSION,'operation':operation}
-            db.execute('INSERT INTO jobs(id,created_at,updated_at,status,payload) VALUES (?,?,?,?,?)',(ident,stamp,stamp,'queued' if rows else 'completed',encode(payload)))
+            payload={**{k:config[k] for k in ('workers','reasoning_effort','languages','evidence_size','strategy','graph_edges','graph_settings','price_horizon','include_vix','settings_version','graph_selection','graph_universe') if k in config},'context_revisions':config.get('graph_context_revisions',config.get('revision_ids')) if config.get('strategy')=='root' else None,'model':model,'revisions':ids,'prompt_version':PROMPT_VERSION,'operation':operation}
+            db.execute('INSERT INTO jobs(id,created_at,updated_at,status,payload) VALUES (?,?,?,?,?)',(ident,stamp,stamp,'queued' if ids else 'completed',encode(payload)))
         return ident
 
     def jobs(self):

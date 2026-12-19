@@ -18,10 +18,15 @@ from .workbench import settings, batches, usage_summary, news_day
 from . import document_evidence
 from .view_sync import GraphViews
 from .evidence import OPTION_KEYS, selected_graph_rows, bounded_groups, cached_market
+from .forest import MAX_UNIVERSE_ARTICLES
 
 from .trace import span, timed, emit, job_fields, admitted, job_state, error_fields
 
 log=logging.getLogger(__name__)
+
+def check_target_count(rows):
+    if len(rows)>MAX_UNIVERSE_ARTICLES:
+        raise ValueError(f'整理區間超過 {MAX_UNIVERSE_ARTICLES} 篇，請分段選取日期')
 
 class WikiBridgeError(RuntimeError):
     def __init__(self, message, code, sdk_stage=None):
@@ -177,11 +182,11 @@ class WikiService:
         return dates['start']<=day<=dates['end']
 
     def subscribed(self,subscriptions,dates,ident=None):
-        rows=[]
-        if not subscriptions:return rows
+        rows={}
+        if not subscriptions:return []
         if ident:
             ident=self.news_instrument(ident)
-            if not ident:return rows
+            if not ident:return []
         from ..graph_storage import select
         news=select(self.news,ident.split(':',1)[1] if ident else '')
         with news.connection() as db:
@@ -190,10 +195,12 @@ class WikiService:
                 found=db.execute("""SELECT a.payload FROM articles a JOIN memberships m
                     ON a.id=m.article_id AND a.provider=m.provider WHERE m.provider=? AND m.query_key=?
                     AND (? IS NULL OR date(a.published_at) BETWEEN ? AND ?)
-                    ORDER BY a.published_at DESC LIMIT 10001""",(sub['provider'],sub['query_key'],None if not dates else 1,(dates or {}).get('start'),(dates or {}).get('end'))).fetchall()
-                if len(found)>10000:raise ValueError('查詢超過10000篇，請縮小日期範圍')
-                rows.extend(capture(json.loads(r[0])) for r in found)
-        return rows
+                    LIMIT ?""",(sub['provider'],sub['query_key'],None if not dates else 1,(dates or {}).get('start'),(dates or {}).get('end'),MAX_UNIVERSE_ARTICLES+1))
+                for r in found:
+                    article=capture(json.loads(r[0]))
+                    rows[article['revision_id']]=article
+                    check_target_count(rows)
+        return list(rows.values())
 
     def range_counts(self,body):
         return self.plan(body,counts_only=True)
@@ -231,14 +238,18 @@ class WikiService:
             if news_ident not in available:raise ValueError('此股票沒有可用新聞 DB')
             news=self.news.for_ticker((news_ident or ident).split(':')[1])
             with news.connection() as db:
-                raw=db.execute("SELECT payload FROM articles WHERE (? IS NULL OR date(published_at) BETWEEN ? AND ?) ORDER BY published_at DESC LIMIT 10001",(None if not dates else 1,(dates or {}).get('start'),(dates or {}).get('end'))).fetchall()
-            if len(raw)>10000:raise ValueError('查詢超過10000篇，請縮小日期範圍')
-            articles=[json.loads(x[0]) for x in raw]
+                # Stream in-range rows. Sorting full JSON blobs here spills to the
+                # container's temporary filesystem. The queue orders IDs instead.
+                raw=db.execute("SELECT payload FROM articles WHERE (? IS NULL OR date(published_at) BETWEEN ? AND ?) LIMIT ?",(None if not dates else 1,(dates or {}).get('start'),(dates or {}).get('end'),MAX_UNIVERSE_ARTICLES+1))
+                articles=[json.loads(x[0]) for x in raw]
+            check_target_count(articles)
             body={**body,'articles':articles,'sources':[],'search':{'ticker':(news_ident or ident).split(':')[1]}}
             if options['strategy']=='root':
                 body['graph_universe']={'ticker':(news_ident or ident).split(':')[1],'separate':False,'articles':[{'provider':a['source']['provider'],'id':a['id']} for a in articles]}
         rows=body.get('articles',[])
-        if not isinstance(rows,list) or len(rows)>10000: raise ValueError('最多選取10000篇')
+        # A loaded archive can include older years and duplicate revisions.
+        # Apply the target bound only to the authorized, deduplicated dates below.
+        if not isinstance(rows,list): raise ValueError('無效新聞清單')
         rows=list(map(capture,rows))
         search=body.get('search',{});sources=body.get('sources',[])
         if not isinstance(search,dict) or not isinstance(sources,list) or len(sources)>3 or any(p not in ('google','yahoo','massive') for p in sources): raise ValueError('無效追蹤範圍')
@@ -300,11 +311,11 @@ class WikiService:
                 # a parallel setting that that dispatcher would silently ignore.
                 raise ValueError('並行 worker 需要完整新聞圖譜覆蓋；請先載入同一股票的新聞圖譜再套用設定')
         rows=list({a['revision_id']:a for a in rows if self.in_range(a,dates)}.values())
-        if len(rows)>10000:raise ValueError('範圍超過10000篇，請縮小日期範圍')
+        check_target_count(rows)
         unseen=store.known(rows) if store else rows
         pending=len(unseen)
         if operation=='review':
-            pending=len(store.pending(limit=10000,revision_ids=[a['revision_id'] for a in rows],review=True)) if store else 0
+            pending=len(store.pending_ids(revision_ids=[a['revision_id'] for a in rows],review=True)) if store else 0
         counts={'selected':len(rows),'pending':pending,'reused':len(rows)-len(unseen)}
         if options['strategy']=='root' and operation=='update':
             from .parallel import tree_coverage
@@ -344,7 +355,7 @@ class WikiService:
                 if db.execute("SELECT 1 FROM jobs WHERE status IN ('queued','running')").fetchone(): raise ValueError('此股票已有工作，請等待完成或先停止，再重新預覽')
             if base!=plan['base_version']: raise ValueError('Wiki版本已改變，請重新預覽')
             if plan['operation']=='review' and body.get('continuous'):raise ValueError('局部校正僅能手動執行，不可持續重跑')
-            pending=store.pending(limit=1,revision_ids=[a['revision_id'] for a in plan['rows']],review=True) if plan['operation']=='review' else store.known(plan['rows'])
+            pending=store.pending_ids(limit=1,revision_ids=[a['revision_id'] for a in plan['rows']],review=True) if plan['operation']=='review' else store.known(plan['rows'])
             classification=None
             if body.get('classify_missing') and plan['operation']=='update':
                 from .classifier import enqueue
@@ -458,7 +469,7 @@ class WikiService:
             dates=cfg.get('date_range')
             if dates:dates={**dates,'end':max(dates['end'],now()[:10])}
             rows=self.scope_rows(store,dates)
-            if len(rows)>10000:raise ValueError('範圍超過10000篇，請重新預覽較小範圍')
+            check_target_count(rows)
             store.ingest(rows);cfg.update(date_range=dates,revision_ids=[a['revision_id'] for a in rows],catch_up=True)
             store.configure(cfg);self._refresh(store,retry_deferred=True)
             from .classifier import enqueue
@@ -558,7 +569,7 @@ class WikiService:
                     cfg['document_ids']=ids_now
                     store.configure(cfg)
             ids.extend(r for r in cfg.get('document_ids',[]) if r not in deferred)
-        if store.pending(limit=1,revision_ids=ids):
+        if store.pending_ids(limit=1,revision_ids=ids):
             store.enqueue(cfg['model'],revision_ids=ids)
         elif cfg.get('catch_up'):
             cfg['catch_up']=False;store.configure(cfg)

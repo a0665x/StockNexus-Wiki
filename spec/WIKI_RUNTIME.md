@@ -4,9 +4,34 @@
 
 2026-12-05：進入 Wiki 先依 News graph 已確認股票讀取 DB；移除「已建立的 Wiki」選單。文件只在 Wiki 明確選取後加入獨立研究 L1，客製文件圖不綁股、不含新聞。[來源與狀態契約](references/unified-wiki-source-plan.md)。
 
+## L1 文章與觀點短索引（2026-12-20）
+
+模型曾把 72 字元的文章版本 ID 抄成 66 字元，導致兩篇都有原文的關聯仍遭退件。`chat/wiki.mjs` 的 `createWikiCompiler` 只在 L1 `update` 與 `review` 呼叫 `chat/wiki-references.mjs` 的 `indexWikiReferences`。每次 SDK 呼叫建立獨立對照表，結束即釋放。平行 worker、不同股票和下一段可以各自有 `a1`。比較觀點、分類回填、研究融合和研究審核沿用原契約。
+
+| 模型看到的索引 | 意義與可用位置 |
+|---|---|
+| `a1`、`a2` | 依本批原文、關聯原文、補充資料順序，按完整版本 ID 去重。節點及關聯的 `citations[].revision_id` 只能選已提供的原文。兩篇新聞的 `RELATED_TO` 和補強既有觀點的 `SUPPORTS` 只能從本批原文發出。單純補充資料不能成為端點。 |
+| `p1`、`p2` | 已提供的既有觀點，可當關聯目標或 `lineage.compared_id`。與原文對應的 `existing_pages` 使用同一個 `a` 索引。 |
+| `n1`、`n2` | 本提案建立的節點，仍由原驗證器核對節點種類、方向及範圍。 |
+| `x1`、`x2` | 供閱讀的證據鏈背景，不可引用或當作端點。 |
+
+模型只拿到該次可選值與短索引，無完整對照表。主機保留來源鍵、內容雜湊及篩選清單。回覆只轉換結構化引用、關聯端點及比較對象，原文、文件定位、分類、譯文和引號內的索引字樣均保持原樣。還原後經 `news_atlas/wiki/store.py` 的 `validate_proposal` 核對引文、版本與範圍，成功才用正式 ID 發布。索引越界、直接回傳長 ID 或引文不符時不做近似比對。首次退件依原有流程將修正提案的合法引用縮回相同索引，最多修正一次，兩次都列入用量。再失敗就不發布該段，也不計入完成篇數。
+
+`tests/chat-wiki-references.test.mjs` 涵蓋平行隔離、上下文、文件與非 L1 操作。`tests/test_wiki_reference_bdd.py` 用臨時 SQLite 跑預覽、開始、編譯、退件及發布，在模型邊界模擬截短 ID、越界和錯引。驗收命令為 `npm run test:chat` 與 `PYTHONPATH=tests:. python3 -B -m unittest discover -s tests -p 'test_wiki*.py'`。
+
+離線比較採 20 篇合成短文、每篇一個主張，首篇與其餘 19 篇各建一條有雙端引文的關聯。以 `o200k_base` 估算，提示加 JSON Schema 從 7,044 降到 5,101 tokens，簡化回覆從 5,904 降到 2,346。實際用量與等待時間以橋接服務的 `sdk_run` 回報為準。`input_bytes` 計原始請求，`prompt_bytes` 及 `schema_bytes` 分開計模型輸入大小，追蹤紀錄不寫原文及對照表。既有資料、已發布版本與中途檢查點不需遷移。正在執行的橋接服務會沿用已載入的程式，待工作結束後於下次啟動載入新版。
+
+## 大區間整理與並行查閱（2026-12-19）
+
+- `WikiService.plan` 對已載入新聞依 UTC 起訖日（含當天）與版本去重後計數。新聞 DB 與訂閱在 SQL 先篩日期。舊版先檢查瀏覽器送來的清單長度，導致全庫超過一萬篇時連小區間也無法預覽。
+- 圖譜背景引用與選取目標各自受 `MAX_UNIVERSE_ARTICLES`（50,000）保護。超過時明示請分段選取，禁止靜默截尾。HTTP 請求上限仍為 32 MiB。Graph root 使用來源與 ID 引用，保留區間外的樹背景，但只有日期內目標計入完成度。
+- 增量模式跨模型沿用相同版本的已發布成果。`WikiStore.pending_ids` 僅排序待辦 ID，明確指定範圍時凍結全部符合條件的版本。校正、開始與繼續須共用相同的範圍。完整 Graph root 由 `forest.groups` 每段最多 12 篇（含錨點），成功發布最後一段才記該樹的完成度。單段失敗沿用既有 checkpoint 與手動重試機制。
+- `grounding.load` 依 `captured_at,id` 讀取版本。新舊資料庫都要有 `articles_by_capture`，避免多個 worker 同時在 32 MiB 的容器暫存區排序整庫正文。若出現 `database or disk is full`，檢查錯誤堆疊、容器暫存餘量及 `EXPLAIN QUERY PLAN SELECT * FROM articles ORDER BY captured_at,id`，預期使用索引且沒有額外排序。
+- 驗測見 `tests/test_wiki_forest.py`。覆蓋大清單的小區間、10,002 個目標全數入列且只計一次、區間外背景及舊庫索引升級。預覽與測試不觸發付費模型。
+
 ## 2026-12-04：繼續整理使用目前 workers 設定
 
-Start／Continue 以當前 draft 提交，成功才更新已保存基準；選單變更本身不啟動工作。活動工作用 Apply 驗證後重排剩餘樹，已完成成果保留。完整 archive 可提供最多 50,000 筆背景引用，本次日期內目標仍限 10,000；完整 coverage 支援 1／3／5／10 並行樹；舊 clicked-root 選多 worker 明確拒絕，不默默降為一個。VIX 設定已移除，新 UI 請求固定 false，歷史資料與相容 API 保留。跨 worker 共用 store、引用與 exact-proposition 去重已驗證；沒有收尾的完整語意同步。[根因、限制與驗測](references/bugfix-20261204-wiki-worker-settings.md)。
+Start／Continue 以當前 draft 提交，成功才更新已保存基準；選單變更本身不啟動工作。活動工作用 Apply 驗證後重排剩餘樹，已完成成果保留。完整 archive 與所選新聞區間各自支援最多 50,000 筆；完整 coverage 支援 1／3／5／10 並行樹；舊 clicked-root 選多 worker 明確拒絕，不默默降為一個。VIX 設定已移除，新 UI 請求固定 false，歷史資料與相容 API 保留。跨 worker 共用 store、引用與 exact-proposition 去重已驗證；沒有收尾的完整語意同步。[根因、限制與驗測](references/bugfix-20261204-wiki-worker-settings.md)。
 
 L1 now compares each new batch with existing viewpoints before creating another topic. Quote support, operating impact, revision and branching have distinct meanings in the reader. [Viewpoint lineage, optional VIX evidence and grouped BDD scenarios](references/l1-opinion-lineage.md)
 
@@ -43,7 +68,7 @@ Validation: 94 Wiki tests (including six threaded/checkpoint/merge tests), 13 No
 - 「已建立的 Wiki」選定後，股票下拉唯讀且綁定該 instrument；讀圖、維護與研究都使用此唯一識別。輸入事件不能改成另一股。
 - 選「建立新的股票 Wiki」立即清除舊圖、研究、分組、引用與待回應世代，開放股票 DB 下拉；過期回應不能還原舊圖。選到已有 Wiki 的股票則直接開啟既有成果。
 - 下拉來自 `/api/wiki/status.news_databases`：只列非空、可確認完整 instrument 的新聞 DB；排除 `_unassigned` 與空庫。不猜交易所，舊庫先重用既有 Wiki／快照識別；新搜尋將 instrument 存於 graph_metadata。
-- 新建 plan 傳 `news_db:true`，伺服器以 instrument 對應 DB 及日期選新聞，忽略主頁別股的 articles/search。Graph root 使用該範圍完整新聞引用，不用 3D 顯示預算裁切。超過 10,000 篇要求縮小範圍。
+- 新建 plan 傳 `news_db:true`，伺服器以 instrument 對應 DB 及日期選新聞，忽略主頁別股的 articles/search。Graph root 使用該範圍完整新聞引用，不用 3D 顯示預算裁切。查詢以日期篩選，依下方的大區間規則分段整理。
 - 無 DB schema migration；沿用 graph_metadata key/value 表。既有 Wiki 及新聞不刪除。
 - BDD：既有股鎖定、新建即時清空、只列可用 DB、別股主頁隔離、晚回應隔離、日期限制、空庫／不明識別排除。測試：`tests/test_wiki_news_catalog.py`、`tests/browser_wiki_identity.py`。
 
@@ -76,7 +101,7 @@ Validation: 94 Wiki tests (including six threaded/checkpoint/merge tests), 13 No
 
 覆蓋進度下只有一個「開始整理／繼續整理」主要入口，依目前顯示的日期與設定執行，不暗中延伸日期。進頁、切換設定或輪詢不建立 plan；按下後立即顯示準備狀態，依序 `POST plan` 核對快取範圍、`POST jobs` 排入未完成新聞與缺漏分類。重複點擊不重複排入。正在整理時按設定 Apply 會中斷舊工作並以新設定接續；閒置 Apply 只保存，不啟動模型。開始按鈕 hover/focus 550ms 顯示說明，離開或 Escape 關閉。
 
-整理日期上方輸入是滑桿的固定全局邊界；兩個 thumb 共用一條軌道，在邊界內選取包含起訖日的 UTC 日期。下方顯示所選新聞的抽取覆蓋與待辦。全局來源是目前查詢 memberships＋已載入文章；重新開啟時可用已存查詢與文章，不是所有股票的全 DB。日期先過濾再套 10000 篇單次選取安全上限；不是每日限制。
+整理日期上方輸入是滑桿的固定全局邊界；兩個 thumb 共用一條軌道，在邊界內選取包含起訖日的 UTC 日期。下方顯示所選新聞的抽取覆蓋與待辦。全局來源是目前查詢 memberships＋已載入文章；重新開啟時可用已存查詢與文章，不是所有股票的全 DB。區間統計與正式預覽共用選取、去重及覆蓋規則。
 
 即時區依可見性、使用者操作及是否有活動工作自適應同步（`dist/adaptive-poll.js`／`wiki-view.js`；見 [輪詢契約](references/adaptive-background-checks.md)），內容包含 queued/running、編譯／修正／發布階段、文章日期、標題、工作進度及停止。動畫只隨真實工作狀態；離線顯示狀態未知。歷史 jobs/calls/rejected_proposals 留 DB/log，不在頁面列出。兩側／下方邊界支援拖拉及方向鍵調整，儲存於本地與主機 Wiki 工作區。
 
