@@ -1,6 +1,7 @@
 """Stock-scoped graph evidence and cached, observed market response. No network calls."""
 import json
 import sqlite3
+from contextlib import closing
 from pathlib import Path
 from ..graph_storage import select
 from ..exploration import settings as exploration_settings
@@ -70,6 +71,41 @@ def bounded_groups(groups,*,max_articles=None,anchor=None):
         if part:chunks.append(part)
         for i,chunk in enumerate(chunks):yield chunk,{'group':tree_index+1,'articles':len(group),'part':i+1,'parts':len(chunks)}
 
+def citation_sources(news, instrument, articles):
+    """Count distinct cited articles and named publishers, never feed providers.
+
+    Older immutable Wiki captures lack the publisher. Only accept a matching
+    revision in this stock's index, and never create a store during a read.
+    """
+    from ..graph_storage import GraphRepository, ticker_name
+    from .store import capture
+
+    rows = [a for a in articles if a.get('provider') in ('google', 'yahoo', 'massive')]
+    names = {a['revision_id']: a.get('publisher') for a in rows}
+    missing = [a for a in rows if not names[a['revision_id']]]
+    if missing and ':' in instrument and not instrument.startswith(('RESEARCH:', 'PROJECT:')):
+        symbol = ticker_name(instrument.split(':', 1)[1])
+        path = (news.data_root / 'graph' / symbol / 'news-atlas.sqlite3'
+                if isinstance(news, GraphRepository) else Path(news.path))
+        if path.is_file():
+            try:
+                with closing(sqlite3.connect(path.resolve().as_uri() + '?mode=ro', uri=True, timeout=.15)) as db:
+                    for article in missing:
+                        found = db.execute('SELECT payload FROM articles WHERE provider=? AND id=?',
+                                           (article['provider'], article['id'])).fetchone()
+                        if not found:
+                            continue
+                        original = capture(json.loads(found[0]))
+                        if original['revision_id'] == article['revision_id']:
+                            names[article['revision_id']] = original.get('publisher')
+            except (sqlite3.Error, ValueError, TypeError):
+                # Optional provenance must not make the citation itself unreadable.
+                pass
+    publishers = {name.strip().casefold(): name.strip() for name in names.values() if name and name.strip()}
+    return {'articles': len({a['id'] for a in rows}), 'publishers': sorted(publishers.values()),
+            'unknown': sum(not name for name in names.values())}
+
+
 def cached_market(news,ident,rows,horizon=3):
     if ident.startswith('RESEARCH:'):
         from .workspaces import inputs
@@ -79,7 +115,7 @@ def cached_market(news,ident,rows,horizon=3):
     store=select(news,ident.split(':',1)[1]);path=Path(str(store.path)+'.prices.sqlite3')
     result={a['revision_id']:{'ticker':ident.split(':',1)[1],'horizon':horizon,'mean_return':None,'status':'unavailable','available_sessions':0,'required_sessions':horizon,'method':'mean_forward_close_return_v1'} for a in rows}
     if not path.exists():return result
-    with sqlite3.connect(path.resolve().as_uri()+'?mode=ro',uri=True) as db:
+    with closing(sqlite3.connect(path.resolve().as_uri()+'?mode=ro',uri=True)) as db:
         try:series=db.execute('SELECT payload FROM series ORDER BY fetched ASC').fetchall()
         except sqlite3.OperationalError:return result
     for record in series:
@@ -97,7 +133,7 @@ def cached_market(news,ident,rows,horizon=3):
         if segment:segments.append(segment)
         for segment in segments:
             first=dt.date.fromisoformat(segment[0]['date'])
-            eligible=[a for a in rows if a.get('published_at') and first<=dt.date.fromisoformat(a['published_at'][:10])<=dt.date.fromisoformat(segment[-1]['date'])]
+            eligible=[a for a in rows if a.get('published_precision')!='date' and a.get('published_at') and first<=dt.date.fromisoformat(a['published_at'][:10])<=dt.date.fromisoformat(segment[-1]['date'])]
             obs=measurements([dict(id=a['revision_id'],published_at=a['published_at']) for a in eligible],segment)
             for revision,o in obs.items():
                 measured=o['returns'][str(horizon)]

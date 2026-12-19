@@ -18,6 +18,8 @@ def main():
     window.resultJob={id:'fixture',status:'running',done:0,payload:{model:'fixture',strategy:'root',stage:'compiling',revisions:['a']},usage:{}};
     const prior=fetch;window.fetch=async(url,options)=>{
      if(!url.startsWith('/api/wiki/'))return prior(url,options);
+     // This POST counts scope coverage only. Every other POST must remain blocked.
+     if(url==='/api/wiki/range-counts'&&options?.method==='POST')return {ok:true,json:async()=>({selected:10,reused:1,pending:9})};
      if(options?.method&&options.method!=='GET'){modelWrites.push(url);throw Error('Unexpected model write');}
      let data={};
      if(url.endsWith('/models'))data={models:[{id:'fixture',name:'Fixture',reasoning:[{reasoningEffort:'low'}]}],default_model:'fixture'};

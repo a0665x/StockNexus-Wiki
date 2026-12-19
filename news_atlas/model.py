@@ -60,7 +60,9 @@ def article(provider, title, url, published, publisher='', summary='', symbols=N
     if not title or not url:
         return None
     return {'id': hashlib.sha256(url.encode()).hexdigest()[:24], 'title': title[:2000], 'summary': clean(summary)[:12000],
-            'url': url, 'published_at': timestamp(published), 'source': {'provider': provider, 'publisher': clean(publisher)},
+            'url': url, 'published_at': timestamp(published), 'source': {
+                'provider': provider, 'publisher': clean(publisher),
+                **({'published_precision': 'date'} if re.fullmatch(r'\d{4}-\d{2}-\d{2}', str(published)) else {})},
             'symbols': sorted({s.upper() for s in (symbols or []) if isinstance(s, str) and TICKER.fullmatch(s)}),
             'language': None, 'fetched_at': dt.datetime.now(dt.timezone.utc).isoformat().replace('+00:00', 'Z')}
 

@@ -1,5 +1,6 @@
 """Split-adjusted daily-price evidence for an explicit ticker; never news inference."""
 import bisect
+from contextlib import closing
 import datetime as dt
 import hashlib
 import json
@@ -29,7 +30,7 @@ def measurements(articles,bars):
     for article in articles:
         stamp=instant(article.get('published_at'))
         item={'published_at':article.get('published_at'),'baseline_date':None,'baseline_close':None,'returns':{str(n):None for n in HORIZONS}}
-        if stamp:
+        if stamp and article.get('published_precision')!='date' and (article.get('source') or {}).get('published_precision')!='date':
             # Before the regular session opens, that day can be a complete session.
             first=stamp.date()+(dt.timedelta(days=1) if stamp.time()>=dt.time(9,30) else dt.timedelta())
             i=bisect.bisect_left(days,first.isoformat())
@@ -43,9 +44,11 @@ def measurements(articles,bars):
 def load(store,body,key,now=None):
     ticker=body.get('ticker','')
     if not isinstance(ticker,str) or not re.fullmatch(r'[A-Z][A-Z0-9.\-]{0,14}',ticker):raise ValueError('請填入明確的 Massive 股票代碼')
+    if body.get('graph_ticker',ticker)!=ticker:
+        raise ValueError('股價代碼與目前新聞圖譜不符')
     rows=body.get('articles')
-    if not isinstance(rows,list) or len(rows)>100000 or any(not isinstance(r,dict) or not isinstance(r.get('id'),str) or len(r['id'])>100 or (r.get('published_at') is not None and not instant(r['published_at'])) for r in rows):raise ValueError('新聞日期格式錯誤')
-    stamps=[instant(r.get('published_at')) for r in rows];stamps=[s for s in stamps if s]
+    if not isinstance(rows,list) or len(rows)>100000 or any(not isinstance(r,dict) or not isinstance(r.get('id'),str) or len(r['id'])>100 or r.get('published_precision') not in (None,'date') or (r.get('published_at') is not None and not instant(r['published_at'])) for r in rows):raise ValueError('新聞日期格式錯誤')
+    stamps=[instant(r.get('published_at')) for r in rows if r.get('published_precision')!='date'];stamps=[s for s in stamps if s]
     now=now or dt.datetime.now(dt.timezone.utc)
     cutoff=now.astimezone(ET).date()-dt.timedelta(days=1)
     result={'ticker':ticker,'provider':'massive','market':'US','currency':'USD','adjusted':True,'includes_dividends':False,'method':'mean_forward_close_return_v1','horizons':list(HORIZONS),'as_of':cutoff.isoformat(),'bars':[],'observations':{},'cached':False}
@@ -55,24 +58,27 @@ def load(store,body,key,now=None):
     if start>end:return {**result,'observations':measurements(rows,[])}
     cache_key=hashlib.sha256(f'{ticker}:{start}:{end}:split-adjusted-ohlc-v2'.encode()).hexdigest()
     with _lock:
-        with sqlite3.connect(str(store.path)+'.prices.sqlite3',timeout=15) as db:
+        with closing(sqlite3.connect(str(store.path)+'.prices.sqlite3',timeout=15)) as db, db:
             db.execute('CREATE TABLE IF NOT EXISTS series (key TEXT PRIMARY KEY, payload TEXT NOT NULL, fetched REAL NOT NULL)')
             cached=db.execute('SELECT payload,fetched FROM series WHERE key=?',(cache_key,)).fetchone()
             if not cached and hasattr(store,'data_root'):
                 legacy=store.data_root/'graph/_unassigned/news-atlas.sqlite3.prices.sqlite3'
                 if legacy.exists() and legacy!=Path(str(store.path)+'.prices.sqlite3'):
                     # The key includes the exact ticker/range/method even in older payloads.
-                    with sqlite3.connect(legacy.resolve().as_uri()+'?mode=ro',uri=True) as old:
+                    with closing(sqlite3.connect(legacy.resolve().as_uri()+'?mode=ro',uri=True)) as old:
                         cached=old.execute('SELECT payload,fetched FROM series WHERE key=?',(cache_key,)).fetchone()
                     if cached:db.execute('INSERT OR IGNORE INTO series VALUES (?,?,?)',(cache_key,*cached))
-            if cached and time.time()-cached[1]<21600:
-                payload=json.loads(cached[0]);result.update(bars=payload['bars'],fetched_at=payload['fetched_at'],cached=True)
+            payload=json.loads(cached[0]) if cached and time.time()-cached[1]<21600 else None
+            if payload and payload.get('ticker')==ticker:
+                result.update(bars=payload['bars'],fetched_at=payload['fetched_at'],cached=True)
             else:
                 if not key:raise ValueError('需要 Massive API key 才能讀取股價')
                 url='https://api.massive.com/v2/aggs/ticker/'+urllib.parse.quote(ticker,safe='')+'/range/1/day/'+str(start)+'/'+str(end)+'?adjusted=true&sort=asc&limit=50000'
                 try:raw=json.loads(fetch(url,{'Authorization':'Bearer '+key}))
                 except (ValueError,TypeError):raise SourceError('format','股價來源格式錯誤') from None
                 if not isinstance(raw,dict):raise SourceError('format','股價來源格式錯誤')
+                if raw.get('ticker',ticker)!=ticker:
+                    raise SourceError('ticker','行情來源回傳的股票與請求不符')
                 if raw.get('status') not in ('OK','DELAYED') or raw.get('next_url') or raw.get('adjusted') is False:raise SourceError('incomplete','股價來源未回傳完整調整後資料')
                 bars={}
                 if not isinstance(raw.get('results',[]),list):raise SourceError('format','股價來源格式錯誤')

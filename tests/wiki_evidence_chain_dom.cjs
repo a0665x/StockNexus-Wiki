@@ -12,6 +12,11 @@ for(const language of ['zh-Hant','en']){
  assert.match(box.textContent,language==='en'?/Evidence changed; review needed/:/證據已變動，待重評/);
  assert.match(box.textContent,language==='en'?/Quote fidelity does not establish source truth/:/核對引用不等於證實/);
  assert.ok(box.querySelector('details summary'));
+ const legacy=w.document.createElement('section');
+ w.evidenceChainDetails(legacy,{evidence_chain:{status:'current',debate_use:'conditional_argument',total_quotes:2,verified_quotes:2,sources:{articles:2,publishers:['Zacks'],unknown:0}}});
+ assert.match(legacy.querySelector('.wiki-legacy-evidence').textContent,language==='en'?/predates/:/舊版未分開/);
+ assert.match(legacy.querySelector('.wiki-citation-sources').textContent,language==='en'?/2 articles · 1 publishers? \(Zacks\)/:/2 篇報導 · 1 家媒體 \(Zacks\)/);
+ assert.equal(legacy.querySelector('details').open,false);
  assert.ok(box.textContent.includes('Audited result'));
  box.querySelector('button').click();assert.deepEqual(selected,[['premise',true]]);
 }

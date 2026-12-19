@@ -309,3 +309,17 @@ body.documents-open #newsFloatingTools,body.documents-open #wikiPanel{visibility
 #workbenchHeader[data-stacked] .task-list{position:fixed;top:var(--workbench-header-height);right:8px}
 
 .wiki-source-toggle{border:0;padding:0;margin:0 0 16px;display:flex;gap:12px;flex-wrap:wrap}.wiki-source-toggle legend{font-weight:600}#wikiControls>.wiki-source-toggle label{display:inline-flex;gap:6px;align-items:center;margin:8px 0}#wikiControls>.wiki-source-toggle input{display:inline-block;width:auto;min-height:0;margin:0;padding:0}
+
+/* Keep the loaded stock and the editable request visually distinct. */
+#newsContext { color:var(--accent); overflow-wrap:anywhere; font-variant-numeric:tabular-nums }
+#draftCaption { margin:6px 0 2px; font-size:12px }
+#newsListHeading,.news-reading-nav { display:flex; gap:8px; align-items:center; justify-content:space-between; flex-wrap:wrap }
+#newsListHeading h3 { overflow-wrap:anywhere; margin-block:10px }
+#newsListHeading button,.news-reading-nav button,.refresh-news-price { padding:6px 10px; font-size:12px }
+#rootHitToggle { margin:4px 0; padding:5px 8px; font-size:12px }
+#rootHitToggle[aria-pressed=true],#hitToggle[aria-pressed=true] { color:var(--accent); border-color:currentColor }
+.news-reading-nav { margin-bottom:10px }
+.related-news .meta,.related-news .muted,.news-list .meta { line-height:1.45; overflow-wrap:anywhere }
+.news-relation-evidence { margin-top:6px; font-size:12px; color:var(--muted) }
+.news-relation-evidence summary { cursor:pointer }
+.task-badge.is-unknown { color:#f3ca83; border-color:currentColor }

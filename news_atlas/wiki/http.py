@@ -63,11 +63,13 @@ def handle(handler):
                         # version, including a pinned version that is still latest.
                         at=db.execute('SELECT created_at FROM versions WHERE version=?',(cutoff,)).fetchone() if version and params.get('live',['0'])[0]!='1' else None
                         data['evidence_chain']=load(db,version=cutoff,as_of=at[0] if at else None).get(data['id'])
-                from .evidence import cached_market
+                from .evidence import cached_market, citation_sources
                 refs=[c['article_revision_id'] for c in data.get('citations',[])]
                 with store.connection() as db:articles=[json.loads(r[0]) for r in db.execute('SELECT payload FROM articles WHERE id IN (SELECT value FROM json_each(?))',(json.dumps(refs),))]
                 horizon=int(params.get('price_horizon',['3'])[0])
                 if horizon not in (1,3,5,7):raise ValueError('無效股價交易日範圍')
+                if data.get('evidence_chain') and refs:
+                    data['evidence_chain']['sources']=citation_sources(service.news,store.instrument,articles)
                 data['current_market']=list(cached_market(service.news,store.instrument,articles,horizon).values())
             elif path=='article':
                 with store.connection() as db: row=db.execute('SELECT payload FROM articles WHERE id=?',(params.get('id',[''])[0],)).fetchone()

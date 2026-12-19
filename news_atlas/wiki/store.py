@@ -44,6 +44,10 @@ def capture(row):
     out['provider']=provider
     out['content_hash']=digest(out)
     out['revision_id']='article-'+out['content_hash']
+    # Provenance enriches new captures without changing existing revision IDs.
+    publisher=row['source'].get('publisher')
+    if isinstance(publisher,str) and publisher.strip():out['publisher']=publisher.strip()[:300]
+    if row['source'].get('published_precision')=='date':out['published_precision']='date'
     return out
 
 def folder_name(ident):

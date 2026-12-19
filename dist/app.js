@@ -36,7 +36,7 @@ if(AtlasUI.read('explorationPresetVersion')!==explorationPresetVersion){
 let exploration=AtlasView.settings(AtlasUI.read('exploration',{})), activeTrace=AtlasView.trace([],null), candidateTrace=AtlasView.trace([],null);
 let glowConfig=AtlasGlow.settings(AtlasUI.read('glow',{})), glowLayer=null, pinnedRoot=null, interaction=null, idleFocus=null, stickyGuideUntil=0;
 let lockedRoots=[], keywordLocked=false, rootSearchState=null, rootSearchTicket=0, rootSearchBusy=false;
-let focusView={articles:[],relations:[]};
+let focusView={articles:[],relations:[]},visibleArticles=new Map();
 let timeLens=null,timeSizer=null,timePanel=null,relationUI=null,priceLens=null;
 const timeLensAvailable=typeof globalThis.AtlasTimeLens?.init==='function'&&typeof globalThis.AtlasTimeLens?.attach==='function';
 let timeFocus=AtlasTimeline.timeSettings(AtlasUI.read('timeFocus',{}));
@@ -46,18 +46,84 @@ let timelineRelationAnchor=null;
 const reducedMotion = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 function el(tag, text, cls) { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
 function date(value) { if (!value) return '日期未知'; const d = new Date(value); return Number.isNaN(d.getTime()) ? '日期未知' : d.toLocaleString(AtlasI18n.language()==='en'?'en-US':'zh-TW'); }
+// A saved graph owns its reading state. Form edits only prepare the next request.
+let pendingSnapshot='', readingSession=0, readingTrail=[], readingIndex=-1, listOffset=0;
+let hitListOnly=false, allListPosition=null, missedQuery='';
+const clockET=new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
+function publication(row,detail=false){
+  const value=row.published_at, stamp=new Date(value);
+  if(!value||!Number.isFinite(stamp.getTime()))return tagText('日期未知','Date unknown');
+  if(row.source?.published_precision==='date'||/^\d{4}-\d{2}-\d{2}$/.test(value))
+    return value.slice(0,10)+tagText(' · 僅日期',' · Date only');
+  const utc=stamp.toISOString().slice(0,19).replace('T',' ')+' UTC';
+  const rounded=row.source?.provider==='google'&&stamp.getUTCMinutes()===0&&stamp.getUTCSeconds()===0;
+  return utc+(detail?' · '+clockET.format(stamp)+' ET':'')+
+    (rounded?tagText(detail?' · 來源標示整點，實際發稿時間請核對原文':' · 整點待核',detail?' · On the hour. Verify the publication time at the publisher.':' · Check time'):'');
+}
+function renderNewsContext(){
+  const box=$('newsContext'),symbol=graphSymbol(),snap=exportMeta.snapshot_created_at;
+  const range=[exportMeta.start,exportMeta.end].filter(Boolean).join(' – ');
+  const target=pendingSearchMeta?.ticker||pendingSnapshot;
+  const scope=[symbol&&tagText('目前圖譜 ','Viewing ')+(exportMeta.instrument||symbol),range,snap&&tagText('快照 ','Saved ')+date(snap)].filter(Boolean);
+  if(target)scope.push(tagText('正在載入 ','Loading ')+target);
+  box.hidden=!scope.length;box.textContent=scope.join(' · ');
+  $('draftCaption').textContent=tagText('下次搜尋條件 · 送出後才會換圖','Next search · Submit to change graph');
+}
+function resetReading(){
+  readingSession++;readingTrail=[];readingIndex=-1;listOffset=0;articleListPage=0;
+  hitListOnly=false;allListPosition=null;missedQuery='';
+  $('list').scrollTop=0;($('newsPage')||$('detail')).scrollTop=0;
+  $('rootQuery').value='';rootFeedback('');
+}
+function returnToList(){
+  const page=$('newsPage')||$('detail'),head=$('newsListHeading');
+  $('list').scrollTop=listOffset;
+  page.scrollTop+=head.getBoundingClientRect().top-page.getBoundingClientRect().top-8;
+}
+function rememberArticle(id){
+  if(readingTrail[readingIndex]===id)return;
+  readingTrail.splice(++readingIndex);readingTrail.push(id);
+  if(!globalThis.history||globalThis.location?.hash||globalThis.location?.pathname!=='/')return;
+  const step=index=>({...history.state,newsReading:{session:readingSession,index,id:readingTrail[index]}});
+  if(readingIndex===0)history.replaceState(step(-1),'');
+  history.pushState(step(readingIndex),'');
+}
+function visitReading(index){
+  if(index<0){readingIndex=-1;returnToList();return;}
+  const row=articles.find(a=>a.id===readingTrail[index]);
+  if(row){readingIndex=index;showArticle(row,true,false);}
+}
+globalThis.addEventListener?.('popstate',event=>{
+  const state=event.state?.newsReading;
+  if(!state||state.session!==readingSession||location.hash||location.pathname!=='/')return;
+  if(state.id===readingTrail[state.index])visitReading(state.index);
+});
+function readingNav(){
+  const nav=el('div',null,'news-reading-nav raw');
+  let previous=readingIndex-1;
+  while(previous>=0&&!articles.some(a=>a.id===readingTrail[previous]))previous--;
+  if(previous>=0){
+    const back=el('button',tagText('← 返回上一篇','← Previous article'));back.type='button';
+    back.onclick=()=>{if(globalThis.history?.state?.newsReading?.index===readingIndex)history.go(previous-readingIndex);else visitReading(previous);};
+    nav.append(back);
+  }
+  const list=el('button',tagText('返回清單','Back to list'));list.type='button';list.onclick=returnToList;nav.append(list);
+  return nav;
+}
+
 function updateActivity(){
+  renderNewsContext();
   const messages=[];
   if(graphFailure)messages.push(AtlasI18n.t('3D 無法啟動；請查看錯誤原因後重試。')+' '+graphFailure.message);
   if(graphRetryBusy)messages.push(AtlasI18n.t('正在重建 3D…'));
   if(controller)messages.push(AtlasI18n.t(searchPhase==='relations'?'新聞已載入，正在計算關聯；可切換視圖。':pendingSearchMeta&&focusView.articles.length?'搜尋中，暫時保留上一張圖。':'正在讀取新聞；可切換視圖。')+' '+Math.floor((Date.now()-searchStarted)/1000)+'s');
   if(controller&&basePayload.relations_pending&&relations.length)messages.push(AtlasI18n.t('已保留既有關聯；新資料的關聯仍在更新。'));
   if(relationActivity.busy)messages.push(AtlasI18n.t('套用關聯中；目前圖譜保留，可繼續操作。')+' '+Math.floor((Date.now()-relationActivity.started)/1000)+'s');
-  if(!controller&&!relationActivity.busy){if(relationActivity.error)messages.push(relationActivity.error);else if(operationNotice)messages.push(operationNotice);else if(['view','collection'].includes(basePayload.relation_scope))messages.push(AtlasI18n.language()==='en'?'Relations cover all filtered news; rendering is limited separately.':'關聯涵蓋完整篩選範圍；畫面另外限制顯示數量。');else if(basePayload.relations_pending)messages.push(AtlasI18n.t('新聞已保留，關聯尚未完成；可在設定中重新套用。'));else if(!focusView.articles.length)messages.push(AtlasI18n.t(!viewSources().length?'所有來源已隱藏；請勾選顯示來源。':pendingSearchMeta?'正在等待搜尋結果。':exportMeta.query||exportMeta.ticker?'此搜尋目前沒有可顯示結果；請檢查來源狀態。':'此頁尚未載入搜尋結果；可搜尋或開啟已儲存圖譜。'));else messages.push(AtlasI18n.t(graphFailure?'新聞與關聯已載入':'圖譜已就緒'));}
+  if(!controller&&!relationActivity.busy&&!pendingSnapshot){if(relationActivity.error)messages.push(relationActivity.error);else if(operationNotice)messages.push(operationNotice);else if(['view','collection'].includes(basePayload.relation_scope))messages.push(AtlasI18n.language()==='en'?'Relations cover all filtered news; rendering is limited separately.':'關聯涵蓋完整篩選範圍；畫面另外限制顯示數量。');else if(basePayload.relations_pending)messages.push(AtlasI18n.t('新聞已保留，關聯尚未完成；可在設定中重新套用。'));else if(!focusView.articles.length)messages.push(AtlasI18n.t(!viewSources().length?'所有來源已隱藏；請勾選顯示來源。':pendingSearchMeta?'正在等待搜尋結果。':exportMeta.query||exportMeta.ticker?'此搜尋目前沒有可顯示結果；請檢查來源狀態。':'此頁尚未載入搜尋結果；可搜尋或開啟已儲存圖譜。'));else messages.push(AtlasI18n.t(graphFailure?'新聞與關聯已載入':'圖譜已就緒'));}
 
   $('activityText').textContent=messages.join(' · ');
   updateViewCounters();
-  $('activitySpinner').hidden=!(controller||relationActivity.busy||graphRetryBusy||['queued','calculating','render-wait'].includes(viewRelationState.phase));
+  $('activitySpinner').hidden=!(pendingSnapshot||controller||relationActivity.busy||graphRetryBusy||['queued','calculating','render-wait'].includes(viewRelationState.phase));
   $('cancelOperation').hidden=!(controller||relationActivity.busy);
   $('retryGraph').hidden=!graphFailure;$('retryGraph').disabled=graphRetryBusy;
   $('modeNetwork').disabled=graphRetryBusy;
@@ -151,19 +217,20 @@ function nodeColor(n){const base=colors[n.display_provider||n.source.provider]||
 function edgeLight(l){const id=typeof l.target==='object'?l.target.id:l.target,other=typeof l.source==='object'?l.source.id:l.source;return Math.pow(glowConfig.decay,Math.max(graphTrace().nodes.get(id)?.depth||0,graphTrace().nodes.get(other)?.depth||0));}
 function linkColor(l){if(!graphHasHighlight())return l.scope==='cross'?'rgba(244,205,132,.45)':'rgba(130,200,210,.4)';return graphTrace().edges.has(AtlasView.identity(l))?`rgba(140,255,220,${Math.max(.05,edgeLight(l))})`:`rgba(120,155,180,${glowConfig.background*.25})`;}
 function edgeStyle(l){if(!graphHasHighlight())return {color:l.scope==='cross'?'#f4cd84':'#82c8d2',opacity:l.scope==='cross'?.45:.4};return graphTrace().edges.has(AtlasView.identity(l))?{color:'#8cffdc',opacity:Math.max(.05,edgeLight(l))}:{color:'#789bb4',opacity:glowConfig.background*.25};}
-function acquireRoot(n){if(!n||lockedRoots.length||highlightMode==='category'&&viewMode==='network')return;lockedRoots=[n.id];pinnedRoot=n.id;keywordLocked=false;rootSearchState=null;$('rootResults').replaceChildren();refreshFocus();}
+function acquireRoot(n){if(!n||lockedRoots.length||highlightMode==='category'&&viewMode==='network')return;lockedRoots=[n.id];pinnedRoot=n.id;keywordLocked=false;resetKeyword();refreshFocus();}
 function setHovered(n){const id=n?.id||null;if(hovered!==id){hovered=id;refreshFocus();}touchFocus();showPreview(n);}
-function clearFocus(){const hadWikiPreview=!!wikiRootPreview;wikiRootPreview=null;rootSearchTicket++;idleFocus?.stop();interaction?.clear();lockedRoots=[];keywordLocked=false;rootSearchState=null;pinnedRoot=null;hovered=null;$('rootResults').replaceChildren();refreshFocus();showPreview(null);if(hadWikiPreview&&viewMode==='network')renderNetwork();if(viewMode==='timeline')renderTimeline();}
+function clearFocus(){const hadWikiPreview=!!wikiRootPreview;wikiRootPreview=null;rootSearchTicket++;idleFocus?.stop();interaction?.clear();lockedRoots=[];keywordLocked=false;resetKeyword();pinnedRoot=null;hovered=null;refreshFocus();showPreview(null);if(hadWikiPreview&&viewMode==='network')renderNetwork();if(viewMode==='timeline')renderTimeline();}
 function touchFocus(){if(highlightMode!=='category'&&focusRoot()!==null&&!keywordLocked&&!rootSearchBusy)idleFocus?.touch();}
 function refreshFocus(){pinnedRoot=focusRoot();activeTrace=wikiRootPreview?wikiPreviewTrace():focusTraceCache(focusView.relations,lockedRoots,exploration);candidateTrace=previewTraceCache(relations,!pinnedRoot&&hovered?[hovered]:[],exploration);showTrace(pinnedRoot,activeTrace);if(highlightMode==='category'&&viewMode==='network')$('traceStatus').textContent='';else if(!pinnedRoot&&hovered)$('traceStatus').textContent=AtlasI18n.t('候選 tree 預覽 · 點一下確認 root')+' · '+candidateTrace.nodes.size;glowLayer?.refresh();}
 function showTrace(id,trace){if(wikiRootPreview){$('traceStatus').textContent=AtlasI18n.language()==='en'?`Wiki tree ${wikiRootPreview.group}/${wikiRootPreview.groups}: ${trace.nodes.size} frozen members · edges use current News settings · click background to exit`:`Wiki 第 ${wikiRootPreview.group}/${wikiRootPreview.groups} 棵樹：${trace.nodes.size} 個工作快照成員 · 連線依目前新聞設定 · 點空白處退出`;return;}$('traceStatus').textContent=id?`延伸 ${trace.nodes.size-(trace.roots?.length||1)} 個節點 · 最多 ${exploration.depth} 層 · 每節點 ${exploration.branchLimit} 分支`+(trace.truncated?' · 已達顯示上限':''):'';}
-function showPreview(n) { const box = $('preview'); box.replaceChildren(); box.hidden = !n; if (!n) return;if(!focusRoot())box.append(el('div',AtlasI18n.t('預覽中 · 點一下進入星系'),'meta')); box.append(el('div', (n.source.publisher || n.source.provider) + ' · ' + (n.display_sources || [n.source.provider]).map(p=>sourceNames[p]).join('／'), 'meta'), el('strong', n.title,'raw'), el('div', date(n.published_at), 'muted')); }
+function showPreview(n) { const box = $('preview'); box.replaceChildren(); box.hidden = !n; if (!n) return;if(!focusRoot())box.append(el('div',AtlasI18n.t('預覽中 · 點一下進入星系'),'meta')); box.append(el('div', (n.source.publisher || n.source.provider) + ' · ' + (n.display_sources || [n.source.provider]).map(p=>sourceNames[p]).join('／'), 'meta'), el('strong', n.title,'raw'), el('div', publication(n), 'muted')); }
 $('graph').addEventListener('pointermove', e => { const box = $('preview'), r = $('stage').getBoundingClientRect(); if (!box.hidden) { box.style.left = Math.max(8, Math.min(r.width - box.offsetWidth - 8, e.clientX - r.left + 18)) + 'px'; box.style.top = Math.max(8, Math.min(r.height - box.offsetHeight - 8, e.clientY - r.top + 18)) + 'px'; } });
 function evidenceText(edge) {
   if(globalThis.AtlasRelations)return AtlasRelations.evidence(edge);
   return (edge.evidence || []).map(e => e.entity ? `${e.entity}：${e.source.method === 'provider_ticker' ? AtlasI18n.t('來源標註') : AtlasI18n.t('文章文字')}「${e.source.evidence}」↔ ${e.target.method === 'provider_ticker' ? AtlasI18n.t('來源標註') : AtlasI18n.t('文章文字')}「${e.target.evidence}」` : `共同詞：${(e.title_terms || []).join('、')}；標題相似度 ${e.title_similarity}`).join('；');
 }
-function showArticle(n,pin=true) {
+function showArticle(n,pin=true,record=true) {
+  if(pin&&record)rememberArticle(n.id);
   if(pin&&wikiRootPreview){wikiRootPreview=null;lockedRoots=[];keywordLocked=false;}
   if(pin)globalThis.AtlasRuntime?.record('article',n.id);
   selected = n.id;
@@ -172,13 +239,20 @@ function showArticle(n,pin=true) {
     scheduleViewRelations();
   }
   if(pin){priceLens?.select(n);if(AtlasTimeline.day(n.published_at)!==null){timeFocus.date=new Date(AtlasTimeline.day(n.published_at)).toISOString().slice(0,10);syncTimeFocus();AtlasUI.write('timeFocus',timeFocus);}acquireRoot(n);touchFocus();if(graph&&viewMode==='network'&&!graph.graphData().nodes.some(a=>a.id===n.id))renderNetwork();}
-  const root = $('article'); root.replaceChildren(); const card = el('div', null, 'card selected-news');card.append(el('div',AtlasI18n.t('目前選取新聞'),'selected-news-label'));
-  card.append(el('div', `${n.source.publisher || n.source.provider} · ${date(n.published_at)}`, 'meta raw'), el('h3', n.title,'raw'), el('p', n.summary || '來源未提供摘要。', n.summary?'muted raw':'muted'));
+  const root = $('article'); root.replaceChildren(); const card = el('div', null, 'card selected-news');card.append(readingNav(),el('div',AtlasI18n.t('目前選取新聞'),'selected-news-label'));
+  const summary=AtlasView.distinctSummary(n);
+  const feeds=(n.display_sources||[n.source.provider]).map(p=>sourceNames[p]||p).join(' / ');
+  card.append(el('div',publisher(n)+' · '+publication(n,true),'meta raw'),el('h3',n.title,'raw'),
+    el('p',summary||tagText('僅標題 · 請開啟原文閱讀','Headline only · Read the original'),'muted raw'));
   for (const entity of n.entities || []) card.append(el('span', `${entity.id} · ${entity.method === 'provider_ticker' ? '來源標註' : '文字辨識'}`, 'tag'));
   const link = el('a', '閱讀原文 ↗'); link.href = n.url; link.target = '_blank'; link.rel = 'noopener noreferrer'; card.append(el('p'), link);
   if(n.source.country)card.append(el('p',AtlasI18n.t('RSS 搜尋版本')+': '+n.source.country+' · '+(n.source.language||''),'muted raw'));
-  if (n.source.via) card.append(el('p', '取得途徑：' + n.source.via, 'muted'));
+  card.append(el('p',tagText('收錄管道 · ','Collected via · ')+[feeds,n.source.via].filter(Boolean).join(' · '),'muted raw'));
   const priceNote=priceLens?.describe(n);if(priceNote)card.append(el('p',priceNote,'raw price-detail'));
+  if(priceLens?.canRefresh(n)){
+    const update=el('button',tagText('更新行情','Update prices')+' · '+graphSymbol(),'raw refresh-news-price');
+    update.type='button';update.onclick=()=>priceLens.load();card.append(update);
+  }
   root.append(card,el('h3',tagText('來源標籤','Source tags'),'raw'));
   const tags=el('div',null,'raw');
   for(const tag of n.source_tags||[]){const badge=el('span',tag.label,'tag raw');badge.title=[sourceNames[tag.provider]||tag.provider,tag.field,tag.domain].filter(Boolean).join(' · ');tags.append(badge);}
@@ -187,12 +261,18 @@ function showArticle(n,pin=true) {
   if(pin){const page=$('newsPage');if(page)page.scrollTop=0;else $('detail').scrollTop=0;}
   for(const c of n.channels||[]){const block=el('div',null,'channel-evidence');block.append(el('strong',c.name+(c.id===n.primary_channel?' · 主要分類':''),c.id.startsWith('custom-')?'raw':''),el('p',c.evidence.length?c.evidence.map(e=>`${e.field==='title'?AtlasI18n.t('標題'):AtlasI18n.t('摘要')}：${e.match}`).join('；'):'未命中目前分類規則',c.evidence.length?'raw':''));root.append(block);}
   root.append(el('h3', '與這篇新聞的關聯'));
-  const related = relations.filter(r => r.source === n.id || r.target === n.id);
-  for (const edge of related) {
-    const target = articles.find(a => a.id === (edge.source === n.id ? edge.target : edge.source)); if (!target) continue;
-    const item = el('div', null, 'card'), button = el('button', target.title,'raw');
-    button.addEventListener('click', () => showArticle(target));
-    item.append(el('div', `${edge.scope==='cross'?'跨來源 · ':''}${relationNames[edge.type] || edge.type} · 相隔 ${edge.days_apart ?? '—'} 天`, 'meta'), button, el('p', evidenceText(edge), 'muted raw'));
+  const related=AtlasView.relatedNews(n,relations,visibleArticles,graphSymbol());
+  for(const {edge,target,overlap,candidate} of related){
+    const item=el('div',null,'card related-news'),button=el('button',target.title,'raw');
+    button.type='button';button.addEventListener('click',()=>showArticle(target));
+    const reason=candidate?tagText('可能同一事件','Possible same event'):
+      AtlasI18n.t(relationNames[edge.type]||edge.type);
+    const words=overlap.length?' · '+tagText('共同詞 ','Shared words ')+overlap.slice(0,4).join(' / '):'';
+    const more=el('details',null,'news-relation-evidence');
+    more.append(el('summary',tagText('查看關聯依據','See relation evidence'),'raw'),
+      el('p',(edge.scope==='cross'?tagText('跨來源 · ','Across feeds · '):'')+
+        AtlasI18n.t(relationNames[edge.type]||edge.type)+' · '+evidenceText(edge),'muted raw'));
+    item.append(el('div',reason+words,'meta raw'),button,el('div',publisher(target)+' · '+publication(target),'muted raw'),more);
     root.append(item);
   }
   if (!related.length) root.append(el('p',['view','collection'].includes(basePayload.relation_scope)?'目前視圖尚無此新聞的連線；未完成計算或不在視圖內，不代表沒有關聯。':'目前沒有足夠文字依據建立關聯，保留為獨立節點。','muted'));
@@ -200,7 +280,6 @@ function showArticle(n,pin=true) {
   $('detail').classList.add('open');if(pin&&viewMode==='timeline')renderTimeline();
 }
 function rebuild(payload,relationUpdate=false) {
-  rootSearchTicket++;
   interaction?.clear();
   const previousCount = articles.length;
   if (payload) {if(!relationUpdate){wikiRootPreview=null;timelineRelationAnchor=null;}globalThis.scheduleNewsWorkspace?.();basePayload = payload;classificationEpoch++;if(!relationUpdate){viewRevision++;viewRequestedSettings=null;completedRelationViews.clear();if(!restoringRelations){restoredRelationSeed=null;restoredRelationViews=[];}}}
@@ -212,7 +291,12 @@ function rebuild(payload,relationUpdate=false) {
   syncTimelineRange(currentView.articles);
   syncTimeFocus();
   if(viewMode==='timeline') currentView=AtlasTimeline.filter(currentView,channelFilter,timelineCutoff);
-  articles = currentView.articles; relations = currentView.relations;lockedRoots=lockedRoots.filter(id=>focusView.articles.some(a=>a.id===id));pinnedRoot=focusRoot();if(!lockedRoots.length)keywordLocked=false;if(rootSearchState)renderRootResults();
+  articles = currentView.articles; relations = currentView.relations;
+  visibleArticles=new Map(articles.map(a=>[a.id,a]));
+  if(rootSearchState&&!relationUpdate)rankKeyword(rootSearchState.query,rootSearchState.limit);
+  else lockedRoots=lockedRoots.filter(id=>focusView.articles.some(a=>a.id===id));
+  pinnedRoot=focusRoot();if(!lockedRoots.length)keywordLocked=false;
+  if(rootSearchState)renderRootResults();
   exportMeta.total_articles = basePayload.total_articles ?? articles.length;
   if(payload&&!relationUpdate&&(exportMeta.ticker||exportMeta.instrument))globalThis.AtlasWiki?.preload(exportMeta);
   hovered = null;activeTrace=AtlasView.trace([],null);showTrace(null,activeTrace); showPreview(null);
@@ -227,10 +311,21 @@ function rebuild(payload,relationUpdate=false) {
   if (selected) { const n = articles.find(a => a.id === selected); if (n) showArticle(n,false); else { selected = null; $('nodeJson').replaceChildren(); $('article').replaceChildren(el('p', '點擊新聞查看來源與關聯依據。', 'muted')); } }
   renderNetwork();
   refreshFocus();if(viewMode==='timeline')renderTimeline();
+  if(!rootSearchBusy)updateKeywordStatus();
   if(payload&&!relationUpdate)relationUI?.onPayload(payload);
 }
+function publisher(row){return row.source.publisher||sourceNames[row.source.provider]||row.source.provider;}
 function renderArticleList(page=articleListPage){
-  AtlasUI.pagedRows($('list'),articles,a=>{const b=el('button');b.setAttribute('data-article-id',a.id);b.append(el('div',(a.display_sources||[]).map(p=>sourceNames[p]).join('／')+' · '+date(a.published_at),'meta'),el('div',a.title,'raw'));b.addEventListener('click',()=>showArticle(a));return b;},{page,onPage:value=>{articleListPage=value;}});
+  updateHitToggle();
+  const rows=hitListOnly&&rootSearchState?articles.filter(a=>rootSearchState.hitIds.has(a.id)):articles;
+  const list=$('list'),offset=list.scrollTop;
+  AtlasUI.pagedRows(list,rows,a=>{
+    const b=el('button');b.setAttribute('data-article-id',a.id);
+    b.append(el('div',publisher(a)+' · '+publication(a),'meta raw'),el('div',a.title,'raw'));
+    b.addEventListener('click',()=>{listOffset=list.scrollTop;showArticle(a);});return b;
+  },{page,onPage:value=>{articleListPage=value;}});
+  list.scrollTop=offset;
+  if(!rows.length&&hitListOnly)list.append(el('p',tagText('目前篩選沒有命中。','No matches in these filters.'),'muted raw'));
 }
 // A job-tree reading overlay may temporarily need more slots than the saved GPU budget.
 function readingRenderBudget(){return wikiRootPreview?Math.max(renderBudget,wikiRootPreview.ids.size):renderBudget;}
@@ -373,11 +468,16 @@ function paintProgress() {
   }
   composition.setAttribute('aria-label',values.map(([s,v])=>`${sourceNames[s]}：DB ${v.cached||0}，新增 ${v.new||0}`).join('；') || '尚無資料');
 }
+function graphSymbol(meta=exportMeta){
+  const symbol=String(meta.ticker||'').trim().toUpperCase();
+  const instrument=String(meta.instrument||'').trim().toUpperCase().split(':').at(-1);
+  return symbol&&instrument&&symbol!==instrument?'':symbol||instrument;
+}
 function acceptSearchGraph(payload,final=false){
   const count=payload.total_articles??Object.values(AtlasView.groups(payload)).reduce((n,g)=>n+g.articles.length,0);
   if(pendingSearchMeta){
     if(!count&&!final&&focusView.articles.length)return;
-    exportMeta=pendingSearchMeta;pendingSearchMeta=null;articleListPage=0;clearFocus();timelineCutoff=null;
+    exportMeta=pendingSearchMeta;priceLens?.bind(graphSymbol());pendingSearchMeta=null;resetReading();clearFocus();timelineCutoff=null;
     networkPositions.clear();internalLengths.clear();selected=null;$('nodeJson').replaceChildren();$('article').replaceChildren();
   }
   if(globalThis.AtlasViewRelations)payload={...payload,relation_scope:'collection'};
@@ -431,6 +531,7 @@ $('form').addEventListener('submit', async e => {
   const status = $('status'); status.replaceChildren(); sourceStates = {};
   if(!/^[A-Z][A-Z0-9_-]{1,15}:[A-Z0-9][A-Z0-9.-]{0,19}$/.test(instrument)){status.append(el('p','請填入完整股票識別，例如 NASDAQ:GOOGL。','error'));$('ticker').reportValidity();return;}
   if (!sources.length || (!query && !ticker)) { status.append(el('p', '請選擇來源並填寫關鍵字或股票代碼。', 'error')); return; }
+  if(pendingSnapshot){snapshotLoadTicket++;pendingSnapshot='';$('saveStatus').setAttribute('aria-busy','false');$('saveStatus').textContent='';}
   const request = ++currentSearch;controller = new AbortController();const searchController=controller;sourceArticles=new Map();
   const preferred=relationUI?.preferred();relationUI?.setSearchBusy(true);
   pendingSearchMeta={query,ticker,instrument,rss_region:$('rssRegion').value||'TW',start:$('start').value,end:$('end').value,sources:{}};
@@ -512,7 +613,7 @@ $('saveDB').onclick=saveSnapshot;
 async function saveSnapshot(){
   if (saving || controller || !focusView.articles.length) return;
   const payload=savedPayload();
-  snapshotLoadTicket++;
+  snapshotLoadTicket++;pendingSnapshot='';$('saveStatus').setAttribute('aria-busy','false');updateActivity();
   saving=true;
   $('submit').disabled=true;
   syncSnapshotButton();
@@ -546,18 +647,21 @@ async function saveSnapshot(){
   }
 }
 async function loadSnapshots() {
-  try {const response=await fetch('/api/snapshots');if(!response.ok)return;const data=await response.json();const root=$('snapshots');root.replaceChildren();for(const saved of data.snapshots || []){const button=el('button',`${saved.name} · ${date(saved.created_at)}`,'raw');button.addEventListener('click',async()=>{if(button.disabled)return;const label=button.textContent;button.disabled=true;button.setAttribute('aria-busy','true');button.textContent=AtlasI18n.t('正在載入圖譜快照…');try{await restoreSnapshot(saved.id);}finally{button.disabled=false;button.setAttribute('aria-busy','false');button.textContent=label;}});root.append(button);}if(!data.snapshots?.length)root.append(el('p','尚無已儲存圖譜','muted'));} catch {}
+  try {const response=await fetch('/api/snapshots');if(!response.ok)return;const data=await response.json();const root=$('snapshots');root.replaceChildren();for(const saved of data.snapshots || []){const button=el('button',`${saved.name} · ${date(saved.created_at)}`,'raw');button.addEventListener('click',async()=>{if(button.disabled)return;const label=button.textContent;button.disabled=true;button.setAttribute('aria-busy','true');button.textContent=AtlasI18n.t('正在載入圖譜快照…')+' '+label;try{await restoreSnapshot(saved.id,null,saved.ticker||saved.name);}finally{button.disabled=false;button.setAttribute('aria-busy','false');button.textContent=label;}});root.append(button);}if(!data.snapshots?.length)root.append(el('p','尚無已儲存圖譜','muted'));} catch {}
 }
-async function restoreSnapshot(id,workspaceSaved=null) {
+async function restoreSnapshot(id,workspaceSaved=null,label=null) {
   if(controller || saving){$('saveStatus').textContent='請等待目前搜尋／儲存完成。';return;}
+  pendingSnapshot=label||workspaceSaved?.search?.ticker||tagText('圖譜快照','snapshot');updateActivity();
   const ticket=++snapshotLoadTicket,searchAt=currentSearch,progress=$('saveStatus');progress.setAttribute('role','status');progress.setAttribute('aria-busy','true');progress.replaceChildren(el('span',null,'search-spinner'),el('span',AtlasI18n.t('正在載入圖譜快照…')));
   try {
     const response=workspaceSaved?null:await fetch('/api/snapshots/'+encodeURIComponent(id));const saved=workspaceSaved||await response.json();if(response&&!response.ok)throw new Error(saved.error);
     if(ticket!==snapshotLoadTicket)return;if(searchAt!==currentSearch){progress.textContent=AtlasI18n.t('已略過快照，保留目前搜尋結果。');return;}
-    restoringRelations=true;viewRelationJob?.cancel();
+    restoringRelations=true;operationNotice='';viewRelationJob?.cancel();
     networkPositions.clear();internalLengths.clear();
     for(const p of providers)$('view-'+p).checked=saved.view.sources.includes(p);
     $('separateSources').checked=saved.view.separate;exportMeta={...saved.search,sources:{}};
+    if(saved.created_at)exportMeta.snapshot_created_at=saved.created_at;
+    resetReading();pendingSnapshot='';priceLens?.bind(graphSymbol());
     // Restoring a graph must not overwrite the user's editable search draft.
     restoredPositions=new Map((saved.view.positions||[]).filter(p=>p&&['x','y','z'].every(k=>Number.isFinite(p[k]))).map(({id,x,y,z})=>[id,{x,y,z}]));for(const [id,p] of restoredPositions)networkPositions.set(id,p);
     // Legacy snapshots can contain the old automatic Timeline fallback. Open their
@@ -569,8 +673,8 @@ async function restoreSnapshot(id,workspaceSaved=null) {
     restoredRelationViews=saved.view.relation_views||[];
     restoredRelationSeed=saved.view.relation_cache_version===1&&!saved.view.relations_pending? saved : null;
     relationUI?.restore(saved.view.relation_settings);selected=null;$('article').replaceChildren(el('p','點擊新聞查看來源與關聯依據。','muted'));$('nodeJson').replaceChildren();applyMode();rebuild({relation_cache_version:saved.view.relation_cache_version,relation_scope_sources:saved.view.relation_scope_sources,relation_scope:saved.view.relation_scope,relation_scope_ids:saved.view.relation_scope_ids,relations_pending:saved.view.relations_pending,relation_settings:saved.view.relation_settings,source_graphs:saved.source_graphs,cross_relations:saved.cross_relations,channel_definitions:saved.view.channel_definitions?.length?saved.view.channel_definitions:channelCatalog});
-    priceLens?.restore(saved.view.price_focus,saved.search?.ticker||'');
-    const focus=saved.view.focus;if(focus?.root_ids?.length){lockedRoots=focus.root_ids.filter(id=>focusView.articles.some(a=>a.id===id));keywordLocked=focus.mode==='keyword'&&lockedRoots.length>0;$('rootQuery').value=focus.query||'';$('rootLimit').value=focus.limit||3;if(keywordLocked){rootSearchState={query:focus.query,limit:focus.limit,matches:lockedRoots.map(id=>({id,title:focusView.articles.find(a=>a.id===id).title,evidence:[]}))};renderRootResults();}refreshFocus();if(viewMode==='timeline')renderTimeline();touchFocus();}
+    priceLens?.restore(saved.view.price_focus,graphSymbol());
+    const focus=saved.view.focus;if(focus?.root_ids?.length){lockedRoots=focus.root_ids.filter(id=>focusView.articles.some(a=>a.id===id));keywordLocked=focus.mode==='keyword'&&lockedRoots.length>0;$('rootQuery').value=focus.query||'';$('rootLimit').value=focus.limit||3;if(keywordLocked&&focus.query){rankKeyword(focus.query,focus.limit);renderRootResults();updateHitToggle();}refreshFocus();updateKeywordStatus();if(viewMode==='timeline')renderTimeline();touchFocus();}
     const savedSelection=focusView.articles.find(a=>a.id===saved.view.selected_id);if(savedSelection)showArticle(savedSelection,false);
     restoringRelations=false;if(viewMode==='network')renderNetwork();else scheduleViewRelations();
     $('saveStatus').textContent=`已載入「${saved.name}」· ${date(saved.created_at)}`;sourceStates={};
@@ -578,7 +682,7 @@ async function restoreSnapshot(id,workspaceSaved=null) {
     paintProgress();$('elapsed').textContent='歷史圖譜快照 · 未重新搜尋';
     if(!saved.view.channel_definitions?.length)await reclassifyCurrent();
   }catch(error){if(ticket===snapshotLoadTicket)$('saveStatus').textContent='載入失敗：'+error.message;}
-  finally{if(ticket===snapshotLoadTicket){restoringRelations=false;progress.setAttribute('aria-busy','false');}}
+  finally{if(ticket===snapshotLoadTicket){restoringRelations=false;pendingSnapshot='';progress.setAttribute('aria-busy','false');updateActivity();}}
 }
 $('modeNetwork').onclick=()=>switchMode('network');$('modeTimeline').onclick=()=>switchMode('timeline');
 $('channelFilter').onchange=()=>{channelFilter=$('channelFilter').value;timelineFocusRequested=true;rebuild();};
@@ -633,7 +737,7 @@ function showBucket(bucket){
     scheduleViewRelations();
   }
   selected=null;$('nodeJson').replaceChildren();const panel=$('article');panel.replaceChildren(el('h3',bucket.date+' UTC'),el('p',`${bucket.articles.length} 篇新聞 · 點選一篇查看內容`,'bucket-note'));
-  const list=el('div',null,'bucket-list');AtlasUI.pagedRows(list,bucket.articles,a=>{const button=el('button');button.append(el('div',(a.display_sources||[a.source.provider]).map(p=>sourceNames[p]).join(' / ')+' · '+date(a.published_at),'meta'),el('div',a.title,'raw'));if(lockedRoots.length){const hit=activeTrace.nodes.get(a.id);button.append(el('div',hit?(hit.depth===0?'★ root':AtlasI18n.t('關聯深度')+' '+hit.depth):AtlasI18n.t('未在選定樹內'),'meta'));}button.onclick=()=>showArticle(a);return button;});panel.append(list);$('detail').classList.add('open');
+  const list=el('div',null,'bucket-list');AtlasUI.pagedRows(list,bucket.articles,a=>{const button=el('button');button.append(el('div',publisher(a)+' · '+publication(a),'meta'),el('div',a.title,'raw'));if(lockedRoots.length){const hit=activeTrace.nodes.get(a.id);button.append(el('div',hit?(hit.depth===0?'★ root':AtlasI18n.t('關聯深度')+' '+hit.depth):AtlasI18n.t('未在選定樹內'),'meta'));}button.onclick=()=>showArticle(a);return button;});panel.append(list);$('detail').classList.add('open');
 }
 function previewBucket(bucket,event){const box=$('preview');box.replaceChildren();box.hidden=!bucket;if(!bucket)return;box.append(el('strong',bucket.date+' UTC'),el('div',`${bucket.articles.length} 篇新聞 · 點選一篇查看內容`),el('div',Object.entries(bucket.counts).map(([p,n])=>sourceNames[p]+' '+n).join(' / '),'meta'));positionPreview(event);}
 function syncRelationControls(){if($('glowLegend'))syncGlowControls();for(const k of ['internalMin','crossMin','depth','branchLimit','pathMin']){$('rel-'+k).value=exploration[k];$('out-'+k).textContent=exploration[k];}}
@@ -688,6 +792,69 @@ $('massiveHelp').addEventListener('click',event=>{if(event.target!==$('massiveHe
 function rootFeedback(message,state='info'){
   const box=$('rootSearchStatus');box.textContent=message;box.className='root-search-status '+state;
 }
+function rankKeyword(query,limit,manual=false){
+  const hitIds=new Set(),result=AtlasView.rankRoots(articles,query,limit,hitIds);
+  if(!result.roots.length&&manual){
+    // A typo must not silently relabel or erase the last useful investigation.
+    missedQuery=query;
+    showMiss();return false;
+  }
+  lockedRoots=result.roots.map(row=>row.id);keywordLocked=lockedRoots.length>0;
+  rootSearchState={query,limit,hitIds,matches:result.roots,total:result.matched_articles,scanned:result.scanned_articles};
+  if(manual){missedQuery='';if(hitListOnly){articleListPage=0;listOffset=0;$('list').scrollTop=0;}}
+  return true;
+}
+function showMiss(){
+  const kept=rootSearchState?tagText('保留「','Keeping “')+rootSearchState.query+tagText('」的高亮與清單','” highlights and list'):AtlasI18n.t('沒有符合的 roots；保留目前圖譜與星系。');
+  rootFeedback('「'+missedQuery+'」 · '+AtlasI18n.t('已掃描')+' '+articles.length+' · '+AtlasI18n.t('命中')+' 0 · '+kept,'warning');
+}
+function updateHitToggle(){
+  const toggle=$('hitToggle'),search=rootSearchState;
+  toggle.hidden=!search;toggle.setAttribute('aria-pressed',String(hitListOnly));
+  toggle.textContent=!search?'':hitListOnly?tagText('返回全部','Show all')+' ('+articles.length+')':
+    tagText('只看命中','Matches only')+' ('+search.total+')';
+  const shortcut=$('rootHitToggle');
+  if(shortcut){shortcut.hidden=toggle.hidden;shortcut.textContent=toggle.textContent;shortcut.setAttribute('aria-pressed',String(hitListOnly));}
+  $('newsListHeading').querySelector?.('h3')?.replaceChildren(search&&hitListOnly?
+    '「'+search.query+'」 · '+search.total:AtlasI18n.t('搜尋結果')+' · '+articles.length);
+}
+function toggleHitList(){
+  if(!rootSearchState)return;
+  if(hitListOnly){
+    articleListPage=allListPosition?.page||0;listOffset=allListPosition?.offset||0;allListPosition=null;
+  }else{
+    allListPosition={page:articleListPage,offset:$('list').scrollTop};articleListPage=0;listOffset=0;
+  }
+  hitListOnly=!hitListOnly;renderArticleList();returnToList();
+}
+$('hitToggle').onclick=toggleHitList;
+$('rootHitToggle').onclick=()=>{$('detail').classList.add('open');$('newsTab')?.click();toggleHitList();};
+$('list').addEventListener('scroll',()=>{listOffset=$('list').scrollTop;},{passive:true});
+function resetKeyword(){
+  if(hitListOnly){articleListPage=allListPosition?.page||0;listOffset=allListPosition?.offset||0;}
+  const changed=hitListOnly;hitListOnly=false;allListPosition=null;rootSearchState=null;missedQuery='';
+  $('rootResults').replaceChildren();rootFeedback('');
+  if(changed)renderArticleList();else updateHitToggle();
+}
+function updateKeywordStatus(){
+  if(missedQuery){showMiss();return;}
+  if(!rootSearchState)return;
+  const {query,total,scanned}=rootSearchState;
+  const warnings=[];
+  if(!glowConfig.enabled||glowConfig.brightness===0)warnings.push(AtlasI18n.t('光暈已關閉或亮度為 0，請至光暈設定開啟。'));
+  if(lockedRoots.length&&!activeTrace.edges.size)warnings.push(AtlasI18n.t('目前門檻下沒有延伸連線，僅標示 roots。'));
+  if(viewMode==='network'&&graph&&lockedRoots.length){
+    const nodes=graph.graphData().nodes,rect=$('stage').getBoundingClientRect();
+    const inView=lockedRoots.some(id=>{const n=nodes.find(a=>a.id===id);if(!n)return false;const p=graph.graph2ScreenCoords(n.x,n.y,n.z);return p&&p.x>=0&&p.y>=0&&p.x<=rect.width&&p.y<=rect.height;});
+    if(!inView)warnings.push(AtlasI18n.t('Roots 在目前視野外，可按「重設視角」查看全圖。'));
+  }
+  if(viewMode==='network'&&!graph)warnings.push(AtlasI18n.t('3D 無法使用，請查看下方 roots 清單。'));
+  if(viewMode==='timeline'&&timelineStyle==='density')warnings.push(AtlasI18n.t('密度格以最淺關聯深度高亮；★ 表示 root，比例表示格內命中篇數。'));
+  const summary=['「'+query+'」',AtlasI18n.t('已掃描')+' '+scanned,AtlasI18n.t('命中')+' '+total,'roots '+lockedRoots.length,
+    AtlasI18n.t('高亮節點')+' '+activeTrace.nodes.size+tagText('（含延伸）',' (incl. neighbors)')];
+  rootFeedback(summary.join(' · ')+(warnings.length?' · '+warnings.join(' '):' · '+AtlasI18n.t('已套用星系；視角保持不變。')),warnings.length?'warning':'success');
+}
+
 async function searchRuntimeRoots(event){
   if(highlightMode==='category'&&viewMode==='network')return;
   event?.preventDefault();event?.stopPropagation?.();if(rootSearchBusy)return;
@@ -702,17 +869,11 @@ async function searchRuntimeRoots(event){
     // Yield a paint before local ranking so the busy state is visible.
     await new Promise(resolve=>setTimeout(resolve,80));
     if(ticket!==rootSearchTicket){rootFeedback(AtlasI18n.t('圖譜或選取已變更，請重新搜尋。'),'warning');return;}
-    const result=AtlasView.rankRoots(articles,query,limit);
-    if(!result.roots.length){rootFeedback(`「${query}」 · ${AtlasI18n.t('已掃描')} ${result.scanned_articles} · ${AtlasI18n.t('命中')} 0 · `+AtlasI18n.t('沒有符合的 roots；保留目前圖譜與星系。'),'warning');return;}
-    lockedRoots=result.roots.map(r=>r.id);if(focusView.articles.length>renderBudget)renderNetwork();keywordLocked=true;rootSearchState={query,limit,matches:result.roots,total:result.matched_articles};
-    refreshFocus();renderRootResults();if(viewMode==='timeline'){timelineFocusRequested=true;renderTimeline();}
-    const warnings=[];
-    if(!glowConfig.enabled||glowConfig.brightness===0)warnings.push(AtlasI18n.t('光暈已關閉或亮度為 0，請至光暈設定開啟。'));
-    if(!activeTrace.edges.size)warnings.push(AtlasI18n.t('目前門檻下沒有延伸連線，僅標示 roots。'));
-    if(viewMode==='network'&&graph){const nodes=graph.graphData().nodes,rect=$('stage').getBoundingClientRect();const inView=lockedRoots.some(id=>{const n=nodes.find(a=>a.id===id);if(!n)return false;const p=graph.graph2ScreenCoords(n.x,n.y,n.z);return p&&p.x>=0&&p.y>=0&&p.x<=rect.width&&p.y<=rect.height;});if(!inView)warnings.push(AtlasI18n.t('Roots 在目前視野外，可按「重設視角」查看全圖。'));}
-    if(viewMode==='network'&&!graph)warnings.push(AtlasI18n.t('3D 無法使用，請查看下方 roots 清單。'));
-    if(viewMode==='timeline'&&timelineStyle==='density')warnings.push(AtlasI18n.t('密度格以最淺關聯深度高亮；★ 表示 root，比例表示格內命中篇數。'));
-    rootFeedback(`「${query}」 · ${AtlasI18n.t('已掃描')} ${result.scanned_articles} · ${AtlasI18n.t('命中')} ${result.matched_articles} · roots ${lockedRoots.length} · ${AtlasI18n.t('高亮節點')} ${activeTrace.nodes.size}`+(warnings.length?' · '+warnings.join(' '):' · '+AtlasI18n.t('已套用星系；視角保持不變。')),warnings.length?'warning':'success');
+    if(!rankKeyword(query,limit,true))return;
+    if(focusView.articles.length>renderBudget)renderNetwork();
+    refreshFocus();renderRootResults();renderArticleList();
+    if(viewMode==='timeline'){timelineFocusRequested=true;renderTimeline();}
+    updateKeywordStatus();
   }catch(error){rootFeedback(AtlasI18n.t('圖內搜尋失敗；目前圖譜保留。')+' '+String(error?.message||error),'error');}
   finally{rootSearchBusy=false;button.disabled=false;button.setAttribute('aria-busy','false');$('rootSearchSpinner').hidden=true;syncHighlightUI();touchFocus();}
 }
@@ -721,8 +882,8 @@ $('rootSearch').addEventListener('keydown',event=>{if(event.key==='Enter'&&(!eve
 
 function renderRootResults(){
   const box=$('rootResults');box.replaceChildren();if(!rootSearchState)return;
-  box.append(el('div',AtlasI18n.t('已鎖定 roots')+': '+lockedRoots.length+(rootSearchState.total===undefined?'':' / '+rootSearchState.total)));
-  for(const [i,id] of lockedRoots.entries()){const root=rootSearchState.matches.find(r=>r.id===id);if(!root)continue;const button=el('button',`${i+1}. ${root.title}`+(root.score==null?'':` · ${root.score}`),'raw');button.type='button';button.title=root.evidence.map(e=>`${e.field}: ${e.match}`).join(' · ');button.onclick=()=>{const n=articles.find(a=>a.id===id);if(n)showArticle(n,false);};box.append(button);}
+  box.append(el('div','「'+rootSearchState.query+'」 · '+AtlasI18n.t('已鎖定 roots')+': '+lockedRoots.length+(rootSearchState.total===undefined?'':' / '+rootSearchState.total)));
+  for(const [i,id] of lockedRoots.entries()){const root=rootSearchState.matches.find(r=>r.id===id);if(!root)continue;const button=el('button',`${i+1}. ${root.title}`+(root.score==null?'':` · ${root.score}`),'raw');button.type='button';button.title=root.evidence.map(e=>`${e.field}: ${e.match}`).join(' · ');button.onclick=()=>{const n=articles.find(a=>a.id===id);if(n)showArticle(n);};box.append(button);}
 }
 
 AtlasUI.initSourcePanel($);
@@ -768,7 +929,7 @@ syncSourceColors();
     const state={dataset,language:AtlasI18n.language(),view_mode:viewMode,highlight_mode:highlightMode,highlight_target:highlightTarget(),selected_article:selected,root_ids:[...lockedRoots],category:graphChannel,channel_filter:channelFilter,scope_ids:scope,scope_kind:highlightMode==='category'&&viewMode==='network'?'category':lockedRoots.length?'roots_and_relations':selected?'article':'visible_results',visible_ids:currentView.articles.map(a=>a.id),counts:{loaded:focusView.articles.length,visible:currentView.articles.length,scope:scope.length,edges:focusView.relations.length,rendered:renderedCount},sources:viewSources(),search:{query:exportMeta.query||'',ticker:exportMeta.ticker||'',start:exportMeta.start||'',end:exportMeta.end||''},cutoff:timelineCutoff,render_budget:renderBudget,exploration:{...exploration},glow:{...glowConfig},time_focus:{...timeFocus},price_focus:priceLens?.state(),tool_dock:globalThis.AtlasDock?.state(),relation_settings:basePayload.relation_settings||{},search_progress:sourceStates,busy:{search:!!controller,saving,relations:!!relationActivity.busy,root_search:rootSearchBusy},graph_error:graphFailure?.message||null,controls:[...clickIds.map(id=>control(id,'click')),...setIds.map(id=>control(id,'set'))].filter(Boolean),recent_actions:recent.slice()};
     const fingerprint=JSON.stringify(state);if(fingerprint!==previous){previous=fingerprint;revision++;}return {...state,revision};
   }
-  function data(){return {articles:focusView.articles.map(a=>({id:a.id,title:a.title,summary:a.summary||'',url:a.url,published_at:a.published_at,source:{provider:a.source?.provider,publisher:a.source?.publisher},channels:a.channels,entities:a.entities})),edges:focusView.relations.map(e=>({id:AtlasView.identity(e),source:AtlasView.endpoint(e.source),target:AtlasView.endpoint(e.target),type:e.type,score:e.score,evidence:e.evidence}))};}
+  function data(){return {articles:focusView.articles.map(a=>({id:a.id,title:a.title,summary:a.summary||'',url:a.url,published_at:a.published_at,source:{provider:a.source?.provider,publisher:a.source?.publisher,...(a.source?.published_precision==='date'?{published_precision:'date'}:{})},channels:a.channels,entities:a.entities})),edges:focusView.relations.map(e=>({id:AtlasView.identity(e),source:AtlasView.endpoint(e.source),target:AtlasView.endpoint(e.target),type:e.type,score:e.score,evidence:e.evidence}))};}
   async function act(action){
     if(action.kind==='read')return state();
     const before=state();if(action.revision!==before.revision)throw Error('畫面已更新，請重新讀取狀態再操作。');
@@ -776,6 +937,7 @@ syncSourceColors();
     if(action.kind==='select_article'){
       const index=articles.findIndex(a=>a.id===action.id);
       if(index<0)throw Error('這篇新聞不在目前可選清單中。');
+      if(hitListOnly)toggleHitList();
       if(Math.floor(index/100)!==articleListPage)renderArticleList(Math.floor(index/100));
       target=Array.from($('list').querySelectorAll('[data-article-id]')).find(e=>e.dataset.articleId===action.id);
       if(!target)throw Error('這篇新聞不在目前可選清單中。');
@@ -815,7 +977,7 @@ syncSourceColors();
   globalThis.AtlasRuntime={state,data,act,record:note,activity:()=>({search:!!controller,saving,relations:!!relationActivity.busy,root_search:rootSearchBusy,ticker:exportMeta.ticker||'',search_ticker:controller?(pendingSearchMeta||exportMeta).ticker||'':''})};
 })();
 
-if(globalThis.AtlasPrice)priceLens=AtlasPrice.init($,{articles:()=>focusView.articles,ticker:()=>$('ticker').value.split(':').at(-1),focus:()=>({bounds:sizeBounds(),date:timeFocus.date}),onDate:date=>updateTimeCurve({date}),onChange:()=>{syncTimeFocus();if(viewMode==='timeline')renderTimeline();const n=articles.find(a=>a.id===selected);if(n)showArticle(n,false);}});
+if(globalThis.AtlasPrice)priceLens=AtlasPrice.init($,{articles:()=>focusView.articles,ticker:graphSymbol,focus:()=>({bounds:sizeBounds(),date:timeFocus.date}),onDate:date=>updateTimeCurve({date}),onChange:()=>{syncTimeFocus();if(viewMode==='timeline')renderTimeline();const n=articles.find(a=>a.id===selected);if(n)showArticle(n,false);}});
 
 globalThis.addEventListener?.('atlas-dock',layoutTimeBar);
 
@@ -903,7 +1065,7 @@ function showWikiRoot({instrument,tree,group,groups:total}){
   const sourceRoot=tree.root_id.split('::').at(-1),provider=tree.root_id.includes('::')?tree.root_id.split('::')[0]:null;
   const rootId=[...ids].find(id=>id.split('::').at(-1)===sourceRoot&&(!provider||!isSeparate()||id.startsWith(provider+'::')));
   if(!rootId)fail('工作樹的起點不在目前新聞圖譜。','The job root is not in the current News graph.');
-  rootSearchTicket++;idleFocus?.stop();interaction?.clear();hovered=null;highlightMode='root';lockedRoots=[rootId];pinnedRoot=rootId;keywordLocked=true;rootSearchState=null;
+  rootSearchTicket++;idleFocus?.stop();interaction?.clear();hovered=null;highlightMode='root';lockedRoots=[rootId];pinnedRoot=rootId;keywordLocked=true;resetKeyword();
   wikiRootPreview={ids,root:rootId,group,groups:total};viewMode='network';applyMode();syncHighlightUI();refreshFocus();renderNetwork();showArticle(focusView.articles.find(a=>a.id===rootId),false);refreshFocus();
   $('rootResults').replaceChildren();
 }
@@ -919,7 +1081,7 @@ async function selectResearchStock(ident){
   controller?.abort();currentSearch++;snapshotLoadTicket++;viewRelationJob?.cancel();
   const searchAt=currentSearch,symbol=ident.split(':')[1],end=new Date(),start=new Date(end.getTime()-364*86400000);
   const body={instrument:ident,ticker:symbol,query:symbol,start:start.toISOString().slice(0,10),end:end.toISOString().slice(0,10),rss_region:$('rssRegion').value,sources:[...providers],defer_relations:true};
-  exportMeta={...body};pendingSearchMeta=null;selected=null;articleListPage=0;
+  exportMeta={...body};priceLens?.bind(graphSymbol());pendingSearchMeta=null;pendingSnapshot='';selected=null;resetReading();
   networkPositions.clear();internalLengths.clear();clearFocus();
   $('ticker').value=ident;$('query').value=symbol;autoQuerySymbol=symbol;
   for(const p of providers){$('source-'+p).checked=true;$('view-'+p).checked=true;}
@@ -944,7 +1106,7 @@ globalThis.AtlasWikiContext={
     const groups=AtlasView.groups(basePayload),visibleSources=mode==='global'?providers:viewSources();
     const focus=new Set(highlightMode==='category'&&viewMode==='network'?[...categoryTrace.nodes.keys()]:[selected,...lockedRoots,...graphTrace().nodes.keys()].filter(Boolean));
     const rows=visibleSources.flatMap(p=>(groups[p]?.articles||[]).filter(a=>mode!=='focus'||focus.has(a.id)||focus.has(p+'::'+a.id)));
-    return {graph_universe:{ticker:(exportMeta.ticker||'').toUpperCase(),separate:isSeparate(),articles:viewSources().flatMap(p=>(groups[p]?.articles||[]).map(a=>({id:a.id,provider:p})))},graph_selection:highlightMode!=='category'?{ticker:(exportMeta.ticker||'').toUpperCase(),trees:(activeTrace.trees||[]).map(tree=>({root_id:tree.root,title:focusView.articles.find(a=>a.id===tree.root)?.title||tree.root,articles:[...tree.nodes.keys()].map(id=>focusView.articles.find(a=>a.id===id)).filter(Boolean).map(a=>({id:a.id.split('::').at(-1),provider:a.source.provider}))}))}:{ticker:(exportMeta.ticker||'').toUpperCase(),trees:[]},graph_settings:{relation_settings:basePayload.relation_settings||relationUI?.applied()||{},exploration:{...exploration}},price_horizon:priceLens?.state().horizon||3,graph_edges:relations.slice(0,30000).map(e=>({source:AtlasView.endpoint(e.source),target:AtlasView.endpoint(e.target),weight:Math.max(0,Math.min(100,Number(e.weight||e.score||1)))})),articles:rows.map(a=>({id:a.id,title:a.title,summary:a.summary||'',url:a.url,published_at:a.published_at,source:{provider:a.source.provider}})),sources:visibleSources,search:{instrument:exportMeta.instrument||'',query:exportMeta.query||'',ticker:exportMeta.ticker||'',rss_region:exportMeta.rss_region||'TW'}};
+    return {graph_universe:{ticker:(exportMeta.ticker||'').toUpperCase(),separate:isSeparate(),articles:viewSources().flatMap(p=>(groups[p]?.articles||[]).map(a=>({id:a.id,provider:p})))},graph_selection:highlightMode!=='category'?{ticker:(exportMeta.ticker||'').toUpperCase(),trees:(activeTrace.trees||[]).map(tree=>({root_id:tree.root,title:focusView.articles.find(a=>a.id===tree.root)?.title||tree.root,articles:[...tree.nodes.keys()].map(id=>focusView.articles.find(a=>a.id===id)).filter(Boolean).map(a=>({id:a.id.split('::').at(-1),provider:a.source.provider}))}))}:{ticker:(exportMeta.ticker||'').toUpperCase(),trees:[]},graph_settings:{relation_settings:basePayload.relation_settings||relationUI?.applied()||{},exploration:{...exploration}},price_horizon:priceLens?.state().horizon||3,graph_edges:relations.slice(0,30000).map(e=>({source:AtlasView.endpoint(e.source),target:AtlasView.endpoint(e.target),weight:Math.max(0,Math.min(100,Number(e.weight||e.score||1)))})),articles:rows.map(a=>({id:a.id,title:a.title,summary:a.summary||'',url:a.url,published_at:a.published_at,source:{provider:a.source.provider,publisher:a.source.publisher,...(a.source.published_precision==='date'?{published_precision:'date'}:{})}})),sources:visibleSources,search:{instrument:exportMeta.instrument||'',query:exportMeta.query||'',ticker:exportMeta.ticker||'',rss_region:exportMeta.rss_region||'TW'}};
   },
   visible(open){$('newsFloatingTools').hidden=open;document.querySelector('.layout').inert=open;if(open){if(typeof rememberNews==='function'&&!workspaceRestoring)rememberNews();clearTimeout(fitTimer);graph?.pauseAnimation();}else if(viewMode==='network')resumeNews();}
 };
@@ -965,7 +1127,7 @@ globalThis.AtlasNewsReady=AtlasWorkspace.ready.then(async()=>{try{
  if(value?.snapshot){await restoreSnapshot(null,value.snapshot);if(value.camera&&value.viewportVersion===3){newsFitPending=false;graph?.cameraPosition(value.camera);}}
  else if(!focusView.articles.length){
   const symbol=tickerSymbol()||AtlasWorkspace.state.wiki?.instrument?.split(':')[1];
-  if(symbol){const body={ticker:symbol,query:$('query').value||symbol,start:$('start').value,end:$('end').value,rss_region:$('rssRegion').value,sources:providers.filter(p=>$('source-'+p).checked),defer_relations:true};const response=await fetch('/api/cache/graph',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});if(!response.ok){const error=await response.json();throw Error(error.error||'無法讀取本機新聞');}if(response.ok){const result=await response.json();exportMeta={...body,instrument:AtlasWorkspace.state.wiki?.instrument?.endsWith(':'+symbol)?AtlasWorkspace.state.wiki.instrument:''};rebuild(result.graph);$('saveStatus').textContent='已從本機 DB 恢復新聞，未重新抓取來源。';}}
+  if(symbol){const body={ticker:symbol,query:$('query').value||symbol,start:$('start').value,end:$('end').value,rss_region:$('rssRegion').value,sources:providers.filter(p=>$('source-'+p).checked),defer_relations:true};const response=await fetch('/api/cache/graph',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});if(!response.ok){const error=await response.json();throw Error(error.error||'無法讀取本機新聞');}if(response.ok){const result=await response.json();exportMeta={...body,instrument:AtlasWorkspace.state.wiki?.instrument?.endsWith(':'+symbol)?AtlasWorkspace.state.wiki.instrument:''};priceLens?.bind(graphSymbol());rebuild(result.graph);$('saveStatus').textContent='已從本機 DB 恢復新聞，未重新抓取來源。';}}
   if(!focusView.articles.length){const response=await fetch('/api/snapshots');if(response.ok){const saved=(await response.json()).snapshots?.find(s=>!symbol||s.ticker===symbol||s.name?.includes(symbol));if(saved)await restoreSnapshot(saved.id);}}
  }
  if(!$('ticker').value.includes(':')){const symbol=tickerSymbol()||exportMeta.ticker;if(symbol){const ws=AtlasWorkspace.state.wiki?.instrument;const id=exportMeta.instrument||(ws?.split(':')[1]===symbol?ws:null);if(id)$('ticker').value=id;}}

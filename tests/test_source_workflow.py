@@ -54,7 +54,8 @@ class SnapshotTests(unittest.TestCase):
                                     relation_scope_sources=['google','massive'],relations_pending=False,relation_views=[entry])
         saved=self.store.save_snapshot(self.payload)
         result=Store(self.path).load_snapshot(saved['id'])
-        self.assertEqual(result['view']['relation_views'],[entry])
+        # Older entries without a scope normalize to a view, never the entire collection.
+        self.assertEqual(result['view']['relation_views'],[dict(entry,scope='view')])
         self.assertEqual(result['view']['render_budget'],2400)
         self.assertEqual(result['view']['selected_id'],ids[0])
         self.assertFalse(result['view']['relations_pending'])

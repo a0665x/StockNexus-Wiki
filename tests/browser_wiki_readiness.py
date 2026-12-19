@@ -95,6 +95,8 @@ def main():
             started=time.perf_counter();click('modeWiki')
             page.wait("typeof releaseState==='function'")
             checkpoint('warm content before authoritative status',started,'Show saved graph, block submission until current work is known',"$('wikiStart').disabled&&AtlasWiki.runtime.state().counts.loaded===2&&!writes.some(p=>p==='/api/wiki/plan')")
+            page.check('Unconfirmed Wiki scope is not presented as empty',
+                       "!$('wikiSelection').innerText.includes('已載入 0 篇')&&!$('wikiPublishedResult').innerText.includes('尚無已發布版本')")
             started=time.perf_counter();page.js('holdState=false;releaseState()')
             page.wait("typeof releaseGraph==='function'&&stateReads>0&&$('wikiModel').value")
             checkpoint('fresh controls while graph held',started,'Continue usable while graph is still pending; top header names the read',"!$('wikiStart').disabled&&$('backgroundTasks').textContent.includes('圖譜')")

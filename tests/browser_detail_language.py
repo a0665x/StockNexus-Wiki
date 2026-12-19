@@ -63,17 +63,17 @@ with tempfile.TemporaryDirectory(prefix='atlas-chat-qa-') as temp:
   assert js("document.getElementById('newsTab').textContent")=='新聞詳情'
   print('PASS: reverse language switch, real red border, translated input',flush=True)
   # Only this isolated browser intercepts price evidence; no fixture writes to the DB.
-  js("""globalThis.originalFetch=fetch;globalThis.priceCalls=0;globalThis.priceBodies=[];
+  js("""globalThis.loadedTicker=graphSymbol();globalThis.originalFetch=fetch;globalThis.priceCalls=0;globalThis.priceBodies=[];
    globalThis.fetch=async(url,options)=>{if(url!='/api/prices/lens')return originalFetch(url,options);
     priceCalls++;const b=JSON.parse(options.body);priceBodies.push(b);
     return {ok:true,json:async()=>({ticker:b.ticker,as_of:'2026-11-02',observations:Object.fromEntries(b.articles.map(a=>[a.id,{published_at:a.published_at,baseline_date:'2026-10-01',baseline_close:100,returns:{'1':.05,'3':-.05,'5':null,'7':.1}}]))})};};
-   document.getElementById('ticker').value='AAPL';document.getElementById('ticker').dispatchEvent(new Event('input'));
+   document.getElementById('ticker').value='NASDAQ:AAPL';document.getElementById('ticker').dispatchEvent(new Event('input'));
    globalThis.beforeEdges=AtlasRuntime.data().edges.length;
-   document.getElementById('priceMix').value=70;document.getElementById('priceMix').dispatchEvent(new Event('input'));document.getElementById('priceMix').dispatchEvent(new Event('change'));
+   document.getElementById('priceMix').value=70;document.getElementById('priceMix').dispatchEvent(new Event('input'));document.getElementById('priceLoad').click();
   """)
-  wait('AtlasRuntime.state().price_focus.complete>0')
+  wait('priceCalls===1&&AtlasRuntime.state().price_focus.complete>0')
   assert js('AtlasRuntime.state().price_focus.mix')==.7
-  assert js("priceBodies[0].ticker")=='AAPL'
+  assert js("!!loadedTicker&&priceBodies[0].ticker===loadedTicker&&priceBodies[0].graph_ticker===loadedTicker")
   js("document.getElementById('priceHorizon').value=0;document.getElementById('priceHorizon').dispatchEvent(new Event('input'))")
   assert js('AtlasRuntime.state().price_focus.horizon')==1
   assert js("document.querySelector('.price-detail').textContent.includes('+5.00%')")
@@ -90,12 +90,13 @@ with tempfile.TemporaryDirectory(prefix='atlas-chat-qa-') as temp:
     $('priceMix').value=70;$('priceMix').dispatchEvent(new Event('input'));graph.resumeAnimation();return ratio;})()""")
   assert abs(ratio-16)<1e-7, ('Actual 3D mesh scale failed',ratio)
   print('PASS: actual 3D node mesh grows/shrinks with returns (16:1 ratio)',flush=True)
-  js("document.getElementById('ticker').value='MSFT';document.getElementById('ticker').dispatchEvent(new Event('input'))")
-  assert js('AtlasRuntime.state().price_focus.complete')==0
-  assert js('AtlasRuntime.state().price_focus.ticker')=='MSFT'
+  prior=js('AtlasRuntime.state().price_focus.complete')
+  js("document.getElementById('ticker').value='NASDAQ:MSFT';document.getElementById('ticker').dispatchEvent(new Event('input'))")
+  assert js('AtlasRuntime.state().price_focus.complete')==prior and prior>0
+  assert js('AtlasRuntime.state().price_focus.ticker===loadedTicker&&priceCalls===1')
   js("if(document.getElementById('timeFocusBody').hidden)document.getElementById('timePanelToggle').click()")
   time.sleep(.3)
   screenshot=call('Page.captureScreenshot',{'format':'png'})['data'];Path('/tmp/atlas-price-ui.png').write_bytes(base64.b64decode(screenshot))
-  print('PASS: real controls, 70/30 mix, horizon cache, null fallback, ticker invalidation, unchanged edges',flush=True)
+  print('PASS: real controls, 70/30 mix, horizon cache, null fallback, draft ticker isolation, unchanged edges',flush=True)
  finally:
   os.killpg(chrome.pid,signal.SIGTERM);chrome.wait(timeout=10);log.close()

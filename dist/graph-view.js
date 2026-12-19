@@ -134,7 +134,50 @@
     };
   }
   // Pure runtime lookup: never fetch, navigate, filter nodes, or mutate the graph.
-  function rankRoots(rows,query,limit=3){
+  // This orders the evidence drawer only. It never adds or changes graph edges.
+  function distinctSummary(row){
+    const normalize=text=>String(text||'').normalize('NFKC').toLowerCase().replace(/[\s\p{P}\p{S}]/gu,'');
+    const title=normalize(row.title),publisher=normalize(row.source?.publisher),summary=normalize(row.summary);
+    if(!summary||summary===title||summary===title+publisher||title===summary+publisher)return '';
+    return row.summary;
+  }
+  const genericTerms=new Set('the about after against all and are amid billion before can could company companies corp ets for from has have how inc into its market million more new news now off over price report reports says share shares stock stocks that their this today what when why will with yahoo finance group'.split(' '));
+  // Older feeds sometimes supply only the ticker as the entity label.
+  const issuerTerms={TSLA:['tesla','特斯拉'],TSM:['tsmc','台積電','台积电'],NVDA:['nvidia','輝達','英偉達','英伟达']};
+  function headlineTerms(row,omit){
+    let raw=String(row.title||'').normalize('NFKC').toLowerCase();
+    const terms=new Map();
+    for(const alias of omit)if(/[\p{Script=Han}]/u.test(alias))raw=raw.replaceAll(alias,' ');
+    for(const word of raw.match(/[\p{Script=Han}]+|[a-z0-9]{3,}/gu)||[]){
+      if(omit.has(word)||genericTerms.has(word))continue;
+      if(/^[a-z0-9]/.test(word)){
+        const key=word.length>4?word.replace(/s$/,''):word;
+        if(!omit.has(key))terms.set(key,word);
+      }else for(let i=0;i<word.length-1;i++){
+        const key=word.slice(i,i+2);if(!omit.has(key))terms.set(key,key);
+      }
+    }
+    return terms;
+  }
+  function relatedNews(row,edges,byId,company){
+    const omit=new Set([company,...(issuerTerms[company]||[]),...(row.symbols||[]),...(row.entities||[]).flatMap(x=>[x.id,x.label]),row.source?.publisher]
+      .filter(Boolean).flatMap(x=>String(x).toLowerCase().split(/[^\p{L}\p{N}]+/u)));
+    const terms=headlineTerms(row,omit),result=[];
+    for(const edge of edges){
+      if(edge.source!==row.id&&edge.target!==row.id)continue;
+      const target=byId.get(edge.source===row.id?edge.target:edge.source);if(!target)continue;
+      const other=headlineTerms(target,omit);
+      const overlap=[...terms.keys()].filter(w=>other.has(w));
+      const days=edge.days_apart??Infinity,similarity=2*overlap.length/Math.max(1,other.size+terms.size);
+      // A shared ticker or company alone never qualifies as an event.
+      const candidate=overlap.length>=2&&days<=7;
+      const differentPublisher=!!target.source?.publisher&&!!row.source?.publisher&&target.source.publisher!==row.source.publisher;
+      result.push({edge,target,overlap:overlap.map(w=>terms.get(w)),candidate,differentPublisher,similarity,days});
+    }
+    return result.sort((a,b)=>Number(b.candidate)-Number(a.candidate)||
+      b.similarity-a.similarity||Number(b.differentPublisher)-Number(a.differentPublisher)||a.days-b.days);
+  }
+  function rankRoots(rows,query,limit=3,hitIds=null){
     const terms=[...new Set(String(query).normalize('NFKC').toLowerCase().match(/[\p{L}\p{N}_.^-]+/gu)||[])].slice(0,20);
     const matchers=terms.map(term=>{
       const escaped=term.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),ascii=/^[\x00-\x7f]+$/.test(term);
@@ -154,7 +197,7 @@
           const weight={title:8,summary:2,symbols:10,entities:6,topics:3,channels:3}[field];score+=weight;evidence.push({field,term:matcher.term,match:hit[0],score:weight});
         }
       }
-      if(score){matched++;const hit={id:row.id,title:row.title,score,evidence};
+      if(score){matched++;hitIds?.add(row.id);const hit={id:row.id,title:row.title,score,evidence};
         if(matches.length<count||compare(hit,matches[matches.length-1])<0){matches.push(hit);matches.sort(compare);if(matches.length>count)matches.pop();}
       }
     }
@@ -172,7 +215,7 @@
     const relations=[];for(const edge of view.relations){if(ids.has(endpoint(edge.source))&&ids.has(endpoint(edge.target)))relations.push(edge);if(relations.length>=limit*3)break;}
     return {articles,relations};
   }
-  const api = { select, snapshot, groups, linkStyle, settings, filterEdges, trace, traceMany, rankRoots, identity, endpoint, renderSlice, renderLimit, createTraceCache, mergeTags, sourceTagGroups };
+  const api = { select, snapshot, groups, linkStyle, settings, filterEdges, trace, traceMany, rankRoots, relatedNews, distinctSummary, identity, endpoint, renderSlice, renderLimit, createTraceCache, mergeTags, sourceTagGroups };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.AtlasView = api;
 })(globalThis);

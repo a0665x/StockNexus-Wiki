@@ -180,10 +180,14 @@ def validate_snapshot(body):
         raise ValueError('搜尋資訊格式錯誤')
     rss_region=validate_region(search.get('rss_region'))
     # Never persist credentials, request headers or arbitrary form fields.
-    search = {k: str(search[k])[:200] for k in ('query','ticker','instrument','start','end') if k in search}
+    search = {k: str(search[k])[:200] for k in ('query','ticker','instrument','start','end','snapshot_created_at') if k in search}
     if rss_region is not None:search['rss_region']=rss_region
+    prices=validate_price_focus(view.get('price_focus'),valid_view_ids)
+    symbol=(search.get('ticker') or search.get('instrument','').split(':')[-1]).upper()
+    if prices['ticker'] and symbol and prices['ticker']!=symbol:
+        raise ValueError('快照股價與新聞標的不符')
     return {'name': str(body.get('name') or search.get('query') or search.get('ticker') or '新聞圖譜')[:120],
-            'search': search, 'view': {**({'highlight_target':highlight_target} if highlight_target is not None else {}),'selected_id':selected_id,'highlight_mode':highlight_mode,'graph_channel':graph_channel,'relation_views':relation_views,'render_budget':render_budget,'relation_cache_version':cache_version,'relation_scope_sources':scope_sources,'relation_scope':relation_scope,'relation_scope_ids':scope_ids,'relations_pending':pending,'sources': sources, 'separate': view['separate'], 'positions': positions, 'mode':mode, 'channel_filter':channel_filter, 'cutoff':cutoff, 'timeline_zoom':zoom, 'channel_definitions':frozen_defs, 'timeline_style':timeline_style, 'exploration':exploration, 'glow':normalized_glow, 'focus':focus, 'time_focus':time_focus, 'price_focus':validate_price_focus(view.get('price_focus'),valid_view_ids), 'relation_settings':relation_settings(view.get('relation_settings'))},
+            'search': search, 'view': {**({'highlight_target':highlight_target} if highlight_target is not None else {}),'selected_id':selected_id,'highlight_mode':highlight_mode,'graph_channel':graph_channel,'relation_views':relation_views,'render_budget':render_budget,'relation_cache_version':cache_version,'relation_scope_sources':scope_sources,'relation_scope':relation_scope,'relation_scope_ids':scope_ids,'relations_pending':pending,'sources': sources, 'separate': view['separate'], 'positions': positions, 'mode':mode, 'channel_filter':channel_filter, 'cutoff':cutoff, 'timeline_zoom':zoom, 'channel_definitions':frozen_defs, 'timeline_style':timeline_style, 'exploration':exploration, 'glow':normalized_glow, 'focus':focus, 'time_focus':time_focus, 'price_focus':prices, 'relation_settings':relation_settings(view.get('relation_settings'))},
             'source_graphs': normalized, 'cross_relations': cross}
 
 def validate_edges(edges, ids):
