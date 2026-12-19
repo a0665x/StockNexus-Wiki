@@ -35,6 +35,8 @@ def snapshot(symbol):
             stamp = '2026-11-12T15:15:00Z'
         row = article(provider, title, f'https://example.test/report/{i}', stamp, publisher,
                       title+' – '+publisher if not i else 'A distinct summary of this report.', [symbol])
+        if i == 80:
+            row['source']['via'] = 'google_news_rss'
         rows.append(row)
     edges = [{'source':rows[0]['id'], 'target':rows[i]['id'], 'type':'shared_entity',
               'id':'pair'+str(i), 'weight':.89, 'days_apart':0, 'evidence':[]} for i in [1,2]]
@@ -181,6 +183,8 @@ def main():
               document.querySelector('.related-news button')?.innerText.includes('refunds')&&
               !$('article').querySelector('.news-relation-evidence').open &&
               ['Reuters','僅標題','收錄管道','09:06:25 ET','UTC','+20.00%','2026-11-11'].every(t=>$('article').innerText.includes(t))""")
+            check('candidate-reason',lambda:click('.news-relation-evidence summary'),"""
+                ['7 天','2 個共同關鍵詞','圖譜關聯強度','獨立採訪'].every(t=>document.querySelector('.news-relation-evidence').innerText.includes(t))""")
             check('related',lambda:click('.related-news button'),"document.querySelector('.selected-news h3').innerText.includes('refunds')")
             check('back',lambda:click('.news-reading-nav button:first-child'),"document.querySelector('.selected-news h3').innerText.includes('claims')")
             check('browser-forward',lambda:js('history.forward()'),"document.querySelector('.selected-news h3').innerText.includes('refunds')")
@@ -202,6 +206,8 @@ def main():
             check('missing-base',lambda:click('#list button[data-article-id]:nth-of-type(6)'),"""
                 ['TSM','資料不足','2026-11-12'].every(t=>$('priceChartSummary').textContent.includes(t))&&
                 !$('priceChartSummary').textContent.includes('載入股價後')&&!$('priceChart').querySelector('[data-mean]')""")
+            check('rss-time',lambda:click('#list button[data-article-id]:nth-of-type(81)'),"""
+                ['整點','Yahoo','經 Google 新聞 RSS'].every(t=>document.querySelector('.selected-news').innerText.includes(t))""")
             check('retained-article',lambda:(search('Cybertruck'),page.wait("$('rootSearchStatus').innerText.includes('命中 2')"),click('#rootHitToggle')),
                   """document.querySelector('.selected-news-label').textContent.includes('未命中「Cybertruck」')&&
                      document.querySelectorAll('#list [data-article-id]').length===2""")

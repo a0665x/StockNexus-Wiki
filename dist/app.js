@@ -56,7 +56,7 @@ function publication(row,detail=false){
   if(row.source?.published_precision==='date'||/^\d{4}-\d{2}-\d{2}$/.test(value))
     return value.slice(0,10)+tagText(' · 僅日期',' · Date only');
   const utc=stamp.toISOString().slice(0,19).replace('T',' ')+' UTC';
-  const rounded=row.source?.provider==='google'&&stamp.getUTCMinutes()===0&&stamp.getUTCSeconds()===0;
+  const rounded=(row.source?.provider==='google'||row.source?.via==='google_news_rss')&&stamp.getUTCMinutes()===0&&stamp.getUTCSeconds()===0;
   return utc+(detail?' · '+clockET.format(stamp)+' ET':'')+
     (rounded?tagText(detail?' · 來源標示整點，實際發稿時間請核對原文':' · 整點待核',detail?' · On the hour. Verify the publication time at the publisher.':' · Check time'):'');
 }
@@ -298,8 +298,11 @@ function showArticle(n,pin=true,record=true) {
       AtlasI18n.t(relationNames[edge.type]||edge.type);
     const words=overlap.length?' · '+tagText('共同詞 ','Shared words ')+overlap.slice(0,4).join(' / '):'';
     const more=el('details',null,'news-relation-evidence');
-    more.append(el('summary',tagText('查看關聯依據','See relation evidence'),'raw'),
-      el('p',(edge.scope==='cross'?tagText('跨來源 · ','Across feeds · '):'')+
+    more.append(el('summary',tagText('查看關聯依據','See relation evidence'),'raw'));
+    if(candidate)more.append(el('p',tagText(
+      '兩篇報導相隔 7 天內，標題至少有 2 個共同關鍵詞。下方分數衡量圖譜關聯強度，無法證明兩篇是獨立採訪。',
+      'The headlines share at least two keywords and appeared within seven days. The score below measures graph relevance. It cannot establish independent reporting.'),'muted raw'));
+    more.append(el('p',(edge.scope==='cross'?tagText('跨來源 · ','Across feeds · '):'')+
         AtlasI18n.t(relationNames[edge.type]||edge.type)+' · '+evidenceText(edge),'muted raw'));
     item.append(el('div',reason+words,'meta raw'),button,el('div',publisher(target)+' · '+publication(target),'muted raw'),more);
     root.append(item);
