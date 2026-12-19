@@ -1,6 +1,6 @@
 # StockNexus-Wiki — Project map
 
-截至 2026-12-11，此頁是**目前程式的查找入口**；部署／實測結果看 [CURRENT_STATE](CURRENT_STATE.md)，舊提案與歷史驗收不是最新功能契約。主要分支 `main`；開始前確認當下 Git 狀態。
+截至 2026-12-19，此頁是**目前程式的查找入口**；部署／實測結果看 [CURRENT_STATE](CURRENT_STATE.md)，舊提案與歷史驗收不是最新功能契約。主要分支 `main`；開始前確認當下 Git 狀態。
 
 ## 目前功能與查碼路線
 
@@ -93,7 +93,7 @@
 - `scripts/storage_paths.py`：掛載磁碟發現、互動／自訂資料路徑、SQLite/WAL 驗證搬移、data 符號連結及 `.atlas-storage.json`。
 
 - [CHAT_AGENT.md](CHAT_AGENT.md)：右側聊天、主機登入橋接、runtime 情境與 MCP UI 操作。
-- [PRICE_LENS.md](PRICE_LENS.md)：明確 ticker 的交易日平均報酬、混合大小、股價快取與快照。
+- [PRICE_LENS.md](PRICE_LENS.md) 與 [新聞閱讀與查證](references/news-reading-20261219.md) 涵蓋跨股報酬、圖內命中、返回位置、時間精度、Wiki 引文與操作計時。入口為 `graphSymbol`、`rankKeyword`、`relatedNews`、`publicationState` 和 `tests/browser_news_reading.py`。
 - [TOOL_DOCK.md](TOOL_DOCK.md)：右側工具停靠、可調整分隔線、版面保存與拖曳邊界。
 
 - [RESEARCH_LAYERS.md](RESEARCH_LAYERS.md)：L1／分類／Lens／L2 垂直流程、BDD 邊界、API、遷移與限制。

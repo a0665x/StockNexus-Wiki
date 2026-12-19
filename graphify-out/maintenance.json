@@ -11,592 +11,11 @@
     "view": "graphify-out/spec-graph.html"
   },
   "notes": {
-    "summary": "Arena flow pulses identify live work and clicked seats. A draggable press stays at front center and offers offline HTML after a valid review.",
-    "next": "For Arena flow and press interactions use the EDITION and ATELIER modes in tests/arena_browser.cjs.",
-    "validation": "55 JS tests and 20 Python tests passed. All six targeted Chromium suites passed, including the full cast idle draw budget, drag cancellation, paper picking and scriptless offline reading. Read-only local deployment check verified all five stored hearing hashes and opened eight rulings."
+    "summary": "Verified News stock, time and article attribution and Chinese market-session comparisons, source-filtered matches, browser history and Wiki citation provenance with isolated and real UI journeys.",
+    "next": "Start in spec/references/news-reading-20261219.md and trace graphSymbol, selectionOn, rankKeyword, sessionMove, newsVisible, citation_sources or Store.__init__. Compare browser-ready time separately from HTTP duration on large saved graphs.",
+    "validation": "Chromium 1393x1131 screenshots and pointer tests verified the graph header, draft label, results toggle, visible title/links, and warm-workspace WebGL startup before Wiki. 112 Python checks, 33 News and 7 Wiki readiness checkpoints passed, plus Wiki cache, result, JS and bilingual DOM suites."
   },
   "history": [
-    {
-      "at": "2026-12-17T03:52:06.734351+00:00",
-      "action": "update",
-      "phase": "pending",
-      "git": {
-        "branch": "perf/news-graph-batching",
-        "head": "d0dae13fc94a15203b5e47645992788fe6d8ed45"
-      },
-      "observation": {
-        "status": "stale",
-        "files": 508,
-        "pending": {
-          "code": [],
-          "semantic": [
-            "dist/arena.html",
-            "spec/DEBATE_ARENA.md"
-          ],
-          "removed": [
-            "package-lock.json"
-          ],
-          "display_review": [
-            "dist/arena.css"
-          ]
-        },
-        "graph": "graphify-out/graph.json",
-        "views": {
-          "status": "fresh",
-          "graph_match": true,
-          "changed": []
-        }
-      },
-      "graph_sha256": "393ccd54848b08662617c4c2dbc5f6c39b9e1b75aff25c67bd8286a155c183ed"
-    },
-    {
-      "at": "2026-12-17T03:52:59.937658+00:00",
-      "action": "update",
-      "phase": "running",
-      "git": {
-        "branch": "perf/news-graph-batching",
-        "head": "d0dae13fc94a15203b5e47645992788fe6d8ed45"
-      },
-      "observation": {
-        "status": "stale",
-        "files": 508,
-        "pending": {
-          "code": [
-            "tests/arena_browser.cjs",
-            "tests/arena_latency.cjs"
-          ],
-          "semantic": [
-            "dist/arena.html",
-            "spec/DEBATE_ARENA.md"
-          ],
-          "removed": [
-            "package-lock.json"
-          ],
-          "display_review": [
-            "dist/arena.css"
-          ]
-        },
-        "graph": "graphify-out/graph.json",
-        "views": {
-          "status": "fresh",
-          "graph_match": true,
-          "changed": []
-        }
-      },
-      "graph_sha256": "393ccd54848b08662617c4c2dbc5f6c39b9e1b75aff25c67bd8286a155c183ed"
-    },
-    {
-      "at": "2026-12-17T03:53:07.144610+00:00",
-      "action": "update",
-      "phase": "pending",
-      "git": {
-        "branch": "perf/news-graph-batching",
-        "head": "d0dae13fc94a15203b5e47645992788fe6d8ed45"
-      },
-      "observation": {
-        "status": "stale",
-        "files": 508,
-        "pending": {
-          "code": [],
-          "semantic": [
-            "dist/arena.html",
-            "spec/DEBATE_ARENA.md"
-          ],
-          "removed": [
-            "package-lock.json"
-          ],
-          "display_review": [
-            "dist/arena.css"
-          ]
-        },
-        "graph": "graphify-out/graph.json",
-        "views": {
-          "status": "fresh",
-          "graph_match": true,
-          "changed": []
-        }
-      },
-      "graph_sha256": "0c2fd5fe57d4e8a024f3a8628f3f6bc807e49ae1b413582a94acd6e92a144784"
-    },
-    {
-      "at": "2026-12-17T03:53:28.557756+00:00",
-      "action": "finalize",
-      "phase": "complete",
-      "git": {
-        "branch": "perf/news-graph-batching",
-        "head": "d0dae13fc94a15203b5e47645992788fe6d8ed45"
-      },
-      "observation": {
-        "status": "fresh",
-        "files": 508,
-        "pending": {
-          "code": [],
-          "semantic": [],
-          "removed": [],
-          "display_review": []
-        },
-        "graph": "graphify-out/graph.json",
-        "views": {
-          "status": "fresh",
-          "graph_match": true,
-          "changed": []
-        }
-      },
-      "graph_sha256": "7a9488b83cafedaac61ea4ab59bd26db3922e87bdb2de483ba8c8a54f1e60f57",
-      "notes": {
-        "summary": "Arena keeps the gavel visible, supports direct book picking and three persistent pane dividers, and shows a round sign and per-seat speech previews.",
-        "next": "Future changes should keep the four protocol phases separate from task counts, ensure all seats can reach books and preserve per-hearing isolation.",
-        "validation": "Passed 5 Node suites and Chrome GUIDE, PANES, ATELIER, LATENCY (1200 articles) and workbench with isolated SQLite. Reviewed desktop hover and 390px layout. No live model calls."
-      }
-    },
-    {
-      "at": "2026-12-17T07:31:07.046171+00:00",
-      "action": "update",
-      "phase": "running",
-      "git": {
-        "branch": "perf/news-graph-batching",
-        "head": "6a0690f064c19412ce77a5baacfe8f6c20810bd9"
-      },
-      "observation": {
-        "status": "stale",
-        "files": 508,
-        "pending": {
-          "code": [
-            "dist/arena-i18n.js",
-            "dist/arena-panels.js",
-            "tests/arena_browser.cjs"
-          ],
-          "semantic": [
-            "dist/arena.html",
-            "spec/DEBATE_ARENA.md"
-          ],
-          "removed": [],
-          "display_review": [
-            "dist/arena.css"
-          ]
-        },
-        "graph": "graphify-out/graph.json",
-        "views": {
-          "status": "fresh",
-          "graph_match": true,
-          "changed": []
-        }
-      },
-      "graph_sha256": "7a9488b83cafedaac61ea4ab59bd26db3922e87bdb2de483ba8c8a54f1e60f57"
-    },
-    {
-      "at": "2026-12-17T07:31:21.520086+00:00",
-      "action": "update",
-      "phase": "pending",
-      "git": {
-        "branch": "perf/news-graph-batching",
-        "head": "6a0690f064c19412ce77a5baacfe8f6c20810bd9"
-      },
-      "observation": {
-        "status": "stale",
-        "files": 508,
-        "pending": {
-          "code": [],
-          "semantic": [
-            "dist/arena.html",
-            "spec/DEBATE_ARENA.md"
-          ],
-          "removed": [
-            "package-lock.json"
-          ],
-          "display_review": [
-            "dist/arena.css"
-          ]
-        },
-        "graph": "graphify-out/graph.json",
-        "views": {
-          "status": "fresh",
-          "graph_match": true,
-          "changed": []
-        }
-      },
-      "graph_sha256": "1b3f11558fa5326b614679ac18bce430696c618c3d1942483740bc708214c92f"
-    },
-    {
-      "at": "2026-12-17T07:33:32.363924+00:00",
-      "action": "update",
-      "phase": "running",
-      "git": {
-        "branch": "perf/news-graph-batching",
-        "head": "6a0690f064c19412ce77a5baacfe8f6c20810bd9"
-      },
-      "observation": {
-        "status": "stale",
-        "files": 508,
-        "pending": {
-          "code": [
-            "dist/arena-panels.js"
-          ],
-          "semantic": [
-            "dist/arena.html",
-            "spec/DEBATE_ARENA.md"
-          ],
-          "removed": [
-            "package-lock.json"
-          ],
-          "display_review": [
-            "dist/arena.css"
-          ]
-        },
-        "graph": "graphify-out/graph.json",
-        "views": {
-          "status": "fresh",
-          "graph_match": true,
-          "changed": []
-        }
-      },
-      "graph_sha256": "1b3f11558fa5326b614679ac18bce430696c618c3d1942483740bc708214c92f"
-    },
-    {
-      "at": "2026-12-17T07:33:39.268477+00:00",
-      "action": "update",
-      "phase": "pending",
-      "git": {
-        "branch": "perf/news-graph-batching",
-        "head": "6a0690f064c19412ce77a5baacfe8f6c20810bd9"
-      },
-      "observation": {
-        "status": "stale",
-        "files": 508,
-        "pending": {
-          "code": [],
-          "semantic": [
-            "dist/arena.html",
-            "spec/DEBATE_ARENA.md"
-          ],
-          "removed": [
-            "package-lock.json"
-          ],
-          "display_review": [
-            "dist/arena.css"
-          ]
-        },
-        "graph": "graphify-out/graph.json",
-        "views": {
-          "status": "fresh",
-          "graph_match": true,
-          "changed": []
-        }
-      },
-      "graph_sha256": "3fb97799b150ca178544c727ce07397a30156154a10a31bc80e8b56ba906a8d9"
-    },
-    {
-      "at": "2026-12-17T07:34:48.778205+00:00",
-      "action": "finalize",
-      "phase": "complete",
-      "git": {
-        "branch": "perf/news-graph-batching",
-        "head": "6a0690f064c19412ce77a5baacfe8f6c20810bd9"
-      },
-      "observation": {
-        "status": "fresh",
-        "files": 508,
-        "pending": {
-          "code": [],
-          "semantic": [],
-          "removed": [],
-          "display_review": []
-        },
-        "graph": "graphify-out/graph.json",
-        "views": {
-          "status": "fresh",
-          "graph_match": true,
-          "changed": []
-        }
-      },
-      "graph_sha256": "1ec7c9c823e2e30d94cf82e0ce73ca4853a449e691410b78efecffbc5f9aeb94",
-      "notes": {
-        "summary": "Arena supports seven persistent dividers, including the Chat Agent composer, source preview and agent lists. Hidden adjacent sections have no grip.",
-        "next": "Keep sidebar dimensions independent of News and Wiki and validate saved sizes across hidden tabs and mobile drawers.",
-        "validation": "Five Node suites, Chrome PANES and GUIDE passed. Live localhost 8765 tested with API writes blocked. Measured +80px input and -80px messages, Home reset and zero JS errors. Mobile drawer also tested."
-      }
-    },
-    {
-      "at": "2026-12-17T07:46:30.184270+00:00",
-      "action": "update",
-      "phase": "running",
-      "git": {
-        "branch": "perf/news-graph-batching",
-        "head": "19237d21fc2c6850b92056447e313010e215ecf8"
-      },
-      "observation": {
-        "status": "stale",
-        "files": 508,
-        "pending": {
-          "code": [
-            "chat/arena.mjs",
-            "dist/arena-i18n.js",
-            "dist/arena-progress.js",
-            "dist/arena.js",
-            "news_atlas/openapi.py",
-            "tests/arena.test.mjs",
-            "tests/arena_browser.cjs"
-          ],
-          "semantic": [
-            "spec/DEBATE_ARENA.md"
-          ],
-          "removed": [],
-          "display_review": [
-            "dist/arena.css"
-          ]
-        },
-        "graph": "graphify-out/graph.json",
-        "views": {
-          "status": "fresh",
-          "graph_match": true,
-          "changed": []
-        }
-      },
-      "graph_sha256": "1ec7c9c823e2e30d94cf82e0ce73ca4853a449e691410b78efecffbc5f9aeb94"
-    },
-    {
-      "at": "2026-12-17T07:46:45.112698+00:00",
-      "action": "update",
-      "phase": "pending",
-      "git": {
-        "branch": "perf/news-graph-batching",
-        "head": "19237d21fc2c6850b92056447e313010e215ecf8"
-      },
-      "observation": {
-        "status": "stale",
-        "files": 508,
-        "pending": {
-          "code": [],
-          "semantic": [
-            "spec/DEBATE_ARENA.md"
-          ],
-          "removed": [
-            "package-lock.json"
-          ],
-          "display_review": [
-            "dist/arena.css"
-          ]
-        },
-        "graph": "graphify-out/graph.json",
-        "views": {
-          "status": "fresh",
-          "graph_match": true,
-          "changed": []
-        }
-      },
-      "graph_sha256": "8832fbd8891b4cde7937e773849a11217e952d3acbb8092628a52956b3a6f892"
-    },
-    {
-      "at": "2026-12-17T07:49:10.713597+00:00",
-      "action": "finalize",
-      "phase": "complete",
-      "git": {
-        "branch": "perf/news-graph-batching",
-        "head": "19237d21fc2c6850b92056447e313010e215ecf8"
-      },
-      "observation": {
-        "status": "fresh",
-        "files": 508,
-        "pending": {
-          "code": [],
-          "semantic": [],
-          "removed": [],
-          "display_review": []
-        },
-        "graph": "graphify-out/graph.json",
-        "views": {
-          "status": "fresh",
-          "graph_match": true,
-          "changed": []
-        }
-      },
-      "graph_sha256": "79ee85041ec1c2c3ecd47c65a16aba5d8fb8e5fc3f9b95afe5ea037ea4072ae1",
-      "notes": {
-        "summary": "Arena shows the stopped stage, cancelled tasks, locked gavel and reuse guidance. Debate and review accept UI language, with optional display captions and original disclosure.",
-        "next": "Optional check of model-generated caption quality on a new authorized hearing. No live inference used in this change.",
-        "validation": "33 JS and 20 Python tests passed. STOPPED, PANES and GUIDE Chromium scenarios passed. Local 8765 isolated read-only English and Chinese hearing checks passed, including original disclosure. Hearing checksum unchanged."
-      }
-    },
-    {
-      "at": "2026-12-17T08:41:05.696487+00:00",
-      "action": "update",
-      "phase": "running",
-      "git": {
-        "branch": "perf/news-graph-batching",
-        "head": "b238537ac487a5f81affd591c9247b5b7880955d"
-      },
-      "observation": {
-        "status": "stale",
-        "files": 510,
-        "pending": {
-          "code": [
-            "chat/arena-protocol.mjs",
-            "chat/arena.mjs",
-            "dist/arena-edition.js",
-            "dist/arena-press.js",
-            "dist/arena-progress.js",
-            "dist/arena-scene.js",
-            "dist/arena-spatial.js",
-            "dist/arena.js",
-            "server.py",
-            "tests/arena.test.mjs",
-            "tests/arena_browser.cjs"
-          ],
-          "semantic": [
-            "dist/arena.html",
-            "spec/DEBATE_ARENA.md"
-          ],
-          "removed": [],
-          "display_review": [
-            "dist/arena-edition.css"
-          ]
-        },
-        "graph": "graphify-out/graph.json",
-        "views": {
-          "status": "fresh",
-          "graph_match": true,
-          "changed": []
-        }
-      },
-      "graph_sha256": "79ee85041ec1c2c3ecd47c65a16aba5d8fb8e5fc3f9b95afe5ea037ea4072ae1"
-    },
-    {
-      "at": "2026-12-17T08:41:25.613807+00:00",
-      "action": "update",
-      "phase": "pending",
-      "git": {
-        "branch": "perf/news-graph-batching",
-        "head": "b238537ac487a5f81affd591c9247b5b7880955d"
-      },
-      "observation": {
-        "status": "stale",
-        "files": 510,
-        "pending": {
-          "code": [],
-          "semantic": [
-            "dist/arena.html",
-            "spec/DEBATE_ARENA.md"
-          ],
-          "removed": [
-            "package-lock.json"
-          ],
-          "display_review": [
-            "dist/arena-edition.css"
-          ]
-        },
-        "graph": "graphify-out/graph.json",
-        "views": {
-          "status": "fresh",
-          "graph_match": true,
-          "changed": []
-        }
-      },
-      "graph_sha256": "4b78de53299d0bf58f44783958d93d3865e4971a50d8888d1eefbf774656fcae"
-    },
-    {
-      "at": "2026-12-17T08:43:05.481806+00:00",
-      "action": "finalize",
-      "phase": "complete",
-      "git": {
-        "branch": "perf/news-graph-batching",
-        "head": "b238537ac487a5f81affd591c9247b5b7880955d"
-      },
-      "observation": {
-        "status": "fresh",
-        "files": 510,
-        "pending": {
-          "code": [],
-          "semantic": [],
-          "removed": [],
-          "display_review": []
-        },
-        "graph": "graphify-out/graph.json",
-        "views": {
-          "status": "fresh",
-          "graph_match": true,
-          "changed": []
-        }
-      },
-      "graph_sha256": "c4146593285c1b73c4a24b3d6485264e7604c4047f749f41292a8883da316d59",
-      "notes": {
-        "summary": "Arena hearing nodes follow persisted turns. Validated judge preferences choose report focus and visual, archived rulings power a bilingual newspaper and a ray-picked 3D letterpress.",
-        "next": "Inspect editorial preferences on the next user-initiated live review. This change did not call a live model.",
-        "validation": "54 JS and 20 Python tests passed. Chrome EDITION, STOPPED, PANES, GUIDE and LATENCY passed. Live 8765 read-only click on legacy press opened eight claim rulings and no invented winner. All five hearing checksums unchanged."
-      }
-    },
-    {
-      "at": "2026-12-17T09:49:01.906858+00:00",
-      "action": "update",
-      "phase": "running",
-      "git": {
-        "branch": "perf/news-graph-batching",
-        "head": "22a78d6030b1886b7f26176a20eed89cd97ab899"
-      },
-      "observation": {
-        "status": "stale",
-        "files": 510,
-        "pending": {
-          "code": [
-            "dist/arena-edition.js",
-            "dist/arena-motion.js",
-            "dist/arena-press.js",
-            "dist/arena-scene.js",
-            "dist/arena-spatial.js",
-            "dist/arena.js",
-            "tests/arena_browser.cjs",
-            "tests/arena_motion.test.cjs"
-          ],
-          "semantic": [
-            "dist/arena.html",
-            "spec/DEBATE_ARENA.md"
-          ],
-          "removed": [],
-          "display_review": [
-            "dist/arena-edition.css"
-          ]
-        },
-        "graph": "graphify-out/graph.json",
-        "views": {
-          "status": "fresh",
-          "graph_match": true,
-          "changed": []
-        }
-      },
-      "graph_sha256": "c4146593285c1b73c4a24b3d6485264e7604c4047f749f41292a8883da316d59"
-    },
-    {
-      "at": "2026-12-17T09:49:20.514074+00:00",
-      "action": "update",
-      "phase": "pending",
-      "git": {
-        "branch": "perf/news-graph-batching",
-        "head": "22a78d6030b1886b7f26176a20eed89cd97ab899"
-      },
-      "observation": {
-        "status": "stale",
-        "files": 510,
-        "pending": {
-          "code": [],
-          "semantic": [
-            "dist/arena.html",
-            "spec/DEBATE_ARENA.md"
-          ],
-          "removed": [
-            "package-lock.json"
-          ],
-          "display_review": [
-            "dist/arena-edition.css"
-          ]
-        },
-        "graph": "graphify-out/graph.json",
-        "views": {
-          "status": "fresh",
-          "graph_match": true,
-          "changed": []
-        }
-      },
-      "graph_sha256": "831f04d984f6f4190c4cdf853e985d5433a32f30fec5dd0f3d99d92aec5428ea"
-    },
     {
       "at": "2026-12-17T09:52:08.576753+00:00",
       "action": "update",
@@ -696,28 +115,663 @@
         "next": "For Arena flow and press interactions use the EDITION and ATELIER modes in tests/arena_browser.cjs.",
         "validation": "55 JS tests and 20 Python tests passed. All six targeted Chromium suites passed, including the full cast idle draw budget, drag cancellation, paper picking and scriptless offline reading. Read-only local deployment check verified all five stored hearing hashes and opened eight rulings."
       }
+    },
+    {
+      "at": "2026-12-19T07:25:14.295845+00:00",
+      "action": "resume",
+      "phase": "complete",
+      "git": {
+        "branch": "perf/news-graph-batching",
+        "head": "5bb3dddd2f4fbeabf129827aeb48d823388e17cc"
+      },
+      "observation": {
+        "status": "fresh",
+        "files": 510,
+        "pending": {
+          "code": [],
+          "semantic": [],
+          "removed": [],
+          "display_review": []
+        },
+        "graph": "graphify-out/graph.json",
+        "views": {
+          "status": "fresh",
+          "graph_match": true,
+          "changed": []
+        }
+      },
+      "graph_sha256": "26c19ce30d1b91ebe73695882e8fe0a27848a4e597893f1ee0a63b76522c4c5c"
+    },
+    {
+      "at": "2026-12-19T07:45:09.900652+00:00",
+      "action": "update",
+      "phase": "running",
+      "git": {
+        "branch": "perf/news-graph-batching",
+        "head": "f3602b8007a2c93932d3233f9852cc378ab1835d"
+      },
+      "observation": {
+        "status": "stale",
+        "files": 514,
+        "pending": {
+          "code": [
+            "dist/app.js",
+            "dist/background-tasks.js",
+            "dist/graph-view.js",
+            "dist/price-lens.js",
+            "dist/wiki-view.js",
+            "news_atlas/model.py",
+            "news_atlas/openapi.py",
+            "news_atlas/price_lens.py",
+            "news_atlas/snapshots.py",
+            "news_atlas/wiki/evidence.py",
+            "news_atlas/wiki/http.py",
+            "news_atlas/wiki/store.py",
+            "tests/browser_detail_language.py",
+            "tests/browser_news_reading.py",
+            "tests/browser_price_dock.py",
+            "tests/browser_wiki_readiness.py",
+            "tests/browser_wiki_results.py",
+            "tests/news-price-context.test.cjs",
+            "tests/test_news_returns_bdd.py",
+            "tests/test_source_workflow.py",
+            "tests/wiki_evidence_chain_dom.cjs"
+          ],
+          "semantic": [
+            "dist/index.html",
+            "spec/PRICE_LENS.md",
+            "spec/PROJECT_MAP.md",
+            "spec/references/news-reading-20261219.md"
+          ],
+          "removed": [],
+          "display_review": [
+            "dist/workbench.css"
+          ]
+        },
+        "graph": "graphify-out/graph.json",
+        "views": {
+          "status": "fresh",
+          "graph_match": true,
+          "changed": []
+        }
+      },
+      "graph_sha256": "26c19ce30d1b91ebe73695882e8fe0a27848a4e597893f1ee0a63b76522c4c5c",
+      "notes": {
+        "summary": "News return attribution, filtered reading and Wiki provenance",
+        "validation": "80 Python checks, timed Chromium reading plus Wiki readiness, cache and result checks passed."
+      }
+    },
+    {
+      "at": "2026-12-19T07:46:41.937251+00:00",
+      "action": "update",
+      "phase": "pending",
+      "git": {
+        "branch": "perf/news-graph-batching",
+        "head": "f3602b8007a2c93932d3233f9852cc378ab1835d"
+      },
+      "observation": {
+        "status": "stale",
+        "files": 514,
+        "pending": {
+          "code": [],
+          "semantic": [
+            "dist/index.html",
+            "spec/PRICE_LENS.md",
+            "spec/PROJECT_MAP.md",
+            "spec/references/news-reading-20261219.md"
+          ],
+          "removed": [],
+          "display_review": [
+            "dist/workbench.css"
+          ]
+        },
+        "graph": "graphify-out/graph.json",
+        "views": {
+          "status": "fresh",
+          "graph_match": true,
+          "changed": []
+        }
+      },
+      "graph_sha256": "922274558d18831618a54f5299090501af0c4e5ed56431715458eaef3491790b",
+      "notes": {
+        "summary": "News return attribution, filtered reading and Wiki provenance",
+        "validation": "80 Python checks, timed Chromium reading plus Wiki readiness, cache and result checks passed."
+      }
+    },
+    {
+      "at": "2026-12-19T07:51:42.240370+00:00",
+      "action": "update",
+      "phase": "running",
+      "git": {
+        "branch": "perf/news-graph-batching",
+        "head": "558cfe16a6cfb95d131b7088725faa1ff351898e"
+      },
+      "observation": {
+        "status": "stale",
+        "files": 514,
+        "pending": {
+          "code": [
+            "dist/app.js",
+            "dist/background-tasks.js",
+            "dist/graph-view.js",
+            "news_atlas/storage.py",
+            "tests/browser_news_reading.py",
+            "tests/test_graph_storage.py"
+          ],
+          "semantic": [
+            "dist/index.html",
+            "spec/PRICE_LENS.md",
+            "spec/PROJECT_MAP.md",
+            "spec/references/news-reading-20261219.md"
+          ],
+          "removed": [],
+          "display_review": [
+            "dist/workbench.css"
+          ]
+        },
+        "graph": "graphify-out/graph.json",
+        "views": {
+          "status": "fresh",
+          "graph_match": true,
+          "changed": []
+        }
+      },
+      "graph_sha256": "922274558d18831618a54f5299090501af0c4e5ed56431715458eaef3491790b",
+      "notes": {
+        "summary": "Catalog read isolation and stock attribution on detail and list",
+        "validation": "111 Python checks plus isolated browser journeys."
+      }
+    },
+    {
+      "at": "2026-12-19T07:52:14.424604+00:00",
+      "action": "update",
+      "phase": "pending",
+      "git": {
+        "branch": "perf/news-graph-batching",
+        "head": "558cfe16a6cfb95d131b7088725faa1ff351898e"
+      },
+      "observation": {
+        "status": "stale",
+        "files": 514,
+        "pending": {
+          "code": [],
+          "semantic": [
+            "dist/index.html",
+            "spec/PRICE_LENS.md",
+            "spec/PROJECT_MAP.md",
+            "spec/references/news-reading-20261219.md"
+          ],
+          "removed": [],
+          "display_review": [
+            "dist/workbench.css"
+          ]
+        },
+        "graph": "graphify-out/graph.json",
+        "views": {
+          "status": "fresh",
+          "graph_match": true,
+          "changed": []
+        }
+      },
+      "graph_sha256": "d735ff54c8484766f03af30e3130ebd28ec0af53880df980f9b0b6ee4d3847f0",
+      "notes": {
+        "summary": "Catalog read isolation and stock attribution on detail and list",
+        "validation": "111 Python checks plus isolated browser journeys."
+      }
+    },
+    {
+      "at": "2026-12-19T08:00:27.660370+00:00",
+      "action": "update",
+      "phase": "running",
+      "git": {
+        "branch": "perf/news-graph-batching",
+        "head": "4a5499b07d8a5d4de52c4c1cacc1d51ebd338164"
+      },
+      "observation": {
+        "status": "stale",
+        "files": 514,
+        "pending": {
+          "code": [
+            "dist/app.js",
+            "dist/price-chart.js",
+            "dist/price-lens.js",
+            "dist/wiki-view.js",
+            "news_atlas/workspace.py",
+            "tests/browser_news_reading.py",
+            "tests/news-price-context.test.cjs",
+            "tests/test_workspace.py"
+          ],
+          "semantic": [
+            "dist/index.html",
+            "spec/PRICE_LENS.md",
+            "spec/PROJECT_MAP.md",
+            "spec/references/news-reading-20261219.md"
+          ],
+          "removed": [],
+          "display_review": [
+            "dist/workbench.css"
+          ]
+        },
+        "graph": "graphify-out/graph.json",
+        "views": {
+          "status": "fresh",
+          "graph_match": true,
+          "changed": []
+        }
+      },
+      "graph_sha256": "d735ff54c8484766f03af30e3130ebd28ec0af53880df980f9b0b6ee4d3847f0",
+      "notes": {
+        "summary": "Bind article returns, search and reading navigation to confirmed snapshots. Separate workspace section autosave and avoid writes when opening migrated stores.",
+        "validation": "112 backend tests, 27 reading checkpoints and Wiki cache, readiness, publication and bilingual DOM checks."
+      }
+    },
+    {
+      "at": "2026-12-19T08:00:58.438847+00:00",
+      "action": "update",
+      "phase": "pending",
+      "git": {
+        "branch": "perf/news-graph-batching",
+        "head": "4a5499b07d8a5d4de52c4c1cacc1d51ebd338164"
+      },
+      "observation": {
+        "status": "stale",
+        "files": 514,
+        "pending": {
+          "code": [],
+          "semantic": [
+            "dist/index.html",
+            "spec/PRICE_LENS.md",
+            "spec/PROJECT_MAP.md",
+            "spec/references/news-reading-20261219.md"
+          ],
+          "removed": [],
+          "display_review": [
+            "dist/workbench.css"
+          ]
+        },
+        "graph": "graphify-out/graph.json",
+        "views": {
+          "status": "fresh",
+          "graph_match": true,
+          "changed": []
+        }
+      },
+      "graph_sha256": "72b8ac7b715af30e3b9a898461982e18287005ffda4779e99909b96ec7bddbb4",
+      "notes": {
+        "summary": "Bind article returns, search and reading navigation to confirmed snapshots. Separate workspace section autosave and avoid writes when opening migrated stores.",
+        "validation": "112 backend tests, 27 reading checkpoints and Wiki cache, readiness, publication and bilingual DOM checks."
+      }
+    },
+    {
+      "at": "2026-12-19T08:03:29.067821+00:00",
+      "action": "update",
+      "phase": "running",
+      "git": {
+        "branch": "perf/news-graph-batching",
+        "head": "fb722e5038a757b04f2dc495b0c9584d81cfc619"
+      },
+      "observation": {
+        "status": "stale",
+        "files": 514,
+        "pending": {
+          "code": [
+            "dist/app.js",
+            "tests/browser_news_reading.py"
+          ],
+          "semantic": [
+            "dist/index.html",
+            "spec/PRICE_LENS.md",
+            "spec/PROJECT_MAP.md",
+            "spec/references/news-reading-20261219.md"
+          ],
+          "removed": [],
+          "display_review": [
+            "dist/workbench.css"
+          ]
+        },
+        "graph": "graphify-out/graph.json",
+        "views": {
+          "status": "fresh",
+          "graph_match": true,
+          "changed": []
+        }
+      },
+      "graph_sha256": "72b8ac7b715af30e3b9a898461982e18287005ffda4779e99909b96ec7bddbb4",
+      "notes": {
+        "summary": "Confirmed article pricing, filtered reading, stock-safe workspaces and News startup before Wiki mounts.",
+        "validation": "112 backend cases, 30 reading checks with live Chromium WebGL, Wiki readiness, cache and publication checks."
+      }
+    },
+    {
+      "at": "2026-12-19T08:03:59.550082+00:00",
+      "action": "update",
+      "phase": "pending",
+      "git": {
+        "branch": "perf/news-graph-batching",
+        "head": "fb722e5038a757b04f2dc495b0c9584d81cfc619"
+      },
+      "observation": {
+        "status": "stale",
+        "files": 514,
+        "pending": {
+          "code": [],
+          "semantic": [
+            "dist/index.html",
+            "spec/PRICE_LENS.md",
+            "spec/PROJECT_MAP.md",
+            "spec/references/news-reading-20261219.md"
+          ],
+          "removed": [],
+          "display_review": [
+            "dist/workbench.css"
+          ]
+        },
+        "graph": "graphify-out/graph.json",
+        "views": {
+          "status": "fresh",
+          "graph_match": true,
+          "changed": []
+        }
+      },
+      "graph_sha256": "4020d0316fc1dfdb4a2400d53f31064369e8487d9f49c6a7fe063f5929668ded",
+      "notes": {
+        "summary": "Confirmed article pricing, filtered reading, stock-safe workspaces and News startup before Wiki mounts.",
+        "validation": "112 backend cases, 30 reading checks with live Chromium WebGL, Wiki readiness, cache and publication checks."
+      }
+    },
+    {
+      "at": "2026-12-19T08:05:14.440933+00:00",
+      "action": "update",
+      "phase": "running",
+      "git": {
+        "branch": "perf/news-graph-batching",
+        "head": "8883489dfcbd516f11041f0581e09dca92290528"
+      },
+      "observation": {
+        "status": "stale",
+        "files": 514,
+        "pending": {
+          "code": [
+            "dist/app.js",
+            "tests/browser_news_reading.py"
+          ],
+          "semantic": [
+            "dist/index.html",
+            "spec/PRICE_LENS.md",
+            "spec/PROJECT_MAP.md",
+            "spec/references/news-reading-20261219.md"
+          ],
+          "removed": [],
+          "display_review": [
+            "dist/workbench.css"
+          ]
+        },
+        "graph": "graphify-out/graph.json",
+        "views": {
+          "status": "fresh",
+          "graph_match": true,
+          "changed": []
+        }
+      },
+      "graph_sha256": "4020d0316fc1dfdb4a2400d53f31064369e8487d9f49c6a7fe063f5929668ded",
+      "notes": {
+        "summary": "Tie returns to the loaded stock, isolate workspace saves, and explain article relevance, evidence and timing.",
+        "validation": "112 backend cases, 32 Chromium News checks, Wiki readiness, cache, publication and bilingual DOM checks."
+      }
+    },
+    {
+      "at": "2026-12-19T08:05:44.221113+00:00",
+      "action": "update",
+      "phase": "pending",
+      "git": {
+        "branch": "perf/news-graph-batching",
+        "head": "8883489dfcbd516f11041f0581e09dca92290528"
+      },
+      "observation": {
+        "status": "stale",
+        "files": 514,
+        "pending": {
+          "code": [],
+          "semantic": [
+            "dist/index.html",
+            "spec/PRICE_LENS.md",
+            "spec/PROJECT_MAP.md",
+            "spec/references/news-reading-20261219.md"
+          ],
+          "removed": [],
+          "display_review": [
+            "dist/workbench.css"
+          ]
+        },
+        "graph": "graphify-out/graph.json",
+        "views": {
+          "status": "fresh",
+          "graph_match": true,
+          "changed": []
+        }
+      },
+      "graph_sha256": "5c4c757ad615a18648144ed3592ca78d5a27e644d8860eea71188da7d550e6af",
+      "notes": {
+        "summary": "Tie returns to the loaded stock, isolate workspace saves, and explain article relevance, evidence and timing.",
+        "validation": "112 backend cases, 32 Chromium News checks, Wiki readiness, cache, publication and bilingual DOM checks."
+      }
+    },
+    {
+      "at": "2026-12-19T08:08:22.001705+00:00",
+      "action": "finalize",
+      "phase": "complete",
+      "git": {
+        "branch": "perf/news-graph-batching",
+        "head": "8883489dfcbd516f11041f0581e09dca92290528"
+      },
+      "observation": {
+        "status": "fresh",
+        "files": 514,
+        "pending": {
+          "code": [],
+          "semantic": [],
+          "removed": [],
+          "display_review": []
+        },
+        "graph": "graphify-out/graph.json",
+        "views": {
+          "status": "fresh",
+          "graph_match": true,
+          "changed": []
+        }
+      },
+      "graph_sha256": "1f0ddafa58c4473e940b7c25e8c6c4478a50a43e611f2f14c803c84b0838498f",
+      "notes": {
+        "summary": "Verified News stock, time and article attribution, source-filtered matches, browser history and Wiki citation provenance with isolated and real UI journeys.",
+        "next": "Start in spec/references/news-reading-20261219.md and trace graphSymbol, selectionOn, rankKeyword, newsVisible, citation_sources or Store.__init__. Compare browser-ready time separately from HTTP duration on large saved graphs.",
+        "validation": "Chromium 1393x1131 screenshots and pointer tests verified the graph header, draft label, results toggle, visible title/links, and warm-workspace WebGL startup before Wiki. 112 Python checks, 32 News and 7 Wiki readiness checkpoints passed, plus Wiki cache, result, JS and bilingual DOM suites."
+      }
+    },
+    {
+      "at": "2026-12-19T08:10:29.022388+00:00",
+      "action": "update",
+      "phase": "running",
+      "git": {
+        "branch": "perf/news-graph-batching",
+        "head": "54871c4100c74300a35e52e1465c09e2348df91e"
+      },
+      "observation": {
+        "status": "stale",
+        "files": 514,
+        "pending": {
+          "code": [
+            "dist/app.js",
+            "dist/price-lens.js",
+            "tests/browser_news_reading.py"
+          ],
+          "semantic": [],
+          "removed": [],
+          "display_review": []
+        },
+        "graph": "graphify-out/graph.json",
+        "views": {
+          "status": "fresh",
+          "graph_match": true,
+          "changed": []
+        }
+      },
+      "graph_sha256": "1f0ddafa58c4473e940b7c25e8c6c4478a50a43e611f2f14c803c84b0838498f",
+      "notes": {
+        "summary": "Tie returns to the loaded stock, isolate workspace saves, and explain article relevance, evidence and timing.",
+        "validation": "112 backend cases, 32 Chromium News checks, Wiki readiness, cache, publication and bilingual DOM checks."
+      }
+    },
+    {
+      "at": "2026-12-19T08:11:00.337762+00:00",
+      "action": "update",
+      "phase": "complete",
+      "git": {
+        "branch": "perf/news-graph-batching",
+        "head": "54871c4100c74300a35e52e1465c09e2348df91e"
+      },
+      "observation": {
+        "status": "fresh",
+        "files": 514,
+        "pending": {
+          "code": [],
+          "semantic": [],
+          "removed": [],
+          "display_review": []
+        },
+        "graph": "graphify-out/graph.json",
+        "views": {
+          "status": "fresh",
+          "graph_match": true,
+          "changed": []
+        }
+      },
+      "graph_sha256": "1f7897f75d06bfe44c175e80f4d7b0f95679e97c883e52a8595327edf02f5f10",
+      "notes": {
+        "summary": "Tie returns to the loaded stock, isolate workspace saves, and explain article relevance, evidence and timing.",
+        "validation": "112 backend cases, 32 Chromium News checks, Wiki readiness, cache, publication and bilingual DOM checks."
+      }
+    },
+    {
+      "at": "2026-12-19T08:14:32.722467+00:00",
+      "action": "update",
+      "phase": "running",
+      "git": {
+        "branch": "perf/news-graph-batching",
+        "head": "1fa55917e280c0c783ac9e086cc83bdeac45e7d0"
+      },
+      "observation": {
+        "status": "stale",
+        "files": 514,
+        "pending": {
+          "code": [
+            "dist/app.js",
+            "dist/graph-view.js",
+            "tests/browser_news_reading.py",
+            "tests/test_graph_view.cjs"
+          ],
+          "semantic": [
+            "spec/references/news-reading-20261219.md"
+          ],
+          "removed": [],
+          "display_review": []
+        },
+        "graph": "graphify-out/graph.json",
+        "views": {
+          "status": "fresh",
+          "graph_match": true,
+          "changed": []
+        }
+      },
+      "graph_sha256": "1f7897f75d06bfe44c175e80f4d7b0f95679e97c883e52a8595327edf02f5f10",
+      "notes": {
+        "summary": "Tie returns to the loaded stock, isolate workspace saves, and explain article relevance, evidence and timing.",
+        "validation": "112 backend cases, 33 Chromium News checks, Wiki readiness, cache, publication and bilingual DOM checks."
+      }
+    },
+    {
+      "at": "2026-12-19T08:15:03.495869+00:00",
+      "action": "update",
+      "phase": "pending",
+      "git": {
+        "branch": "perf/news-graph-batching",
+        "head": "1fa55917e280c0c783ac9e086cc83bdeac45e7d0"
+      },
+      "observation": {
+        "status": "stale",
+        "files": 514,
+        "pending": {
+          "code": [],
+          "semantic": [
+            "spec/references/news-reading-20261219.md"
+          ],
+          "removed": [],
+          "display_review": []
+        },
+        "graph": "graphify-out/graph.json",
+        "views": {
+          "status": "fresh",
+          "graph_match": true,
+          "changed": []
+        }
+      },
+      "graph_sha256": "9251a09c43dd7472b62236fcb0cb7ac88349bd8cde65233ce9f34823e169396a",
+      "notes": {
+        "summary": "Tie returns to the loaded stock, isolate workspace saves, and explain article relevance, evidence and timing.",
+        "validation": "112 backend cases, 33 Chromium News checks, Wiki readiness, cache, publication and bilingual DOM checks."
+      }
+    },
+    {
+      "at": "2026-12-19T08:15:50.984989+00:00",
+      "action": "finalize",
+      "phase": "complete",
+      "git": {
+        "branch": "perf/news-graph-batching",
+        "head": "1fa55917e280c0c783ac9e086cc83bdeac45e7d0"
+      },
+      "observation": {
+        "status": "fresh",
+        "files": 514,
+        "pending": {
+          "code": [],
+          "semantic": [],
+          "removed": [],
+          "display_review": []
+        },
+        "graph": "graphify-out/graph.json",
+        "views": {
+          "status": "fresh",
+          "graph_match": true,
+          "changed": []
+        }
+      },
+      "graph_sha256": "8554c02db6f06d7143f2487cd86ef9d4d674e00e3a7831c581120baee1f6464b",
+      "notes": {
+        "summary": "Verified News stock, time and article attribution and Chinese market-session comparisons, source-filtered matches, browser history and Wiki citation provenance with isolated and real UI journeys.",
+        "next": "Start in spec/references/news-reading-20261219.md and trace graphSymbol, selectionOn, rankKeyword, sessionMove, newsVisible, citation_sources or Store.__init__. Compare browser-ready time separately from HTTP duration on large saved graphs.",
+        "validation": "Chromium 1393x1131 screenshots and pointer tests verified the graph header, draft label, results toggle, visible title/links, and warm-workspace WebGL startup before Wiki. 112 Python checks, 33 News and 7 Wiki readiness checkpoints passed, plus Wiki cache, result, JS and bilingual DOM suites."
+      }
     }
   ],
   "views": {
-    "graph_sha256": "26c19ce30d1b91ebe73695882e8fe0a27848a4e597893f1ee0a63b76522c4c5c",
+    "graph_sha256": "8554c02db6f06d7143f2487cd86ef9d4d674e00e3a7831c581120baee1f6464b",
     "source_status": "fresh",
-    "at": "2026-12-17T09:54:13.498543+00:00",
+    "at": "2026-12-19T08:15:50.984989+00:00",
     "files": {
-      "graph.html": "6bb0a74ccde698ca1dacf8ad94411b76602b18c749b74712719cde46a92b02a7",
-      "spec-graph.html": "55fafb006f216ec3420c94fd1ce47bb1d3f987fe81a78ba537de35a811034364"
+      "graph.html": "c55f34ce3e6f734ef53ff084467d3080ce633f860e7c86a5eada55a96e162dcc",
+      "spec-graph.html": "3ee68d2b2189d4fd4c33f601ec91482c042e53a44663f79c7139665572761f9c"
     }
   },
   "latest": {
-    "at": "2026-12-17T09:54:13.498543+00:00",
+    "at": "2026-12-19T08:15:50.984989+00:00",
     "action": "finalize",
     "phase": "complete",
     "git": {
       "branch": "perf/news-graph-batching",
-      "head": "22a78d6030b1886b7f26176a20eed89cd97ab899"
+      "head": "1fa55917e280c0c783ac9e086cc83bdeac45e7d0"
     },
     "observation": {
       "status": "fresh",
-      "files": 510,
+      "files": 514,
       "pending": {
         "code": [],
         "semantic": [],
@@ -731,11 +785,11 @@
         "changed": []
       }
     },
-    "graph_sha256": "26c19ce30d1b91ebe73695882e8fe0a27848a4e597893f1ee0a63b76522c4c5c",
+    "graph_sha256": "8554c02db6f06d7143f2487cd86ef9d4d674e00e3a7831c581120baee1f6464b",
     "notes": {
-      "summary": "Arena flow pulses identify live work and clicked seats. A draggable press stays at front center and offers offline HTML after a valid review.",
-      "next": "For Arena flow and press interactions use the EDITION and ATELIER modes in tests/arena_browser.cjs.",
-      "validation": "55 JS tests and 20 Python tests passed. All six targeted Chromium suites passed, including the full cast idle draw budget, drag cancellation, paper picking and scriptless offline reading. Read-only local deployment check verified all five stored hearing hashes and opened eight rulings."
+      "summary": "Verified News stock, time and article attribution and Chinese market-session comparisons, source-filtered matches, browser history and Wiki citation provenance with isolated and real UI journeys.",
+      "next": "Start in spec/references/news-reading-20261219.md and trace graphSymbol, selectionOn, rankKeyword, sessionMove, newsVisible, citation_sources or Store.__init__. Compare browser-ready time separately from HTTP duration on large saved graphs.",
+      "validation": "Chromium 1393x1131 screenshots and pointer tests verified the graph header, draft label, results toggle, visible title/links, and warm-workspace WebGL startup before Wiki. 112 Python checks, 33 News and 7 Wiki readiness checkpoints passed, plus Wiki cache, result, JS and bilingual DOM suites."
     }
   }
 }
