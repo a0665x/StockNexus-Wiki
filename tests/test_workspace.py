@@ -1,5 +1,7 @@
 import json,tempfile,unittest,sqlite3
 from pathlib import Path
+from contextlib import closing
+from unittest.mock import patch
 from news_atlas.storage import Store
 from news_atlas.workspace import read,save
 from news_atlas.search import normalize_request
@@ -10,6 +12,20 @@ import test_wiki
 class WorkspaceTests(unittest.TestCase):
     def setUp(self):
         self.tmp=tempfile.TemporaryDirectory();self.addCleanup(self.tmp.cleanup);self.store=Store(Path(self.tmp.name)/'news.sqlite3')
+    def test_wiki_autosave_skips_news_and_identical_writes(self):
+        from news_atlas.workspace import path
+        save(self.store,'news',{'draft':{'ticker':'TSM'}})
+        with closing(sqlite3.connect(path(self.store))) as monitor:
+            with patch('news_atlas.workspace.read', side_effect=AssertionError('unrelated workspace read')):
+                save(self.store,'wiki',{'instrument':'NASDAQ:NVDA'})
+                before=monitor.execute('PRAGMA data_version').fetchone()[0]
+                save(self.store,'wiki',{'instrument':'NASDAQ:NVDA'})
+                self.assertEqual(before,monitor.execute('PRAGMA data_version').fetchone()[0])
+                save(self.store,'wiki',{'controls':{'wikiWorkers':'10'}})
+        state=read(self.store)
+        self.assertEqual(state['news']['draft']['ticker'],'TSM')
+        self.assertEqual(state['wiki'],{'instrument':'NASDAQ:NVDA','controls':{'wikiWorkers':'10'}})
+
     def test_new_wiki_initialization_cannot_break_workspace_autosave(self):
         # A separate request is still creating a document Wiki while the reader
         # changes views. The incomplete store cannot become the restored choice.

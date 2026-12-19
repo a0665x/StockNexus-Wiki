@@ -1006,6 +1006,7 @@
     const node=data.nodes.find(n=>n.id===other.stable_id);
     const label=e.relation_type==='SUPPORTS'&&inbound&&node?.kind==='ArticleRevision'?t('原文引用','Source citation'):relationName(e.relation_type);
     const button=el('button',label+' · '+(node?copy(node).title:other.stable_id));
+    button.setAttribute('aria-label',button.textContent);
     button.title=copy(e).rationale;button.onclick=()=>details(e,true);return button;
    };
    if(item.kind!=='ArticleRevision'&&item.layer!=='L2'){

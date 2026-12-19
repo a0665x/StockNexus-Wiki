@@ -698,12 +698,14 @@ async function restoreSnapshot(id,workspaceSaved=null,label=null) {
     const focus=saved.view.focus;if(focus?.root_ids?.length){lockedRoots=focus.root_ids.filter(id=>focusView.articles.some(a=>a.id===id));keywordLocked=focus.mode==='keyword'&&lockedRoots.length>0;$('rootQuery').value=focus.query||'';$('rootLimit').value=focus.limit||3;if(keywordLocked&&focus.query){rankKeyword(focus.query,focus.limit);renderRootResults();updateHitToggle();}refreshFocus();updateKeywordStatus();if(viewMode==='timeline')renderTimeline();touchFocus();}
     const savedSelection=focusView.articles.find(a=>a.id===saved.view.selected_id);if(savedSelection)showArticle(savedSelection,false);
     restoringRelations=false;if(viewMode==='network')renderNetwork();else scheduleViewRelations();
-    $('saveStatus').textContent=`已載入「${saved.name}」· ${date(saved.created_at)}`;sourceStates={};
+    const savedAt=exportMeta.snapshot_created_at;
+    $('saveStatus').textContent=[tagText('已載入「'+saved.name+'」','Loaded “'+saved.name+'”'),savedAt&&date(savedAt)].filter(Boolean).join(' · ');
+    sourceStates={};
     for(const [s,g] of Object.entries(saved.source_graphs))sourceStates[s]={cached:g.articles.length,new:0,total:g.articles.length,done:true,phase:'已存圖譜'};
     paintProgress();$('elapsed').textContent='歷史圖譜快照 · 未重新搜尋';
     if(!saved.view.channel_definitions?.length)await reclassifyCurrent();
   }catch(error){if(ticket===snapshotLoadTicket)$('saveStatus').textContent='載入失敗：'+error.message;}
-  finally{if(ticket===snapshotLoadTicket){restoringRelations=false;setSnapshotTarget();progress.setAttribute('aria-busy','false');updateActivity();}}
+  finally{if(ticket===snapshotLoadTicket){restoringRelations=false;setSnapshotTarget();progress.setAttribute('aria-busy','false');updateActivity();globalThis.scheduleNewsWorkspace?.();}}
 }
 $('modeNetwork').onclick=()=>switchMode('network');$('modeTimeline').onclick=()=>switchMode('timeline');
 $('channelFilter').onchange=()=>{channelFilter=$('channelFilter').value;timelineFocusRequested=true;rebuild();};
@@ -1138,7 +1140,7 @@ const tickerSymbol=()=>String($('ticker').value).trim().toUpperCase().split(':')
 let autoQuerySymbol=tickerSymbol();
 function syncTickerQuery(){const symbol=tickerSymbol(),parts=$('query').value.split(/[,，]/).map(x=>x.trim()).filter(Boolean);if(autoQuerySymbol&&parts[0]?.toUpperCase()===autoQuerySymbol)parts.shift();if(symbol&&symbol!==parts[0]?.toUpperCase())parts.unshift(symbol);$('query').value=parts.join(', ');autoQuerySymbol=symbol;persistSearchDraft();}
 $('ticker').addEventListener('change',()=>{$('ticker').value=$('ticker').value.trim().toUpperCase();syncTickerQuery();});
-function rememberNews(){if(workspaceRestoring||controller)return;const value={draft:AtlasUI.read('searchDraft',{}),viewportVersion:3};if(focusView.articles.length&&viewSources().length){value.snapshot=savedPayload();const c=!newsFitPending&&graph?.cameraPosition();value.camera=c?{x:c.x,y:c.y,z:c.z}:null;}AtlasWorkspace.save('news',value);}
+function rememberNews(){if(workspaceRestoring||controller||pendingSnapshot)return;const value={draft:AtlasUI.read('searchDraft',{}),viewportVersion:3};if(focusView.articles.length&&viewSources().length){value.snapshot=savedPayload();const c=!newsFitPending&&graph?.cameraPosition();value.camera=c?{x:c.x,y:c.y,z:c.z}:null;}AtlasWorkspace.save('news',value);}
 globalThis.addEventListener('pagehide',rememberNews);
 globalThis.scheduleNewsWorkspace=()=>{if(workspaceRestoring)return;clearTimeout(workspaceTimer);workspaceTimer=setTimeout(rememberNews,1000);};
 for(const event of ['input','change','pointerup','click'])document.addEventListener(event,e=>{if(e.target.closest?.('#wikiPanel,#wikiSettings,.chat-compose'))return;scheduleNewsWorkspace();});

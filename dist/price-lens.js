@@ -40,7 +40,17 @@
    if(data?.as_of)parts.push((frozen?label('快照行情截至 ','Snapshot through '):label('行情截至 ','Prices through '))+data.as_of);
    return parts.join(' · ');
   }
-  const metric=a=>{if(a.source?.published_precision==='date')return null;const row=data?.observations?.[a.id];return row&&row.published_at===a.published_at?row.returns?.[cfg.horizon]??null:null;};
+  function observation(article){
+   if(article.source?.published_precision==='date')return null;
+   const row=data?.observations?.[article.id];
+   return row&&row.published_at===article.published_at?row:null;
+  }
+  const metric=a=>observation(a)?.returns?.[cfg.horizon]??null;
+  function selectionOn(date){
+   if(!selected||selected.published_at?.slice(0,10)!==date)return null;
+   // A selected report without a known session cannot borrow a calendar-day baseline.
+   return {dateOnly:selected.source?.published_precision==='date',baseline_date:observation(selected)?.baseline_date,delta:metric(selected)};
+  }
   function paint(){
    $('priceMix').value=Math.round(cfg.mix*100);$('priceHorizon').value=horizons.indexOf(cfg.horizon);
    $('priceMixValue').textContent=t('時間')+' '+Math.round((1-cfg.mix)*100)+'% · '+t('股價')+' '+Math.round(cfg.mix*100)+'%';
@@ -80,14 +90,19 @@
   const displayBounds=base=>viewport&&base&&viewport.start>=base.start&&viewport.end<=base.end?viewport:base;
   const api={paint,load,displayBounds,select:a=>{selected=a;viewport=null;},clearSelection:()=>{selected=null;},
    bounds:base=>{const endDate=data?.bars?.at(-1)?.date;if(!base||!endDate||endDate<=base.endDate)return base;const end=Date.parse(endDate+'T00:00:00Z');return {...base,end,endDate,days:Math.round((end-base.start)/86400000)};},scale:(article,time,enabled=true)=>enabled?blend(time,metric(article),cfg.mix,reference(data,cfg.horizon)):time,
-   components:(date,time)=>{const chosenRow=selected&&selected.published_at?.slice(0,10)===date?data?.observations?.[selected.id]:null,m=root.AtlasPriceChart?.model(data?.bars||[],date,cfg.horizon,chosenRow?.baseline_date);const value=chosenRow?chosenRow.returns?.[cfg.horizon]??null:m?.complete?m.means.at(-1).return:null;return parts(time,value,cfg.mix,reference(data,cfg.horizon));},
+   components:(date,time)=>{
+    const row=selectionOn(date);
+    if(row)return parts(time,row.delta,cfg.mix,reference(data,cfg.horizon));
+    const m=root.AtlasPriceChart?.model(data?.bars||[],date,cfg.horizon);
+    return parts(time,m?.complete?m.means.at(-1).return:null,cfg.mix,reference(data,cfg.horizon));
+   },
    state:()=>({...cfg,viewport:viewport?{start:viewport.startDate,end:viewport.endDate}:null,normalization:{method:"absolute-return-p95",reference:reference(data,cfg.horizon)},market:data?.market||'US',ticker:data?.ticker||chosen(),loading,error,as_of:data?.as_of||null,complete:articles().filter(a=>metric(a)!==null).length}),
    bind,describe,
    canRefresh:a=>a.source?.published_precision!=='date'&&!!symbol&&!loading&&!!cfg.mix&&metric(a)===null,
    snapshot:()=>({...cfg,ticker:data?.ticker||chosen(),as_of:data?.as_of||null,market:data?.market||'US',currency:data?.currency||'USD',bars:data?.bars||[],observations:Object.fromEntries(articles().filter(a=>data?.observations?.[a.id]).map(a=>[a.id,data.observations[a.id]]))}),
    restore:(value,explicitTicker='')=>{bind(explicitTicker,value,true);cfg=settings(value||{});paint();onChange();}
   };
-  chart=root.AtlasPriceChart?.init($,{getState:()=>({...focus(),fullBounds:focus().bounds,bounds:displayBounds(focus().bounds),bars:data?.bars||[],horizon:cfg.horizon,market:data?.market||'US',currency:data?.currency||'USD',loading,error,ticker:data?.ticker||chosen(),as_of:data?.as_of,selected:selected&&selected.published_at?.slice(0,10)===focus().date?data?.observations?.[selected.id]:null}),onDate:date=>{selected=null;onDate(date);},onZoom:value=>{viewport=value;onChange();}});
+  chart=root.AtlasPriceChart?.init($,{getState:()=>({...focus(),fullBounds:focus().bounds,bounds:displayBounds(focus().bounds),bars:data?.bars||[],horizon:cfg.horizon,market:data?.market||'US',currency:data?.currency||'USD',loading,error,ticker:data?.ticker||chosen(),as_of:data?.as_of,selected:selectionOn(focus().date)}),onDate:date=>{selected=null;onDate(date);},onZoom:value=>{viewport=value;onChange();}});
   root.addEventListener?.('atlas-language',()=>{paint();onChange();});paint();return api;
  }
  const api={settings,priceScale,blend,parts,reference,init};root.AtlasPrice=api;if(typeof module!=='undefined'&&module.exports)module.exports=api;

@@ -59,3 +59,15 @@ test('A delayed response from the previous graph and a mismatched provider respo
   assert.equal(lens.state().complete,0);
   assert.ok(lens.state().error);
 });
+test('Selected reports with unknown session or a stale timestamp never inherit calendar returns',()=>{
+  const {lens}=open();
+  lens.restore(evidence('TSM',.10),'TSM');
+  for(const row of [{...a,source:{published_precision:'date'}},{...a,published_at:'2026-11-06T16:15:00Z'}]){
+    lens.select(row);
+    assert.equal(lens.components('2026-11-06',1).delta,null);
+    assert.equal(lens.components('2026-11-06',1).priceShare,0);
+    assert.equal(lens.scale(row,1),1);
+  }
+  lens.select(a);
+  assert.equal(lens.components('2026-11-06',1).delta,.10);
+});

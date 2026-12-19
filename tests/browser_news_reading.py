@@ -31,6 +31,8 @@ def snapshot(symbol):
         stamp = '2026-11-06T14:06:25Z' if i < 3 else '2026-11-06T15:00:00Z'
         if i == 4:
             stamp = '2026-11-05'
+        elif i == 5:
+            stamp = '2026-11-12T15:15:00Z'
         row = article(provider, title, f'https://example.test/report/{i}', stamp, publisher,
                       title+' – '+publisher if not i else 'A distinct summary of this report.', [symbol])
         rows.append(row)
@@ -65,7 +67,9 @@ def main():
 
         def do_GET(self):
             if self.path=='/api/workspace':
-                return self.json_response(200,{'news':{'snapshot':fixtures['TSLA']}})
+                saved=dict(fixtures['TSLA'])
+                saved['search']={**saved['search'],'snapshot_created_at':saved.pop('created_at')}
+                return self.json_response(200,{'news':{'snapshot':saved}})
             if self.path=='/api/snapshots':
                 return self.json_response(200,{'snapshots':[{k:s[k] for k in ('id','name','created_at')} for s in fixtures.values()]})
             if self.path.startswith('/api/snapshots/'):
@@ -123,7 +127,7 @@ def main():
                 return js("""(()=>{const q=s=>document.querySelector(s),text=s=>q(s)?.innerText;
                  return {view:text('#newsContext'),query:text('#rootSearchStatus'),page:text('#list nav span'),
                    rows:document.querySelectorAll('#list [data-article-id]').length,
-                   title:text('.selected-news h3'),price:text('.price-detail'),errors:languageErrors}})()""")
+                   title:text('.selected-news h3'),chart:q('#priceChartSummary')?.textContent,price:text('.price-detail'),errors:languageErrors}})()""")
 
             def check(label,action,expected):
                 started=time.perf_counter()
@@ -145,6 +149,7 @@ def main():
                             data=page.call('Page.captureScreenshot',{'format':'png'})['data']
                             (output/(label+'.png')).write_bytes(base64.b64decode(data))
 
+            check('restored-date',lambda:None,"!$('saveStatus').textContent.includes('日期未知')&&$('saveStatus').textContent.includes('2026')&&$('newsContext').textContent.includes($('saveStatus').textContent.split('· ').at(-1))")
             check('unavailable',lambda:None,"document.querySelector('.task-badge').textContent==='!'&&document.querySelector('.task-rail').innerText.includes('無法讀取')")
             check('scope',lambda:search('SpaceX'),"$('rootSearchStatus').innerText.includes('已掃描 130 · 命中 64')")
             check('hide-feed',lambda:click('#view-google'),"$('rootSearchStatus').innerText.includes('已掃描 50 · 命中 25')")
@@ -184,6 +189,10 @@ def main():
                 document.querySelector('.price-detail').innerText.includes('+20.00%')&&!$('article').innerText.includes('NVDA')&&!$('backgroundTasks').innerText.includes('載入快照')&&$('newsListHeading').innerText.includes('TSM')""")
             check('precision',lambda:click('#list button[data-article-id]:nth-of-type(4)'),"document.querySelector('.selected-news').innerText.includes('整點')&&document.querySelector('.selected-news').innerText.includes('distinct summary')")
             check('date-only',lambda:click('#list button[data-article-id]:nth-of-type(5)'),"document.querySelector('.selected-news').innerText.includes('僅日期')&&!document.querySelector('.price-detail').innerText.includes('%')")
+            check('precision-chart',lambda:None,"$('priceChartSummary').textContent.includes('僅有日期')&&!$('priceChart').querySelector('[data-mean]')&&!$('priceChartSummary').textContent.includes('%')")
+            check('missing-base',lambda:click('#list button[data-article-id]:nth-of-type(6)'),"""
+                ['TSM','資料不足','2026-11-12'].every(t=>$('priceChartSummary').textContent.includes(t))&&
+                !$('priceChartSummary').textContent.includes('載入股價後')&&!$('priceChart').querySelector('[data-mean]')""")
             assert not js('languageErrors'), js('languageErrors')
             assert not set(calls).intersection({'/api/prices/lens','/api/search','/api/wiki/jobs'}),calls
         except Exception:

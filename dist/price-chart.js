@@ -26,8 +26,8 @@
   }
   function paint(){
    const {bars=[],date,horizon,bounds,ticker,selected,as_of,market='US',currency='USD',loading,error}=getState();if(!bounds)return;
-   svg.replaceChildren();const c=colors(market==='TW'?'tw':'us'),m=model(bars,date,horizon,selected?.baseline_date);
-   const result=m.complete?m.means.at(-1).return:null,legend=$('priceLegend');legend.replaceChildren();
+   svg.replaceChildren();const c=colors(market==='TW'?'tw':'us'),m=model(selected&&!selected.baseline_date?[]:bars,date,horizon,selected?.baseline_date);
+   const result=m.complete?(selected?selected.delta:m.means.at(-1).return):null,legend=$('priceLegend');legend.replaceChildren();
    for(const [sign,label,color] of [[1,'上漲',c.up],[-1,'下跌',c.down]]){const n=document.createElement('span'),active=result!==null&&result*sign>0;n.textContent=t(label)+(sign>0?' ↑':' ↓');n.dataset.direction=String(sign);n.dataset.active=String(active);n.style.cssText=`color:${color};opacity:${active?1:.4};font-weight:${active?800:400};${active?'text-shadow:0 0 8px '+color+';':''}`;legend.append(n,document.createTextNode(' '));}
    legend.append(document.createTextNode('· '+t('K 線：收盤對開盤；平均線：相對基準收盤')));
    $('priceLegend').style.color='';
@@ -59,7 +59,12 @@
    if(m.end&&x(m.end)<988)add('rect',{x:x(m.end)+width,y:8,width:Math.max(0,988-x(m.end)-width),height:140,fill:'#09131f',opacity:.85,'data-mask':'after-window'});
    $('priceAxisHigh').textContent=values.length?max.toFixed(2):'';$('priceAxisLow').textContent=values.length?min.toFixed(2):'';
 
-   summary.textContent=m.base?`${ticker} ${currency} · ${t('焦點')} ${date} · ${t('基準收盤')} ${m.base.date} ${m.base.close.toFixed(2)} · ${horizon}${t('交易日平均報酬')} ${result===null?t('資料不足'):(result>=0?'↑ +':'↓ ')+(result*100).toFixed(2)+'%'} · ${t('截至')} ${as_of||'—'}`:t('載入股價後顯示 K 線；點選新聞或拖曳時間軸定位。');
+   const title=`${ticker} ${currency} · ${t('焦點')} ${date}`;
+   const through=as_of||bars.at(-1)?.date||'—';
+   const dateOnly=root.AtlasI18n.language?.()==='en'?'Date only. Session unknown.':'僅有日期，無法判定開盤前後';
+   if(m.base)summary.textContent=`${title} · ${t('基準收盤')} ${m.base.date} ${m.base.close.toFixed(2)} · ${horizon}${t('交易日平均報酬')} ${result===null?t('資料不足'):(result>=0?'↑ +':'↓ ')+(result*100).toFixed(2)+'%'} · ${t('截至')} ${through}`;
+   else if(selected?.dateOnly||bars.length)summary.textContent=[title,selected?.dateOnly?dateOnly:t('資料不足'),bars.length?t('截至')+' '+through:''].filter(Boolean).join(' · ');
+   else summary.textContent=t('載入股價後顯示 K 線；點選新聞或拖曳時間軸定位。');
    svg.dataset.start=bounds.startDate;svg.dataset.end=bounds.endDate;
    svg.setAttribute('aria-label',summary.textContent);svg.setAttribute('aria-valuenow',String(Math.round(100*clamp((stamp(date)-bounds.start)/Math.max(DAY,bounds.end-bounds.start),0,1))));svg.setAttribute('aria-valuetext',date);align();
   }

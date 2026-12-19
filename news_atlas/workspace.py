@@ -1,6 +1,7 @@
 """Same-origin UI workspace, independent from inference and acquisition state."""
 import json,math,sqlite3,datetime as dt
 from pathlib import Path
+from contextlib import closing
 from .snapshots import validate_snapshot
 from .wiki.store import instrument
 
@@ -9,14 +10,17 @@ def path(store):
     root.mkdir(parents=True,exist_ok=True)
     return root/'workspace.sqlite3'
 
+def _ensure_state(db):
+    db.execute('CREATE TABLE IF NOT EXISTS state (name TEXT PRIMARY KEY,payload TEXT NOT NULL)')
+
 def read(store):
-    with sqlite3.connect(path(store)) as db:
-        db.execute('CREATE TABLE IF NOT EXISTS state (name TEXT PRIMARY KEY,payload TEXT NOT NULL)')
+    with closing(sqlite3.connect(path(store))) as db:
+        _ensure_state(db)
         result={k:json.loads(v) for k,v in db.execute('SELECT name,payload FROM state')}
     if 'wiki' not in result:
         candidates=[]
         for p in (getattr(store,'data_root',store.path.parent)/'llm_wiki').glob('*/wiki.sqlite3'):
-            with sqlite3.connect(p.resolve().as_uri()+'?mode=ro',uri=True) as db:
+            with closing(sqlite3.connect(p.resolve().as_uri()+'?mode=ro',uri=True)) as db:
                 # Another request may still be initializing this Wiki. Inspect
                 # schema and data in one snapshot; incomplete stores are not choices.
                 db.execute('BEGIN')
@@ -77,13 +81,18 @@ def save(store,section,value):
         c=value.get(key)
         if c is None:continue
         if not isinstance(c,dict) or set(c)!={'x','y','z'} or any(type(n) not in (int,float) or not math.isfinite(n) or abs(n)>1e7 for n in c.values()):raise ValueError('Invalid camera')
-    read(store)
-    with sqlite3.connect(path(store)) as db:
+    # Saving a Wiki pane must not deserialize a large News snapshot or scan
+    # every stock for the fallback selection used only during startup.
+    with closing(sqlite3.connect(path(store))) as db, db:
+        _ensure_state(db)
+        db.execute('BEGIN IMMEDIATE')
         old=db.execute('SELECT payload FROM state WHERE name=?',(section,)).fetchone()
         merged={**(json.loads(old[0]) if old else {}),**value}
         if section=='wiki' and 'camera' in value and 'cameraTarget' not in value:
             merged.pop('cameraTarget',None)
-        db.execute('INSERT OR REPLACE INTO state VALUES (?,?)',(section,json.dumps(merged,ensure_ascii=False)))
+        payload=json.dumps(merged,ensure_ascii=False)
+        if not old or old[0]!=payload:
+            db.execute('INSERT OR REPLACE INTO state VALUES (?,?)',(section,payload))
     return {'saved':True}
 
 def handle(handler):
