@@ -2,7 +2,7 @@
 
 Run with PYTHONPATH=tests:. python tests/browser_news_reading.py [--report-dir DIR].
 No remote markets, saved user data or model invocations. Only fixture data and
-response order are controlled. All checks use the resulting page, not app state.
+response order are controlled. Check visible UI plus canvas/context health on startup.
 """
 import argparse
 import base64
@@ -60,12 +60,16 @@ def main():
         output.mkdir(exist_ok=True,parents=True)
     fixtures = {x:snapshot(x) for x in ('TSLA','NVDA','TSM')}
     pending = threading.Event()
+    mount_wiki = threading.Event()
     calls = []
     class Handler(server.Handler):
         def log_message(self,*args):
             pass
 
         def do_GET(self):
+            # Workspace may resolve while the later Wiki bundle is still in flight.
+            if self.path.split('?')[0]=='/wiki-view.js':
+                mount_wiki.wait(30)
             if self.path=='/api/workspace':
                 saved=dict(fixtures['TSLA'])
                 saved['search']={**saved['search'],'snapshot_created_at':saved.pop('created_at')}
@@ -127,6 +131,7 @@ def main():
                 return js("""(()=>{const q=s=>document.querySelector(s),text=s=>q(s)?.innerText;
                  return {view:text('#newsContext'),query:text('#rootSearchStatus'),page:text('#list nav span'),
                    rows:document.querySelectorAll('#list [data-article-id]').length,
+                   graphError:q('#graphFallback')?.hidden?null:q('#graphFailureReason')?.textContent,
                    title:text('.selected-news h3'),chart:q('#priceChartSummary')?.textContent,price:text('.price-detail'),errors:languageErrors}})()""")
 
             def check(label,action,expected):
@@ -145,10 +150,14 @@ def main():
                         print(record,flush=True)
                     if output:
                         (output/'reading.json').write_text(json.dumps(records,ensure_ascii=False,indent=2)+'\n')
-                        if not passed or label in ('event','scope','ticker','missing'):
+                        if not passed or label in ('event','scope','ticker','missing','retained-article'):
                             data=page.call('Page.captureScreenshot',{'format':'png'})['data']
                             (output/(label+'.png')).write_bytes(base64.b64decode(data))
 
+            check('startup-3d',lambda:None,"""!$('wikiPanel')&&$('graphFallback').hidden&&document.querySelector('#graph canvas')&&
+                graph.graphData().nodes.length===130&&graph.graphData().links.length===2&&!graph.renderer().getContext().isContextLost()""")
+            mount_wiki.set()
+            page.wait("!!$('wikiPanel')")
             check('restored-date',lambda:None,"!$('saveStatus').textContent.includes('日期未知')&&$('saveStatus').textContent.includes('2026')&&$('newsContext').textContent.includes($('saveStatus').textContent.split('· ').at(-1))")
             check('unavailable',lambda:None,"document.querySelector('.task-badge').textContent==='!'&&document.querySelector('.task-rail').innerText.includes('無法讀取')")
             check('scope',lambda:search('SpaceX'),"$('rootSearchStatus').innerText.includes('已掃描 130 · 命中 64')")
@@ -193,6 +202,11 @@ def main():
             check('missing-base',lambda:click('#list button[data-article-id]:nth-of-type(6)'),"""
                 ['TSM','資料不足','2026-11-12'].every(t=>$('priceChartSummary').textContent.includes(t))&&
                 !$('priceChartSummary').textContent.includes('載入股價後')&&!$('priceChart').querySelector('[data-mean]')""")
+            check('retained-article',lambda:(search('Cybertruck'),page.wait("$('rootSearchStatus').innerText.includes('命中 2')"),click('#rootHitToggle')),
+                  """document.querySelector('.selected-news-label').textContent.includes('未命中「Cybertruck」')&&
+                     document.querySelectorAll('#list [data-article-id]').length===2""")
+            check('open-match',lambda:click('#list [data-article-id]'),"document.querySelector('.selected-news-label').textContent==='目前選取新聞'")
+            assert js("$('graphFallback').hidden"), js("$('graphFailureReason').textContent")
             assert not js('languageErrors'), js('languageErrors')
             assert not set(calls).intersection({'/api/prices/lens','/api/search','/api/wiki/jobs'}),calls
         except Exception:
@@ -200,9 +214,12 @@ def main():
             raise
         finally:
             pending.set()
+            mount_wiki.set()
             browser.close()
             http.shutdown()
             http.server_close()
+            if hasattr(http,'projects'):
+                http.projects.close()
 
 
 if __name__=='__main__':
