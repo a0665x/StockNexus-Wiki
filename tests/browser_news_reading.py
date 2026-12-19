@@ -61,6 +61,11 @@ def main():
     if output:
         output.mkdir(exist_ok=True,parents=True)
     fixtures = {x:snapshot(x) for x in ('TSLA','NVDA','TSM')}
+    # This saved intraday selection has a different baseline from a manual
+    # calendar focus on the same day. No extra click should be necessary.
+    nvda=fixtures['NVDA']
+    nvda['view'].update(selected_id=nvda['source_graphs']['google']['articles'][3]['id'],
+                        time_focus={'enabled':True,'date':'2026-11-06'})
     pending = threading.Event()
     mount_wiki = threading.Event()
     calls = []
@@ -191,7 +196,10 @@ def main():
             check('browser-back',lambda:js('history.back()'),"document.querySelector('.selected-news h3').innerText.includes('claims')")
             check('list',lambda:click('.news-reading-nav button:last-child'),"document.querySelector('#list nav input').value==='2'&&$('newsPage').scrollTop>0")
             click('.saved-views summary')
-            check('switch',lambda:click('#snapshots button:nth-child(2)'),"$('newsContext').innerText.includes('NVDA')&&document.querySelector('#list nav input').value==='1'&&!$('rootSearchStatus').textContent")
+            check('switch',lambda:click('#snapshots button:nth-child(2)'),"""
+                $('newsContext').innerText.includes('NVDA')&&document.querySelector('#list nav input').value==='1'&&
+                !$('rootSearchStatus').textContent&&document.querySelector('.price-detail')?.innerText.includes('-22.22%')&&
+                $('priceChartSummary').textContent.includes('-22.22%')&&$('priceChartSummary').textContent.includes('2026-11-09')""")
             check('negative',lambda:click('#list [data-article-id]'),"document.querySelector('.price-detail')?.innerText.includes('-20.00%')")
             fill('#ticker','NASDAQ:NVDA')
             check('pending',lambda:click('#snapshots button:nth-child(3)'),"$('newsContext').innerText.includes('正在載入 TSM')&&$('newsContext').innerText.includes('NVDA')&&$('backgroundTasks').innerText.includes('載入快照')&&$('activityStateValue').innerText.includes('TSM')")

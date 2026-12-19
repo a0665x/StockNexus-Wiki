@@ -706,9 +706,10 @@ async function restoreSnapshot(id,workspaceSaved=null,label=null) {
     restoredRelationViews=saved.view.relation_views||[];
     restoredRelationSeed=saved.view.relation_cache_version===1&&!saved.view.relations_pending? saved : null;
     relationUI?.restore(saved.view.relation_settings);selected=null;$('article').replaceChildren(el('p','點擊新聞查看來源與關聯依據。','muted'));$('nodeJson').replaceChildren();applyMode();rebuild({relation_cache_version:saved.view.relation_cache_version,relation_scope_sources:saved.view.relation_scope_sources,relation_scope:saved.view.relation_scope,relation_scope_ids:saved.view.relation_scope_ids,relations_pending:saved.view.relations_pending,relation_settings:saved.view.relation_settings,source_graphs:saved.source_graphs,cross_relations:saved.cross_relations,channel_definitions:saved.view.channel_definitions?.length?saved.view.channel_definitions:channelCatalog});
-    priceLens?.restore(saved.view.price_focus,graphSymbol());
+    const savedSelection=focusView.articles.find(a=>a.id===saved.view.selected_id);
+    priceLens?.restore(saved.view.price_focus,graphSymbol(),savedSelection);
     const focus=saved.view.focus;if(focus?.root_ids?.length){lockedRoots=focus.root_ids.filter(id=>focusView.articles.some(a=>a.id===id));keywordLocked=focus.mode==='keyword'&&lockedRoots.length>0;$('rootQuery').value=focus.query||'';$('rootLimit').value=focus.limit||3;if(keywordLocked&&focus.query){rankKeyword(focus.query,focus.limit);renderRootResults();updateHitToggle();}refreshFocus();updateKeywordStatus();if(viewMode==='timeline')renderTimeline();touchFocus();}
-    const savedSelection=focusView.articles.find(a=>a.id===saved.view.selected_id);if(savedSelection)showArticle(savedSelection,false);
+    if(savedSelection)showArticle(savedSelection,false);
     restoringRelations=false;if(viewMode==='network')renderNetwork();else scheduleViewRelations();
     const savedAt=exportMeta.snapshot_created_at;
     $('saveStatus').textContent=[tagText('已載入「'+saved.name+'」','Loaded “'+saved.name+'”'),savedAt&&date(savedAt)].filter(Boolean).join(' · ');

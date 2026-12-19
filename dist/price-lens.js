@@ -100,7 +100,12 @@
    bind,describe,
    canRefresh:a=>a.source?.published_precision!=='date'&&!!symbol&&!loading&&!!cfg.mix&&metric(a)===null,
    snapshot:()=>({...cfg,ticker:data?.ticker||chosen(),as_of:data?.as_of||null,market:data?.market||'US',currency:data?.currency||'USD',bars:data?.bars||[],observations:Object.fromEntries(articles().filter(a=>data?.observations?.[a.id]).map(a=>[a.id,data.observations[a.id]]))}),
-   restore:(value,explicitTicker='')=>{bind(explicitTicker,value,true);cfg=settings(value||{});paint();onChange();}
+   restore:(value,explicitTicker='',article=null)=>{
+    bind(explicitTicker,value,true);
+    selected=article;
+    cfg=settings(value||{});
+    paint();onChange();
+   }
   };
   chart=root.AtlasPriceChart?.init($,{getState:()=>({...focus(),fullBounds:focus().bounds,bounds:displayBounds(focus().bounds),bars:data?.bars||[],horizon:cfg.horizon,market:data?.market||'US',currency:data?.currency||'USD',loading,error,ticker:data?.ticker||chosen(),as_of:data?.as_of,selected:selectionOn(focus().date)}),onDate:date=>{selected=null;onDate(date);},onZoom:value=>{viewport=value;onChange();}});
   root.addEventListener?.('atlas-language',()=>{paint();onChange();});paint();return api;
