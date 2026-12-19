@@ -68,7 +68,7 @@
   let stock=new URLSearchParams(location.search).get('instrument')||'';
   let profiles=read(prefix+'profiles',[]), draft, selected=null, editing=null, adapters=fallback;
   let bridge=false, busy=false, observed=null, poll=null, selectedRun='', generation=0, writing=null;
-  let checking=false,loadingRun=false,cancelling='',submitPhase='';
+  let checking=false,loadingRun=!!stock,cancelling='',submitPhase='',draftRevision=0;
   let lastActivity='';
   async function api(path,body) {
     const res=await fetch(path,body===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
@@ -85,7 +85,10 @@
     drawPalette(); drawSeats();live.resetSeats?.();live.preview(stock);
   }
   function remember() {write(prefix+stock,draft);}
-  function markChanged() {delete draft.requestId; remember();}
+  function markChanged() {
+    draftRevision++;delete draft.requestId;remember();
+    if(!observed&&stock)write(prefix+'lastRun.'+stock,'');
+  }
   function able(profile) {
     const adapter=adapters.find(a=>a.id===profile.runtime);
     return adapter?.available && /^[a-zA-Z0-9][a-zA-Z0-9_./:-]{0,127}$/.test(profile.model||'') &&
@@ -125,7 +128,7 @@
       submitPhase==='review'?t('正在啟動評審…','Starting review…'):t('開始評審','Start review');
     activity('openConnections',checking);
     activity('seatAll',checking&&!!missing);
-    activity('gavel',busy);
+    activity('gavel',submitPhase==='debate');
     activity('startReview',submitPhase==='review'||judging);
     activity('openEvents',!!(running||busy||loadingRun||cancelling));
     const status={run:observed?.id||'',status:observed?.status||'',busy:!!(checking||loadingRun||busy||cancelling||running)};
@@ -134,7 +137,7 @@
     }
     $('count').textContent=t('支持 ','Pro ')+pro+' · '+t('反對 ','Con ')+con+' · '+t('評審 ','Jury ')+jury;
     $('phaseTrack').hidden=!observed;
-    const action=review?t('開始評審','Start review'):t('開始辯論','Start debate');
+    const action=t('開始辯論','Start debate');
     gavel.textContent=action;gavel.title=action;
     let cue='',hint='';
     if(cancelling)hint=t('正在停止本庭…','Stopping this hearing…');
@@ -167,18 +170,18 @@
     }else if(!bridge||Object.entries(data).some(([id,p])=>(!review||id.startsWith('judge-'))&&!able(p))){
       cue='model';hint=t('請檢查模型連線與席位設定','Check model connections and seat settings');
     }else if(review){
-      cue='review';hint=t('辯論已結束。確認評審名單後按「開始評審」。','Debate finished. Check the reviewers, then choose “Start review”.');
+      cue='review';hint=t(jury+' 位評審已入席。確認名單後按「開始評審」。',jury+(jury===1?' reviewer seated.':' reviewers seated.')+' Check the bench, then choose “Start review”.');
     }else{
       cue='gavel';hint=t('點角色可調整模型，確認命題後點法槌開始辯論。','Click an agent to change its model. Check the question and click the gavel to start debate.');
     }
     court.dataset.cue=writing?'':cue;
-    gavel.disabled=!['gavel','review'].includes(cue)||!!writing;
+    gavel.disabled=cue!=='gavel'||!!writing;
     reviewButton.disabled=cue!=='review'||!!writing;
     if(gavel.disabled)gavel.title=hint;
     $('reuseRun').classList.toggle('next-action',cue==='reuse');
     reviewButton.classList.toggle('next-action',cue==='review');
     $('ready').textContent=hint;
-    cost.textContent=cue==='review'?t('每位評審最多 2 次模型呼叫','Up to 2 model calls per reviewer'):
+    cost.textContent=cue==='review'?t('開始後最多呼叫模型 '+(jury*2)+' 次','Up to '+(jury*2)+' model calls after starting'):
       cue==='gavel'?t('將傳送材料至所選模型，最多 30 次呼叫','Evidence goes to the selected models · up to 30 calls'):
       !seatAll.hidden&&missing&&!checking?(readyModel?t('空席使用 ','New seats use ')+setup.model+t(' · 入席不會呼叫模型',' · Seating uses no model calls'):
         t('先在「模型連線」選擇可用模型','Select a model under Model connections')):'';
@@ -358,28 +361,61 @@
     writing=null;$('boardEditor').hidden=true;syncDefaultTopic();paintBoard();readiness();
     document.querySelector('.court').dispatchEvent(new CustomEvent('arena-board-editor',{detail:false}));if(focus)(document.querySelector('.court>canvas:not([hidden])')||$('editTopic')).focus({preventScroll:true});
   }
-  function selectStock(ident){
+  function selectStock(ident,initial=false){
     closeBoard(false,false);
+    ++generation;stopUpdates();selectedRun='';loadingRun=initial;
     activity('syncRetry',false);$('syncRetry').disabled=false;$('syncRetry').hidden=true;
     stock=ident;write(prefix+'stock',stock);$('instrument').value=stock;
     if(parent!==window){$('syncStatus').textContent='正在讀取本機股票資料…';parent.postMessage({arenaStock:stock},location.origin);}
     restore();
-    history().catch(()=>{});
+    if(initial)resumeHearing();else history().catch(()=>{});
   }
   function historyLabel(r){
     return (r.instrument?r.instrument+' · ':'')+r.topic+' · '+translate(statuses[r.status]);
   }
   async function history() {
+    const scope=stock;
     const response=await api('/api/arena/runs');
+    if(scope!==stock)return [];
     const matching=response.runs.filter(r=>r.instrument===stock);
     $('history').replaceChildren(option('','選擇庭次'),...matching.map(r=>{
       const item=option(r.id,historyLabel(r.id===selectedRun&&observed?.id===r.id?observed:r));
       item.className='raw';return item;
     }));
     $('history').value=selectedRun;
-    if(!selectedRun&&matching.length){const latest=matching.find(r=>r.status==='running')||matching.find(r=>r.status==='awaiting_review')||matching.find(r=>r.status==='completed')||matching[0];const open=el('button','開啟討論');open.onclick=()=>view(latest.id);$('record').replaceChildren(rawEl('h3',latest.topic),el('p',latest.instrument+' · '+statuses[latest.status]),open);}
+    if(!selectedRun&&matching.length){const latest=matching[0];const open=el('button','開啟討論');open.onclick=()=>view(latest.id);$('record').replaceChildren(rawEl('h3',latest.topic),el('p',latest.instrument+' · '+statuses[latest.status]),open);}
     else if(!selectedRun)$('record').textContent='尚未選取庭次。';
     return response.runs;
+  }
+  // An explicit draft choice belongs to this instrument. Never restart a model
+  // from navigation, even when the saved draft has all eleven seats filled.
+  async function resumeHearing(){
+    const epoch=generation,version=draftRevision,requested=new URLSearchParams(location.search).get('run');
+    const scoped=read(prefix+'lastRun.'+stock,null);
+    const saved=scoped??read(prefix+'lastRun',null);
+    try{
+      const runs=(await history()).filter(r=>r.instrument===stock);
+      if(epoch!==generation||version!==draftRevision||writing||$('soul').open||busy)return;
+      const active=r=>['running','awaiting_review'].includes(r?.status);
+      const previous=runs.find(r=>r.id===saved);
+      let resume;
+      if(requested)resume=runs.find(r=>r.id===requested);
+      else if(scoped!==''){
+        if(active(previous))resume=previous;
+        else if(active(runs[0]))resume=runs[0];
+        else if(scoped&&['completed','partial'].includes(previous?.status))resume=previous;
+      }
+      if(resume){$('history').value=resume.id;return view(resume.id);}
+      if(requested)$('notice').textContent=language()==='en'?'Hearing not found for this stock. Showing your draft.':'此股票查無指定庭次，目前顯示草稿。';
+    }catch{
+      if(epoch===generation){
+        const retry=el('button',language()==='en'?'Retry hearing history':'重新讀取庭次');
+        retry.onclick=()=>{loadingRun=true;readiness();resumeHearing();};
+        $('record').replaceChildren(retry);
+      }
+    }finally{
+      if(epoch===generation){loadingRun=false;readiness();}
+    }
   }
   function safeLink(url) {
     if(!url)return null;
@@ -487,7 +523,8 @@
   async function view(id) {
     if(!id||id!==selectedRun){window.ArenaProgress?.render(null);window.ArenaEdition?.render(null);}
     if(id!==selectedRun||!id){$('notice').textContent='';closeBoard(false,false);}
-    const epoch=++generation;stopUpdates();selectedRun=id;write(prefix+'lastRun',id);
+    const epoch=++generation;stopUpdates();selectedRun=id;
+    write(prefix+'lastRun.'+stock,id);
     loadingRun=!!id&&observed?.id!==id;
     if(loadingRun)readiness();
     if(!id){observed=null;reviewDraft=null;$('record').textContent='尚未選取庭次。';$('draftMode').hidden=true;$('reuseRun').hidden=true;
@@ -597,15 +634,22 @@
   $('history').onchange=()=>view($('history').value);
   let press;
   $('gavel').onpointerdown=e=>{press={x:e.clientX,y:e.clientY};};
-  $('gavel').onclick=async e=>{
+  $('gavel').onclick=e=>{
     if(e?.detail&&press&&Math.hypot(e.clientX-press.x,e.clientY-press.y)>6)return;
-    if($('gavel').disabled)return;
+    if(!observed&&!$('gavel').disabled)return submitHearing('debate');
+  };
+  $('startReview').onclick=()=>{
+    if(reviewing()&&!$('startReview').disabled)return submitHearing('review');
+  };
+  async function submitHearing(mode){
     if(busy||writing||$('soul').open||$('connections').open||cancelling||loadingRun)return;
     const scope={generation,stock,draft,run:observed?.id};
     const stillHere=()=>generation===scope.generation&&stock===scope.stock&&draft===scope.draft;
-    busy=true;submitPhase=reviewing()?'review':'debate';court.dispatchEvent(new CustomEvent('arena-strike'));readiness();
+    busy=true;submitPhase=mode;
+    if(mode==='debate')court.dispatchEvent(new CustomEvent('arena-strike'));
+    readiness();
     try{
-      if(reviewing()){const requestId=reviewDraft.requestId||crypto.randomUUID();reviewDraft.requestId=requestId;write(prefix+'review.'+observed.id,reviewDraft);const r=await api('/api/arena/review',{id:observed.id,requestId,seats:reviewDraft.seats,language:language()});if(stillHere()&&observed?.id===scope.run)await view(r.id);else history().catch(()=>{});return;}
+      if(mode==='review'){const requestId=reviewDraft.requestId||crypto.randomUUID();reviewDraft.requestId=requestId;write(prefix+'review.'+observed.id,reviewDraft);const r=await api('/api/arena/review',{id:observed.id,requestId,seats:reviewDraft.seats,language:language()});if(stillHere()&&observed?.id===scope.run)await view(r.id);else history().catch(()=>{});return;}
       const requestId=draft.requestId||crypto.randomUUID();draft.requestId=requestId;remember();
       const r=await api('/api/arena/start',{id:requestId,protocol:3,instrument:stock,seats:draft.seats,topic:draft.topic,materials:draft.materials||[],language:language()});
       const sameRequest=scope.draft.requestId===requestId,stored=read(prefix+scope.stock,null);
@@ -614,18 +658,17 @@
       if(stillHere()&&sameRequest&&!observed)await view(r.id);
       history().catch(()=>{});
 
-    }catch(e){$('notice').textContent='開庭請求：'+e.message;}
+    }catch(e){if(stillHere())$('notice').textContent=(mode==='review'?(language()==='en'?'Review could not start. ':'無法啟動評審。'):'開庭請求：')+e.message;}
     finally{busy=false;submitPhase='';readiness();}
-  };
-  $('startReview').onclick=()=>{if(reviewing()&&!$('startReview').disabled)$('gavel').click();};
+  }
   if(stock)$('instrument').append(option(stock,stock));
   $('instrument').value=stock;live.render(null);restore();checkAdapters();
+  if(stock)resumeHearing();
   api('/api/context/catalog').then(data=>{
     for(const item of data.instruments||[])if(item.instrument!==stock)$('instrument').append(option(item.instrument,item.instrument));
-    if(!stock){const saved=read(prefix+'stock','');const chosen=data.instruments.find(i=>i.instrument===saved)||data.instruments.find(i=>i.instrument==='NASDAQ:NVDA')||data.instruments.find(i=>i.articles)||data.instruments[0];if(chosen)selectStock(chosen.instrument);}
-    else if(parent!==window)parent.postMessage({arenaStock:stock,arenaRun:new URLSearchParams(location.search).get('run')||undefined},location.origin);
+    if(!stock){const saved=read(prefix+'stock','');const chosen=data.instruments.find(i=>i.instrument===saved)||data.instruments.find(i=>i.instrument==='NASDAQ:NVDA')||data.instruments.find(i=>i.articles)||data.instruments[0];if(chosen)selectStock(chosen.instrument,true);}
+    else if(parent!==window)parent.postMessage({arenaStock:stock,arenaRun:selectedRun||(loadingRun&&new URLSearchParams(location.search).get('run'))||undefined},location.origin);
     if(stock)$('instrument').querySelector('option[value=""]').disabled=true;
   }).catch(()=>{});
   window.addEventListener('atlas-language',()=>{syncDefaultTopic();if(!writing)paintBoard();refreshNames();readiness();history().catch(()=>{});});
-  history().then(runs=>{const requested=new URLSearchParams(location.search).get('run');if(requested&&runs.some(r=>r.id===requested&&r.instrument===stock)){ $('history').value=requested;view(requested); }}).catch(()=>{$('record').textContent='連上主機橋接後即可讀取庭次紀錄。';});
 })();

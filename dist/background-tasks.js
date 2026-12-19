@@ -66,7 +66,12 @@
   }
   async function poll(){
     if(polling)return;polling=true;
-    const read=async url=>{const response=await fetch(url,{signal:AbortSignal.timeout(8000),priority:'low'});if(!response.ok)throw Error(response.status);return response.json();};
+    const read=async url=>{
+      const response=await fetch(url,{signal:AbortSignal.timeout(8000),priority:'low'});
+      if(!response.ok)throw Error(response.status);
+      if(url==='/api/arena/runs')window.AtlasArenaShell?.checkRevision?.(response.headers?.get?.('X-Arena-Revision'));
+      return response.json();
+    };
     const results=await Promise.allSettled([read('/api/tasks'),read('/api/arena/runs')]);
     unavailable=[];
     checked=true;

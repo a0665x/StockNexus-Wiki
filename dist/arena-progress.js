@@ -108,21 +108,25 @@ window.ArenaProgress=(()=>{
   const phase=run.phase,turns=(run.turns||[]).map(x=>x.phase||!window.ArenaEdition?x:{...x,phase:window.ArenaEdition.legacyPhase(x.seat)}),rows=turns.filter(x=>x.phase===phase),ended=rows.filter(x=>['done','failed','cancelled','interrupted'].includes(x.status));
   const terminal=['completed','partial','cancelled','interrupted'].includes(run.status),waiting=run.status==='awaiting_review',debated=phase==='awaiting_review';
   const total=phase==='prepare'?4:phase==='judge'?Object.keys(run.seats).filter(k=>k.startsWith('judge-')).length:phase==='regroup'?new Set(turns.filter(x=>x.regroup).map(x=>x.seat.split('-')[0])).size:2;
-  const label=debated?t('四輪攻防已結束','Four rounds finished')+(waiting?t(' · 等待評審',' · Awaiting reviewers'):''):phase==='judge'?t('獨立評審','Independent review'):rounds.includes(phase)?t('第 '+(rounds.indexOf(phase)+1)+' / 4 輪 · ','Round '+(rounds.indexOf(phase)+1)+' / 4 · ')+t(phaseName(phase),({opening:'Opening',rebuttal:'Rebuttal',deepen:'Investigation',closing:'Closing'})[phase]):t(phaseName(phase),phase==='prepare'?'Preparation':'Regroup');
+  const label=debated?t('四輪攻防已結束','Four rounds finished')+(waiting?t(' · 評審尚未開始',' · Review not started'):''):phase==='judge'?t('獨立評審','Independent review'):rounds.includes(phase)?t('第 '+(rounds.indexOf(phase)+1)+' / 4 輪 · ','Round '+(rounds.indexOf(phase)+1)+' / 4 · ')+t(phaseName(phase),({opening:'Opening',rebuttal:'Rebuttal',deepen:'Investigation',closing:'Closing'})[phase]):t(phaseName(phase),phase==='prepare'?'Preparation':'Regroup');
   $('progressLabel').textContent=label;
-  const progress=$('hearingProgress');progress.max=debated?4:Math.max(1,total,rows.length);progress.value=debated?4:ended.length;
+  const progress=$('hearingProgress');progress.hidden=waiting;progress.max=debated?4:Math.max(1,total,rows.length);progress.value=debated?4:ended.length;
   const failed=ended.filter(x=>x.status!=='done').length,running=rows.filter(x=>x.status==='running').map(x=>x.seat);
   const who=id=>t(seatName(id),(id.startsWith('judge-')?'Reviewer '+id.slice(-1):(id.startsWith('pro-')?'For':'Against')+' · '+({scout:'Researcher',challenger:'Challenger',planner:'Planner',lead:'Lead'})[id.split('-')[1]]));
   const finalState=terminal&&t(({completed:'已結束',partial:'部分完成',cancelled:'已停止',interrupted:'服務中斷'})[run.status],
     ({completed:'Completed',partial:'Partially completed',cancelled:'Stopped',interrupted:'Interrupted'})[run.status]);
   const stopped=['cancelled','interrupted'].includes(run.status);
-  const sign=terminal?(stopped&&phase?label+' · ':'')+finalState:
-   waiting?t('4 / 4 · 等待評審','4 / 4 · Awaiting review'):
+  const priorFailures=turns.filter(x=>x.phase!=='judge'&&x.status==='failed');
+  const completeBench=run.status==='partial'&&phase==='judge'&&ended.length===progress.max&&!failed&&priorFailures.length>0;
+  const sign=completeBench?t('評審完成','Review complete'):terminal?(stopped&&phase?label+' · ':'')+finalState:
+   waiting?t('4 / 4 · 評審尚未開始','4 / 4 · Review not started'):
    phase==='regroup'?t('第 2 輪後 · 隊內重整','After round 2 · Regroup'):
    phase==='judge'?t('評審','Review')+' · '+ended.length+' / '+progress.max:label;
   if(board.textContent!==sign)board.textContent=sign;
   speech(run,phaseName,who,seatName,profileLabel);
-  const state=waiting?t('請確認評審名單，再按「開始評審」。','Check the bench, then choose “Start review”.'):terminal?finalState:running.length?t('執行中：','Running: ')+running.map(who).join(' · '):t('正在安排下一項工作','Scheduling next turn');
+  const state=completeBench?t('評審完成 · '+(priorFailures.length===1?phaseName(priorFailures[0].phase):'先前階段')+'有 '+priorFailures.length+' 項失敗',
+   'Review complete · '+priorFailures.length+(priorFailures.length===1?' earlier turn failed':' earlier turns failed')):
+   waiting?t('評審尚未開始','Review not started'):terminal?finalState:running.length?t('執行中：','Running: ')+running.map(who).join(' · '):t('正在安排下一項工作','Scheduling next turn');
   if(stopped&&!debated)progress.value=ended.length-failed;
   const stoppedOnly=stopped&&ended.every(x=>x.status==='done'||x.status==='cancelled');
   const failures=stoppedOnly?t(' · 已取消 ',' · Cancelled '):t(' · 失敗／中止 ',' · Failed or stopped ');

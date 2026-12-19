@@ -83,7 +83,7 @@ protocol 3 允許左右各一位，使用在席角色兼任空缺的立論、駁
 - 審判台上方看板依庭次階段顯示四輪攻防（立論、攻防、深化、總答辯）。準備、第二輪後重整、等待評審、評審進度及結束狀態另列，不能把模型工作次數當輪數。
 - 頁首列出實際背景工作。查看已停止或中斷的庭次時，看板保留停止階段，進度列只計成功完成的工作，另列取消數。法槌鎖定，場景上方提示「沿用本庭配置」。沿用只複製題目與席位到草稿，清除舊對話雲。再次敲槌才開新庭，舊庭次及證據保持唯讀。
 - 角色頭頂顯示最新已完成的簡報、主張或評核。最近兩位以短句預覽，其他角色及窄畫面只顯示省略號。滑鼠停留、鍵盤聚焦或觸控可讀內容，Escape 關閉。執行中的回覆只提示處理中，切換庭次清除舊內容，下方保留完整紀錄。
-- 開庭與評審分別採用敲槌時的介面語言（`language` 為 `zh-Hant` 或 `en`）。模型同次回覆可附另一語言的短摘要 `caption`。切換介面語言即更新角色預設名稱、對話雲與操作提示。摘要標明用途，只供顯示，不送入後續論證或評審。舊紀錄或缺摘要時，偵測到不同語言就顯示工作類型與可用的材料編號，可展開原文。切換語言不呼叫模型，不改寫引文或使用者命名。以 `ARENA_STOPPED_ONLY=1 node tests/arena_browser.cjs` 驗收停止、語言與沿用流程。
+- 開庭與評審分別採用敲槌和按「開始評審」時的介面語言（`language` 為 `zh-Hant` 或 `en`）。模型同次回覆可附另一語言的短摘要 `caption`。切換介面語言即更新角色預設名稱、對話雲與操作提示。摘要標明用途，只供顯示，不送入後續論證或評審。舊紀錄或缺摘要時，偵測到不同語言就顯示工作類型與可用的材料編號，可展開原文。切換語言不呼叫模型，不改寫引文或使用者命名。以 `ARENA_STOPPED_ONLY=1 node tests/arena_browser.cjs` 驗收停止、語言與沿用流程。
 - 3D 畫面直接點左、右書堆分別檢視新聞及 Wiki，隱藏重複圖譜按鈕，鍵盤及無 WebGL 的操作入口保留。預設為標的資料庫，從庭次事件進入則顯示封存證據。共享新聞的三維力導向引擎，在背景排列既有節點及連線。旋轉、縮放、重設視角、懸停讀標題與選取高亮直接鄰居都不改寫來源或加入開庭材料。沒有快照時不補造新聞關聯，位置與距離不代表因果。
 - 驗收指令為 `ARENA_PANES_ONLY=1 node tests/arena_browser.cjs`（分隔線、看板與對話雲）、 `ARENA_GUIDE_ONLY=1 node tests/arena_browser.cjs`（入席與法槌）、`ARENA_ATELIER_ONLY=1 node tests/arena_browser.cjs`（取書與圖譜）和 `node --test tests/arena_motion.test.cjs tests/arena_ui.cjs tests/arena_controls.cjs`（路徑、深度、分階段送出）。
 
@@ -161,7 +161,7 @@ protocol 3 允許左右各一位，使用在席角色兼任空缺的立論、駁
 
 ### Models and whiteboard
 
-The visible Model connections control explains all four runtimes, host setup and availability. Each seat can choose a different runtime/model. Quick setup fills only empty debate seats and one reviewer; it never starts inference. Local Ollama does not require authentication; cloud models require Ollama sign-in. Claude Code uses host `claude auth login`; Codex reuses host login. Google uses the Antigravity CLI account session and reads available models with `agy models`.
+The visible Model connections control explains all four runtimes, host setup and availability. Each seat can choose a different runtime/model. Quick setup fills empty seats up to four per side and three reviewers. It never starts inference. Local Ollama does not require authentication; cloud models require Ollama sign-in. Claude Code uses host `claude auth login`; Codex reuses host login. Google uses the Antigravity CLI account session and reads available models with `agy models`.
 
 The board edits through a labeled textarea and renders its unchanged text in a real handwritten typeface after blur or Ctrl/Command+Enter. Clicking the text resumes editing; drafts survive stock switches. LXGW WenKai TC Regular is self-hosted as WOFF2, with `font-display: swap` and the upstream OFL license. Source: Google Fonts commit `590eaaa6aa9447b4b7165d7768511a3ace35af5a`; full CJK coverage costs approximately 4.9 MB. No font/CDN request leaves the application at runtime.
 
@@ -181,6 +181,13 @@ The second authorized run (`ed8ebfda-70f5-462a-b697-4ad9c1b2ec14`) used Codex `g
 
 ## Side placards and gavel
 
-The bench signs and reviewer plaque use translated button labels on 3D surfaces. Their click and drop targets follow the camera. Native buttons remain available to keyboard users and as the fallback without WebGL. The gavel starts a debate or review only after the corresponding prerequisites are met. Readiness, model use and the next target are shown together.
+The bench signs and reviewer plaque use translated button labels on 3D surfaces. Their click and drop targets follow the camera. Native buttons remain available to keyboard users and as the fallback without WebGL. The gavel only starts a new debate from a ready draft. Start review is a separate action after the four rounds. Readiness, model use and the next target are shown together.
 
 Given a new court with a question, dragging a character onto one sign leaves only the other sign highlighted. Once both sides have a configured character, clicking the gavel twice during submission starts one discussion. The review step requires a separate click. Opening a saved hearing preserves the sealed record.
+
+## 2026-12-19　恢復原庭次與啟動評審
+
+- `dist/arena.js` 的 `resumeHearing` 優先讀取網址指定且符合股票的庭次。只提供股票時，沿用該股票選取的進行中或待評審庭次，其次檢查最新一庭是否進行中或待評審。兩者都沒有時，保留曾在此股票查看的已結束或部分完成庭次，避免回到舊的待評審場次。若已選「返回排席」或編輯草稿，重整後保留草稿。換股、編輯及手動選庭優先於延遲的清單回應。不同股票不共用草稿選擇。
+- `dist/arena-shell.js` 從新聞或 Wiki 回到同股票時保留庭次網址。顯示舊程式的長開分頁會透過既有庭次列表請求比對 `X-Arena-Revision`，部署後顯示手動重新載入提示。更新提示不會自動中斷編輯或發起推論。尚未包含這項偵測的舊分頁需先重新整理一次。
+- `awaiting_review` 表示四輪結束，等待使用者確認。隱藏已跑滿的攻防進度條，顯示「評審尚未開始」、入席人數和呼叫上限。法槌停用，只有「開始評審」可讓 `submitHearing` 送出該庭的評審請求。重新整理、切頁、補席和語言切換均不能代替此動作。進入 `judge` 後依實際席數計算結束數，報告失敗席位。原立論失敗時仍可評核其他有效主張，三位評審都交卷時進度列標示評審完成和先前失敗的階段，整庭仍標為部分完成，保留原始缺漏與評審結果。
+- 執行 `node --test --test-force-exit tests/arena_ui.cjs tests/arena_controls.cjs` 檢查延遲、跨股、草稿、回上一頁和三席進度。以 `ARENA_EDITION_ONLY=1 node tests/arena_browser.cjs` 檢查等待、執行與終刊的箭頭和水波。以 `BDD_SCENARIO=hearing node tests/arena_user_journeys.cjs` 在隔離伺服器操作四輪、切頁、只用股票重開、連按評審、查看裁決。分開記錄功能是否通過及等待是否超時。

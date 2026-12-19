@@ -11,212 +11,11 @@
     "view": "graphify-out/spec-graph.html"
   },
   "notes": {
-    "summary": "Localized Arena seats, distinct draft and review cues, and bounded source lookups",
-    "next": "Find seatEveryone, profileLabel, readiness, selectLookup and markButtons for related changes.",
-    "validation": "63 tests plus board language checks. Chromium workbench, guidance, edition and mode reentry passed. Checked 4+4+3, mobile width, reduced motion, waiting and judging."
+    "summary": "Arena stock-scoped resume, separate judge progress and review action, deployment notice, schedule routing and interruption recovery",
+    "next": "Measure Wiki content-first rendering, large stock switches, and Arena latency on accelerated graphics.",
+    "validation": "Verified deployed revision prompt with computed CSS, no automatic reload, original hearing URL preserved. Real NVDA judges 3/3, stock-only resume, disabled gavel, terminal report, 9 BDD steps, and desktop/mobile Chromium checks passed."
   },
   "history": [
-    {
-      "at": "2026-12-19T07:46:41.937251+00:00",
-      "action": "update",
-      "phase": "pending",
-      "git": {
-        "branch": "perf/news-graph-batching",
-        "head": "f3602b8007a2c93932d3233f9852cc378ab1835d"
-      },
-      "observation": {
-        "status": "stale",
-        "files": 514,
-        "pending": {
-          "code": [],
-          "semantic": [
-            "dist/index.html",
-            "spec/PRICE_LENS.md",
-            "spec/PROJECT_MAP.md",
-            "spec/references/news-reading-20261219.md"
-          ],
-          "removed": [],
-          "display_review": [
-            "dist/workbench.css"
-          ]
-        },
-        "graph": "graphify-out/graph.json",
-        "views": {
-          "status": "fresh",
-          "graph_match": true,
-          "changed": []
-        }
-      },
-      "graph_sha256": "922274558d18831618a54f5299090501af0c4e5ed56431715458eaef3491790b",
-      "notes": {
-        "summary": "News return attribution, filtered reading and Wiki provenance",
-        "validation": "80 Python checks, timed Chromium reading plus Wiki readiness, cache and result checks passed."
-      }
-    },
-    {
-      "at": "2026-12-19T07:51:42.240370+00:00",
-      "action": "update",
-      "phase": "running",
-      "git": {
-        "branch": "perf/news-graph-batching",
-        "head": "558cfe16a6cfb95d131b7088725faa1ff351898e"
-      },
-      "observation": {
-        "status": "stale",
-        "files": 514,
-        "pending": {
-          "code": [
-            "dist/app.js",
-            "dist/background-tasks.js",
-            "dist/graph-view.js",
-            "news_atlas/storage.py",
-            "tests/browser_news_reading.py",
-            "tests/test_graph_storage.py"
-          ],
-          "semantic": [
-            "dist/index.html",
-            "spec/PRICE_LENS.md",
-            "spec/PROJECT_MAP.md",
-            "spec/references/news-reading-20261219.md"
-          ],
-          "removed": [],
-          "display_review": [
-            "dist/workbench.css"
-          ]
-        },
-        "graph": "graphify-out/graph.json",
-        "views": {
-          "status": "fresh",
-          "graph_match": true,
-          "changed": []
-        }
-      },
-      "graph_sha256": "922274558d18831618a54f5299090501af0c4e5ed56431715458eaef3491790b",
-      "notes": {
-        "summary": "Catalog read isolation and stock attribution on detail and list",
-        "validation": "111 Python checks plus isolated browser journeys."
-      }
-    },
-    {
-      "at": "2026-12-19T07:52:14.424604+00:00",
-      "action": "update",
-      "phase": "pending",
-      "git": {
-        "branch": "perf/news-graph-batching",
-        "head": "558cfe16a6cfb95d131b7088725faa1ff351898e"
-      },
-      "observation": {
-        "status": "stale",
-        "files": 514,
-        "pending": {
-          "code": [],
-          "semantic": [
-            "dist/index.html",
-            "spec/PRICE_LENS.md",
-            "spec/PROJECT_MAP.md",
-            "spec/references/news-reading-20261219.md"
-          ],
-          "removed": [],
-          "display_review": [
-            "dist/workbench.css"
-          ]
-        },
-        "graph": "graphify-out/graph.json",
-        "views": {
-          "status": "fresh",
-          "graph_match": true,
-          "changed": []
-        }
-      },
-      "graph_sha256": "d735ff54c8484766f03af30e3130ebd28ec0af53880df980f9b0b6ee4d3847f0",
-      "notes": {
-        "summary": "Catalog read isolation and stock attribution on detail and list",
-        "validation": "111 Python checks plus isolated browser journeys."
-      }
-    },
-    {
-      "at": "2026-12-19T08:00:27.660370+00:00",
-      "action": "update",
-      "phase": "running",
-      "git": {
-        "branch": "perf/news-graph-batching",
-        "head": "4a5499b07d8a5d4de52c4c1cacc1d51ebd338164"
-      },
-      "observation": {
-        "status": "stale",
-        "files": 514,
-        "pending": {
-          "code": [
-            "dist/app.js",
-            "dist/price-chart.js",
-            "dist/price-lens.js",
-            "dist/wiki-view.js",
-            "news_atlas/workspace.py",
-            "tests/browser_news_reading.py",
-            "tests/news-price-context.test.cjs",
-            "tests/test_workspace.py"
-          ],
-          "semantic": [
-            "dist/index.html",
-            "spec/PRICE_LENS.md",
-            "spec/PROJECT_MAP.md",
-            "spec/references/news-reading-20261219.md"
-          ],
-          "removed": [],
-          "display_review": [
-            "dist/workbench.css"
-          ]
-        },
-        "graph": "graphify-out/graph.json",
-        "views": {
-          "status": "fresh",
-          "graph_match": true,
-          "changed": []
-        }
-      },
-      "graph_sha256": "d735ff54c8484766f03af30e3130ebd28ec0af53880df980f9b0b6ee4d3847f0",
-      "notes": {
-        "summary": "Bind article returns, search and reading navigation to confirmed snapshots. Separate workspace section autosave and avoid writes when opening migrated stores.",
-        "validation": "112 backend tests, 27 reading checkpoints and Wiki cache, readiness, publication and bilingual DOM checks."
-      }
-    },
-    {
-      "at": "2026-12-19T08:00:58.438847+00:00",
-      "action": "update",
-      "phase": "pending",
-      "git": {
-        "branch": "perf/news-graph-batching",
-        "head": "4a5499b07d8a5d4de52c4c1cacc1d51ebd338164"
-      },
-      "observation": {
-        "status": "stale",
-        "files": 514,
-        "pending": {
-          "code": [],
-          "semantic": [
-            "dist/index.html",
-            "spec/PRICE_LENS.md",
-            "spec/PROJECT_MAP.md",
-            "spec/references/news-reading-20261219.md"
-          ],
-          "removed": [],
-          "display_review": [
-            "dist/workbench.css"
-          ]
-        },
-        "graph": "graphify-out/graph.json",
-        "views": {
-          "status": "fresh",
-          "graph_match": true,
-          "changed": []
-        }
-      },
-      "graph_sha256": "72b8ac7b715af30e3b9a898461982e18287005ffda4779e99909b96ec7bddbb4",
-      "notes": {
-        "summary": "Bind article returns, search and reading navigation to confirmed snapshots. Separate workspace section autosave and avoid writes when opening migrated stores.",
-        "validation": "112 backend tests, 27 reading checkpoints and Wiki cache, readiness, publication and bilingual DOM checks."
-      }
-    },
     {
       "at": "2026-12-19T08:03:29.067821+00:00",
       "action": "update",
@@ -757,24 +556,205 @@
         "next": "Find seatEveryone, profileLabel, readiness, selectLookup and markButtons for related changes.",
         "validation": "63 tests plus board language checks. Chromium workbench, guidance, edition and mode reentry passed. Checked 4+4+3, mobile width, reduced motion, waiting and judging."
       }
+    },
+    {
+      "at": "2026-12-19T14:30:33.593875+00:00",
+      "action": "update",
+      "phase": "running",
+      "git": {
+        "branch": "perf/news-graph-batching",
+        "head": "8bd6f08a0dd439a8d90c7e373eda9c063d85b42b"
+      },
+      "observation": {
+        "status": "stale",
+        "files": 514,
+        "pending": {
+          "code": [
+            "dist/arena-progress.js",
+            "dist/arena-shell.js",
+            "dist/arena.js",
+            "dist/background-tasks.js",
+            "server.py",
+            "tests/arena_browser.cjs",
+            "tests/arena_ui.cjs",
+            "tests/journeys/arena-hearing.cjs"
+          ],
+          "semantic": [
+            "spec/DEBATE_ARENA.md",
+            "spec/ai-dev-experience-preferences.md"
+          ],
+          "removed": [],
+          "display_review": [
+            "dist/workbench.css"
+          ]
+        },
+        "graph": "graphify-out/graph.json",
+        "views": {
+          "status": "fresh",
+          "graph_match": true,
+          "changed": []
+        }
+      },
+      "graph_sha256": "32a691fc87aea61fcc305e17505cea658272254febb0b1d1aa18d92abeb2c667",
+      "notes": {
+        "summary": "Restore instrument hearings, separate review and preserve work across conversations"
+      }
+    },
+    {
+      "at": "2026-12-19T14:31:09.827657+00:00",
+      "action": "update",
+      "phase": "pending",
+      "git": {
+        "branch": "perf/news-graph-batching",
+        "head": "8bd6f08a0dd439a8d90c7e373eda9c063d85b42b"
+      },
+      "observation": {
+        "status": "stale",
+        "files": 514,
+        "pending": {
+          "code": [],
+          "semantic": [
+            "spec/DEBATE_ARENA.md",
+            "spec/ai-dev-experience-preferences.md"
+          ],
+          "removed": [],
+          "display_review": [
+            "dist/workbench.css"
+          ]
+        },
+        "graph": "graphify-out/graph.json",
+        "views": {
+          "status": "fresh",
+          "graph_match": true,
+          "changed": []
+        }
+      },
+      "graph_sha256": "22bb80f020b5ebdf35c0b28ae23044add9ce5f4c3f6cdcb60b2d7607cbb766d9",
+      "notes": {
+        "summary": "Restore instrument hearings, separate review and preserve work across conversations"
+      }
+    },
+    {
+      "at": "2026-12-19T14:32:30.280580+00:00",
+      "action": "update",
+      "phase": "running",
+      "git": {
+        "branch": "perf/news-graph-batching",
+        "head": "8bd6f08a0dd439a8d90c7e373eda9c063d85b42b"
+      },
+      "observation": {
+        "status": "stale",
+        "files": 514,
+        "pending": {
+          "code": [
+            "dist/arena-progress.js",
+            "dist/arena.js",
+            "tests/arena_controls.cjs",
+            "tests/arena_ui.cjs"
+          ],
+          "semantic": [
+            "spec/DEBATE_ARENA.md",
+            "spec/ai-dev-experience-preferences.md"
+          ],
+          "removed": [],
+          "display_review": [
+            "dist/workbench.css"
+          ]
+        },
+        "graph": "graphify-out/graph.json",
+        "views": {
+          "status": "fresh",
+          "graph_match": true,
+          "changed": []
+        }
+      },
+      "graph_sha256": "22bb80f020b5ebdf35c0b28ae23044add9ce5f4c3f6cdcb60b2d7607cbb766d9",
+      "notes": {
+        "summary": "Restore instrument hearings, separate review and preserve work across conversations"
+      }
+    },
+    {
+      "at": "2026-12-19T14:33:06.896539+00:00",
+      "action": "update",
+      "phase": "pending",
+      "git": {
+        "branch": "perf/news-graph-batching",
+        "head": "8bd6f08a0dd439a8d90c7e373eda9c063d85b42b"
+      },
+      "observation": {
+        "status": "stale",
+        "files": 514,
+        "pending": {
+          "code": [],
+          "semantic": [
+            "spec/DEBATE_ARENA.md",
+            "spec/ai-dev-experience-preferences.md"
+          ],
+          "removed": [],
+          "display_review": [
+            "dist/workbench.css"
+          ]
+        },
+        "graph": "graphify-out/graph.json",
+        "views": {
+          "status": "fresh",
+          "graph_match": true,
+          "changed": []
+        }
+      },
+      "graph_sha256": "7bff52f7ba509070a1391269bc0404f3ec96c1270564e34fcc750faa13a74b97",
+      "notes": {
+        "summary": "Restore instrument hearings, separate review and preserve work across conversations"
+      }
+    },
+    {
+      "at": "2026-12-19T14:35:15.071373+00:00",
+      "action": "finalize",
+      "phase": "complete",
+      "git": {
+        "branch": "perf/news-graph-batching",
+        "head": "8bd6f08a0dd439a8d90c7e373eda9c063d85b42b"
+      },
+      "observation": {
+        "status": "fresh",
+        "files": 514,
+        "pending": {
+          "code": [],
+          "semantic": [],
+          "removed": [],
+          "display_review": []
+        },
+        "graph": "graphify-out/graph.json",
+        "views": {
+          "status": "fresh",
+          "graph_match": true,
+          "changed": []
+        }
+      },
+      "graph_sha256": "98b0403e7ef7eb521ca0f188e28e14391cbca4954e66a37c2c558bba35a5d4ce",
+      "notes": {
+        "summary": "Arena stock-scoped resume, separate judge progress and review action, deployment notice, schedule routing and interruption recovery",
+        "next": "Measure Wiki content-first rendering, large stock switches, and Arena latency on accelerated graphics.",
+        "validation": "Verified deployed revision prompt with computed CSS, no automatic reload, original hearing URL preserved. Real NVDA judges 3/3, stock-only resume, disabled gavel, terminal report, 9 BDD steps, and desktop/mobile Chromium checks passed."
+      }
     }
   ],
   "views": {
-    "graph_sha256": "32a691fc87aea61fcc305e17505cea658272254febb0b1d1aa18d92abeb2c667",
+    "graph_sha256": "98b0403e7ef7eb521ca0f188e28e14391cbca4954e66a37c2c558bba35a5d4ce",
     "source_status": "fresh",
-    "at": "2026-12-19T10:32:22.372962+00:00",
+    "at": "2026-12-19T14:35:15.071373+00:00",
     "files": {
-      "graph.html": "7b1aff8731be8d671b8adf0b19f1b1654b798ad1189ca144f5ea1f6c7fa49150",
-      "spec-graph.html": "cdefc364011b14e0796c4a2d3aee9d245cdee7478164a08e0840759511987dda"
+      "graph.html": "462be31bc1913eea35770cc65a1cc87aaa3bbf0123590a425bd45be083a2e2a1",
+      "spec-graph.html": "1668e2b215aa5701ac3b578dab62ae475a5645d9bffa4da034630f9f0e0971de"
     }
   },
   "latest": {
-    "at": "2026-12-19T10:32:22.372962+00:00",
+    "at": "2026-12-19T14:35:15.071373+00:00",
     "action": "finalize",
     "phase": "complete",
     "git": {
       "branch": "perf/news-graph-batching",
-      "head": "db01836ed0a9ea186086f8a333aea5095a5ed956"
+      "head": "8bd6f08a0dd439a8d90c7e373eda9c063d85b42b"
     },
     "observation": {
       "status": "fresh",
@@ -792,11 +772,11 @@
         "changed": []
       }
     },
-    "graph_sha256": "32a691fc87aea61fcc305e17505cea658272254febb0b1d1aa18d92abeb2c667",
+    "graph_sha256": "98b0403e7ef7eb521ca0f188e28e14391cbca4954e66a37c2c558bba35a5d4ce",
     "notes": {
-      "summary": "Localized Arena seats, distinct draft and review cues, and bounded source lookups",
-      "next": "Find seatEveryone, profileLabel, readiness, selectLookup and markButtons for related changes.",
-      "validation": "63 tests plus board language checks. Chromium workbench, guidance, edition and mode reentry passed. Checked 4+4+3, mobile width, reduced motion, waiting and judging."
+      "summary": "Arena stock-scoped resume, separate judge progress and review action, deployment notice, schedule routing and interruption recovery",
+      "next": "Measure Wiki content-first rendering, large stock switches, and Arena latency on accelerated graphics.",
+      "validation": "Verified deployed revision prompt with computed CSS, no automatic reload, original hearing URL preserved. Real NVDA judges 3/3, stock-only resume, disabled gavel, terminal report, 9 BDD steps, and desktop/mobile Chromium checks passed."
     }
   }
 }

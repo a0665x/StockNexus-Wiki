@@ -8,6 +8,7 @@ import os
 import queue
 import signal
 import functools
+import hashlib
 import logging
 import time
 import urllib.parse
@@ -30,6 +31,18 @@ if not cache_logger.handlers:
     cache_logger.addHandler(logging.StreamHandler())
 
 ROOT = Path(__file__).resolve().parent
+
+
+@functools.lru_cache(maxsize=1)
+def arena_ui_revision():
+    """One content stamp per server deployment, shared by the existing status poll."""
+    assets = ROOT / 'dist'
+    digest = hashlib.sha256()
+    for asset in sorted(assets.glob('arena*.js')) + [
+        assets / 'arena.html', assets / 'arena.css', assets / 'background-tasks.js',
+    ]:
+        digest.update(asset.read_bytes())
+    return digest.hexdigest()[:16]
 
 
 def retain_known_edges(pending, previous):
@@ -127,6 +140,8 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header('Content-Type', 'application/json; charset=utf-8')
         self.send_header('Content-Length', str(len(data)))
         self.send_header('Cache-Control', 'no-store')
+        if self.path.partition('?')[0] == '/api/arena/runs' and code == 200:
+            self.send_header('X-Arena-Revision', arena_ui_revision())
         self.end_headers()
         self.wfile.write(data)
 

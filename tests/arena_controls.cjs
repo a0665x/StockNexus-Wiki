@@ -48,6 +48,8 @@ test('Only published speech is expanded, round numbers follow protocol phases an
  run.phase='judge';run.turns.push({seat:'judge-1',phase:'judge',status:'done',reviews:[{claim:'C1',reason:'Review reason'}]});
  render();assert.match($('speech-pro-scout').textContent,/Updated team note/);assert.match($('speech-judge-1').textContent,/Review reason/);
  assert.match($('roundBoard').textContent,/評審 · 1 \/ 1/);
+ run.status='partial';render();assert.match($('progressText').textContent,/評審完成 · 立論有 1 項失敗/);
+ run.turns.at(-1).status='failed';render();assert.doesNotMatch($('progressText').textContent,/評審完成/);
  run.id='two';run.turns=[];render();assert.equal($('speechLayer').childElementCount,0);
  w.ArenaProgress.render(null);assert.equal($('roundBoard').hidden,true);
 });

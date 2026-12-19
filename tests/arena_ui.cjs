@@ -4,6 +4,52 @@ const fs=require('node:fs');
 const {JSDOM}=require('jsdom');
 const {randomUUID}=require('node:crypto');
 const tick=()=>new Promise(r=>setTimeout(r,5));
+test('Stock-only re-entry resumes the right hearing and keeps an intentional draft, without submitting',async t=>{
+ const stock='NASDAQ:NVDA',root='stocknexus.arena.v1.',agent={avatar:'lead',name:'A',runtime:'codex',model:'fixture'};
+ const seats={'pro-lead':agent,'con-lead':agent,'judge-1':{...agent,avatar:'judge'}};
+ const current={id:'nv',instrument:stock,status:'awaiting_review',phase:'awaiting_review',topic:'NVDA',seats,turns:[],events:[],verdicts:[],packet:{sources:[],context:[]}};
+ const closed={...current,id:'done',status:'completed',phase:'judge'},tsla={...current,id:'tsla',instrument:'NASDAQ:TSLA'};
+ async function load({url='',saved,runs=[tsla,current,closed],switchTo}={}){
+  const w=new JSDOM(fs.readFileSync('dist/arena.html','utf8'),{url:'http://localhost/arena/court?instrument=NASDAQ%3ANVDA'+url,runScripts:'outside-only',pretendToBeVisual:true}).window;
+  t.after(()=>w.close());
+  const $=id=>w.document.getElementById(id),writes=[],reads=[];
+  w.HTMLElement.prototype.scrollIntoView=()=>{};
+  w.localStorage.setItem(root+stock,JSON.stringify({topic:'my draft',seats}));
+  if(saved!==undefined)w.localStorage.setItem(root+'lastRun.'+stock,JSON.stringify(saved));
+  w.localStorage.setItem(root+'lastRun','nv');
+  let release;const delayed=new Promise(resolve=>release=resolve);
+  w.fetch=async(path,opts={})=>{
+   if(opts.body)writes.push(path);
+   if(path.endsWith('/runs'))await delayed;
+   const id=new URL(path,w.location.href).searchParams.get('id');
+   if(path.includes('/run?'))reads.push(id);
+   const data=path.endsWith('/runs')?{runs}:path.includes('/run?')?runs.find(r=>r.id===id):
+    path.endsWith('/arena/catalog')?{adapters:[{id:'codex',name:'Codex',available:true,models:['fixture']}]}:
+    path.endsWith('/context/catalog')?{instruments:[{instrument:stock},{instrument:tsla.instrument}]}:{sources:[],context:[]};
+   return {ok:true,json:async()=>data};
+  };
+  for(const f of ['arena-models','arena-live','arena-progress','arena'])w.eval(fs.readFileSync('dist/'+f+'.js','utf8'));
+  await tick();
+  assert.equal($('gavel').disabled,true,'No draft cue while the hearing list is in flight');
+  if(switchTo){$('instrument').value=switchTo;$('instrument').onchange();}
+  release();await tick();await tick();assert.deepEqual(writes,[]);
+  return {w,$,reads,cue:()=>w.document.querySelector('.court').dataset.cue};
+ }
+ const {w,$,reads,cue}=await load();
+ assert.deepEqual(reads,['nv']);assert.equal($('history').value,'nv');assert.equal(cue(),'review');
+ assert.ok($('gavel').disabled&&$('hearingProgress').hidden&&!$('startReview').disabled);
+ assert.match($('progressText').textContent,/評審尚未開始/);
+ $('draftMode').click();await tick();assert.equal($('topic').value,'my draft');assert.equal(cue(),'gavel');
+ assert.equal(JSON.parse(w.localStorage.getItem(root+'lastRun.'+stock)),'');
+ assert.deepEqual((await load({saved:''})).reads,[]);
+ assert.deepEqual((await load({saved:'',url:'&run=done'})).reads,['done']);
+ assert.deepEqual((await load({url:'&run=tsla'})).reads,[]);
+ assert.deepEqual((await load({saved:'tsla'})).reads,['nv']);
+ assert.deepEqual((await load({saved:'done',runs:[closed,current]})).reads,['done']);
+ assert.deepEqual((await load({saved:'done',runs:[{...closed,status:'partial'},current]})).reads,['done']);
+ assert.deepEqual((await load({saved:'elsewhere',runs:[closed,current]})).reads,[]);
+ assert.deepEqual((await load({switchTo:tsla.instrument})).reads,[]);
+});
 test('Seat everyone keeps custom names and models, follows language, and only fills open reviewers after debate',async t=>{
  const w=new JSDOM(fs.readFileSync('dist/arena.html','utf8'),{url:'http://localhost/arena/court?instrument=NASDAQ:NVDA',runScripts:'outside-only',pretendToBeVisual:true}).window;
  t.after(()=>w.close());
@@ -202,6 +248,17 @@ test('switching into the court preserves header and the original mode controls, 
     assert.equal(new URL(w.location.href).searchParams.get('instrument'),'NASDAQ:NVDA');assert.equal(new URL(w.location.href).searchParams.get('run'),'sample-run');
     w.history.replaceState({},'','/');w.dispatchEvent(new w.PopStateEvent('popstate'));
     assert.equal($('arenaPanel').hidden,true);assert.equal(modes.previousElementSibling,header);assert.equal($('modeNetwork').getAttribute('aria-pressed'),'true');
+    w.AtlasWikiContext={confirmedSearch:()=>({instrument:'NASDAQ:NVDA'}),visible:()=>{}};
+    $('modeArena').click();
+    assert.equal(new URL(w.location.href).searchParams.get('run'),'sample-run');
+    w.history.replaceState({},'','/arena?instrument=NASDAQ%3ANVDA&run=other');w.dispatchEvent(new w.PopStateEvent('popstate'));
+    assert.equal(new URL(frame.src).searchParams.get('run'),'other');
+    w.AtlasArenaShell.checkRevision('build-1');w.AtlasArenaShell.checkRevision(null);
+    assert.ok($('arenaUpdate').hidden);
+    w.AtlasArenaShell.checkRevision('build-2');assert.ok(!$('arenaUpdate').hidden);
+    assert.match($('arenaUpdate').textContent,/重新載入/);
+    assert.equal(new URL(w.location.href).searchParams.get('run'),'other');
+    assert.deepEqual(errors,[]);
     await tick(); // Let the background stock notification settle before closing its window.
   }finally{dom.window.close();}
 });
@@ -233,8 +290,10 @@ test('Given an archived hearing, reuse creates a draft; partial debate then admi
  await $('reuseRun').onclick();assert.equal($('gavel').disabled,false,'one actor per side suffices');assert.equal($('topic').value,archived.topic);
  await $('gavel').onclick();await tick();assert.equal(posts[0].body.protocol,3);assert.equal(Object.keys(posts[0].body.seats).length,2);assert.match($('ready').textContent,/加入一至三位評審/);assert.equal(d.querySelector('.court').dataset.cue,'judge');assert.equal($('gavel').disabled,true);
  d.querySelector('[data-seat="pro-lead"]').click();assert.equal($('model').disabled,true);$('dismiss').click();
- d.querySelector('[data-drop-zone=judge]').click();assert.equal($('model').disabled,false);$('binding').dispatchEvent(new w.Event('submit',{cancelable:true}));assert.equal($('gavel').disabled,false);
- await $('gavel').onclick();await tick();assert.equal(posts[1].url,'/api/arena/review');assert.deepEqual(Object.keys(posts[1].body.seats),['judge-1']);assert.equal(JSON.stringify(archived),clone);assert.equal(posts.length,2);
+ d.querySelector('[data-drop-zone=judge]').click();assert.equal($('model').disabled,false);$('binding').dispatchEvent(new w.Event('submit',{cancelable:true}));assert.equal($('gavel').disabled,true);
+ let strikes=0;d.querySelector('.court').addEventListener('arena-strike',()=>strikes++);
+ $('gavel').click();await $('gavel').onclick();assert.equal(posts.length,1);
+ await $('startReview').onclick();await tick();assert.equal(posts[1].url,'/api/arena/review');assert.deepEqual(Object.keys(posts[1].body.seats),['judge-1']);assert.equal(JSON.stringify(archived),clone);assert.equal(posts.length,2);assert.equal(strikes,0);
 });
 
 test('Given a delayed TSLA start response, switching to NVDA keeps the new stock and its own draft',async t=>{
