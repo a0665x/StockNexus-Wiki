@@ -168,7 +168,9 @@
       const target=byId.get(edge.source===row.id?edge.target:edge.source);if(!target)continue;
       const other=headlineTerms(target,omit);
       const overlap=[...terms.keys()].filter(w=>other.has(w));
-      const days=edge.days_apart??Infinity,similarity=2*overlap.length/Math.max(1,other.size+terms.size);
+      const difference=Date.parse(target.published_at)-Date.parse(row.published_at);
+      const days=Number.isFinite(difference)?Math.abs(difference)/86400000:edge.days_apart??Infinity;
+      const similarity=2*overlap.length/Math.max(1,other.size+terms.size);
       // A shared ticker or company alone never qualifies as an event.
       const candidate=overlap.length>=2&&days<=7;
       const differentPublisher=!!target.source?.publisher&&!!row.source?.publisher&&target.source.publisher!==row.source.publisher;

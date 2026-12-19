@@ -78,6 +78,23 @@ class GraphStorageTests(unittest.TestCase):
         with patch.object(price_lens,'fetch',side_effect=AssertionError('No network')):
             result=price_lens.load(store,body,'',now=now)
         self.assertTrue(result['cached'])
+    def test_unchanged_shards_are_readable_without_acquiring_a_writer(self):
+        repo=GraphRepository(self.old.path)
+        first=repo.for_ticker('AAPL')
+        last=repo.for_ticker('TSM')
+        saved=self.snapshot(last,'TSM',row('google',suffix='independent'))
+        with first.connection() as monitor:
+            version=monitor.execute('PRAGMA data_version').fetchone()[0]
+            self.assertEqual(repo.list_snapshots()[0]['id'],saved['id'])
+            self.assertEqual(monitor.execute('PRAGMA data_version').fetchone()[0],version,
+                             'listing snapshots committed a write to an unchanged stock')
+            monitor.execute('BEGIN IMMEDIATE')
+            connect=sqlite3.connect
+            # A writer in AAPL must not block discovering or reading the TSM archive.
+            with patch('news_atlas.storage.sqlite3.connect',side_effect=lambda p,**kw:connect(p,timeout=.1)):
+                self.assertEqual(repo.load_snapshot(saved['id'])['search']['ticker'],'TSM')
+                self.assertEqual(repo.list_snapshots()[0]['id'],saved['id'])
+
     def test_all_snapshots_and_article_lookup_survive_partition(self):
         repo=GraphRepository(self.old.path)
         for symbol in ('AAPL','TSLA'):

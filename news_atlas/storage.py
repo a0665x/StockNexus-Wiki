@@ -33,7 +33,16 @@ class Store:
         self.path = Path(path or os.environ.get('NEWS_ATLAS_DB', DEFAULT_DB))
         self.path.parent.mkdir(parents=True, exist_ok=True)
         with self.connection() as db:
-            if db.execute('PRAGMA user_version').fetchone()[0]>4:raise ValueError('Newer database format; update application before opening')
+            version=db.execute('PRAGMA user_version').fetchone()[0]
+            if version>4:raise ValueError('Newer database format; update application before opening')
+            # Even assigning the *same* PRAGMA user_version creates a WAL commit.
+            # A catalog read opens every shard, so leave healthy stores read-only.
+            if version==4 and db.execute('PRAGMA journal_mode').fetchone()[0]=='wal':
+                required={'articles','memberships','membership_origins','coverage','attempts',
+                          'snapshots','snapshot_articles','snapshot_relations','channels',
+                          'memberships_article_idx','published_idx','attempts_idx','snapshots_created_idx'}
+                existing={r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type IN ('table','index')")}
+                if required<=existing:return
             db.execute('PRAGMA journal_mode=WAL')
             db.executescript('''
                 CREATE TABLE IF NOT EXISTS articles (

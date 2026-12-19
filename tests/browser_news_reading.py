@@ -176,12 +176,12 @@ def main():
             check('switch',lambda:click('#snapshots button:nth-child(2)'),"$('newsContext').innerText.includes('NVDA')&&document.querySelector('#list nav input').value==='1'&&!$('rootSearchStatus').textContent")
             check('negative',lambda:click('#list [data-article-id]'),"document.querySelector('.price-detail')?.innerText.includes('-20.00%')")
             fill('#ticker','NASDAQ:NVDA')
-            check('pending',lambda:click('#snapshots button:nth-child(3)'),"$('newsContext').innerText.includes('正在載入 TSM')&&$('newsContext').innerText.includes('NVDA')")
+            check('pending',lambda:click('#snapshots button:nth-child(3)'),"$('newsContext').innerText.includes('正在載入 TSM')&&$('newsContext').innerText.includes('NVDA')&&$('backgroundTasks').innerText.includes('載入快照')&&$('activityStateValue').innerText.includes('TSM')")
             pending.set()
             page.wait("$('newsContext').innerText.includes('NYSE:TSM')&&!$('newsContext').innerText.includes('正在載入')")
             check('ticker',lambda:click('#list [data-article-id]'),"""
                 $('ticker').value==='NASDAQ:NVDA'&&document.querySelector('.price-detail')?.innerText.includes('TSM')&&
-                document.querySelector('.price-detail').innerText.includes('+20.00%')&&!$('article').innerText.includes('NVDA')""")
+                document.querySelector('.price-detail').innerText.includes('+20.00%')&&!$('article').innerText.includes('NVDA')&&!$('backgroundTasks').innerText.includes('載入快照')&&$('newsListHeading').innerText.includes('TSM')""")
             check('precision',lambda:click('#list button[data-article-id]:nth-of-type(4)'),"document.querySelector('.selected-news').innerText.includes('整點')&&document.querySelector('.selected-news').innerText.includes('distinct summary')")
             check('date-only',lambda:click('#list button[data-article-id]:nth-of-type(5)'),"document.querySelector('.selected-news').innerText.includes('僅日期')&&!document.querySelector('.price-detail').innerText.includes('%')")
             assert not js('languageErrors'), js('languageErrors')
