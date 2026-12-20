@@ -84,3 +84,6 @@ codex-local-chat/
 .archify/
 /dist/arena-assets/
 /dist/arena-characters/*.png
+
+# Local Agent-Schedule state, chat resume links, leases and generated timelines.
+/agent-schedule-out/

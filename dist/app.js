@@ -74,6 +74,7 @@ function setSnapshotTarget(target=''){
   if(target)globalThis.AtlasBackgroundTasks?.set({id:'news-snapshot',kind:'snapshot',label:target,status:'running',started_at:Date.now()});
   else{
     snapshotAbort?.abort();snapshotAbort=null;
+    resumeSnapshotGraph();
     globalThis.AtlasBackgroundTasks?.remove('news-snapshot');
   }
 }
@@ -172,7 +173,38 @@ function newsVisible(){
   return viewMode==='network'&&!graphFailure&&!document.body.classList.contains('arena-open')&&(wiki?wiki.hidden:location.hash!=='#wiki');
 }
 function fitNews(settled=false){if(!newsFitPending||!graph||!newsVisible()||!graph.graphData().nodes.length)return;graph.scene().updateMatrixWorld(true);graph.zoomToFit(0,65);if(settled)newsFitPending=false;}
-function resumeNews(){if(!graph||!newsVisible())return;if(newsFitPending){graph.d3ReheatSimulation();clearTimeout(fitTimer);fitTimer=setTimeout(()=>fitNews(),1000);}graph.resumeAnimation();}
+function resumeNews(){if(!graph||!newsVisible()||snapshotPaint)return;if(newsFitPending){graph.d3ReheatSimulation();clearTimeout(fitTimer);fitTimer=setTimeout(()=>fitNews(),1000);}graph.resumeAnimation();}
+// ForceGraph resumes with a synchronous WebGL frame. Give the loading
+// message and then the list a chance to paint before competing with it.
+let pausedSnapshotGraph=null,snapshotPaint=null;
+function pauseSnapshotGraph(){
+  // Use the same large-graph boundary as the News layout worker.
+  if(!graph||!newsVisible()||graph.graphData().nodes.length<600||pausedSnapshotGraph===graph)return;
+  pausedSnapshotGraph=graph;
+  graph.pauseAnimation();
+}
+function resumeSnapshotGraph(){
+  if(snapshotPaint||!pausedSnapshotGraph)return;
+  const renderer=pausedSnapshotGraph;
+  pausedSnapshotGraph=null;
+  if(graph===renderer&&newsVisible())renderer.resumeAnimation();
+}
+// The current graph stays usable during a slow fetch.
+$('graph').addEventListener('pointerenter',resumeSnapshotGraph);
+function resumeGraphAfterListPaint(){
+  pauseSnapshotGraph();
+  if(!pausedSnapshotGraph)return;
+  // The outgoing canvas is now stale. Hide it from both sight and hit testing.
+  $('graph').style.visibility=$('glowCanvas').style.visibility='hidden';
+  function finish(){
+    if(snapshotPaint!==finish)return;
+    snapshotPaint=null;
+    $('graph').style.visibility=$('glowCanvas').style.visibility='';
+    resumeSnapshotGraph();
+  }
+  snapshotPaint=finish;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(finish,0)));
+}
 function initializeGraph(){
 try {
   graph = ForceGraph3D()($('graph')).backgroundColor('#141617').nodeId('id')
@@ -348,7 +380,8 @@ function rebuild(payload,relationUpdate=false) {
   $('viewLimit').textContent = `${AtlasI18n.t('所選來源')} ${total} · ${AtlasI18n.t('完整資料保留')}`;
   renderArticleList();
   if (selected) { const n = articles.find(a => a.id === selected); if (n) showArticle(n,false); else { selected = null; $('nodeJson').replaceChildren(); $('article').replaceChildren(el('p', '點擊新聞查看來源與關聯依據。', 'muted')); } }
-  renderNetwork();
+  // Snapshot selection and saved roots determine the final GPU slice.
+  if(!restoringRelations)renderNetwork();
   refreshFocus();if(viewMode==='timeline')renderTimeline();
   if(!rootSearchBusy)updateKeywordStatus();
   if(payload&&!relationUpdate)relationUI?.onPayload(payload);
@@ -390,7 +423,12 @@ function renderNetwork(){
     });
     restoredPositions.clear();
     graph.graphData({ nodes, links: slice.relations.map(r => ({ ...r, from: r.source, to: r.target })) });
-    lastNetworkRender={graph,slice};
+    // Loading and progress messages can reuse this count until the next
+    // projection. Include eligible links beyond the drawing budget.
+    const visibleIds=new Set(slice.articles.map(a=>a.id));
+    let eligible=0;
+    for(const e of currentView.relations)if(visibleIds.has(e.source)&&visibleIds.has(e.target))eligible++;
+    lastNetworkRender={graph,slice,eligible};
     if (articles.length && !old.size) {newsFitPending=true;clearTimeout(fitTimer);if(newsVisible())fitTimer=setTimeout(()=>fitNews(),1000); }
    } catch(error) {reportGraphFailure('context-lost',error.message||String(error));}
   }
@@ -482,7 +520,7 @@ function applyMode(){
   $('modeTimeline').classList.toggle('active',timeline);
   $('modeTimeline').setAttribute('aria-pressed',String(timeline));
   $('stageHint').textContent=timeline?(AtlasI18n.language()==='en'?'Select a date cell to inspect its news. Hover to see links between cells.':'點日期格檢視該日新聞，移入格子查看跨格關聯線'):'拖曳節點牽動關聯 · 空白旋轉 · Ctrl＋左鍵拖拉平移 · 金色線跨來源';
-  if(graph){if(timeline||graphFailure)graph.pauseAnimation();else graph.resumeAnimation();}
+  if(graph){if(timeline||graphFailure)graph.pauseAnimation();else if(!snapshotPaint)graph.resumeAnimation();}
   syncHighlightUI();updateGraphMessage();
 }
 function switchMode(mode){if(mode==='network'&&(graphFailure||!graph)){retryGraph();return;}interaction?.clear();rememberNetwork(true);timelineFocusRequested=true;viewMode=mode;applyMode();rebuild();}
@@ -695,8 +733,10 @@ async function restoreSnapshot(id,workspaceSaved=null,label=null) {
   setSnapshotTarget(label||workspaceSaved?.search?.ticker||tagText('圖譜快照','snapshot'));updateActivity();
   const ticket=++snapshotLoadTicket,searchAt=currentSearch,progress=$('saveStatus');progress.setAttribute('role','status');progress.setAttribute('aria-busy','true');progress.replaceChildren(el('span',null,'search-spinner'),el('span',AtlasI18n.t('正在載入圖譜快照…')));
   try {
+    if(!workspaceSaved)pauseSnapshotGraph();
     const response=workspaceSaved?null:await fetch('/api/snapshots/'+encodeURIComponent(id),{signal:snapshotAbort.signal});const saved=workspaceSaved||await response.json();if(response&&!response.ok)throw new Error(saved.error);
     if(ticket!==snapshotLoadTicket)return;if(searchAt!==currentSearch){progress.textContent=AtlasI18n.t('已略過快照，保留目前搜尋結果。');return;}
+    resumeGraphAfterListPaint();
     restoringRelations=true;operationNotice='';viewRelationJob?.cancel();
     networkPositions.clear();internalLengths.clear();
     for(const p of providers)$('view-'+p).checked=saved.view.sources.includes(p);
@@ -1065,8 +1105,7 @@ function updateViewCounters(){
   const say=AtlasViewRelations.say,s=viewRelationState,scoped=['view','collection'].includes(basePayload.relation_scope);
   $('activityNodesValue').textContent=`${viewMode==='network'?renderedCount:currentView.articles.length} / ${focusView.articles.length}`;
   $('activityCalculationValue').textContent=scoped&&s.cache_hit?say('已重用完整視圖','Reused complete view'):scoped&&Number.isFinite(s.pairs_computed)?`${say('新算','New')} ${s.pairs_computed} · ${say('重用','Reused')} ${s.pairs_reused||0}`:scoped?`${s.pairs_checked||0} ${say('組已檢查','pairs checked')}${s.group&&s.phase==='calculating'?` · ${s.group} ${s.nodes_checked}/${s.nodes_total}`:''}`:say('既有圖譜','Existing graph');
-  const visibleIds=new Set((lastNetworkRender?.slice.articles||[]).map(a=>a.id));
-  const eligible=viewMode==='network'?currentView.relations.filter(e=>visibleIds.has(e.source)&&visibleIds.has(e.target)).length:currentView.relations.length;
+  const eligible=viewMode==='network'?lastNetworkRender?.eligible||0:currentView.relations.length;
   $('activityEdgesValue').textContent=`${viewMode==='network'?renderedEdges:eligible} / ${eligible}`;
   const phases={idle:say('等待資料','Waiting for news'),queued:say('準備目前視圖','Preparing view'),calculating:s.stage==='strict'?say('先算關注內容','Preparing priority relations'):say('補算完整範圍關聯','Completing full-scope relations'), 'idle-fill':say('可互動，等待閒置補算','Interactive; waiting for idle'), 'render-wait':say('結果已備妥，等待閒置顯示','Results ready; waiting for idle'),ready:s.cache_hit?say('已重用完成結果，可互動','Completed view reused; interactive'):say('完整篩選範圍關聯已完成','Relations complete for all filtered news'),error:s.error,stopped:say('已停止，可重試','Stopped; retry available')};
   $('activityStateValue').textContent=pendingSnapshot?say('載入快照 ','Loading snapshot ')+pendingSnapshot:scoped?phases[s.phase]||s.phase:say('既有圖譜','Existing graph');

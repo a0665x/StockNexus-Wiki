@@ -27,5 +27,6 @@ docs/guide/screenshots/
 *.wav
 
 # Generated visual bundles / conversation capture, not authored source.
+agent-schedule-out/
 docs/guide/dataflow*.html
 codex-chat.html

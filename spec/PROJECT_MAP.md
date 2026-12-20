@@ -24,7 +24,7 @@
 
 ## 新 session 的最短閱讀路徑
 
-1. 先讀本頁、[開發協作偏好](ai-dev-experience-preferences.md) 與 [目前功能狀態](CURRENT_STATE.md)，再讀相關領域。需要操作／啟動時讀 [標準流程](WORKFLOWS.md) 與 [RUNTIME.md](RUNTIME.md)。不要先掃描資料庫或大型 vendor bundle。
+1. 先讀本頁、[開發協作偏好](ai-dev-experience-preferences.md) 與 [目前功能狀態](CURRENT_STATE.md)，接續工作時核對[共用時程表](#共用時程表)，再讀相關領域。需要操作／啟動時讀 [標準流程](WORKFLOWS.md) 與 [RUNTIME.md](RUNTIME.md)。不要先掃描資料庫或大型 vendor bundle。
 2. 依下表只讀相關 Level 2 文件；再按需要深入 references。延續本次 Wiki 討論時，先讀 CURRENT_STATE 的「有效交接」，再讀 RESEARCH_LAYERS 的「已確認產品意圖與取代關係」；舊工作數字與歷史需求不能覆蓋這兩處。
 3. 編輯前回到文件列出的原始碼核對；文件不取代當下程式、測試或使用者指示。
 4. 修改前查看 [變更紀錄](CHANGELOG.md) 及相關事故／避坑紀錄；依 [TESTING.md](TESTING.md) 選擇回歸檢查；有新行為時更新對應 spec。
@@ -99,3 +99,21 @@
 - [RESEARCH_LAYERS.md](RESEARCH_LAYERS.md)：L1／分類／Lens／L2 垂直流程、BDD 邊界、API、遷移與限制。
 
 Chat L1／L2 證據整合與日期、MCP、表格驗收：[CHAT_RESEARCH_BDD.md](CHAT_RESEARCH_BDD.md)。
+
+## 共用時程表
+
+在同一個工作目錄開新對話時，Agent-Schedule 共用 `agent-schedule-out/stocknexus.json`。固定進度頁為 `agent-schedule-out/stocknexus.html`，重新整理即可看到最新輸出。`agent-schedule-out/index.html` 列出已登記的對話。這些檔案留在本機，Git 與 Graphify 均排除執行紀錄和對話連結。
+
+在專案根目錄執行下列指令。新對話第一次登記時就指定共用檔案，避免另開空表。缺少真實對話 ID 或只想查閱時，略過登記，直接檢查 `status` 和 `pending`。
+
+```sh
+S="${CODEX_HOME:-$HOME/.codex}/skills/agent-schedule/scripts"
+P=agent-schedule-out/stocknexus.json
+python3 -B "$S/workspace.py" --schedule "$P"
+python3 -B "$S/schedule.py" "$P" status
+python3 -B "$S/schedule.py" "$P" pending
+```
+
+先對照 Git、待辦、前置條件及租約。按 Agent-Schedule 流程領取本次工作、更新進度、回填驗證證據。Git 里程碑標示提交日，未推算工時。待評估項目只記錄觀察，日期不代表執行授權。
+
+若要即時檢視或回寫，沿用本機已開啟的同步頁。服務停止後可執行 `python3 -B "$S/schedule.py" "$P" watch --port 41769`，開啟終端顯示的本機網址。此模式預設只同步，無自動喚醒。直接開啟 HTML 編輯時，需另外匯出才可保留變更。

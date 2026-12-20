@@ -1,13 +1,13 @@
 {
   "provider": "graphifyy",
   "tool_version": "0.9.110",
-  "built_at": "2026-12-20T02:38:23.137598+00:00",
+  "built_at": "2026-12-20T02:38:17.383634+00:00",
   "scan_root": ".",
   "base_commit": "70a71b0908969e6d0ac89ec5609e89a9448fd45d",
   "mode": "AST + host-agent semantic",
   "directed": false,
   "files": 521,
-  "total_words": 269231,
+  "total_words": 269573,
   "coverage": {
     "CONTEXT.md": 55,
     "README.en.md": 3,
@@ -114,14 +114,14 @@
     "spec/references/workbench-language-state-20261211.md": 53,
     "dist/index.html": 75,
     "spec/PRICE_LENS.md": 76,
-    "spec/PROJECT_MAP.md": 101,
     "spec/references/news-reading-20261219.md": 56,
+    "spec/PROJECT_MAP.md": 119,
     "dist/arena.html": 93,
     "spec/DEBATE_ARENA.md": 193,
     "spec/ai-dev-experience-preferences.md": 269,
     "spec/WIKI_RUNTIME.md": 256,
-    "spec/references/wiki-retry-and-coverage.md": 47,
-    "spec/references/wiki-live-tree-orbit.md": 26
+    "spec/references/wiki-live-tree-orbit.md": 26,
+    "spec/references/wiki-retry-and-coverage.md": 47
   },
   "source_sha256": {
     "CONTEXT.md": "965fd449cb0897f03822b528a580fa3adda0f80fe59bfb456ddd7e3b62d814f0",
@@ -150,7 +150,7 @@
     "codegraph.json": "5c23b9a764685f12a7e37a05fcbc3dfa18ba9ece36c61797e0f97dc9b6f83a46",
     "compose.yaml": "fdb1e9b54c19b5e3d31d3f82719fb887b4a3f46f9d9031d41fcb1c8df6804d6c",
     "dist/adaptive-poll.js": "ae9f666086006153d38614916d0f8d175d9cfa149c2257d7f7d19ae1a85d1108",
-    "dist/app.js": "38ef432448d4d71ce219afb5e283b642ba56db06fb2abb95c023a217c4830f21",
+    "dist/app.js": "0e6381bfa199f2b50782d52878c31eb0c543c3d8a2c722d915bb1fd2e6b2e52f",
     "dist/arena-camera.js": "575aa8490f9744acefd50771bef542e8aee6cfbfef1ca094e0eaf012f4600d1a",
     "dist/arena-characters.html": "6cc605d6c5fbba25e5e885f93eb9ba857def233f30849f1960866bdb847b2e23",
     "dist/arena-characters.js": "3ed5755bb3dd756eabc5125611d9c1ab220b75caf6ec9c326e36249cece86093",
@@ -345,7 +345,7 @@
     "spec/DOCUMENT_IMPORT.md": "2939145b56c3ffe1a8c4b1d51d24a5be942b00b41702c2f4e034e2fb37158531",
     "spec/GRAPH_STORAGE.md": "f4fbca7d8336d410df2b9313c7a429ca0c4a5e72dfc75ab0441d1144f5cd5e4d",
     "spec/PRICE_LENS.md": "71248988bbbd1b200758106f6e90f79435e0d81b201e9dd8541b4da7b1ff075f",
-    "spec/PROJECT_MAP.md": "91fc005f36bc4087d4d47596cb1cfa97d9fa05aeb400c5f36f2b54c138e70912",
+    "spec/PROJECT_MAP.md": "b1ef9bb4c761586862ad21bddf6771d0478b38b2a8086432d8484b4d98598aee",
     "spec/RESEARCH_LAYERS.md": "50e664bd8cfb34eaf024cb3efaee219b1aed4d824fbf0435fa819747b0ade587",
     "spec/RUNTIME.md": "38a7a152d3e8ff36517de62f505d440d43c7aac88f5ac9102dd7fe03f71749a0",
     "spec/SMOKE_TEST.md": "a917915725dab27ee76071242b50702ba8420563d31abc2fe87ebcdb22c6631d",
@@ -615,7 +615,7 @@
     "tests/test_startup.py": "634ca3181f66fe8c83fe074722e76b5078a499d8562f19fd4d6c3db3991d0dbf",
     "tests/test_sticky.cjs": "2c037180d0e2c2dac208f287d18b794c52000aab42079cd36f9000589e0ca687",
     "tests/test_storage_paths.py": "a6133f84e424509c1fce4547964f2057019679060a53a81fe8e685b173eb9add",
-    "tests/test_stream.cjs": "7026dde17426538769a2ddd5a5d9cb0bdd8959e32e952019e08a31bc9e5013d8",
+    "tests/test_stream.cjs": "509a8a9d596379ea60350a81362787e4df0e7d4b308ed9807a0e9875dc4a4e22",
     "tests/test_time_focus.cjs": "fb8ab209218e2317dfc93708fb52d40b9eaf37838af3d79a3434b322f0c63fa4",
     "tests/test_time_lens.cjs": "4c7a0d282e7d3655cd0ae17778477dd750fbb127fda12adf0f7c94a17dbd47d0",
     "tests/test_timeline.cjs": "fde5fd3914850f2672a1a9f3ef1b98369a935a46a73eabde7e610a40cadad3a7",
@@ -671,6 +671,7 @@
   "dirty_indexed_sources": [
     "chat/service.mjs",
     "chat/wiki-references.mjs",
+    "dist/app.js",
     "dist/wiki-view.js",
     "news_atlas/wiki/compiler.py",
     "news_atlas/wiki/evidence.py",
@@ -680,6 +681,7 @@
     "news_atlas/wiki/view_sync.py",
     "news_atlas/wiki/workbench.py",
     "scripts/chat_service.py",
+    "spec/PROJECT_MAP.md",
     "spec/references/wiki-live-tree-orbit.md",
     "spec/references/wiki-retry-and-coverage.md",
     "tests/browser_wiki_cache.py",
@@ -690,6 +692,7 @@
     "tests/browser_wiki_timeline.py",
     "tests/browser_wiki_workers.py",
     "tests/chat-wiki-references.test.mjs",
+    "tests/test_stream.cjs",
     "tests/test_wiki_forest.py",
     "tests/test_wiki_news_catalog.py",
     "tests/test_wiki_parallel.py",
@@ -698,13 +701,12 @@
     "tests/wiki_loading_dom.cjs"
   ],
   "semantic_refresh": {
-    "at": "2026-12-20T02:35:25.450581+00:00",
+    "at": "2026-12-20T02:35:24.800407+00:00",
     "files": [
-      "spec/references/wiki-retry-and-coverage.md",
-      "spec/references/wiki-live-tree-orbit.md"
+      "spec/references/wiki-retry-and-coverage.md"
     ],
     "result": "Verified Wiki news-tree retry, workload and progress semantics against the document hashes, implementation and BDD endpoints."
   },
-  "previous_base_commit": "a8f490d7f7722e638c25a8ea3d5151985be4568d",
+  "previous_base_commit": "70a71b0908969e6d0ac89ec5609e89a9448fd45d",
   "display_review": "143 個 Wiki 測試及 36 個 Chat 測試通過。Chromium 檢查光影、減少動態效果、舊設定、補跑明細、真實按鍵與畫面切換。固定先後順序驗證初始圖譜不會覆蓋繼續整理的回應。"
 }

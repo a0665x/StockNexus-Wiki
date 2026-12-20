@@ -13,7 +13,15 @@ const elements = new Map();
 const get = id => {if(!elements.has(id))elements.set(id,new Element());return elements.get(id)};
 get('wikiPanel').hidden=true;
 get('query').value='TSLA';get('ticker').value='NASDAQ:TSLA';get('start').value='2026-01-01';get('end').value='2026-01-07';
-let data={nodes:[],links:[]},onNodeClick;const graph=new Proxy(function(){},{get(t,k){if(k==='onNodeClick')return callback=>{onNodeClick=callback;return graph};if(k==='graphData')return x=>{if(x){data=x;return graph}return data};if(k==='d3Force')return ()=>({strength(){return this},distance(){return this}});return ()=>graph},apply(){return graph}});
+let data={nodes:[],links:[]},onNodeClick,paused=false,graphWrites=0;
+const graph=new Proxy(function(){},{get(t,k){
+  if(k==='onNodeClick')return callback=>{onNodeClick=callback;return graph};
+  if(k==='graphData')return x=>{if(x){data=x;graphWrites++;return graph}return data};
+  if(k==='pauseAnimation')return ()=>{paused=true;return graph};
+  if(k==='resumeAnimation')return ()=>{paused=false;return graph};
+  if(k==='d3Force')return ()=>({strength(){return this},distance(){return this}});
+  return ()=>graph;
+},apply(){return graph}});
 const article={id:'one',title:'Tesla launches product',source:{provider:'massive',publisher:'Publisher'},symbols:['TSLA'],url:'https://example.com/a',published_at:'2026-01-01T00:00:00Z',summary:''};
 let finish;const wait=new Promise(resolve=>finish=resolve);let reads=0;
 const document={getElementById:get,createElement:()=>new Element(),createElementNS:()=>new Element(),querySelectorAll:()=>[{value:'massive'},{value:'google'}],body:new Element()};
@@ -218,4 +226,71 @@ vm.createContext(context);vm.runInContext(fs.readFileSync('dist/i18n.js','utf8')
   await vm.runInContext('restoreSnapshot(null,groupingSaved)',context);
   assert.equal(context.AtlasRuntime.state().highlight_target,null,'a new snapshot without tags cannot retain an old tag target');
   console.log('PASS: offline runtime search, zero-match preservation, Enter isolation, locked roots; live stream, source toggles, progress composition, grouping, timeline mode, position continuity and save payload');
+  await largeSnapshotSwitch();
 })().catch(e=>{finish();console.error(e);process.exitCode=1});
+
+async function largeSnapshotSwitch(){
+  const run=code=>vm.runInContext(code,context);
+  const frames=[],tasks=[];
+  context.requestAnimationFrame=fn=>frames.push(fn);
+  context.setTimeout=(fn,ms)=>{if(ms===0)tasks.push(fn)};
+  const frame=()=>frames.splice(0).forEach(fn=>fn());
+  const flush=()=>tasks.splice(0).forEach(fn=>fn());
+  context.AtlasViewRelations={say:zh=>zh};
+  function snapshot(ticker,count){
+    const articles=Array.from({length:count},(_,i)=>({...article,id:ticker+'-'+String(i).padStart(5,'0'),title:ticker+' '+i,symbols:[ticker]}));
+    const relations=articles.slice(0,700).flatMap((a,i)=>[1,2,3,4].map(k=>({
+      source:a.id,target:articles[i+k].id,type:'shared_entity',weight:.9
+    })));
+    return {name:ticker,search:{ticker},source_graphs:{massive:{articles,relations}},
+      view:{sources:['massive'],separate:false,channel_definitions:[{id:'other',name:'Other'}]}};
+  }
+  context.nvda=snapshot('NVDA',11653);
+  await run('restoreSnapshot(null,nvda)');
+  get('list').children[0].children.at(-1).onclick();
+  const page=()=>get('list').children[0].children[2].value;
+  assert.equal(page(),2);
+  let respond;
+  context.fetch=()=>new Promise(resolve=>{respond=resolve});
+  const pending=run("restoreSnapshot('TSM',null,'TSM')");
+  assert(paused);
+  assert.equal(page(),2);
+  assert.match(get('list').children[1]['data-article-id'],/^NVDA-/);
+  get('graph').handlers.pointerenter();
+  assert(!paused,'Old graph can still be used while waiting');
+  const tsm=snapshot('TSM',1647);
+  tsm.view.selected_id='TSM-00999';
+  const writes=graphWrites;
+  respond({ok:true,json:async()=>tsm});
+  await pending;
+  assert.equal(page(),1);
+  assert.equal(run('articles.length'),1647);
+  assert.equal(get('list').children.length,101);
+  assert(get('list').children.slice(1).every(row=>row['data-article-id'].startsWith('TSM-')));
+  assert.equal(graphWrites,writes+1,'Restore selection before building the one final projection');
+  assert.equal(data.nodes.length,800);
+  assert.equal(data.nodes[0].id,'TSM-00999');
+  assert.equal(get('activityEdgesValue').textContent,'2400 / 2800');
+  assert.equal(get('graph').style.visibility,'hidden');
+  assert(paused);
+  frame();flush();assert(paused);
+  frame();assert(paused,'The second list frame precedes WebGL work');
+  flush();assert(!paused);
+  assert.equal(get('graph').style.visibility,'');
+
+  context.fetch=async()=>({ok:false,json:async()=>({error:'offline'})});
+  await run("restoreSnapshot('failed')");
+  assert(!paused,'Failed reads resume the retained graph');
+  assert.equal(data.nodes[0].id,'TSM-00999');
+  await run('restoreSnapshot(null,nvda)');
+  frame();
+  context.fetch=async()=>({ok:true,json:async()=>tsm});
+  await run("restoreSnapshot('TSM')");
+  frame();flush();assert(paused,'An earlier callback cannot reveal a newer graph too soon');
+  frame();flush();assert(!paused);
+  assert.equal(data.nodes[0].id,'TSM-00999');
+  get('renderBudget').value='100';
+  get('renderBudget').onchange();
+  assert.equal(get('activityEdgesValue').textContent,'300 / 386','Changing the graph slice updates the eligible link count');
+  console.log('PASS: large snapshot switch, list paint before WebGL, failure and rapid switch recovery');
+}
