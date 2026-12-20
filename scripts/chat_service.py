@@ -34,6 +34,8 @@ def manage(action,data=None):
         except OSError:pass
     if action=='status':
         print('Chat: '+('running' if running else 'stopped'))
+        if running and record.get('revision')!=module_revision():
+            print('Chat: loaded modules differ from disk. Wait for active work to finish, then run ./run.sh chat start.')
         _,problem=prerequisites()
         if problem:print(problem)
         elif not running:print('Dependencies ready. Start with ./run.sh chat start (or ./run.sh up).')
@@ -47,10 +49,7 @@ def manage(action,data=None):
                 time.sleep(.05)
         pidfile.unlink(missing_ok=True);return
     # Node retains imported modules until the process exits, even after git switch.
-    signature=hashlib.sha256()
-    for module in sorted((ROOT/'chat').glob('*.mjs')):
-        signature.update(module.name.encode()+b'\0'+module.read_bytes())
-    revision=signature.hexdigest()
+    revision=module_revision()
     if running and record.get('revision')==revision:return
     node,problem=prerequisites()
     if problem:raise RuntimeError(problem)
@@ -69,5 +68,11 @@ def manage(action,data=None):
             else:print('Chat: ready');return
         time.sleep(.1)
     raise RuntimeError('Chat startup timed out')
+
+def module_revision():
+    signature=hashlib.sha256()
+    for module in sorted((ROOT/'chat').glob('*.mjs')):
+        signature.update(module.name.encode()+b'\0'+module.read_bytes())
+    return signature.hexdigest()
 
 if __name__=='__main__':manage(sys.argv[1] if len(sys.argv)>1 else 'start')

@@ -113,6 +113,21 @@ test('documents retain locators and verbatim data, even if an ID or index occurs
   assert.deepEqual((await compiler.run(input(a))).proposal.nodes[0].citations[0], cite(a));
 });
 
+test('lineage repair lists only current same-kind page choices and keeps prior IDs private', async () => {
+  const previous = 'node-' + 'a'.repeat(64);
+  const compiler = createWikiCompiler(() => ({run: async prompt => {
+    const view=data(prompt);
+    assert.deepEqual(view.validation_feedback.allowed_comparisons,{Claim:['p1'],Event:[],Thesis:['p2']});
+    assert.equal(view.validation_feedback.proposal.nodes[0].lineage.compared_id,'p1');
+    assert.ok(!prompt.includes(previous));
+    return result({nodes:[{lineage:{action:'extend',compared_id:'p2'}}],relations:[]});
+  }}));
+  const reply=await compiler.run({...input(article('a')),context:[{kind:'Claim',id:previous},{kind:'Thesis',id:'node-thesis'}],
+    repair:{error:'Point the lineage relation to one supplied prior opinion of the same kind',
+            proposal:{nodes:[{lineage:{action:'extend',compared_id:previous}}],relations:[]}}});
+  assert.equal(reply.proposal.nodes[0].lineage.compared_id,'node-thesis');
+});
+
 test('comparison, classification and research keep their independent ID contracts', async () => {
   const a = article('d');
   const compiler = createWikiCompiler(() => ({run: async prompt => {

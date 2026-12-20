@@ -38,6 +38,23 @@ console.log(JSON.stringify({seen, output}));
 
 
 class WikiReferenceBDD(unittest.TestCase):
+    def test_stale_host_bridge_is_detected_before_sending_a_model_request(self):
+        from unittest.mock import patch
+        from news_atlas.wiki.compiler import WikiBridgeError
+        service=self.service
+        del service.bridge_request
+        with patch('news_atlas.wiki.compiler.UnixConnection') as socket:
+            conn=socket.return_value
+            response=conn.getresponse.return_value
+            response.status=200
+            response.read.return_value=b'{"wiki_ready":true}'
+            with self.assertRaisesRegex(WikiBridgeError,'chat start'):
+                service.bridge_request('/wiki/compile',{'operation':'update'})
+            self.assertEqual([c.args[1] for c in conn.request.call_args_list],['/status'])
+            response.read.side_effect=[b'{"wiki_reference_protocol":"turn-local-v1"}',b'{"ok":true}']
+            self.assertTrue(service.bridge_request('/wiki/compile',{'operation':'update'})['ok'])
+            self.assertEqual([c.args[1] for c in conn.request.call_args_list],['/status','/status','/wiki/compile'])
+
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)

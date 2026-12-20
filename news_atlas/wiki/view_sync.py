@@ -3,6 +3,7 @@ from collections import OrderedDict
 import hashlib
 import json
 import threading
+import time
 
 from .store import digest
 
@@ -132,7 +133,26 @@ class GraphViews:
 
 
 JOB_FIELDS = ('last_decisions','model','workers','workers_state','operation','stage','strategy','current_title','current_size',
+              'retry_pass','retry_pending_count','retry_recovered','read_count','coverage_level',
               'failed_tree_count','last_tree_failure','current_date','group_info','last_usage','reasoning_effort','done','usage','recovering','last_batch_error')
+
+
+def tree_failures(db, job_id):
+    """Explain the latest job, including pre-retry jobs, without exporting its forest."""
+    rows = db.execute("""SELECT f.value FROM jobs j, json_each(j.payload,'$.failed_trees') f
+        WHERE j.id=? ORDER BY json_extract(f.value,'$.tree') LIMIT 40""", (job_id,))
+    for row in rows:
+        item = json.loads(row[0])
+        reason = str(item.get('error', ''))
+        code = item.get('code')
+        if code == 'validation' and '引用版本不在本次證據內' in reason:
+            code = 'citation_scope'
+        elif code == 'validation' and 'lineage' in reason.lower():
+            code = 'lineage'
+        elif code == 'timeout' and '600 seconds without new model output' in reason:
+            code = 'silent_timeout'
+        yield {'tree':item.get('tree'), 'part':item.get('part'), 'code':code,
+               'retry_pending':bool(item.get('retry_pending')), 'retried':bool(item.get('retried'))}
 
 
 def compact_jobs(db, table):
@@ -140,7 +160,8 @@ def compact_jobs(db, table):
     columns = ', '.join(f"'{k}', json_extract(payload,'$.{k}')" for k in JOB_FIELDS)
     total = "json_extract(payload,'$.total')" if classifier else "json_array_length(payload,'$.revisions')"
     where = "WHERE json_extract(payload,'$.operation')='classify_l1'" if classifier else ''
-    extra = '' if classifier else ',done,usage'
+    extra = '' if classifier else """,done,usage,
+        CASE WHEN status IN ('running','queued') THEN json_extract(payload,'$.read_window') END AS read_window"""
     query = f'''SELECT id,status,created_at,updated_at,error{extra}, json_object({columns},'total',{total},
         'failed_count',json_array_length(payload,'$.failed_ids')) AS payload FROM {table} {where}
         ORDER BY created_at DESC LIMIT {1 if classifier else 30}'''
@@ -150,7 +171,18 @@ def compact_jobs(db, table):
         job = {**dict(row),'payload':payload}
         if not classifier:
             job['usage'] = json.loads(row['usage'])
+            window = json.loads(job.pop('read_window') or '{}')
+            second = int(time.time())
+            payload['recent_reads'] = sum(v for k,v in window.items() if second-300<int(k)<=second)
+            if not jobs and payload.get('failed_tree_count'):
+                payload['failure_details'] = list(tree_failures(db, row['id']))
             if job['status'] in ('running','queued'):
+                # A worker's counters reset on assignment to the next tree. Count
+                # committed checkpoints of this job, never attempts or old work.
+                if payload.get('strategy') == 'root':
+                    payload['saved_segments'] = db.execute(
+                        'SELECT count(*) FROM wiki_segments WHERE job_id=?', (row['id'],)
+                    ).fetchone()[0]
                 roots = {worker.get('root_id') for worker in (payload.get('workers_state') or {}).values()}
                 roots.add((payload.get('group_info') or {}).get('root_id'))
                 roots.discard(None)

@@ -63,7 +63,7 @@ export function createService({makeThread,makeWikiThread,wikiModel=WIKI_DEFAULT_
    const catalog=await listModels();
    return send(res,200,path==='/models'?catalog:{...catalog,models:catalog.models.filter(lightweight)});
   }
-  if(path==='/status'&&req.method==='GET')return send(res,200,{ready:true,wiki_ready:!!makeWikiThread,wiki_worker_limit:WIKI_WORKER_LIMIT,wiki_model:wikiModel});
+  if(path==='/status'&&req.method==='GET')return send(res,200,{ready:true,wiki_ready:!!makeWikiThread,wiki_worker_limit:WIKI_WORKER_LIMIT,wiki_model:wikiModel,wiki_reference_protocol:'turn-local-v1'});
   if(req.method!=='POST')throw fail('Not found',404);
   const b=await body(req);
   if(path==='/projects/folders'){if(!historyPath)throw fail('Host folder service unavailable',503);return send(res,200,await hostFolders(dirname(dirname(historyPath)),b,ROOT));}

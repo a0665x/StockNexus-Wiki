@@ -3,6 +3,7 @@
 Rendering budgets/clicked roots are not inputs. Tree members outside the target
 interval are frozen context, not completed target evidence.
 """
+import datetime as dt
 import json
 from ..graph_storage import select
 from ..graph_cache import build_cached
@@ -91,13 +92,54 @@ def _prepare(news,ident,universe,graph_settings,dates,*,cached=None):
     forest={'mode':'coverage','fingerprint':fingerprint,'ticker':ident.split(':')[1],'trees':trees,'universe_articles':len(rows),'target_articles':len(targets),'context_articles':len(context),'target_revisions':[a['revision_id'] for a in targets]}
     return targets,context,forest
 
-def groups(pending,context,forest):
+def representatives(targets, level):
+    """Choose from the full, ordered targets before subtracting earlier work.
+
+    trace starts at the root. Keep it and the most recent distinct targets,
+    with stable provider/id tie breaks. Never promote a context-only member.
+    """
+    if level == 'high' or not targets:
+        return targets
+    cap = {'low': 2, 'medium': 5}[level]
+    def newest(a):
+        stamp = a.get('published_at')
+        instant = dt.datetime.fromisoformat(stamp.replace('Z','+00:00')).timestamp() if stamp else float('-inf')
+        return (-instant, a['provider'], a['id'])
+    return [targets[0], *sorted(targets[1:], key=newest)[:cap-1]]
+
+
+def maintenance_rows(rows, config):
+    level = config.get('coverage_level', 'high')
+    forest = config.get('graph_selection') or {}
+    if level == 'high' or forest.get('mode') != 'coverage':
+        return rows
+    by_key = {(a['provider'],a['id']):a for a in rows}
+    chosen = []
+    for tree in forest['trees']:
+        targets = [by_key[key] for a in tree['targets'] if (key := (a['provider'],a['id'])) in by_key]
+        chosen.extend(representatives(targets, level))
+    return chosen
+
+
+def workload(rows, missing, config):
+    if (config.get('graph_selection') or {}).get('mode') != 'coverage':
+        return None
+    chosen = maintenance_rows(rows, config)
+    unseen = {a['revision_id'] for a in missing}
+    pending = sum(a['revision_id'] in unseen for a in chosen)
+    return {'level':config.get('coverage_level','high'), 'total':len(chosen),
+            'done':len(chosen)-pending, 'pending':pending, 'omitted':len(rows)-len(chosen)}
+
+
+def groups(pending,context,forest,level='high'):
     remaining={a['revision_id']:a for a in pending};by_key={(a['provider'],a['id']):a for a in context}
     for index,tree in enumerate(forest['trees']):
         targets=[by_key[(a['provider'],a['id'])] for a in tree['targets'] if (a['provider'],a['id']) in by_key]
-        targets=[a for a in targets if a['revision_id'] in remaining]
+        selected=representatives(targets,level)
+        targets=[a for a in selected if a['revision_id'] in remaining]
         if not targets:continue
-        anchor=targets[0];members=[by_key[(a['provider'],a['id'])] for a in tree['articles']]
+        anchor=targets[0]
+        members=selected if level!='high' else [by_key[(a['provider'],a['id'])] for a in tree['articles']]
         # Keep the entire tree, including already processed/older context. For large
         # trees retain a pending anchor in each segment and credit coverage only when
         # every segment of that tree has published successfully.

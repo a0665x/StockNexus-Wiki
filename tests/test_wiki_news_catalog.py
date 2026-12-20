@@ -42,7 +42,8 @@ class WikiNewsCatalogTests(unittest.TestCase):
   self.add('AAPL','NASDAQ:AAPL')
   body={'instrument':'NASDAQ:AAPL','news_db':True,'scope':'global','strategy':'root'}
   counts=self.service.range_counts(body)
-  self.assertEqual(counts,{'selected':1,'pending':1,'reused':0,'trees':{'total':1,'done':0,'pending':1}})
+  self.assertEqual(counts,{'selected':1,'pending':1,'reused':0,'trees':{'total':1,'done':0,'pending':1},
+                                 'maintenance':{'level':'high','total':1,'done':0,'pending':1,'omitted':0}})
   empty={**body,'date_range':{'start':'2020-01-01','end':'2020-01-02'}}
   self.assertEqual(self.service.range_counts(empty)['trees'],{'total':0,'done':0,'pending':0})
   self.assertEqual(self.service.stores(),[])

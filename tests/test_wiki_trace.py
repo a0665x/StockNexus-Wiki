@@ -31,10 +31,15 @@ class TraceTests(unittest.TestCase):
         def runner(*args):raise TimeoutError('secret-token and private article text')
         self.service.runner=runner;self.start((1,),workers=1)
         self.service.process(self.store,max_groups=1)
+        queued=self.store.jobs()[0]
+        self.assertEqual(queued['status'],'queued')
+        self.assertTrue(queued['payload']['retry_pass'])
+        self.service.process(self.store,max_groups=1)
+        self.assertEqual(self.store.jobs()[0]['status'],'failed')
         raw=(self.service.data_root/'private/wiki-trace/python.jsonl').read_text()
         rows=[json.loads(s) for s in raw.splitlines()]
         errors=[r for r in rows if r['event']=='error' and r['stage']=='model_call']
-        self.assertEqual(errors[0]['error_code'],'timeout')
+        self.assertEqual([r['error_code'] for r in errors],['timeout','timeout'])
         self.assertTrue(errors[0]['frames'])
         self.assertNotIn('secret-token',raw)
         self.assertTrue(any(r.get('status')=='failed' for r in rows))

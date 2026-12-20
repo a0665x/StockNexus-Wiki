@@ -24,6 +24,9 @@ def settings(body):
     size=body.get('evidence_size',1)
     if type(size) is not int or not 1<=size<=20:raise ValueError('每次證據篇數需為1–20')
     strategy=body.get('strategy','lexical')
+    # Existing clients and saved jobs without a level retain full coverage.
+    level=body.get('coverage_level','high')
+    if level not in ('low','medium','high'):raise ValueError('無效新聞樹維護深度')
     if strategy not in ('lexical','chronological','root','fusion'):raise ValueError('無效分組方式')
     edges=body.get('graph_edges',[])
     if not isinstance(edges,list) or len(edges)>30000:raise ValueError('圖譜關係過多')
@@ -36,7 +39,7 @@ def settings(body):
     from .evidence import graph_options
     horizon=body.get('price_horizon',3)
     if type(horizon) is not int or horizon not in (1,3,5,7):raise ValueError('無效股價交易日範圍')
-    return dict(workers=workers,include_vix=include_vix,reasoning_effort=effort,languages=languages,evidence_size=size,strategy=strategy,graph_edges=clean,graph_settings=graph_options(body.get('graph_settings')),price_horizon=horizon)
+    return dict(workers=workers,coverage_level=level if strategy=='root' else 'high',include_vix=include_vix,reasoning_effort=effort,languages=languages,evidence_size=size,strategy=strategy,graph_edges=clean,graph_settings=graph_options(body.get('graph_settings')),price_horizon=horizon)
 
 
 def batches(rows,config):

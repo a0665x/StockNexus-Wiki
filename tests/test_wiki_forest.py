@@ -21,6 +21,41 @@ class ForestTests(unittest.TestCase):
             graph_universe={'ticker':'TSLA','articles':[{'id':a['id'],'provider':a['source']['provider']} for a in rows]},
             graph_settings={'relation_settings':{'entity':False,'topic':False,'title':True,'title_days':366,'title_similarity':.1,'title_terms_min':2},'exploration':{'depth':2,'branchLimit':4,'maxNodes':150}})
 
+    def test_sampled_plan_is_stable_and_full_pass_only_credits_real_evidence(self):
+        rows=[row(title='Shared Tesla delivery results and outlook',suffix=str(i),
+                  day=f'2026-01-{i+1:02d}') for i in range(10)]
+        body=self.body(rows)
+        body['graph_settings']['exploration']['branchLimit']=12
+        with self.assertRaises(ValueError):
+            self.service.plan(dict(body,coverage_level='surprise'))
+        seen=set()
+        for level,limit in [('low',2),('medium',5),('high',10)]:
+            request=dict(body,coverage_level=level)
+            counts=self.service.range_counts(request)
+            plan=self.service.plan(request)
+            self.assertEqual(counts['maintenance'],plan['maintenance'])
+            self.assertEqual(plan['trees']['total'],1)
+            self.assertEqual(plan['selected'],10)
+            self.assertEqual(plan['maintenance']['total'],limit)
+            self.assertEqual(plan['next_batch'],limit-len(seen))
+            self.service.start({'plan_id':plan['plan_id']})
+            self.service.process(self.store)
+            self.service.refresh(self.store)
+            job=self.store.jobs()[0]
+            self.assertEqual(job['status'],'completed')
+            self.assertEqual(job['done'],limit-len(seen))
+            self.assertTrue(seen.isdisjoint(job['payload']['revisions']))
+            seen.update(job['payload']['revisions'])
+            self.assertIn(capture(rows[-1])['revision_id'],seen)
+            coverage=self.service.coverage(self.store)
+            self.assertEqual((coverage['scope_done'],coverage['scope_total']),(limit,10))
+            self.assertEqual(coverage['trees']['done'],int(level=='high'))
+            self.assertEqual(coverage['maintenance']['pending'],0)
+            self.assertEqual(self.service.plan(request)['next_batch'],0)
+            self.assertFalse(self.store.config()['catch_up'])
+            if level!='high':
+                self.assertLessEqual(len(self.calls[-1]['_evidence']),limit)
+
     def test_tags_reuse_forest_and_leave_l1_coverage_and_model_calls_unchanged(self):
         from unittest.mock import patch
         from news_atlas.wiki.forest import prepare
@@ -130,7 +165,8 @@ class ForestTests(unittest.TestCase):
         self.service.start({'plan_id':initial['plan_id']});self.service.tick()
         calls=len(self.calls)
         preview=self.service.range_counts(body)
-        self.assertEqual(preview,{'selected':3,'pending':1,'reused':2,'trees':{'total':2,'done':1,'pending':1}})
+        self.assertEqual(preview,{'selected':3,'pending':1,'reused':2,'trees':{'total':2,'done':1,'pending':1},
+                                  'maintenance':{'level':'high','total':3,'done':2,'pending':1,'omitted':0}})
         self.assertFalse(self.service.plans)
         from unittest.mock import patch
         with patch('news_atlas.wiki.forest.build_cached',side_effect=AssertionError('unexpected forest rebuild')):
@@ -138,7 +174,8 @@ class ForestTests(unittest.TestCase):
         self.assertEqual(preview,{key:actual[key] for key in preview})
         self.assertEqual(len(self.calls),calls)
         empty=self.service.range_counts({**body,'date_range':{'start':'2026-11-03','end':'2026-11-03'}})
-        self.assertEqual(empty,{'selected':0,'pending':0,'reused':0,'trees':{'total':0,'done':0,'pending':0}})
+        self.assertEqual(empty,{'selected':0,'pending':0,'reused':0,'trees':{'total':0,'done':0,'pending':0},
+                                'maintenance':{'level':'high','total':0,'done':0,'pending':0,'omitted':0}})
     def test_saved_forest_reuse_requires_exact_evidence_dates_and_rules(self):
         from unittest.mock import patch
         from news_atlas.wiki.forest import prepare

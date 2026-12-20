@@ -343,9 +343,11 @@ def run(page):
     assert 32<=icon['width']==icon['height']<=52 and rect(page,'#wikiCanvas')['height']>canvas['height']+50
     page.check('minimize moves focus onto the square launcher',"document.activeElement===$('wikiTimelineLauncher')")
     pos=point(page,'#wikiTimelineLauncher')
-    drag(page,pos,75-pos['x'],200-pos['y'])
+    # Keep the target below the current header, including when its tools wrap.
+    destination=rect(page,'.wiki-header')['bottom']+50
+    drag(page,pos,75-pos['x'],destination-pos['y'])
     moved=rect(page,'#wikiTimelineLauncher')
-    assert abs(moved['x']+20-75)<2 and abs(moved['y']+20-200)<2
+    assert abs(moved['x']+moved['width']/2-75)<2 and abs(moved['y']+moved['height']/2-destination)<2,(pos,moved)
     page.check('moving the Wiki square across the controls keeps it minimized',
                "$('wikiTimelineTool').hidden&&$('newsFloatingTools').hidden")
     key(page,'ArrowRight',39)

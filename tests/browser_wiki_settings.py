@@ -72,13 +72,13 @@ def main():
                 box=page.js("(()=>{const n=document.getElementById("+json.dumps(ident)+");n.scrollIntoView({block:'center'});const b=n.getBoundingClientRect();return {x:b.x+b.width/2,y:b.y+b.height/2}})()")
                 for event in ('mousePressed','mouseReleased'):
                     page.call('Input.dispatchMouseEvent',dict(type=event,button='left',clickCount=1,**box))
-            def choose_workers(value):
-                click('wikiWorkers')
+            def choose(value,control='wikiWorkers',choices=(1,3,5,10)):
+                click(control)
                 for kind in ('keyDown','keyUp'):page.call('Input.dispatchKeyEvent',{'type':kind,'key':'Home','code':'Home','windowsVirtualKeyCode':36})
-                for _ in range([1,3,5,10].index(value)):
+                for _ in range(choices.index(value)):
                     for kind in ('keyDown','keyUp'):page.call('Input.dispatchKeyEvent',{'type':kind,'key':'ArrowDown','code':'ArrowDown','windowsVirtualKeyCode':40})
                 for kind in ('keyDown','keyUp'):page.call('Input.dispatchKeyEvent',{'type':kind,'key':'Enter','code':'Enter','windowsVirtualKeyCode':13})
-                page.wait("$('wikiWorkers').value==="+json.dumps(str(value)))
+                page.wait("document.getElementById("+json.dumps(control)+").value==="+json.dumps(str(value)))
             def checkpoint(name,started,**extra):
                 state=page.js("({selected:$('wikiWorkers').value,status:$('wikiStatus').textContent,settings_status:$('wikiApplyStatus').textContent,dialog_open:$('wikiSettings').open,start_disabled:$('wikiStart').disabled,vix_visible:!!$('wikiVix')})")
                 result={'checkpoint':name,'wait_ms':round((time.perf_counter()-started)*1000),**state,**extra}
@@ -91,7 +91,11 @@ def main():
             click('modeWiki');page.wait("!$('wikiStart').disabled")
             click('relationOpen');page.wait("$('wikiSettings').open&&!$('wikiWorkers').disabled")
             assert page.js("$('wikiWorkers').value==='1'")
-            before=len(store.jobs());choose_workers(10)
+            before=len(store.jobs());choose(10)
+            assert page.js("$('wikiCoverageLevel').value==='high'")
+            choose('low','wikiCoverageLevel',('low','medium','high'))
+            page.wait("$('wikiSelectedCoverage').textContent.includes('Low')")
+            checkpoint('preview Low with legacy settings without starting a job',started)
             assert not page.js("$('wikiVix')"),'VIX control must be removed even for legacy include_vix=true'
             click('wikiSettingsClose');click('relationOpen')
             page.wait("$('wikiSettings').open&&$('wikiWorkers').value==='10'")
@@ -103,6 +107,7 @@ def main():
             page.wait("$('wikiStatus').textContent.includes('工作已排入')")
             submitted=page.js("workerRequests.filter(r=>r.path==='/api/wiki/plan').at(-1).body")
             checkpoint('continue uses 10 workers and retires legacy VIX',started,submitted_workers=submitted['workers'],submitted_vix=submitted.get('include_vix'))
+            assert submitted['coverage_level']=='low' and store.jobs()[0]['payload']['coverage_level']=='low'
             assert submitted['workers']==10,'Continue submitted the previous worker count'
             assert submitted['include_vix'] is False
             assert store.jobs()[0]['payload']['workers']==10
@@ -112,7 +117,7 @@ def main():
             # A queued single/parallel job must be replaced explicitly, not mutated
             # under its frozen evidence. Already-published source coverage survives.
             old=store.jobs()[0]['id'];before_done=wiki.coverage(store)['scope_done']
-            click('relationOpen');choose_workers(3)
+            click('relationOpen');choose(3)
             page.wait("!$('wikiApply').hidden&&!$('wikiApply').disabled")
             started=time.perf_counter();click('wikiApply')
             page.wait("!$('wikiSettings').open&&$('wikiStatus').textContent.includes('依新設定接續')")
@@ -125,7 +130,7 @@ def main():
 
             started=time.perf_counter();click('wikiStop');page.wait("!$('wikiStart').disabled")
             checkpoint('stop releases controls',started)
-            click('relationOpen');choose_workers(5);click('wikiSettingsClose')
+            click('relationOpen');choose(5);click('wikiSettingsClose')
             # Deterministic server rejection: the UI must retain the selection for retry.
             normal_plan=wiki.plan
             def reject(body,*args,**kwargs):

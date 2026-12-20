@@ -113,6 +113,8 @@ def main():
             page.wait("!$('wikiPanel').hidden&&AtlasWiki.runtime.state().instrument==='NASDAQ:MSFT'&&AtlasWiki.runtime.state().counts.loaded===0")
             page.check('opening News without a matching Wiki leaves the prior graph out of view',
                        "!AtlasWiki.runtime.data().nodes.length&&!writes.length")
+            page.check('new Wiki starts at Low without borrowing the previous depth',
+                       "$('wikiStrategy').value==='root'&&$('wikiCoverageLevel').value==='low'")
             assert not (wiki.root/'MSFT/wiki.sqlite3').exists()
             assert calls==['NASDAQ:TSLA','NASDAQ:AAPL','NASDAQ:TSLA','NASDAQ:AAPL'], calls
         finally:

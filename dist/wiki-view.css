@@ -84,6 +84,7 @@ body>header h1{margin:0;overflow:hidden}
 /* Shared research workspace: controls left, one graph center, context/chat right. */
 #wikiLive{box-sizing:border-box;flex:0 0 var(--wiki-live,150px);height:var(--wiki-live,150px);min-height:64px;max-height:340px;overflow:auto;margin-bottom:0}
 .wiki-focus-glow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#wikiOrbitHint{position:absolute;bottom:5px;left:12px;max-width:calc(100% - 24px);pointer-events:none;user-select:none;color:#9bb2c3;font-size:11px;text-shadow:0 1px 3px #141617}
 .wiki-controls.research-mode>:not(#researchPanel){display:none!important}
 #researchPanel{position:static;inset:auto;padding:0;background:transparent;overflow:visible}#researchPanel h2{font-size:19px;margin:18px 0 4px}#researchPanel h3{font-size:15px;margin-top:24px}#researchPanel input,#researchPanel select{width:100%}#researchPanel label{margin:14px 0 6px}#researchSubmit{width:100%;margin-top:12px}#researchSubmitWrap{display:block}#researchModel{display:block;margin-top:8px}#researchTaxonomy button{display:flex;align-items:center;gap:8px;text-align:left;width:100%;margin:5px 0}
 #researchResult{padding:14px 18px;overflow:auto;min-height:0;flex:1;line-height:1.6}#researchResult h3{margin:0 0 12px}#researchResult h4{margin:20px 0 8px}#researchResult article>button{text-align:left;background:transparent;border:0;padding:0;font:inherit;color:#e2edf6}#researchResult details{margin:8px 0}#researchResult a{color:#86caff}#researchResult blockquote{margin:10px 0;padding:8px 12px;border-left:1px solid #7de3bd;color:#c1d7e7}#researchResult[hidden]{display:none}.wiki-lower.research-visible>#wikiTimeline,.wiki-lower.research-visible>#wikiInsights{display:none}
@@ -108,13 +109,24 @@ body>header h1{margin:0;overflow:hidden}
 .research-facets{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}.research-facets button{font-size:12px}.research-facets button[aria-pressed="true"]{border-color:#73ddca;color:#73ddca;background:#17343c}#researchSearch{width:100%;box-sizing:border-box;margin-bottom:12px}#researchSaved>section{padding:10px;border:1px solid #2b4355;border-radius:8px;margin:8px 0}#researchSaved>section.research-current{border-color:#73ddca}#researchSaved .research-source{overflow-wrap:anywhere;text-align:left}#researchSaved small{display:block;margin:6px 0;color:#9db2c4}.wiki-research-question{flex-basis:100%;overflow-wrap:anywhere;font-size:13px;color:#d8eeeb}
 .research-facets button small{display:inline;margin:0}.wiki-research-question{display:block;margin:8px 0 4px}
 
+#wikiDepthNote,.wiki-throughput{display:block;line-height:1.55;margin-block:4px;color:#a8c5d5}
+#wikiDepthControl select{width:100%}
+.wiki-retry-reasons summary{cursor:pointer}
+.wiki-retry-reasons small{display:block;padding-block:3px}
+#wikiLive .wiki-throughput{color:#91e4d0;font-variant-numeric:tabular-nums}
+.wiki-meter-track{position:relative}
+.wiki-meter-track>i{position:absolute;inset:0 auto 0 0;pointer-events:none;border-radius:5px}
+.wiki-meter-track>i,.wiki-interval-meter>span{display:block;overflow:hidden}
 @media (prefers-reduced-motion:no-preference){
- .wiki-live[data-state="running"] progress::-webkit-progress-value{
-  background:repeating-linear-gradient(110deg,#79e3c2 0 10px,#a3efd5 10px 17px);
-  background-size:36px 100%;
-  animation:wiki-progress 1.4s linear infinite;
+ #wikiPanel[data-pace="slow"]{--wiki-pace:3.6s}
+ #wikiPanel[data-pace="medium"]{--wiki-pace:2s}
+ #wikiPanel[data-pace="fast"]{--wiki-pace:.95s}
+ #wikiPanel:is([data-pace="slow"],[data-pace="medium"],[data-pace="fast"]) :is(.wiki-meter-track>i,.wiki-interval-meter>span)::after{
+  content:"";display:block;height:100%;
+  background:linear-gradient(105deg,transparent 15%,#e4fff535 36%,#f6fffdc4 50%,#dafff542 59%,transparent 82%);
+  animation:wiki-progress var(--wiki-pace) ease-in-out infinite;
  }
- @keyframes wiki-progress{to{background-position:36px 0}}
+ @keyframes wiki-progress{from{transform:translateX(-90%)}to{transform:translateX(90%)}}
 }
 
 .wiki-comparison select{width:100%;min-width:0}.wiki-comparison button{margin:3px}.wiki-comparison{overflow-wrap:anywhere}.wiki-comparison blockquote{margin-inline:12px}

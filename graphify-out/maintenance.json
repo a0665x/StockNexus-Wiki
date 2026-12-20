@@ -11,180 +11,11 @@
     "view": "graphify-out/spec-graph.html"
   },
   "notes": {
-    "summary": "Use call-local L1 article and page references, bounded recovery and indexed interval planning.",
-    "next": "Verify actual sdk_run usage on the next normal bridge start after ongoing work drains. No database conversion or replay is required.",
-    "validation": "137 Wiki tests and 35 Chat tests passed. Offline reconstruction checked 168 pairs across 16 evidence batches. Spec L7 and indexWikiReferences resolve."
+    "summary": "Wiki 新聞樹新增限次自動補跑、短索引協定檢查、維護深度、即時處理速度與可旋轉圖譜。參閱 spec/references/wiki-retry-and-coverage.md 及 wiki-live-tree-orbit.md。",
+    "next": "所有運行中的工作結束後再執行 ./run.sh up，同步主機橋接與容器。已取消的工作需手動接續。",
+    "validation": "143 個 Wiki 測試及 36 個 Chat 測試通過。Chromium 檢查光影、減少動態效果、舊設定、補跑明細、真實按鍵與畫面切換。固定先後順序驗證初始圖譜不會覆蓋繼續整理的回應。"
   },
   "history": [
-    {
-      "at": "2026-12-19T08:05:44.221113+00:00",
-      "action": "update",
-      "phase": "pending",
-      "git": {
-        "branch": "perf/news-graph-batching",
-        "head": "8883489dfcbd516f11041f0581e09dca92290528"
-      },
-      "observation": {
-        "status": "stale",
-        "files": 514,
-        "pending": {
-          "code": [],
-          "semantic": [
-            "dist/index.html",
-            "spec/PRICE_LENS.md",
-            "spec/PROJECT_MAP.md",
-            "spec/references/news-reading-20261219.md"
-          ],
-          "removed": [],
-          "display_review": [
-            "dist/workbench.css"
-          ]
-        },
-        "graph": "graphify-out/graph.json",
-        "views": {
-          "status": "fresh",
-          "graph_match": true,
-          "changed": []
-        }
-      },
-      "graph_sha256": "5c4c757ad615a18648144ed3592ca78d5a27e644d8860eea71188da7d550e6af",
-      "notes": {
-        "summary": "Tie returns to the loaded stock, isolate workspace saves, and explain article relevance, evidence and timing.",
-        "validation": "112 backend cases, 32 Chromium News checks, Wiki readiness, cache, publication and bilingual DOM checks."
-      }
-    },
-    {
-      "at": "2026-12-19T08:08:22.001705+00:00",
-      "action": "finalize",
-      "phase": "complete",
-      "git": {
-        "branch": "perf/news-graph-batching",
-        "head": "8883489dfcbd516f11041f0581e09dca92290528"
-      },
-      "observation": {
-        "status": "fresh",
-        "files": 514,
-        "pending": {
-          "code": [],
-          "semantic": [],
-          "removed": [],
-          "display_review": []
-        },
-        "graph": "graphify-out/graph.json",
-        "views": {
-          "status": "fresh",
-          "graph_match": true,
-          "changed": []
-        }
-      },
-      "graph_sha256": "1f0ddafa58c4473e940b7c25e8c6c4478a50a43e611f2f14c803c84b0838498f",
-      "notes": {
-        "summary": "Verified News stock, time and article attribution, source-filtered matches, browser history and Wiki citation provenance with isolated and real UI journeys.",
-        "next": "Start in spec/references/news-reading-20261219.md and trace graphSymbol, selectionOn, rankKeyword, newsVisible, citation_sources or Store.__init__. Compare browser-ready time separately from HTTP duration on large saved graphs.",
-        "validation": "Chromium 1393x1131 screenshots and pointer tests verified the graph header, draft label, results toggle, visible title/links, and warm-workspace WebGL startup before Wiki. 112 Python checks, 32 News and 7 Wiki readiness checkpoints passed, plus Wiki cache, result, JS and bilingual DOM suites."
-      }
-    },
-    {
-      "at": "2026-12-19T08:10:29.022388+00:00",
-      "action": "update",
-      "phase": "running",
-      "git": {
-        "branch": "perf/news-graph-batching",
-        "head": "54871c4100c74300a35e52e1465c09e2348df91e"
-      },
-      "observation": {
-        "status": "stale",
-        "files": 514,
-        "pending": {
-          "code": [
-            "dist/app.js",
-            "dist/price-lens.js",
-            "tests/browser_news_reading.py"
-          ],
-          "semantic": [],
-          "removed": [],
-          "display_review": []
-        },
-        "graph": "graphify-out/graph.json",
-        "views": {
-          "status": "fresh",
-          "graph_match": true,
-          "changed": []
-        }
-      },
-      "graph_sha256": "1f0ddafa58c4473e940b7c25e8c6c4478a50a43e611f2f14c803c84b0838498f",
-      "notes": {
-        "summary": "Tie returns to the loaded stock, isolate workspace saves, and explain article relevance, evidence and timing.",
-        "validation": "112 backend cases, 32 Chromium News checks, Wiki readiness, cache, publication and bilingual DOM checks."
-      }
-    },
-    {
-      "at": "2026-12-19T08:11:00.337762+00:00",
-      "action": "update",
-      "phase": "complete",
-      "git": {
-        "branch": "perf/news-graph-batching",
-        "head": "54871c4100c74300a35e52e1465c09e2348df91e"
-      },
-      "observation": {
-        "status": "fresh",
-        "files": 514,
-        "pending": {
-          "code": [],
-          "semantic": [],
-          "removed": [],
-          "display_review": []
-        },
-        "graph": "graphify-out/graph.json",
-        "views": {
-          "status": "fresh",
-          "graph_match": true,
-          "changed": []
-        }
-      },
-      "graph_sha256": "1f7897f75d06bfe44c175e80f4d7b0f95679e97c883e52a8595327edf02f5f10",
-      "notes": {
-        "summary": "Tie returns to the loaded stock, isolate workspace saves, and explain article relevance, evidence and timing.",
-        "validation": "112 backend cases, 32 Chromium News checks, Wiki readiness, cache, publication and bilingual DOM checks."
-      }
-    },
-    {
-      "at": "2026-12-19T08:14:32.722467+00:00",
-      "action": "update",
-      "phase": "running",
-      "git": {
-        "branch": "perf/news-graph-batching",
-        "head": "1fa55917e280c0c783ac9e086cc83bdeac45e7d0"
-      },
-      "observation": {
-        "status": "stale",
-        "files": 514,
-        "pending": {
-          "code": [
-            "dist/app.js",
-            "dist/graph-view.js",
-            "tests/browser_news_reading.py",
-            "tests/test_graph_view.cjs"
-          ],
-          "semantic": [
-            "spec/references/news-reading-20261219.md"
-          ],
-          "removed": [],
-          "display_review": []
-        },
-        "graph": "graphify-out/graph.json",
-        "views": {
-          "status": "fresh",
-          "graph_match": true,
-          "changed": []
-        }
-      },
-      "graph_sha256": "1f7897f75d06bfe44c175e80f4d7b0f95679e97c883e52a8595327edf02f5f10",
-      "notes": {
-        "summary": "Tie returns to the loaded stock, isolate workspace saves, and explain article relevance, evidence and timing.",
-        "validation": "112 backend cases, 33 Chromium News checks, Wiki readiness, cache, publication and bilingual DOM checks."
-      }
-    },
     {
       "at": "2026-12-19T08:15:03.495869+00:00",
       "action": "update",
@@ -722,28 +553,206 @@
         "next": "Verify actual sdk_run usage on the next normal bridge start after ongoing work drains. No database conversion or replay is required.",
         "validation": "137 Wiki tests and 35 Chat tests passed. Offline reconstruction checked 168 pairs across 16 evidence batches. Spec L7 and indexWikiReferences resolve."
       }
+    },
+    {
+      "at": "2026-12-20T02:34:14.470422+00:00",
+      "action": "update",
+      "phase": "running",
+      "git": {
+        "branch": "perf/news-graph-batching",
+        "head": "70a71b0908969e6d0ac89ec5609e89a9448fd45d"
+      },
+      "observation": {
+        "status": "stale",
+        "files": 521,
+        "pending": {
+          "code": [
+            "chat/service.mjs",
+            "chat/wiki-references.mjs",
+            "dist/wiki-view.js",
+            "news_atlas/wiki/compiler.py",
+            "news_atlas/wiki/evidence.py",
+            "news_atlas/wiki/forest.py",
+            "news_atlas/wiki/parallel.py",
+            "news_atlas/wiki/store.py",
+            "news_atlas/wiki/view_sync.py",
+            "news_atlas/wiki/workbench.py",
+            "scripts/chat_service.py",
+            "tests/browser_wiki_cache.py",
+            "tests/browser_wiki_layout.py",
+            "tests/browser_wiki_orbit.py",
+            "tests/browser_wiki_root.py",
+            "tests/browser_wiki_settings.py",
+            "tests/browser_wiki_timeline.py",
+            "tests/browser_wiki_workers.py",
+            "tests/chat-wiki-references.test.mjs",
+            "tests/test_wiki_forest.py",
+            "tests/test_wiki_news_catalog.py",
+            "tests/test_wiki_parallel.py",
+            "tests/test_wiki_reference_bdd.py",
+            "tests/test_wiki_trace.py",
+            "tests/wiki_loading_dom.cjs"
+          ],
+          "semantic": [
+            "spec/references/wiki-live-tree-orbit.md",
+            "spec/references/wiki-retry-and-coverage.md"
+          ],
+          "removed": [],
+          "display_review": [
+            "dist/wiki-view.css"
+          ]
+        },
+        "graph": "graphify-out/graph.json",
+        "views": {
+          "status": "fresh",
+          "graph_match": true,
+          "changed": []
+        }
+      },
+      "graph_sha256": "9ec2c2c499e85910d2ff8b4724498dbef99f05b038ee74371d54a099793226dd"
+    },
+    {
+      "at": "2026-12-20T02:34:49.219009+00:00",
+      "action": "update",
+      "phase": "pending",
+      "git": {
+        "branch": "perf/news-graph-batching",
+        "head": "70a71b0908969e6d0ac89ec5609e89a9448fd45d"
+      },
+      "observation": {
+        "status": "stale",
+        "files": 521,
+        "pending": {
+          "code": [],
+          "semantic": [
+            "spec/references/wiki-live-tree-orbit.md",
+            "spec/references/wiki-retry-and-coverage.md"
+          ],
+          "removed": [],
+          "display_review": [
+            "dist/wiki-view.css"
+          ]
+        },
+        "graph": "graphify-out/graph.json",
+        "views": {
+          "status": "fresh",
+          "graph_match": true,
+          "changed": []
+        }
+      },
+      "graph_sha256": "cb0bc0c4ec88e04f6c4bb98efa24c4583239e332b878de4ad5fcfc253a5d08d0"
+    },
+    {
+      "at": "2026-12-20T02:36:58.170801+00:00",
+      "action": "update",
+      "phase": "running",
+      "git": {
+        "branch": "perf/news-graph-batching",
+        "head": "70a71b0908969e6d0ac89ec5609e89a9448fd45d"
+      },
+      "observation": {
+        "status": "stale",
+        "files": 521,
+        "pending": {
+          "code": [
+            "dist/wiki-view.js",
+            "tests/wiki_loading_dom.cjs"
+          ],
+          "semantic": [],
+          "removed": [],
+          "display_review": [
+            "dist/wiki-view.css"
+          ]
+        },
+        "graph": "graphify-out/graph.json",
+        "views": {
+          "status": "stale",
+          "graph_match": false,
+          "changed": []
+        }
+      },
+      "graph_sha256": "3dcedc3180fa531163631e9e74b09b30ceb3820729b83fee9cc6d8921e895219"
+    },
+    {
+      "at": "2026-12-20T02:37:35.428205+00:00",
+      "action": "update",
+      "phase": "pending",
+      "git": {
+        "branch": "perf/news-graph-batching",
+        "head": "70a71b0908969e6d0ac89ec5609e89a9448fd45d"
+      },
+      "observation": {
+        "status": "stale",
+        "files": 521,
+        "pending": {
+          "code": [],
+          "semantic": [],
+          "removed": [],
+          "display_review": [
+            "dist/wiki-view.css"
+          ]
+        },
+        "graph": "graphify-out/graph.json",
+        "views": {
+          "status": "fresh",
+          "graph_match": true,
+          "changed": []
+        }
+      },
+      "graph_sha256": "00e252b56ae58868bf155cf3b187d259bb97d2bc1ff5fe985ba178e29b317438"
+    },
+    {
+      "at": "2026-12-20T02:38:42.716412+00:00",
+      "action": "finalize",
+      "phase": "complete",
+      "git": {
+        "branch": "perf/news-graph-batching",
+        "head": "70a71b0908969e6d0ac89ec5609e89a9448fd45d"
+      },
+      "observation": {
+        "status": "fresh",
+        "files": 521,
+        "pending": {
+          "code": [],
+          "semantic": [],
+          "removed": [],
+          "display_review": []
+        },
+        "graph": "graphify-out/graph.json",
+        "views": {
+          "status": "fresh",
+          "graph_match": true,
+          "changed": []
+        }
+      },
+      "graph_sha256": "00e252b56ae58868bf155cf3b187d259bb97d2bc1ff5fe985ba178e29b317438",
+      "notes": {
+        "summary": "Wiki 新聞樹新增限次自動補跑、短索引協定檢查、維護深度、即時處理速度與可旋轉圖譜。參閱 spec/references/wiki-retry-and-coverage.md 及 wiki-live-tree-orbit.md。",
+        "next": "所有運行中的工作結束後再執行 ./run.sh up，同步主機橋接與容器。已取消的工作需手動接續。",
+        "validation": "143 個 Wiki 測試及 36 個 Chat 測試通過。Chromium 檢查光影、減少動態效果、舊設定、補跑明細、真實按鍵與畫面切換。固定先後順序驗證初始圖譜不會覆蓋繼續整理的回應。"
+      }
     }
   ],
   "views": {
-    "graph_sha256": "9ec2c2c499e85910d2ff8b4724498dbef99f05b038ee74371d54a099793226dd",
+    "graph_sha256": "00e252b56ae58868bf155cf3b187d259bb97d2bc1ff5fe985ba178e29b317438",
     "source_status": "fresh",
-    "at": "2026-12-19T23:29:10.824882+00:00",
+    "at": "2026-12-20T02:38:42.716412+00:00",
     "files": {
-      "graph.html": "d842626ad43dba7bc8844fa9182d93a99b1c5a792e33697300ab16edb390b806",
-      "spec-graph.html": "3e82cb8cb314ecdb93722d82a88dfe6e6a3df12c4dff8a0d223a580fcfee8f59"
+      "graph.html": "38efa3a18c84fe10593591d8e1b4308ec0e3460f0463d78b7ca8d819b664cf12",
+      "spec-graph.html": "39611c1d8324543067aea504817d64d480cf70d2a7d47a3d9389c98f7c11f54c"
     }
   },
   "latest": {
-    "at": "2026-12-19T23:29:10.824882+00:00",
+    "at": "2026-12-20T02:38:42.716412+00:00",
     "action": "finalize",
     "phase": "complete",
     "git": {
       "branch": "perf/news-graph-batching",
-      "head": "a8f490d7f7722e638c25a8ea3d5151985be4568d"
+      "head": "70a71b0908969e6d0ac89ec5609e89a9448fd45d"
     },
     "observation": {
       "status": "fresh",
-      "files": 517,
+      "files": 521,
       "pending": {
         "code": [],
         "semantic": [],
@@ -757,11 +766,11 @@
         "changed": []
       }
     },
-    "graph_sha256": "9ec2c2c499e85910d2ff8b4724498dbef99f05b038ee74371d54a099793226dd",
+    "graph_sha256": "00e252b56ae58868bf155cf3b187d259bb97d2bc1ff5fe985ba178e29b317438",
     "notes": {
-      "summary": "Use call-local L1 article and page references, bounded recovery and indexed interval planning.",
-      "next": "Verify actual sdk_run usage on the next normal bridge start after ongoing work drains. No database conversion or replay is required.",
-      "validation": "137 Wiki tests and 35 Chat tests passed. Offline reconstruction checked 168 pairs across 16 evidence batches. Spec L7 and indexWikiReferences resolve."
+      "summary": "Wiki 新聞樹新增限次自動補跑、短索引協定檢查、維護深度、即時處理速度與可旋轉圖譜。參閱 spec/references/wiki-retry-and-coverage.md 及 wiki-live-tree-orbit.md。",
+      "next": "所有運行中的工作結束後再執行 ./run.sh up，同步主機橋接與容器。已取消的工作需手動接續。",
+      "validation": "143 個 Wiki 測試及 36 個 Chat 測試通過。Chromium 檢查光影、減少動態效果、舊設定、補跑明細、真實按鍵與畫面切換。固定先後順序驗證初始圖譜不會覆蓋繼續整理的回應。"
     }
   }
 }

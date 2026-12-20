@@ -18,7 +18,7 @@ from .workbench import settings, batches, usage_summary, news_day
 from . import document_evidence
 from .view_sync import GraphViews
 from .evidence import OPTION_KEYS, selected_graph_rows, bounded_groups, cached_market
-from .forest import MAX_UNIVERSE_ARTICLES
+from .forest import MAX_UNIVERSE_ARTICLES, maintenance_rows, workload
 
 from .trace import span, timed, emit, job_fields, admitted, job_state, error_fields
 
@@ -77,6 +77,12 @@ class WikiService:
         return WikiStore(self.root,instrument(ident))
 
     def bridge_request(self,path,body=None,timeout=140):
+        # The host process may predate a container rebuild. Check the live
+        # protocol before any L1 request, including single-worker maintenance.
+        if path=='/wiki/compile' and (body or {}).get('operation','update') in ('update','review'):
+            status=self.bridge_request('/status',timeout=5)
+            if status.get('wiki_reference_protocol')!='turn-local-v1':
+                raise WikiBridgeError('Wiki 模型橋接仍是舊版。請等目前工作結束後執行 ./run.sh chat start，再繼續整理。','bridge_unavailable')
         conn=UnixConnection(self.data_root/'private/chat.sock');conn.timeout=timeout
         try:
             conn.request('GET' if body is None else 'POST',path,body=None if body is None else json.dumps(body).encode(),headers={'Content-Type':'application/json'})
@@ -157,7 +163,8 @@ class WikiService:
             from .workspaces import label
             stocks.append({'inputs':definition,'label':label(definition) if definition else store.instrument,'instrument':store.instrument,'version':version,'nodes':total,'enabled':bool(enabled and enabled[0])})
         from ..documents import query as document_catalog
-        return {'document_collections':document_catalog(self.data_root)['collections'],'instruments':stocks,'news_databases':self.news_catalog(),'bridge_ready':bridge.get('wiki_ready',False),'default_model':bridge.get('wiki_model',''),'storage':'llm_wiki/<ticker>/wiki.sqlite3','prompt_version':PROMPT_VERSION}
+        return {'document_collections':document_catalog(self.data_root)['collections'],'instruments':stocks,'news_databases':self.news_catalog(),'bridge_ready':bridge.get('wiki_ready',False),'default_model':bridge.get('wiki_model',''),'storage':'llm_wiki/<ticker>/wiki.sqlite3','prompt_version':PROMPT_VERSION,
+                'bridge_update_required':bool(self.runner==self.bridge and bridge.get('wiki_ready') and bridge.get('wiki_reference_protocol')!='turn-local-v1')}
 
     @staticmethod
     def options(body):
@@ -229,6 +236,7 @@ class WikiService:
         config = store.config() if store else {}
         operation=body.get('operation','update')
         if operation not in ('update','review'):raise ValueError('無效維護方式')
+        if operation=='review':options['coverage_level']='high'
         if options['workers']>1 and (options['strategy']!='root' or operation!='update'):
             raise ValueError('Parallel workers require Graph root incremental update')
         dates=self.date_range(body)
@@ -326,6 +334,10 @@ class WikiService:
                 left=sum(1 for _ in root_groups(unseen,options)) if unseen else 0
                 trees={'total':total,'done':total-left,'pending':left}
             counts['trees']=trees
+            selection=workload(rows,unseen,options)
+            if selection is not None:
+                counts['maintenance']=selection
+                pending=selection['pending']
         if bindings:
             counts['documents']=document_evidence.workload(store,documents,bindings)
         if counts_only:
@@ -341,7 +353,7 @@ class WikiService:
             self.plans[plan['id']]=plan
         with store.connection() as db:used=db.execute('SELECT count(*) FROM calls WHERE day=?',(now()[:10],)).fetchone()[0]
         dated=sorted(news_day(a['published_at']) for a in rows if a['published_at'])
-        return {'date_bounds':{'start':dated[0],'end':dated[-1]} if dated else None,'graph_selection':options.get('graph_selection'),'grouping_edges':len(options['graph_edges']),'usage':usage_summary(store,(dates or {}).get('start'),(dates or {}).get('end')),**{k:options[k] for k in ('workers','reasoning_effort','languages','evidence_size','strategy')},'daily_used':used,'plan_id':plan['id'],'instrument':store.instrument,'base_version':base,**counts,'next_batch':pending+counts.get('documents',{}).get('pending',0),'model':model,'date_range':dates,'operation':operation,'watch_sources':subscriptions,'expires_in':600,'note':'只處理本次日期範圍；增量模式跨模型重用既有成果，不受新聞edge設定與渲染數影響。局部校正需另行明確選擇，仍會消耗token。'}
+        return {'date_bounds':{'start':dated[0],'end':dated[-1]} if dated else None,'graph_selection':options.get('graph_selection'),'grouping_edges':len(options['graph_edges']),'usage':usage_summary(store,(dates or {}).get('start'),(dates or {}).get('end')),**{k:options[k] for k in ('coverage_level','workers','reasoning_effort','languages','evidence_size','strategy')},'daily_used':used,'plan_id':plan['id'],'instrument':store.instrument,'base_version':base,**counts,'next_batch':pending+counts.get('documents',{}).get('pending',0),'model':model,'date_range':dates,'operation':operation,'watch_sources':subscriptions,'expires_in':600,'note':'以本次日期與維護深度選取目標。沿用已處理版本，未選入的文章不列為已完成。'}
 
     @timed('enqueue_request')
     def start(self,body):
@@ -355,7 +367,8 @@ class WikiService:
                 if db.execute("SELECT 1 FROM jobs WHERE status IN ('queued','running')").fetchone(): raise ValueError('此股票已有工作，請等待完成或先停止，再重新預覽')
             if base!=plan['base_version']: raise ValueError('Wiki版本已改變，請重新預覽')
             if plan['operation']=='review' and body.get('continuous'):raise ValueError('局部校正僅能手動執行，不可持續重跑')
-            pending=store.pending_ids(limit=1,revision_ids=[a['revision_id'] for a in plan['rows']],review=True) if plan['operation']=='review' else store.known(plan['rows'])
+            targets=maintenance_rows(plan['rows'],plan)
+            pending=store.pending_ids(limit=1,revision_ids=[a['revision_id'] for a in targets],review=True) if plan['operation']=='review' else store.known(targets)
             classification=None
             if body.get('classify_missing') and plan['operation']=='update':
                 from .classifier import enqueue
@@ -370,7 +383,7 @@ class WikiService:
             store.ingest([*plan.get('context_rows',[]),*plan['rows'],*plan['documents']])
             cfg={**{k:plan[k] for k in OPTION_KEYS if k in plan},'enabled':body.get('continuous',False),'catch_up':plan['operation']=='update','model':plan['model'],'subscriptions':plan['subscriptions'],'date_range':plan['date_range'],'revision_ids':[a['revision_id'] for a in plan['rows']], 'include_documents':plan['include_documents'], 'document_ids':[a['revision_id'] for a in plan['documents']]}
             store.configure(cfg)
-            ident=store.enqueue(cfg['model'],revision_ids=cfg['revision_ids']+cfg['document_ids'],operation=plan['operation'])
+            ident=store.enqueue(cfg['model'],revision_ids=[a['revision_id'] for a in targets]+cfg['document_ids'],operation=plan['operation'])
             self.plans.pop(plan['id'],None);self.wake.set()
         return {'job_id':ident,'instrument':store.instrument}
 
@@ -454,10 +467,11 @@ class WikiService:
             reviewed=db.execute('SELECT count(*) FROM review_coverage WHERE revision IN (SELECT value FROM json_each(?))',(json.dumps(ids),)).fetchone()[0]
         from .parallel import tree_coverage
         trees=tree_coverage(cfg,rows,missing)
+        maintenance=workload(rows,missing,cfg)
         documents,bindings=document_evidence.snapshot(self.data_root,store.instrument) if cfg.get('include_documents') else ([],[])
         doc_counts=document_evidence.workload(store,documents,bindings,details=False) if bindings else {}
         return {**({'documents':doc_counts} if bindings else {}),'trees':trees,'scope_total':len(rows),'scope_done':done,'scope_pending':len(missing),'scope_percent':round(100*done/len(rows),2) if rows else 0,
-            'review_done':reviewed,'review_total':done,'captured_revisions':captured,'extracted_revisions':extracted,
+            'maintenance':maintenance,'review_done':reviewed,'review_total':done,'captured_revisions':captured,'extracted_revisions':extracted,
             'daily_calls':used,'rejected_responses':rejected,'usage':usage_summary(store,(cfg.get('date_range') or {}).get('start'),(cfg.get('date_range') or {}).get('end')),
             'storage':str(store.path.relative_to(self.data_root)),'instrument':store.instrument,'date_range':cfg.get('date_range'),
             'subscriptions':cfg.get('subscriptions',[]),'note':'分母為已確認查詢及日期範圍的最新新聞版本，不是全部新聞DB或渲染節點；校正覆蓋不代表正確率。'}
@@ -559,7 +573,8 @@ class WikiService:
         if cfg.get('strategy')=='root' and not retry_deferred:
             with store.connection() as db:
                 deferred={r[0] for r in db.execute("SELECT value FROM json_each((SELECT value FROM metadata WHERE key='deferred_l1_revisions'))")}
-        ids=[a['revision_id'] for a in latest.values() if a['revision_id'] not in deferred]
+        targets=maintenance_rows(list(latest.values()),cfg)
+        ids=[a['revision_id'] for a in targets if a['revision_id'] not in deferred]
         if cfg.get('include_documents'):
             if cfg.get('enabled') or retry_deferred:
                 documents,_=document_evidence.snapshot(self.data_root,store.instrument)

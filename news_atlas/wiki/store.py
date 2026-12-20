@@ -202,7 +202,7 @@ class WikiStore:
             ids=self.pending_ids(revision_ids,review=operation=='review',limit=limit)
             ident=uuid.uuid4().hex;stamp=now()
             config=self.config()
-            payload={**{k:config[k] for k in ('workers','reasoning_effort','languages','evidence_size','strategy','graph_edges','graph_settings','price_horizon','include_vix','settings_version','graph_selection','graph_universe') if k in config},'context_revisions':config.get('graph_context_revisions',config.get('revision_ids')) if config.get('strategy')=='root' else None,'model':model,'revisions':ids,'prompt_version':PROMPT_VERSION,'operation':operation}
+            payload={**{k:config[k] for k in ('coverage_level','workers','reasoning_effort','languages','evidence_size','strategy','graph_edges','graph_settings','price_horizon','include_vix','settings_version','graph_selection','graph_universe') if k in config},'context_revisions':config.get('graph_context_revisions',config.get('revision_ids')) if config.get('strategy')=='root' else None,'model':model,'revisions':ids,'prompt_version':PROMPT_VERSION,'operation':operation}
             db.execute('INSERT INTO jobs(id,created_at,updated_at,status,payload) VALUES (?,?,?,?,?)',(ident,stamp,stamp,'queued' if ids else 'completed',encode(payload)))
         return ident
 
@@ -432,6 +432,16 @@ class WikiStore:
             receipt['decisions']=decisions
             raw['last_decisions']={**decisions,'root_id':article.get('_group',{}).get('root_id'),'part':article.get('_group',{}).get('part')}
         raw.setdefault('receipts',[]).append(receipt)
+        if status=='published' and job['payload'].get('operation','update')=='update':
+            # Count validated evidence uses, including repeated context. Do not
+            # count repair attempts, rejected output or checkpoint reuse. Keep
+            # a bounded window so status reads never scan the receipt history.
+            second=int(dt.datetime.fromisoformat(receipt['at']).timestamp())
+            size=len(receipt['articles'])
+            raw['read_count']=raw.get('read_count',0)+size
+            window={k:v for k,v in raw.get('read_window',{}).items() if second-300<int(k)<=second}
+            window[str(second)]=window.get(str(second),0)+size
+            raw['read_window']=window
         if status!='reused':raw['last_usage']=usage
         db.execute('UPDATE jobs SET payload=? WHERE id=?',(encode(raw),job['id']))
 

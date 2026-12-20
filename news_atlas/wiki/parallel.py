@@ -22,7 +22,10 @@ def tree_coverage(config, rows, missing):
             'pending': sum(bool(t & pending) for t in targets)}
 
 
-def state(store, job, slot, *, failure=None, **values):
+RETRYABLE = {'timeout', 'transport_timeout', 'transport_error', 'invalid_response', 'validation'}
+
+
+def state(store, job, slot, *, failure=None, recovered=None, **values):
     """Update one lane without overwriting another lane's progress or receipts."""
     with store.connection() as db:
         db.execute('BEGIN IMMEDIATE')
@@ -34,10 +37,16 @@ def state(store, job, slot, *, failure=None, **values):
         if 'root_id' in values or values.get('status') == 'idle':
             lanes[str(slot)] = {}
         lanes.setdefault(str(slot), {}).update(values)
-        if failure:
-            payload.setdefault('failed_trees', {})[failure['root_id']] = failure
-            payload['failed_tree_count'] = len(payload['failed_trees'])
-            payload['last_tree_failure'] = failure
+        if failure or recovered:
+            failed = payload.setdefault('failed_trees', {})
+            if failure:
+                failed[failure['root_id']] = failure
+                payload['last_tree_failure'] = failure
+            elif failed.pop(recovered, None):
+                payload['retry_recovered'] = payload.get('retry_recovered', 0) + 1
+                payload['last_tree_failure'] = next(reversed(failed.values()), None)
+            payload['failed_tree_count'] = len(failed)
+            payload['retry_pending_count'] = sum(bool(f.get('retry_pending')) for f in failed.values())
         db.execute('UPDATE jobs SET payload=?,updated_at=? WHERE id=?', (json.dumps(payload), now(), job['id']))
     return True
 
@@ -73,10 +82,18 @@ def process(service, store, max_groups=None):
         rows = store.known(rows)
         forest = job['payload']['graph_selection']
         work = itertools.chain(document_evidence.groups([a for a in rows if a.get('document')]),
-                               groups([a for a in rows if not a.get('document')],context_rows,forest))
+                               groups([a for a in rows if not a.get('document')],context_rows,forest,
+                                      job['payload'].get('coverage_level','high')))
         failed_roots = job['payload'].get('failed_trees', {})
+        retry_pass = job['payload'].get('retry_pass', False)
+        # Drain unattempted trees first. The second pass is persisted in the
+        # same job so stop, fair scheduling and segment checkpoints still apply.
+        def eligible(root):
+            if retry_pass:
+                return failed_roots.get(root, {}).get('retry_pending', False)
+            return root not in failed_roots
         trees = (list(parts) for root, parts in itertools.groupby(work, lambda part: part[1]['root_id'])
-                 if root not in failed_roots)
+                 if eligible(root))
         queue_guard = threading.Lock()
         first_wave = set(range(1, width+1))
 
@@ -124,9 +141,11 @@ def process(service, store, max_groups=None):
                                    '_covered_articles':covered, '_checkpoint':checkpoint}
                         # Reading immutable revisions does not reserve them. An actual
                         # UPDATES collision is checked inside the publish transaction.
-                        state(store, job, slot, stage=stage, part=meta['part'])
+                        state(store, job, slot, stage=stage, part=meta['part'], evidence_count=len(group))
                         context,reuse = store.prepare_segment(job, article)
-                        for attempt in range(2):
+                        # A rejected proposal already got immediate feedback in
+                        # the first pass. One fresh turn is the final attempt.
+                        for attempt in range(1 if retry_pass else 2):
                             if halt.is_set() or (reuse is None and not store.reserve_call(job, article['revision_id'])):
                                 return
                             stage = 'reused' if reuse else 'repairing' if attempt else 'compiling'
@@ -140,7 +159,7 @@ def process(service, store, max_groups=None):
                                     validate_proposal(article, output.get('proposal'), context)
                             except ValueError as error:
                                 store.reject(job, article, output.get('proposal'), error, output.get('usage',{}))
-                                if attempt:
+                                if attempt or retry_pass:
                                     raise
                                 worker_job['repair'] = {'error':str(error), 'proposal':output.get('proposal')}
                                 continue
@@ -155,7 +174,8 @@ def process(service, store, max_groups=None):
                             worker_job.pop('repair', None)
                             state(store, job, slot, completed_parts=meta['part'], stage='published')
                             break
-                    state(store, job, slot, status='completed', stage='completed')
+                    state(store, job, slot, status='completed', stage='completed',
+                          recovered=info['root_id'] if retry_pass else None)
                 except Exception as error:
                     code = getattr(error, 'code', None) or error_fields(error)['error_code']
                     if code in ('authentication','quota','bridge_unavailable','catalog') or not isinstance(error, (ValueError, RuntimeError, TimeoutError)):
@@ -164,6 +184,8 @@ def process(service, store, max_groups=None):
                         state(store, job, slot, status='failed', error=str(error)[:600])
                         return
                     failure = {'root_id':info['root_id'], 'tree':info['group'], 'part':meta['part'],
+                               'retry_pending':not retry_pass and code in RETRYABLE and not group[0].get('document'),
+                               'retried':retry_pass,
                                'stage':stage, 'code':code, 'sdk_stage':getattr(error,'sdk_stage',None), 'error':str(error)[:600]}
                     state(store, job, slot, failure=failure, status='failed', error=failure['error'], error_code=code, sdk_stage=failure['sdk_stage'])
                     emit(store,'state','tree_failure',**job_fields(store,job),worker=slot,
@@ -183,9 +205,14 @@ def process(service, store, max_groups=None):
         more = next(trees, None) is not None
         with service.lock, store.connection() as db:
             db.execute('BEGIN IMMEDIATE')
-            row = db.execute("SELECT json_extract(payload,'$.failed_tree_count'), json_extract(payload,'$.last_tree_failure.error') FROM jobs WHERE id=? AND status='running'", (job['id'],)).fetchone()
+            row = db.execute("""SELECT json_extract(payload,'$.failed_tree_count'),
+                json_extract(payload,'$.last_tree_failure.error'),json_extract(payload,'$.retry_pending_count')
+                FROM jobs WHERE id=? AND status='running'""", (job['id'],)).fetchone()
             if row:
-                failed, last_error = row
+                failed, last_error, pending_retries = row
+                if not more and pending_retries and not retry_pass:
+                    db.execute("UPDATE jobs SET payload=json_set(payload,'$.retry_pass',json('true')) WHERE id=?", (job['id'],))
+                    more = True
                 status = 'queued' if more else ('failed' if failed else 'completed')
                 message = last_error if status == 'failed' else None
                 db.execute('UPDATE jobs SET status=?,error=?,updated_at=? WHERE id=?',(status,message,now(),job['id']))

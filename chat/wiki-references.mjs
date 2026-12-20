@@ -86,10 +86,14 @@ export function indexWikiReferences(data, schema) {
 
   if (data.validation_feedback) {
     const feedback = structuredClone(data.validation_feedback);
-    const compact = id => ids.get(id) ?? id;
+    const compact = id => ids.get(id) ?? (/^(?:article|node)-/.test(id) ? 'invalid_reference' : id);
     rewriteProposal(feedback.proposal, compact);
     if (typeof feedback.error === 'string') {
       feedback.error = feedback.error.replace(/\b(?:article|node)-[a-f0-9]+\b/g, id => ids.get(id) ?? 'invalid_reference');
+      if (/lineage|prior opinion|compared_id/i.test(feedback.error)) {
+        feedback.allowed_comparisons = Object.fromEntries(['Claim','Event','Thesis'].map(kind =>
+          [kind, data.existing_pages.filter(p => p.kind === kind).map(p => p.id)]));
+      }
     }
     data.validation_feedback = feedback;
   }

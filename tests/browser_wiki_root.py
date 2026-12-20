@@ -18,6 +18,8 @@ def main():
     window.testJob={id:'fixture',status:'running',done:3,usage:{},payload:{strategy:'root',revisions:['a'],model:'fixture',stage:'compiling',current_size:2,group_info:{group:9,groups:100,targets:1,context_articles:3,part:1,parts:2,root_id:testTree.root_id},graph_selection:{trees:[testTree]}}};
     window.readWrites=[];const prior=window.fetch;window.fetch=async(url,options)=>{
      if(!url.startsWith('/api/wiki/'))return prior(url,options);
+     // Workload preview uses a read-only POST with the frozen selection.
+     if(url==='/api/wiki/range-counts'&&options.method==='POST')return {ok:true,json:async()=>({selected:10,reused:3,pending:7})};
      if(options?.method&&options.method!=='GET'){readWrites.push(url);throw Error('Unexpected Wiki write');}
      let data={};
      if(url.endsWith('/models'))data={models:[{id:'fixture',name:'Fixture',reasoning:[{reasoningEffort:'low'}]}],default_model:'fixture'};

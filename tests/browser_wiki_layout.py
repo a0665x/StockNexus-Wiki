@@ -7,7 +7,10 @@ import json
 import os
 import signal
 import shutil
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from threading import Thread
 import subprocess
 import sys
 import tempfile
@@ -19,12 +22,19 @@ from browser_relations import generate
 
 def main():
     with tempfile.TemporaryDirectory(prefix='atlas-view-relations-') as folder:
-        folder=Path(folder);page=folder/'test.html';generate(page)
+        folder=Path(folder)
+        public=folder/'public';public.mkdir()
+        page=public/'test.html';generate(page)
         html=page.read_text();start=html.rfind('<script>\n(async()=>{try{')
         assert start>0
         page.write_text((html[:start]+'</body></html>').replace('<script>',"<script>localStorage.setItem('graphnews.searchDraft',JSON.stringify({forceRefresh:true}));</script><script>",1))
         log=(folder/'chrome.log').open('w')
-        chrome=subprocess.Popen([os.environ.get('CHROME_BIN') or shutil.which('google-chrome') or shutil.which('chromium') or 'google-chrome','--headless=new','--no-sandbox','--disable-dev-shm-usage','--window-size=1440,1131','--remote-debugging-port=0','--remote-allow-origins=*','--allow-file-access-from-files','--user-data-dir='+str(folder/'profile'),page.as_uri()],stdout=log,stderr=log,start_new_session=True)
+        # Surface switches update history at /. Use an actual loopback origin,
+        # with the generated page as the only file under the public root.
+        httpd=ThreadingHTTPServer(('127.0.0.1',0),partial(SimpleHTTPRequestHandler,directory=str(public)))
+        Thread(target=httpd.serve_forever,daemon=True).start()
+        url=f'http://127.0.0.1:{httpd.server_port}/test.html'
+        chrome=subprocess.Popen([os.environ.get('CHROME_BIN') or shutil.which('google-chrome') or shutil.which('chromium') or 'google-chrome','--headless=new','--no-sandbox','--disable-dev-shm-usage','--window-size=1440,1131','--remote-debugging-port=0','--remote-allow-origins=*','--user-data-dir='+str(folder/'profile'),url],stdout=log,stderr=log,start_new_session=True)
         try:
             portfile=folder/'profile/DevToolsActivePort'
             for _ in range(100):
@@ -92,6 +102,7 @@ def main():
               fixtureWiki.coverage={instrument:'NASDAQ:TSLA',scope_total:10,scope_done:2,scope_pending:8,review_done:0,review_total:2,daily_calls:2,daily_limit:20,captured_revisions:10,extracted_revisions:2,storage:'llm_wiki/TSLA/wiki.sqlite3',subscriptions:[],rejected_responses:0,note:'分母為已確認範圍'};
               fixtureWiki.opinion_index=[{...fixtureWiki.nodes[1],dates:['2026-11-04']}];
               fixtureWiki.perspectives={categories:{direct:1},theses:[],total_theses:0,note:'模型局部觀點彙整，未以股價驗證'};fixtureWiki.nodes[1].assessment={category:'direct',rationale:'營運線索，未測試股價',status:'unverified'};
+              let lastGraph,revision=0;
               const prior=window.fetch;window.fetch=async(url,options)=>{
                 if(!url.startsWith('/api/wiki/'))return prior(url,options);
                 wikiCalls.push({url,body:options?.body?JSON.parse(options.body):null});
@@ -102,7 +113,15 @@ def main():
                   if(deferPlan)await new Promise(r=>{planRelease=r});
                   const body=JSON.parse(options.body);value={plan_id:'plan',instrument:body.instrument,selected:body.articles.length,pending:1,next_batch:1,reused:0,model:body.model,daily_limit:body.daily_limit,watch_sources:[],note:'Fixture'};
                 }
-                else if(url.includes('/graph?')){if(failGraph){failGraph=false;throw Error('Temporary graph 503');}value=fixtureWiki;}
+                else if(url.includes('/graph?')){
+                  if(failGraph){failGraph=false;throw Error('Temporary graph 503');}
+                  const snapshot=JSON.stringify(fixtureWiki),params=new URLSearchParams(url.split('?')[1]);
+                  if(snapshot!==lastGraph){lastGraph=snapshot;revision++;}
+                  const token='fixture-'+revision,instrument=fixtureWiki.instrument;
+                  value=params.get('since')===token?{instrument,token,kind:'unchanged'}:
+                    {instrument,token,kind:'full',graph:JSON.parse(snapshot)};
+                  wikiCalls.at(-1).kind=value.kind;
+                }
                 else if(url.endsWith('/stop')){value={cancelled_jobs:fixtureWiki.jobs.map(j=>j.id)};fixtureWiki.jobs=[];fixtureWiki.config.enabled=false;fixtureWiki.config.catch_up=false;}
                 else if(url.endsWith('/configure')){fixtureWiki.config.enabled=false;value=fixtureWiki.config;}
                 else if(url.endsWith('/apply'))value={status:'saved',resumed:false};
@@ -131,8 +150,16 @@ def main():
                 js("$('wikiKind').value='';$('wikiKind').dispatchEvent(new Event('change'))")
             time.sleep(.6)
             check('one maintenance button and no automatic planning on entry',"!$('wikiResume')&&!$('wikiStart').disabled&&wikiCalls.every(c=>!c.url.endsWith('/plan'))")
-            js("window.deferPoll=true;window.pollBefore=wikiCalls.filter(c=>c.url.includes('/jobs?')).length")
-            time.sleep(4.4)
+            # Idle views poll less frequently. Returning to the tab requests a
+            # check immediately, including when a previous one is still slow.
+            js("window.deferPoll=true;window.pollBefore=wikiCalls.filter(c=>c.url.includes('/jobs?')).length;document.dispatchEvent(new Event('visibilitychange'))")
+            for _ in range(60):
+                if js("typeof pollRelease==='function'"):break
+                time.sleep(.05)
+            check('returning to the tab starts a status check',"typeof pollRelease==='function'")
+            for _ in range(3):
+                js("document.dispatchEvent(new Event('visibilitychange'))")
+                time.sleep(.15)
             check('slow status request never overlaps a later poll',"wikiCalls.filter(c=>c.url.includes('/jobs?')).length-pollBefore===1")
             js("deferPoll=false;pollRelease?.();window.deferPlan=true")
             measure_feedback('wikiStart')
@@ -144,7 +171,7 @@ def main():
             check('one click queues missing evidence and classifications',"wikiCalls.filter(c=>c.url.endsWith('/jobs')).length===1&&wikiCalls.find(c=>c.url.endsWith('/jobs')).body.classify_missing===true")
             js("window.beforeReturn=wikiCalls.filter(c=>c.url.includes('/graph?')).length;window.returnGraph=AtlasWiki.graph();$('modeNetwork').click();AtlasWiki.show()")
             time.sleep(.35)
-            check('returning reuses mounted graph without recomputing plan',"AtlasWiki.graph()===returnGraph&&wikiCalls.filter(c=>c.url.includes('/graph?')).length===beforeReturn&&wikiCalls.filter(c=>c.url.endsWith('/plan')).length===1")
+            check('returning revalidates once and reuses mounted graph without recomputing plan',"AtlasWiki.graph()===returnGraph&&wikiCalls.filter(c=>c.url.includes('/graph?')).at(-1).kind==='unchanged'&&wikiCalls.filter(c=>c.url.includes('/graph?')).length===beforeReturn+1&&wikiCalls.filter(c=>c.url.endsWith('/plan')).length===1")
             check('idle action never pretends to be processing',"!$('wikiStart').classList.contains('wiki-working')&&$('wikiStart').getAttribute('aria-busy')==='false'")
             # Collect the precise UI symptoms before changing implementation.
             results={}
@@ -272,6 +299,7 @@ def main():
             print('PASS',len(checks)+len(results),'layout and physical interaction checks',flush=True)
             return 0
         finally:
+            httpd.shutdown();httpd.server_close()
             try:os.killpg(chrome.pid,signal.SIGTERM)
             except ProcessLookupError:pass
             chrome.wait(timeout=10);time.sleep(.3);log.close()

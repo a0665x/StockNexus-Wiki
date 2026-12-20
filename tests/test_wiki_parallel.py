@@ -40,6 +40,25 @@ class ParallelTests(unittest.TestCase):
             plan = db.execute('EXPLAIN QUERY PLAN SELECT * FROM jobs ORDER BY created_at DESC LIMIT 30').fetchall()
         self.assertFalse(any('TEMP B-TREE' in r[3] for r in plan), [tuple(r) for r in plan])
 
+    def test_first_saved_segment_advances_before_the_whole_tree_is_credited(self):
+        from news_atlas.wiki.view_sync import compact_jobs
+        self.start((17,), workers=1)
+        samples = []
+
+        def runner(store, job, article, context):
+            with store.connection() as db:
+                live = compact_jobs(db, 'jobs')[0]
+            samples.append((live['payload']['saved_segments'], live['done']))
+            return {'proposal': {'nodes': [], 'relations': []}, 'usage': {}}
+
+        self.service.runner = runner
+        self.service.process(self.store)
+        self.assertEqual(samples[:2], [(0, 0), (1, 0)])
+        self.assertEqual(self.store.jobs()[0]['done'], 17)
+        from news_atlas.wiki.parallel import tree_coverage
+        coverage = tree_coverage(self.store.config(), self.rows, self.store.known(self.rows))
+        self.assertEqual(coverage, {'total': 1, 'done': 1, 'pending': 0})
+
     def test_three_real_calls_overlap_and_publish_once_with_unequal_trees(self):
         barrier=threading.Barrier(3);seen=[];guard=threading.Lock()
         def runner(store,job,a,context):
@@ -182,17 +201,29 @@ class ParallelTests(unittest.TestCase):
         self.service.process(self.store,max_groups=1)
         # If the scheduler yielded to the next stock after the slow lane
         # finished, let the next fair turn drain any remaining eligible trees.
-        self.service.process(self.store,max_groups=1)
+        if not self.store.jobs()[0]['payload'].get('retry_pass'):
+            self.service.process(self.store,max_groups=1)
+        job=self.store.jobs()[0]
+        self.assertEqual(job['status'],'queued')
+        self.assertEqual(job['payload']['retry_pending_count'],1)
+        self.assertEqual(job['done'],6)
+        self.assertCountEqual(seen,map(str,range(7)))
+        def timeout(store,job,a,c):
+            seen.append(a['_group']['root_id'])
+            raise TimeoutError('model did not respond')
+        self.service.runner=timeout
+        self.service.process(self.store)
+        self.service.tick()
         job=self.store.jobs()[0]
         self.assertEqual(job['status'],'failed')
         self.assertIn('model did not respond',job['error'])
-        self.assertEqual(job['done'],6)
-        self.assertCountEqual(seen,map(str,range(7)))
+        self.assertEqual(seen.count('0'),2)
+        self.assertEqual(len(seen),8)
         self.assertEqual(job['payload']['failed_trees']['0']['code'],'timeout')
         self.assertEqual(job['payload']['failed_tree_count'],1)
         self.assertEqual(job['payload']['last_tree_failure']['stage'],'compiling')
 
-    def test_failed_tree_is_skipped_across_fair_turns_and_retried_on_explicit_resume(self):
+    def test_failed_tree_gets_one_automatic_turn_after_the_rest_of_the_forest(self):
         seen=[]
         def runner(store,job,a,c):
             root=a['_group']['root_id'];seen.append(root)
@@ -205,12 +236,83 @@ class ParallelTests(unittest.TestCase):
         self.assertEqual(self.store.jobs()[0]['status'],'queued')
         for _ in range(4):
             self.service.process(self.store,max_groups=1)
-        self.assertEqual(self.store.jobs()[0]['status'],'failed')
+        self.assertEqual(self.store.jobs()[0]['status'],'queued')
         self.assertEqual(seen,['0','1','2','3','4'])
-        self.store.enqueue('fixture',revision_ids=self.store.config()['revision_ids'])
         self.service.process(self.store)
         self.assertEqual(seen,['0','1','2','3','4','0'])
         self.assertEqual(self.store.jobs()[0]['status'],'completed')
+        self.assertEqual(self.store.jobs()[0]['payload']['retry_recovered'],1)
+
+    def test_invalid_reference_retries_only_the_missing_part_and_counts_committed_reads(self):
+        from news_atlas.wiki.view_sync import compact_jobs
+        seen=[]
+        def runner(store,job,a,c):
+            part=a['_group']['part'];seen.append(part)
+            answer=proposal(a)
+            if part==2 and len(seen)<=3:
+                answer['nodes'][0]['citations'][0]['revision_id']='a999'
+            return {'proposal':answer,'usage':{'input_tokens':10}}
+        self.service.runner=runner
+        self.start((17,),workers=1)
+        self.service.process(self.store)
+        with self.store.connection() as db:
+            p=compact_jobs(db,'jobs')[0]['payload']
+            self.assertEqual(p['retry_pending_count'],1)
+            self.assertEqual(p['saved_segments'],1)
+            self.assertEqual(p['read_count'],12)
+            self.assertEqual(p['recent_reads'],12)
+            self.assertNotIn('read_window',p)
+            from unittest.mock import patch
+            at=int(next(iter(self.store.jobs()[0]['payload']['read_window'])))
+            with patch('news_atlas.wiki.view_sync.time.time',return_value=at+300):
+                expired=compact_jobs(db,'jobs')[0]['payload']
+                self.assertEqual((expired['recent_reads'],expired['read_count']),(0,12))
+        self.service.process(self.store)
+        job=self.store.jobs()[0]
+        self.assertEqual(seen,[1,2,2,2])
+        self.assertEqual((job['done'],job['status'],job['usage']['input_tokens']),(17,'completed',40))
+        self.assertEqual(job['payload']['read_count'],18) # repeated anchor, once in each segment
+        self.assertEqual(job['payload']['failed_tree_count'],0)
+        self.assertFalse(job['payload'].get('last_tree_failure'))
+        with self.store.connection() as db:
+            self.assertEqual(db.execute('SELECT count(*) FROM wiki_segments').fetchone()[0],2)
+            self.assertEqual(db.execute('SELECT count(*) FROM rejected_proposals').fetchone()[0],2)
+
+    def test_cancelled_legacy_job_explains_each_bad_reference_and_silent_timeout_without_requeue(self):
+        from news_atlas.wiki.view_sync import compact_jobs
+        import json
+        self.start((1,)*10,workers=1)
+        causes=[('validation','引用版本不在本次證據內')]*7+[
+            ('validation','Point the lineage relation to one supplied prior opinion of the same kind'),
+        ]+[('timeout','600 seconds without new model output events')]*2
+        failures={str(i):{'tree':i+1,'part':2,'code':code,'error':reason,'root_id':'private-id'}
+                  for i,(code,reason) in enumerate(causes)}
+        with self.store.connection() as db:
+            db.execute("""UPDATE jobs SET status='cancelled',payload=json_set(
+                payload,'$.failed_tree_count',10,'$.failed_trees',json(?))""",(json.dumps(failures),))
+            job=compact_jobs(db,'jobs')[0]
+        details=job['payload']['failure_details']
+        self.assertEqual([f['code'] for f in details],['citation_scope']*7+['lineage']+['silent_timeout']*2)
+        self.assertNotIn('private-id',json.dumps(details))
+        self.assertFalse(any(f['retry_pending'] for f in details))
+        self.service.runner=lambda *_:self.fail('cancelled jobs must stay stopped')
+        self.service.process(self.store)
+        self.assertEqual(self.store.jobs()[0]['status'],'cancelled')
+
+    def test_cancel_between_passes_prevents_automatic_model_work(self):
+        self.start((1,),workers=1)
+        seen=[]
+        def runner(*args):
+            seen.append(1)
+            raise TimeoutError('model timeout')
+        self.service.runner=runner
+        self.service.process(self.store)
+        job=self.store.jobs()[0]
+        self.assertEqual(job['status'],'queued')
+        self.service.stop_maintenance({'instrument':self.store.instrument})
+        self.service.tick()
+        self.assertEqual(seen,[1])
+        self.assertEqual(self.store.jobs()[0]['status'],'cancelled')
 
     def test_racing_revisions_accept_one_update_and_publish_independent_tree(self):
         base={'id':'shared','kind':'Claim','title':'Earlier outlook','scope':'TSLA:earnings'}
@@ -240,7 +342,7 @@ class ParallelTests(unittest.TestCase):
         seen=[]
         def runner(store,job,a,c):
             seen.append(a['id'])
-            if len(seen)==1:
+            if len(seen)<=2:
                 raise TimeoutError('fixture timeout')
             return {'proposal':proposal(a),'usage':{}}
         self.service.runner=runner
@@ -250,6 +352,7 @@ class ParallelTests(unittest.TestCase):
         forest=cfg['graph_selection']
         self.store.configure(cfg)
         self.service.process(self.store)
+        self.service.process(self.store)  # exhaust this root's automatic retry
         self.assertTrue(self.store.config()['enabled'])
         with patch('news_atlas.wiki.forest.prepare',return_value=(self.rows,self.rows,forest)):
             self.service.refresh(self.store)
@@ -261,7 +364,7 @@ class ParallelTests(unittest.TestCase):
         with patch('news_atlas.wiki.forest.prepare',return_value=(fresh_scope,fresh_scope,forest)):
             self.service.refresh(self.store)
         self.service.process(self.store)
-        self.assertEqual(seen,[self.rows[0]['id'],fresh['id']])
+        self.assertEqual(seen,[self.rows[0]['id'],self.rows[0]['id'],fresh['id']])
         self.assertEqual(self.store.jobs()[0]['status'],'completed')
         self.assertEqual(len(self.store.pending()),1)
         self.assertTrue(self.store.config()['enabled'])
