@@ -50,6 +50,20 @@
   const write = (key,data) => { try {localStorage.setItem(key,JSON.stringify(data));} catch { $('notice').textContent='瀏覽器無法儲存本機草稿。';} };
   const prefix='stocknexus.arena.v1.';
   const language=()=>window.AtlasI18n?.language()||'zh-Hant';
+  const languageName=lang=>language()==='en'?(lang==='en'?'English':'Traditional Chinese'):(lang==='en'?'英文':'繁體中文');
+  // A ticker alone is not evidence that a question is in English.
+  function topicLanguage(text){
+    const han=text.match(/\p{Script=Han}/gu)?.length||0;
+    const words=text.match(/[A-Za-z]*[a-z][A-Za-z]*/g)?.length||0;
+    if(han&&han*2>=words)return 'zh-Hant';
+    return words||/\b[A-Z]{2,}\s+[A-Z]{2,}\s+[A-Z]{2,}\b/.test(text)?'en':null;
+  }
+  function boardTitle(run){
+    if(run.boardTopic)return run.boardTopic;
+    if(!run.topicLanguage||run.topicLanguage===run.language)return run.topic;
+    if(run.phase==='prepare'&&run.status==='running')return run.language==='en'?'Preparing question…':'正在整理命題…';
+    return (run.language==='en'?'Original question · ':'原始命題 · ')+run.topic;
+  }
   const defaultTopic=(lang=language())=>lang==='en'?`Does the stored evidence support ${stock.split(':')[1]}'s growth thesis?`:`現有新聞與 Wiki 觀點，是否支持 ${stock.split(':')[1]} 的成長論點？`;
   function syncDefaultTopic(){
     if(observed||writing||!stock)return;
@@ -172,7 +186,7 @@
     }else if(review){
       cue='review';hint=t(jury+' 位評審已入席。確認名單後按「開始評審」。',jury+(jury===1?' reviewer seated.':' reviewers seated.')+' Check the bench, then choose “Start review”.');
     }else{
-      cue='gavel';hint=t('點角色可調整模型，確認命題後點法槌開始辯論。','Click an agent to change its model. Check the question and click the gavel to start debate.');
+      cue='gavel';hint=t('點法槌確認黑板與報告語言，再開始辯論。','Click the gavel to confirm the board and report language before starting.');
     }
     court.dataset.cue=writing?'':cue;
     gavel.disabled=cue!=='gavel'||!!writing;
@@ -180,7 +194,7 @@
     if(gavel.disabled)gavel.title=hint;
     $('reuseRun').classList.toggle('next-action',cue==='reuse');
     reviewButton.classList.toggle('next-action',cue==='review');
-    $('ready').textContent=hint;
+    $('ready').textContent=observed?.language?t('本庭語言 · ','Hearing language · ')+languageName(observed.language)+'  ·  '+hint:hint;
     cost.textContent=cue==='review'?t('開始後最多呼叫模型 '+(jury*2)+' 次','Up to '+(jury*2)+' model calls after starting'):
       cue==='gavel'?t('將傳送材料至所選模型，最多 30 次呼叫','Evidence goes to the selected models · up to 30 calls'):
       !seatAll.hidden&&missing&&!checking?(readyModel?t('空席使用 ','New seats use ')+setup.model+t(' · 入席不會呼叫模型',' · Seating uses no model calls'):
@@ -346,7 +360,9 @@
     }));
   }
   function paintBoard(edit=false){
-    const value=$('topic').value;$('topicInk').textContent=value||(language()==='en'?'Write a research question for both sides to debate…':'寫下雙方可以辯論的研究命題…');
+    const value=observed?boardTitle(observed):$('topic').value;
+    $('topicInk').lang=observed?.language||topicLanguage(value)||language();
+    $('topicInk').textContent=value||(language()==='en'?'Write a research question for both sides to debate…':'寫下雙方可以辯論的研究命題…');
     $('editTopic').textContent=observed?'閱讀封存命題':'編輯命題';
   }
   function openBoard(){
@@ -362,6 +378,7 @@
     document.querySelector('.court').dispatchEvent(new CustomEvent('arena-board-editor',{detail:false}));if(focus)(document.querySelector('.court>canvas:not([hidden])')||$('editTopic')).focus({preventScroll:true});
   }
   function selectStock(ident,initial=false){
+    closeLanguageCheck();
     closeBoard(false,false);
     ++generation;stopUpdates();selectedRun='';loadingRun=initial;
     activity('syncRetry',false);$('syncRetry').disabled=false;$('syncRetry').hidden=true;
@@ -442,7 +459,10 @@
     }
     observed=r;if(reviewing()&&(switched||!reviewDraft))reviewDraft=read(prefix+'review.'+r.id,{seats:Object.fromEntries(Object.entries(r.seats).filter(([id])=>id.startsWith('judge-')))});else if(!reviewing())reviewDraft=null;
     if(switched&&r.instrument){stock=r.instrument;write(prefix+'stock',stock);if(parent!==window)parent.postMessage({arenaStock:stock,arenaRun:r.id},location.origin);}
-    $('draftMode').hidden=false;$('reuseRun').hidden=false;$('editTopic').textContent='閱讀封存命題';$('topic').readOnly=true;if($('topic').value!==r.topic){$('topic').value=r.topic;paintBoard();}$('instrument').disabled=true;
+    $('draftMode').hidden=false;$('reuseRun').hidden=false;$('editTopic').textContent='閱讀封存命題';$('topic').readOnly=true;
+    if($('topic').value!==r.topic)$('topic').value=r.topic;
+    if(switched||$('topicInk').textContent!==boardTitle(r))paintBoard();
+    $('instrument').disabled=true;
     if(r.instrument && ![...$('instrument').options].some(o=>o.value===r.instrument))$('instrument').append(option(r.instrument,r.instrument));
     $('instrument').value=r.instrument||'';
     if(switched||statusChanged)drawSeats();live.render(r);window.ArenaProgress?.render(r,seatName,live.phaseName,profileLabel);
@@ -521,6 +541,7 @@
   let updates=null;
   function stopUpdates(){updates?.close();updates=null;clearTimeout(poll);}
   async function view(id) {
+    closeLanguageCheck();
     if(!id||id!==selectedRun){window.ArenaProgress?.render(null);window.ArenaEdition?.render(null);}
     if(id!==selectedRun||!id){$('notice').textContent='';closeBoard(false,false);}
     const epoch=++generation;stopUpdates();selectedRun=id;
@@ -632,16 +653,54 @@
   $('reuseRun').onclick=async()=>{if(!observed)return;const clone={topic:observed.topic,topicOrigin:'custom',seats:JSON.parse(JSON.stringify(observed.seats))};await view('');draft=clone;markChanged();$('topic').value=draft.topic;paintBoard();drawSeats();$('notice').textContent='';};
   $('draftMode').onclick=()=>{ $('history').value='';view(''); };
   $('history').onchange=()=>view($('history').value);
-  let press;
+  const check=$('languageCheck'),choices=[...check.querySelectorAll('input')];
+  let press,confirmation=null;
+  function closeLanguageCheck(){
+    confirmation=null;
+    if(check.open)check.close();
+  }
+  function describeLanguage(){
+    const t=(zh,en)=>language()==='en'?en:zh;
+    const source=confirmation.source,output=choices.find(c=>c.checked).value;
+    const translate=source&&source!==output&&draft.topicOrigin!=='default';
+    $('languageTitle').textContent=t('確認本庭語言','Confirm hearing language');
+    $('languageTopic').lang=draft.topicOrigin==='default'?output:source||language();
+    $('languageTopic').textContent=draft.topicOrigin==='default'?defaultTopic(output):draft.topic;
+    $('languageMatch').hidden=draft.topicOrigin==='default';
+    $('languageMatch').textContent=source?
+      t('偵測到命題使用','Question appears to be in ')+languageName(source)+(source!==language()?t('，與介面語言不同。',' · Different from the interface.'):''):
+      t('無法判斷命題語言，請選擇。','Question language unclear. Choose a language.');
+    $('languageLegend').textContent=t('黑板、辯論、評審與報告','Board, debate, review and report');
+    $('languagePolicy').textContent=(translate?t('準備時會翻譯題目，保留原題。','The question will be translated during preparation. The original is kept. '):'')+
+      t('敲槌後本庭只使用所選語言。切換介面不會改寫內容或引文。','This choice is final. Switching the interface will not change this hearing or its sources.');
+    $('languageCost').textContent=$('modelCost').textContent;
+    $('cancelLanguage').textContent=t('取消','Cancel');
+    $('confirmLanguage').textContent=t('確認並敲槌','Confirm and start');
+  }
+  check.onchange=describeLanguage;
+  $('cancelLanguage').onclick=closeLanguageCheck;
+  check.oncancel=()=>{confirmation=null;};
+  $('confirmLanguage').onclick=()=>{
+    const pending=confirmation;
+    if(!check.open||!pending)return;
+    closeLanguageCheck();
+    if(observed||$('gavel').disabled||pending.draft!==draft||pending.revision!==draftRevision)return;
+    const output=choices.find(c=>c.checked).value;
+    return submitHearing('debate',output,pending.source);
+  };
   $('gavel').onpointerdown=e=>{press={x:e.clientX,y:e.clientY};};
   $('gavel').onclick=e=>{
     if(e?.detail&&press&&Math.hypot(e.clientX-press.x,e.clientY-press.y)>6)return;
-    if(!observed&&!$('gavel').disabled)return submitHearing('debate');
+    if(observed||$('gavel').disabled||check.open)return;
+    const source=topicLanguage(draft.topic);
+    confirmation={draft,revision:draftRevision,source};
+    const selected=choices.find(c=>c.value===(source||language()));
+    selected.checked=true;describeLanguage();check.showModal();selected.focus();
   };
   $('startReview').onclick=()=>{
-    if(reviewing()&&!$('startReview').disabled)return submitHearing('review');
+    if(reviewing()&&!$('startReview').disabled)return submitHearing('review',observed.language||language());
   };
-  async function submitHearing(mode){
+  async function submitHearing(mode,output,source){
     if(busy||writing||$('soul').open||$('connections').open||cancelling||loadingRun)return;
     const scope={generation,stock,draft,run:observed?.id};
     const stillHere=()=>generation===scope.generation&&stock===scope.stock&&draft===scope.draft;
@@ -649,9 +708,12 @@
     if(mode==='debate')court.dispatchEvent(new CustomEvent('arena-strike'));
     readiness();
     try{
-      if(mode==='review'){const requestId=reviewDraft.requestId||crypto.randomUUID();reviewDraft.requestId=requestId;write(prefix+'review.'+observed.id,reviewDraft);const r=await api('/api/arena/review',{id:observed.id,requestId,seats:reviewDraft.seats,language:language()});if(stillHere()&&observed?.id===scope.run)await view(r.id);else history().catch(()=>{});return;}
+      if(mode==='review'){const requestId=reviewDraft.requestId||crypto.randomUUID();reviewDraft.requestId=requestId;write(prefix+'review.'+observed.id,reviewDraft);const r=await api('/api/arena/review',{id:observed.id,requestId,seats:reviewDraft.seats,language:output});if(stillHere()&&observed?.id===scope.run)await view(r.id);else history().catch(()=>{});return;}
       const requestId=draft.requestId||crypto.randomUUID();draft.requestId=requestId;remember();
-      const r=await api('/api/arena/start',{id:requestId,protocol:3,instrument:stock,seats:draft.seats,topic:draft.topic,materials:draft.materials||[],language:language()});
+      const generated=draft.topicOrigin==='default';
+      const r=await api('/api/arena/start',{id:requestId,protocol:3,instrument:stock,seats:draft.seats,
+        topic:generated?defaultTopic(output):draft.topic,materials:draft.materials||[],language:output,
+        ...(!generated&&source&&source!==output&&{topicLanguage:source})});
       const sameRequest=scope.draft.requestId===requestId,stored=read(prefix+scope.stock,null);
       if(stored?.requestId===requestId){delete stored.requestId;write(prefix+scope.stock,stored);}
       if(sameRequest)delete scope.draft.requestId;
@@ -659,7 +721,11 @@
       history().catch(()=>{});
 
     }catch(e){if(stillHere())$('notice').textContent=(mode==='review'?(language()==='en'?'Review could not start. ':'無法啟動評審。'):'開庭請求：')+e.message;}
-    finally{busy=false;submitPhase='';readiness();}
+    finally{
+      busy=false;submitPhase='';
+      if(stillHere()&&!observed&&!writing){syncDefaultTopic();paintBoard();}
+      readiness();
+    }
   }
   if(stock)$('instrument').append(option(stock,stock));
   $('instrument').value=stock;live.render(null);restore();checkAdapters();
@@ -670,5 +736,10 @@
     else if(parent!==window)parent.postMessage({arenaStock:stock,arenaRun:selectedRun||(loadingRun&&new URLSearchParams(location.search).get('run'))||undefined},location.origin);
     if(stock)$('instrument').querySelector('option[value=""]').disabled=true;
   }).catch(()=>{});
-  window.addEventListener('atlas-language',()=>{syncDefaultTopic();if(!writing)paintBoard();refreshNames();readiness();history().catch(()=>{});});
+  window.addEventListener('atlas-language',()=>{
+    closeLanguageCheck();
+    if(submitPhase!=='debate')syncDefaultTopic();
+    if(!writing)paintBoard();
+    refreshNames();readiness();history().catch(()=>{});
+  });
 })();

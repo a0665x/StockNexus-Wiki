@@ -35,7 +35,7 @@
 <form id="boardEditor" class="board-editor" hidden aria-label="在黑板上書寫">
 <label for="topic">研究命題</label><textarea id="topic" maxlength="360" rows="4" placeholder="寫下雙方可以辯論的研究命題…"></textarea>
 <div><button id="cancelTopic" type="button">取消書寫</button><button id="finishTopic" type="submit">完成書寫</button></div></form>
-<button id="gavel" type="button" disabled aria-describedby="ready modelCost" data-own-i18n="true">開始辯論</button>
+<button id="gavel" type="button" disabled aria-describedby="ready modelCost" aria-haspopup="dialog" aria-controls="languageCheck" data-own-i18n="true">開始辯論</button>
 <button type="button" id="paperHint" hidden data-own-i18n="true" aria-haspopup="dialog" aria-controls="edition"></button>
 <div id="roundBoard" data-own-i18n="true" hidden></div>
 <div id="speechLayer" data-own-i18n="true"></div>
@@ -87,6 +87,18 @@
 <p>各席可使用不同模型；登入在橋接主機完成，再重新檢查連線。</p><div id="runtimeCards"></div>
 <section class="quick-setup"><h3>快速排席</h3><p>已配置席位保留自己的模型。</p><div class="fields"><label for="setupRuntime">執行環境<select id="setupRuntime"></select></label><label for="setupModel">模型<select id="setupModel"></select></label></div><label id="setupManualModelRow" hidden>自訂模型 ID<input id="setupManualModel" maxlength="128"></label><button id="fillSeats" type="button">套用到空席</button><p id="setupStatus" role="status"></p></section>
 <p>認證保存在主機；此頁不收取密碼或金鑰。</p><button id="recheckConnections" type="button">重新檢查連線</button></dialog>
+<dialog id="languageCheck" data-own-i18n="true" aria-labelledby="languageTitle" aria-describedby="languagePolicy">
+  <h2 id="languageTitle"></h2>
+  <blockquote id="languageTopic"></blockquote>
+  <p id="languageMatch"></p>
+  <fieldset><legend id="languageLegend"></legend>
+    <label lang="zh-Hant"><input type="radio" name="hearingLanguage" value="zh-Hant">繁體中文</label>
+    <label lang="en"><input type="radio" name="hearingLanguage" value="en">English</label>
+  </fieldset>
+  <p id="languagePolicy" aria-live="polite"></p>
+  <small id="languageCost"></small>
+  <footer><button type="button" id="cancelLanguage"></button><button type="button" id="confirmLanguage"></button></footer>
+</dialog>
 <dialog id="edition" data-own-i18n="true" aria-labelledby="editionTitle">
 <div class="edition-tools"><span id="editionLabel"></span><button type="button" id="saveEdition"></button><button type="button" id="closeEdition" autofocus></button></div>
 <article id="paper"></article></dialog>

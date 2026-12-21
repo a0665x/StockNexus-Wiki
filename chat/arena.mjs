@@ -19,6 +19,7 @@ function setup(b,{reviewOnly=false}={}){
  if(Object.keys(b.seats).some(k=>!slots.includes(k)))throw bad('未知席位');
  if(b.protocol!==undefined&&![2,3].includes(b.protocol))throw bad('未知議庭協定');
  if(b.language!==undefined&&!['zh-Hant','en'].includes(b.language))throw bad('未知議庭語言');
+ if(b.topicLanguage!==undefined&&(!b.language||!['zh-Hant','en'].includes(b.topicLanguage)))throw bad('未知命題語言');
  const protocol=b.protocol||2,topic=string(b.topic,360),seats={};
  if(reviewOnly&&Object.keys(b.seats).some(k=>!judgeSeats.includes(k)))throw bad('此階段只能配置評審');
  for(const key of slots){
@@ -36,7 +37,8 @@ function setup(b,{reviewOnly=false}={}){
  }
  if((reviewOnly||protocol===2)&&!judgeSeats.some(k=>seats[k]))throw bad('至少需要一位評審');
  if(!reviewOnly&&benches.some(side=>!Object.keys(seats).some(k=>k.startsWith(side+'-'))))throw bad('雙方至少各需一位角色');
- return {id:b.id,instrument:string(b.instrument||'',40,true),topic,seats,protocol,...(b.language&&{language:b.language})};
+ return {id:b.id,instrument:string(b.instrument||'',40,true),topic,seats,protocol,
+  ...(b.language&&{language:b.language}),...(b.topicLanguage&&{topicLanguage:b.topicLanguage})};
 }
 function quote(refs,packet){
  if(!Array.isArray(refs)||refs.length>3)throw bad('引文格式錯誤：citations 必須是 0–3 筆的陣列');
@@ -120,10 +122,13 @@ export function createArena({directory,adapters,timeout=180000,chooseFirst=()=>b
  const assigned=(run,side,duty)=>[side+'-'+duty,side+'-lead',...roles.map(role=>side+'-'+role)].find(id=>run.seats[id]);
  async function play(run, seat, task='speech', duty=seat.split('-')[1]) {
   const phase=run.phase, side=seat.split('-')[0], judge=side==='judge';
-  const language=(judge&&run.reviewRequest?.language)||run.language;
+  const language=run.language||(judge&&run.reviewRequest?.language);
   const english=language==='en';
+  // Only one of the parallel scouts supplies a display title. Evidence always uses the original question.
+  const translateTopic=task==='research'&&side===run.first&&run.topicLanguage&&run.topicLanguage!==language;
   const output=language?
-   `note、statement、reason 一律使用${english?'英文':'繁體中文'}。引文逐字保留原語言，JSON 鍵與列舉值不變。除 lookup 外，在最外層附加 caption 字串，以${english?'繁體中文':'英文'}簡述同一段發言，保留限制條件，最多 180 字元。`:
+   `note、statement、reason 一律使用${english?'英文':'繁體中文'}。只輸出這一種語言。引文逐字保留原語言，JSON 鍵與列舉值不變。`+
+   (translateTopic?`在最外層另附 boardTopic，把 topic 忠實翻成${english?'英文':'繁體中文'}作為黑板題目，保留股票代碼、數字與疑問語氣，限 360 字元，不要回答或重複原文。`:''):
    '用題目語言。';
   const prior=claims(run);
   const target=judge?null:prior.findLast(c=>!c.seat.startsWith(side+'-'))?.id||null;
@@ -218,9 +223,12 @@ export function createArena({directory,adapters,timeout=180000,chooseFirst=()=>b
       instruction:'修正 JSON 與引文，回傳完整結果；只複製 material.sources.text 中存在的原文。沒有直接證據請明確保留並用 citations:[]，評審選 insufficient 或 abstain。不可再 lookup。'};
     save(run);data=await issue(true);accept(data);
    }
-   // Optional display text only. Never pass it to peers, jurors or the evidence chain.
-   if(language&&typeof data.caption==='string'&&data.caption.trim()&&data.caption.length<=180)
-    record.caption={[english?'zh-Hant':'en']:data.caption.trim()};
+   if(translateTopic&&typeof data.boardTopic==='string'){
+    const title=data.boardTopic.trim();
+    const hasHan=/\p{Script=Han}/u.test(title);
+    const matches=english?/[a-z]/i.test(title)&&!hasHan:hasHan;
+    if(matches&&title.length<=360&&title!==run.topic)run.boardTopic=title;
+   }
    const verified=record.claim?.citations||record.reviews?.flatMap(r=>r.citations)||[];
    if(verified.length){
     const keys=new Set(verified.map(ref=>ref.id));
@@ -286,7 +294,7 @@ export function createArena({directory,adapters,timeout=180000,chooseFirst=()=>b
   const config = setup(body);
   const previous = runs.get(config.id);
   if (previous) {
-   for (const key of ['topic', 'instrument', 'seats', 'protocol']) {
+   for (const key of ['topic', 'instrument', 'seats', 'protocol','language','topicLanguage']) {
     if (JSON.stringify(config[key]) !== JSON.stringify(previous[key])) throw bad('此識別碼已用於其他配置', 409);
    }
    return previous;
@@ -341,7 +349,9 @@ export function createArena({directory,adapters,timeout=180000,chooseFirst=()=>b
    for(const profile of Object.values(config.seats)){const adapter=options.find(a=>a.id===profile.runtime);if(!adapter?.available||(!adapter.manualModel&&!adapter.models.includes(profile.model)))throw bad('請檢查評審連線與模型');}
    if(run.status!=='awaiting_review')throw bad('庭次狀態已改變',409);
    const before={seats:run.seats,status:run.status};
-   run.reviewRequest={id:body.requestId,seats:config.seats,...(config.language&&{language:config.language})};
+   // An older client can send its current UI preference. The hearing already owns the language.
+   const language=run.language||config.language;
+   run.reviewRequest={id:body.requestId,seats:config.seats,...(language&&{language})};
    run.seats={...Object.fromEntries(Object.entries(run.seats).filter(([id])=>!judgeSeats.includes(id))),...config.seats};
    run.status='running';
    try{save(run);}catch(error){run.seats=before.seats;run.status=before.status;delete run.reviewRequest;throw error;}

@@ -105,7 +105,16 @@ test('Seat everyone keeps custom names and models, follows language, and only fi
  assert.equal($('agentName').value,'草稿 · Reviewer');$('dismiss').click();
  assert.equal(w.localStorage.getItem(key),snapshot);
  assert.equal(seat('pro-scout').querySelector('strong').textContent,'支持方・立論員');
- $('gavel').click();$('gavel').click();assert.equal(posts.length,1);
+ w.AtlasI18n.setLanguage('en');await tick();
+ let strikes=0;d.querySelector('.court').addEventListener('arena-strike',()=>strikes++);
+ $('gavel').click();$('gavel').click();
+ assert.ok($('languageCheck').open);
+ assert.match($('languageMatch').textContent,/Different from the interface/);
+ assert.equal(d.querySelector('#languageCheck input:checked').value,'zh-Hant');
+ $('cancelLanguage').click();assert.equal(posts.length,0);assert.equal(strikes,0);
+ $('gavel').click();$('confirmLanguage').click();$('confirmLanguage').click();
+ assert.equal(posts.length,1);assert.equal(posts[0].language,'zh-Hant');assert.equal(strikes,1);
+ w.AtlasI18n.setLanguage('zh-Hant');
  assert.equal($('gavel').getAttribute('aria-busy'),'true');assert.equal(d.querySelector('.court').dataset.cue,'');
  unlock();await tick();await tick();
  assert.equal(count('jury'),1);assert.equal(d.querySelector('.court').dataset.cue,'review');
@@ -118,7 +127,9 @@ test('Seat everyone keeps custom names and models, follows language, and only fi
  w.AtlasI18n.setLanguage('zh-Hant');await tick();
  const archive=JSON.stringify(hearing);$('seatAll').click();assert.equal(count('jury'),3);assert.equal(posts.length,1);
  assert.equal(JSON.stringify(hearing),archive);assert.equal($('startReview').disabled,false);
+ w.AtlasI18n.setLanguage('en');
  $('startReview').click();$('startReview').click();await tick();await tick();
+ assert.equal(posts[1].language,'zh-Hant');w.AtlasI18n.setLanguage('zh-Hant');await tick();
  assert.equal(posts.length,2);assert.deepEqual(Object.keys(posts[1].seats),['judge-1','judge-2','judge-3']);
  assert.ok($('seatAll').hidden&&$('startReview').hidden&&$('gavel').disabled);
  assert.notEqual(d.querySelector('.court').dataset.cue,'gavel');
@@ -191,7 +202,12 @@ test('empty court, audition, drag to seat, cancel move, remove, keyboard setup a
   for(const s of [...d.querySelectorAll('.seat')].map(n=>n.dataset.seat).filter(s=>!['con-lead','judge-2','judge-3'].includes(s))){seat(s).click();submit();}
   $('editTopic').click();$('topic').value='Does the filing support the claim?';$('boardEditor').dispatchEvent(new w.Event('submit',{cancelable:true}));
   assert.equal(cue(),'gavel');assert.equal($('gavel').disabled,false);
-  $('gavel').click();assert.equal(cue(),'');$('gavel').click();await tick();
+  $('gavel').click();assert.equal(posts.length,0);
+  assert.equal(d.querySelector('#languageCheck input:checked').value,'en');
+  d.querySelector('#languageCheck input[value="zh-Hant"]').click();
+  assert.match($('languagePolicy').textContent,/翻譯/);
+  $('confirmLanguage').click();assert.equal(posts[0].topicLanguage,'en');assert.equal(posts[0].language,'zh-Hant');
+  assert.equal(cue(),'');$('gavel').click();await tick();
   assert.equal(posts.length,1);assert.equal(posts[0].instrument,'NASDAQ:NVDA');assert.equal(Object.keys(posts[0].seats).length,9);
   assert.match($('record').textContent,/已結束/);
 });
@@ -288,7 +304,7 @@ test('Given an archived hearing, reuse creates a draft; partial debate then admi
  $('history').value='archived';$('history').dispatchEvent(new w.Event('change'));await tick();
  const clone=JSON.stringify(archived);d.querySelector('[data-drop-zone=con]').click();assert.match($('notice').textContent,/封存庭次/);
  await $('reuseRun').onclick();assert.equal($('gavel').disabled,false,'one actor per side suffices');assert.equal($('topic').value,archived.topic);
- await $('gavel').onclick();await tick();assert.equal(posts[0].body.protocol,3);assert.equal(Object.keys(posts[0].body.seats).length,2);assert.match($('ready').textContent,/加入一至三位評審/);assert.equal(d.querySelector('.court').dataset.cue,'judge');assert.equal($('gavel').disabled,true);
+ $('gavel').click();await $('confirmLanguage').onclick();await tick();assert.equal(posts[0].body.protocol,3);assert.equal(Object.keys(posts[0].body.seats).length,2);assert.match($('ready').textContent,/加入一至三位評審/);assert.equal(d.querySelector('.court').dataset.cue,'judge');assert.equal($('gavel').disabled,true);
  d.querySelector('[data-seat="pro-lead"]').click();assert.equal($('model').disabled,true);$('dismiss').click();
  d.querySelector('[data-drop-zone=judge]').click();assert.equal($('model').disabled,false);$('binding').dispatchEvent(new w.Event('submit',{cancelable:true}));assert.equal($('gavel').disabled,true);
  let strikes=0;d.querySelector('.court').addEventListener('arena-strike',()=>strikes++);
@@ -301,10 +317,10 @@ test('Given a delayed TSLA start response, switching to NVDA keeps the new stock
  w.HTMLDialogElement.prototype.showModal=function(){this.open=true};w.HTMLDialogElement.prototype.close=function(){this.open=false};Object.defineProperty(w,'crypto',{value:{randomUUID}});
  const profile={avatar:'lead',name:'Agent',runtime:'codex',model:'test-model'};w.localStorage.setItem('stocknexus.arena.v1.NASDAQ:TSLA',JSON.stringify({topic:'TSLA draft',seats:{'pro-lead':profile,'con-lead':profile}}));w.localStorage.setItem('stocknexus.arena.v1.NASDAQ:NVDA',JSON.stringify({topic:'NVDA draft',seats:{},requestId:'keep-nvda-request'}));
  let resolveStart,run;w.fetch=async(url,options={})=>{let data={};if(url.endsWith('/arena/catalog'))data={adapters:[{id:'codex',available:true,models:['test-model'],name:'Codex'}]};if(url.endsWith('/context/catalog'))data={instruments:[{instrument:'NASDAQ:TSLA'},{instrument:'NASDAQ:NVDA'}]};if(url.endsWith('/runs'))data={runs:run?[run]:[]};if(url.includes('/run?'))data=run;if(url.endsWith('/start'))return new Promise(resolve=>{resolveStart=()=>{run={...JSON.parse(options.body),status:'completed',turns:[],events:[],verdicts:[],packet:{sources:[],context:[]}};resolve({ok:true,json:async()=>run});};});return {ok:true,json:async()=>data};};
- for(const file of ['arena-models.js','arena-live.js','arena.js'])w.eval(fs.readFileSync('dist/'+file,'utf8'));await tick();const pending=$('gavel').onclick();$('instrument').value='NASDAQ:NVDA';$('instrument').dispatchEvent(new w.Event('change'));resolveStart();await pending;await tick();
+ for(const file of ['arena-models.js','arena-live.js','arena.js'])w.eval(fs.readFileSync('dist/'+file,'utf8'));await tick();$('gavel').click();const pending=$('confirmLanguage').onclick();$('instrument').value='NASDAQ:NVDA';$('instrument').dispatchEvent(new w.Event('change'));resolveStart();await pending;await tick();
  assert.equal($('instrument').value,'NASDAQ:NVDA');assert.equal($('instrument').disabled,false);assert.equal($('topic').value,'NVDA draft');assert.equal(JSON.parse(w.localStorage.getItem('stocknexus.arena.v1.NASDAQ:NVDA')).requestId,'keep-nvda-request');assert.equal(JSON.parse(w.localStorage.getItem('stocknexus.arena.v1.NASDAQ:TSLA')).requestId,undefined);
  const select=value=>{$('instrument').value=value;$('instrument').dispatchEvent(new w.Event('change'));};
- select('NASDAQ:TSLA');const second=$('gavel').onclick();select('NASDAQ:NVDA');select('NASDAQ:TSLA');$('editTopic').click();$('topic').value='Newer TSLA draft';$('boardEditor').dispatchEvent(new w.Event('submit',{cancelable:true}));resolveStart();await second;await tick();
+ select('NASDAQ:TSLA');$('gavel').click();const second=$('confirmLanguage').onclick();select('NASDAQ:NVDA');select('NASDAQ:TSLA');$('editTopic').click();$('topic').value='Newer TSLA draft';$('boardEditor').dispatchEvent(new w.Event('submit',{cancelable:true}));resolveStart();await second;await tick();
  assert.equal($('topic').value,'Newer TSLA draft');assert.equal(JSON.parse(w.localStorage.getItem('stocknexus.arena.v1.NASDAQ:TSLA')).topic,'Newer TSLA draft');assert.equal($('instrument').disabled,false);
 });
 
@@ -334,4 +350,40 @@ test('the stock book stays browsable during a hearing and the event reopens only
   assert.equal($('nodeDetail').querySelector('button'),null);$('closeGalaxy').click();
   $('eventLog').querySelector('button').click();assert.equal($('bookScope').value,'hearing');assert.equal(drawn,1);
   assert.match($('nodeDetail').textContent,/Frozen claim/);
+});
+
+test('An English issue keeps the same translated title, findings and chart when the toolbar switches to Chinese',async t=>{
+ const w=new JSDOM(fs.readFileSync('dist/arena.html','utf8'),{url:'http://localhost/arena/court?instrument=NASDAQ:NVDA',runScripts:'outside-only',pretendToBeVisual:true}).window;
+ t.after(()=>w.close());
+ const $=id=>w.document.getElementById(id);
+ w.HTMLDialogElement.prototype.showModal=function(){this.open=true;};
+ w.HTMLDialogElement.prototype.close=function(){this.open=false;};
+ w.matchMedia=()=>({matches:true});
+ const claim={id:'C1',statement:'Orders rose',reason:'Order book',citations:[]};
+ const review={seat:'judge-1',claim:'C1',reason:'Confirmed',scores:{credibility:2,logic:2,rebuttal:2,completeness:2},finding:'supported',citations:[]};
+ const run={id:'english-issue',status:'completed',phase:'judge',topic:'訂單成長嗎？',language:'en',topicLanguage:'zh-Hant',boardTopic:'Did orders grow?',
+  instrument:'NASDAQ:NVDA',packet:{sources:[],context:[]},events:[],seats:{
+    'pro-scout':{avatar:'scout',runtime:'codex',model:'fixture',name:'A'},
+    'judge-1':{avatar:'judge',runtime:'codex',model:'fixture',name:'B'}},turns:[
+    {seat:'pro-scout',phase:'opening',status:'done',claim},
+    {seat:review.seat,phase:'judge',status:'done',reviews:[review],edition:{chart:'rounds',focus:'C1'}}],
+  verdicts:[{claim:'C1',votes:{supported:1},finding:'supported',reviews:[review]}]};
+ const calls=[];
+ w.fetch=async(url,options)=>{calls.push(options?.method||'GET');return {ok:true,json:async()=>url.includes('/run?')?run:url.includes('/catalog')?{instruments:[],adapters:[]}:{runs:[run]}};};
+ for(const file of ['i18n.js','arena-i18n.js','arena-models.js','arena-live.js','arena-edition.js','arena-progress.js','arena.js'])w.eval(fs.readFileSync('dist/'+file,'utf8'));
+ await tick();w.AtlasI18n.setLanguage('en');await tick();
+ $('history').value=run.id;await $('history').onchange();await tick();
+ assert.equal($('notice').textContent,'');
+ w.ArenaEdition.open();
+ assert.ok($('edition').open);
+ const paper=$('paper').textContent;
+ assert.match(paper,/The Arena Ledger/);assert.match(paper,/Opening/);assert.match(paper,/Did orders grow/);
+ assert.equal($('topicInk').textContent,run.boardTopic);assert.equal($('topic').value,run.topic);
+ w.AtlasI18n.setLanguage('zh-Hant');await tick();
+ assert.equal($('paper').lang,'en');assert.equal($('paper').textContent,paper);
+ assert.equal($('topicInk').textContent,run.boardTopic);assert.equal($('roundBoard').textContent,'Completed');
+ assert.match($('saveEdition').textContent,/另存/);assert.match($('closeEdition').textContent,/關閉/);
+ delete run.boardTopic;w.ArenaEdition.render(run);
+ assert.match($('paper').textContent,/Translation unavailable/);assert.match($('paper').textContent,/訂單成長嗎/);
+ assert.ok(calls.every(m=>m==='GET'));
 });

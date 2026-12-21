@@ -73,7 +73,7 @@
 .mast>span,.mast>div,#paper .fine,#paper footer,#paper .edition-warning,#paper cite{font:12px/1.65 system-ui,sans-serif;letter-spacing:.05em}
 .mast>span{display:block;margin:10px 0;color:var(--red);letter-spacing:.24em;font-weight:700}
 #editionTitle{font:900 clamp(31px,6vw,74px)/1.08 Georgia,"Noto Serif TC",serif;letter-spacing:-.045em;margin:8px 0 18px}
-:lang(zh-Hant) #editionTitle{letter-spacing:.18em;text-indent:.18em}
+#editionTitle:lang(zh-Hant){letter-spacing:.18em;text-indent:.18em}
 .mast>div{display:flex;justify-content:space-between;gap:4px;padding:5px 0;border-top:1px solid;font-variant-numeric:tabular-nums}
 .edition-lead{display:grid;grid-template-columns:1.65fr 1fr;gap:24px;margin:24px 0}
 .edition-lead .edition-art{padding-left:24px;border-left:1px solid var(--rule)}

@@ -2,13 +2,16 @@
 window.ArenaEdition=(()=>{
  'use strict';
  const $=id=>document.getElementById(id),path=$('flowPath'),dialog=$('edition'),paper=$('paper');
- const t=(zh,en)=>window.AtlasI18n?.language()==='en'?en:zh;
+ const ui=(zh,en)=>window.AtlasI18n?.language()==='en'?en:zh;
+ // Bound issues keep their typesetting and language on replay and export.
+ const issueLanguage=()=>run?.language||window.AtlasI18n?.language()||document.documentElement.lang;
+ const t=(zh,en)=>issueLanguage()==='en'?en:zh;
  const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n;};
  const put=(parent,tag,text,cls)=>parent.appendChild(el(tag,text,cls));
  const rounds=['opening','rebuttal','deepen','closing'];
  const legacyPhase=id=>({scout:'opening',challenger:'rebuttal',planner:'deepen',lead:'closing'})[id.split('-')[1]]||'judge';
  const phase=turn=>turn.phase||legacyPhase(turn.seat);
- const phaseName=k=>({
+ const phaseName=(k,t=ui)=>({
   packet:t('材料','Sources'),prepare:t('準備','Research'),opening:t('立論','Opening'),rebuttal:t('攻防','Rebuttal'),
   regroup:t('重整','Regroup'),deepen:t('深化','Inquiry'),closing:t('結辯','Closing'),judge:t('評審','Review'),report:t('終刊','Final report')
  })[k];
@@ -20,7 +23,7 @@ window.ArenaEdition=(()=>{
  function publishable(r){
   return !!r&&finished(r)&&ballots(r).some(b=>b.reviews.some(x=>r.verdicts?.some(v=>v.claim===x.claim)&&r.turns.some(y=>y.claim?.id===x.claim)));
  }
- const result=r=>({pro:t('支持方勝出','The case for prevails'),con:t('反對方勝出','The case against prevails'),
+ const result=(r,t=ui)=>({pro:t('支持方勝出','The case for prevails'),con:t('反對方勝出','The case against prevails'),
   tie:t('雙方平手','A tie on the bench'),undecided:t('未決出優勝方','No majority winner')})[r.decision?.winner]||t('逐項裁決 · 未記錄總勝負','Claim rulings · No overall vote recorded');
  let run=null,selected='',canPrint=false;
  function steps(r){
@@ -45,8 +48,8 @@ window.ArenaEdition=(()=>{
   return finished(r)?'missing':'pending';
  }
  function statusName(s){
-  return ({done:t('完成','Done'),active:t('執行中','Live'),waiting:t('待啟動','Not started'),stopped:t('已停止','Stopped'),
-   issue:t('有缺漏','Incomplete'),pending:t('未開始','Pending'),printed:t('閱讀報紙','Read issue'),missing:t('無結果','No result')})[s];
+  return ({done:ui('完成','Done'),active:ui('執行中','Live'),waiting:ui('待啟動','Not started'),stopped:ui('已停止','Stopped'),
+   issue:ui('有缺漏','Incomplete'),pending:ui('未開始','Pending'),printed:ui('閱讀報紙','Read issue'),missing:ui('無結果','No result')})[s];
  }
  function pulse(k){
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
@@ -65,10 +68,10 @@ window.ArenaEdition=(()=>{
  function filter(expand=false){
   const k=selected||current(run),all=k==='all';
   for(const b of path.children)b.setAttribute('aria-pressed',String(k===b.dataset.step));
-  $('flowAll').textContent=t('全部紀錄','All records');$('flowAll').hidden=all;
-  $('flowFollow').hidden=!selected;$('flowFollow').textContent=t('回到目前階段','Current stage');
-  let label=all?t('完整紀錄','Full record'):phaseName(k)+' · '+statusName(status(run,k));
-  if(!selected&&finished(run))label=canPrint?result(run):t('沒有有效評核，未發行報紙','No valid review. No report issued.');
+  $('flowAll').textContent=ui('全部紀錄','All records');$('flowAll').hidden=all;
+  $('flowFollow').hidden=!selected;$('flowFollow').textContent=ui('回到目前階段','Current stage');
+  let label=all?ui('完整紀錄','Full record'):phaseName(k)+' · '+statusName(status(run,k));
+  if(!selected&&finished(run))label=canPrint?result(run):ui('沒有有效評核，未發行報紙','No valid review. No report issued.');
   $('flowLabel').textContent=label;
   const summary=$('roundSummary');
   summary.hidden=!all;
@@ -87,7 +90,7 @@ window.ArenaEdition=(()=>{
    document.querySelector('.court').dispatchEvent(new CustomEvent('arena-print',{detail:ready?next.id:null}));
   }
   run=next;$('hearingFlow').hidden=!run;
-  $('paperHint').textContent=t('點報紙閱讀及另存','Read & save paper');
+  $('paperHint').textContent=ui('點報紙閱讀及另存','Read & save paper');
   if(!run)return;
   const keys=steps(run);
   for(const [i,k] of keys.entries()){
@@ -122,7 +125,7 @@ window.ArenaEdition=(()=>{
  function save(){
   if(!run||!canPrint||!dialog.open)return;
   const doc=document.implementation.createHTMLDocument($('editionTitle').textContent+' · '+run.instrument);
-  doc.documentElement.lang=document.documentElement.lang;
+  doc.documentElement.lang=paper.lang;
   const meta=doc.createElement('meta');meta.setAttribute('charset','utf-8');doc.head.prepend(meta);
   const viewport=doc.createElement('meta');viewport.name='viewport';viewport.content='width=device-width,initial-scale=1';doc.head.append(viewport);
   const style=doc.createElement('style');
@@ -157,7 +160,7 @@ window.ArenaEdition=(()=>{
   if(kind==='rounds'){
    put(fig,'figcaption',t('四輪攻防 · 逐項結論','Four rounds · Findings'));
    for(const [i,k] of rounds.entries()){
-    const row=put(fig,'div',null,'edition-round');put(row,'b','0'+(i+1)+' '+phaseName(k));
+    const row=put(fig,'div',null,'edition-round');put(row,'b','0'+(i+1)+' '+phaseName(k,t));
     for(const x of r.turns.filter(x=>phase(x)===k&&x.claim)){
      const v=r.verdicts.find(v=>v.claim===x.claim.id);
      put(row,'span',x.claim.id+' '+finding(v?.finding));
@@ -201,9 +204,11 @@ window.ArenaEdition=(()=>{
  function compose(r){
   const {chart:kind,focus}=editorial(r);
   const openClaims=new Set([...paper.querySelectorAll('details[open]')].map(n=>n.dataset.claim));
-  $('editionLabel').textContent=t('最終報告  /  庭次封存','Final report  /  Hearing archive');
-  $('saveEdition').textContent=t('↓ 另存 HTML','↓ Save HTML');
-  $('closeEdition').textContent=t('關閉  ×','Close  ×');
+  const bound=r.language==='en'?ui('英語','English'):ui('繁體中文','Traditional Chinese');
+  $('editionLabel').textContent=ui('最終報告','Final report')+'  /  '+(r.language?bound:ui('庭次封存','Hearing archive'));
+  $('saveEdition').textContent=ui('↓ 另存 HTML','↓ Save HTML');
+  $('closeEdition').textContent=ui('關閉  ×','Close  ×');
+  paper.lang=issueLanguage();
   paper.replaceChildren();
   const mast=put(paper,'div',null,'mast');
   put(mast,'span','STOCKNEXUS   ✦   '+t('議庭特刊','SPECIAL EDITION'));
@@ -214,8 +219,10 @@ window.ArenaEdition=(()=>{
   put(issue,'span',(r.ended||r.created||'').slice(0,10)+' UTC');
   if(r.status==='partial')put(paper,'p',t('部分流程未完成。以下僅列已記錄的結果。','Incomplete hearing. Only recorded results are shown.'),'edition-warning');
   const lead=put(paper,'section',null,'edition-lead'),story=put(lead,'div');
-  put(story,'strong',result(r),'ink-tag');
-  put(story,'h2',r.topic);
+  put(story,'strong',result(r,t),'ink-tag');
+  if(r.topicLanguage&&r.topicLanguage!==r.language&&!r.boardTopic)
+   put(story,'p',t('未取得譯題，以下保留原題。','Translation unavailable. Original question shown.'),'fine');
+  put(story,'h2',r.boardTopic||r.topic);
   const reportCount=ballots(r).length;
   put(story,'p',t('有效評審 '+reportCount+' 位  /  逐項裁決 '+r.verdicts.length+' 項','Reviews submitted: '+reportCount+'  /  Claim rulings: '+r.verdicts.length));
   const hero=put(lead,'div',null,'edition-art');illustration(hero);
@@ -253,7 +260,7 @@ window.ArenaEdition=(()=>{
    const x=r.turns.find(y=>y.claim?.id===v.claim);if(!x)continue;
    const article=put(trail,'details');article.dataset.claim=v.claim;article.open=openClaims.has(v.claim);
    const title=put(article,'summary');
-   put(title,'b',[v.claim,phaseName(phase(x)),side(x.seat.split('-')[0]),finding(v.finding)].join('  ·  '));
+   put(title,'b',[v.claim,phaseName(phase(x),t),side(x.seat.split('-')[0]),finding(v.finding)].join('  ·  '));
    put(title,'span',x.claim.statement);
    if(x.claim.responds_to)put(article,'h4',t('回應 ','Responds to ')+x.claim.responds_to+' → '+v.claim);
    put(article,'p',x.claim.reason);references(article,r,x.claim.citations);

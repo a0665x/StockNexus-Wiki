@@ -102,23 +102,42 @@ async function finish(run) {
   for(let n=0;run.status==='running'&&n<300;n++)await delay(5);
   assert.notEqual(run.status,'running');return run;
 }
-test('Debate and review use the selected language, excluding optional captions from evidence and subsequent prompts',async t=>{
- const prompts=[],req={...hearing(0),protocol:3,topic:'訂單成長嗎？',language:'en'};
+test('Gavel binds a single language through review, with one display title in an existing research call',async t=>{
+ const prompts=[],req={...hearing(0),protocol:3,topic:'訂單成長嗎？',language:'en',topicLanguage:'zh-Hant'};
  const arena=createArena({adapters:{catalog,async turn(p,prompt){
   prompts.push(prompt);
   const data=JSON.parse(response(p,prompt).text);
-  return {text:JSON.stringify({...data,caption:p.avatar==='judge'?'Review caption':'顯示用短句'})};
+  return {text:JSON.stringify({...data,boardTopic:prompt.includes('boardTopic')?'Did orders grow?':'Do not use this',caption:'顯示用短句'})};
  }}});t.after(()=>arena.close());
  await assert.rejects(arena.start({...req,language:'arbitrary'}),/語言/);
  const run=await finish(await arena.start(req));
  assert.equal(run.status,'awaiting_review');assert.equal(prompts.length,12);
  assert.ok(prompts.every(p=>p.includes('一律使用英文')&&!p.includes('顯示用短句')));
- assert.deepEqual(run.turns[0].caption,{'zh-Hant':'顯示用短句'});
+ assert.equal(run.boardTopic,'Did orders grow?');
+ assert.equal(run.topic,req.topic);
+ assert.equal(prompts.filter(p=>p.includes('boardTopic')).length,1);
+ assert.ok(prompts.every(p=>!p.includes('Did orders grow?')&&!p.includes('caption')));
+ await assert.rejects(arena.start({...req,language:'zh-Hant'}),/配置/);
  assert.equal(run.turns.find(t=>t.claim).claim.citations[0].quote,citation.quote);
  const review={id:run.id,requestId:randomUUID(),language:'zh-Hant',seats:{'judge-1':hearing(1).seats['judge-1']}};
  await finish(await arena.review(review));
- assert.equal(prompts.length,13);assert.match(prompts.at(-1),/一律使用繁體中文/);
- assert.doesNotMatch(prompts.at(-1),/顯示用短句/);assert.equal(run.turns.at(-1).caption.en,'Review caption');
+ assert.equal(prompts.length,13);assert.match(prompts.at(-1),/一律使用英文/);
+ assert.equal(run.reviewRequest.language,'en');
+ assert.doesNotMatch(prompts.at(-1),/顯示用短句|caption|Did orders grow/);
+ assert.ok(run.turns.every(t=>!t.caption));
+});
+test('Chinese language persists across re-entry, without translation calls or dual output',async t=>{
+ const directory=await mkdtemp(join(tmpdir(),'arena-lang-'));
+ t.after(()=>rm(directory,{recursive:true,force:true}));
+ const prompts=[],adapters={catalog,turn:async(p,prompt)=>{prompts.push(prompt);return response(p,prompt);}};
+ const req={...hearing(0),protocol:3,topic:'NVDA 訂單成長嗎？',language:'zh-Hant'};
+ const arena=createArena({directory,adapters});
+ const run=await finish(await arena.start(req));arena.close();
+ const reopened=createArena({directory,adapters});t.after(()=>reopened.close());
+ const result=await finish(await reopened.review({id:run.id,requestId:randomUUID(),language:'en',seats:{'judge-1':hearing(1).seats['judge-1']}}));
+ assert.equal(result.language,'zh-Hant');assert.equal(result.reviewRequest.language,'zh-Hant');
+ assert.equal(prompts.length,13);
+ assert.ok(prompts.every(p=>p.includes('一律使用繁體中文')&&!/caption|boardTopic/.test(p)));
 });
 test('Reviewers can suggest one existing claim and chart without changing votes or adding calls',async t=>{
  const req=hearing(2),calls=[];

@@ -71,19 +71,21 @@ protocol 3 允許左右各一位，使用在席角色兼任空缺的立論、駁
 1. 從工作台頂部開啟 **資訊辯論場**。首次開啟為空庭。選定研究標的，在中央黑板填寫可受證據檢驗的命題，例如「NVDA 本季資料中心收入成長主要由出貨量增加帶動」。
 2. 將左側角色拖到場景中的支持方或反對方立牌，也能先點角色再點立牌或指定席位。雙方各有立論員、駁論員、推論規劃員、總答辯員。上方一至三個評審席可各選不同環境、模型及權重。角色可以跨色、跨職務入席，以席位所示職責為準。
 3. 在配置視窗填入代理人名稱、runtime、模型及額外角色指示。確認後，代理人會進入此瀏覽器可重用的席庫。點已入席角色可編輯；拖回席庫或按「移出席位」即可離席。設定另一個席位時按關閉可放棄該次變更。
-4. 正反雙方各有至少一席配置完成，且主機可偵測所選環境與模型後，點 **審判台上的法槌** 開始辯論。畫面上方會列出本庭的發言呼叫上限。每個已選服務都會收到本庭封存材料，可能包括綁定到該股票的研究文件原文。
+4. 正反雙方各有至少一席配置完成，且主機可偵測所選環境與模型後，點 **審判台上的法槌**，選擇繁體中文或 English，按 **確認並敲槌** 開始辯論。畫面上方會列出本庭的發言呼叫上限。每個已選服務都會收到本庭封存材料，可能包括綁定到該股票的研究文件原文。
 5. 從「庭次紀錄」檢視來源、每席回應、回合失敗、引用、判決與個別票。重大爭點可留下未決結果。既有庭次保留當時的席位配置，後續改動瀏覽器的草稿不會改寫已開庭紀錄。
 
 ### 場內操作與驗收
 
 - 辯題空白時指向黑板。有辯題後，半透明箭頭只標出還缺人的一方。雙方各有一位並且模型可用後，箭頭指向法槌。模型未連線時提示檢查設定。
-- 點一下法槌，敲擊一次並送出一次請求。送出中鎖定，拖動不開庭。敲完後法槌回到原位，槌座持續可見。底座前後保留取書走道，滿席也能通行。待評審時引導使用者確認一至三位評審，再按「開始評審」。鍵盤可用相同控制項，減少動態效果時省略敲擊動畫。WebGL 不可用時保留文字操作。
+- 點法槌只開啟語言確認視窗。取消或按 Esc 保留草稿，不敲槌也不呼叫模型。確認後敲擊一次並送出一次請求。送出中鎖定，拖動不開庭。敲完後法槌回到原位，槌座持續可見。底座前後保留取書走道，滿席也能通行。待評審時引導使用者確認一至三位評審，再按「開始評審」。鍵盤可用相同控制項，減少動態效果時省略敲擊動畫。WebGL 不可用時保留文字操作。
 - 滑鼠移到分隔線時，分隔線亮起並顯示調整方向。左右拖動可調整席庫與右側欄寬度。上下拖動可調整場景與庭次紀錄、標的設定與角色、角色與我的代理人、本庭來源與已儲存觀點，以及 Chat 訊息與輸入區的高度。沒有相鄰內容時隱藏對應分隔線。
 - Chat 輸入區往上拉時，輸入框增高，訊息區等量縮小並可獨立捲動。保留草稿和送出按鈕。手機沿用抽屜式側欄，仍能上下調整。Arena 在本機獨立記住各個尺寸，視窗縮小時限制範圍。鍵盤聚焦分隔線後按方向鍵微調，雙擊或 Home 恢復該處預設。
 - 審判台上方看板依庭次階段顯示四輪攻防（立論、攻防、深化、總答辯）。準備、第二輪後重整、等待評審、評審進度及結束狀態另列，不能把模型工作次數當輪數。
 - 頁首列出實際背景工作。查看已停止或中斷的庭次時，看板保留停止階段，進度列只計成功完成的工作，另列取消數。法槌鎖定，場景上方提示「沿用本庭配置」。沿用只複製題目與席位到草稿，清除舊對話雲。再次敲槌才開新庭，舊庭次及證據保持唯讀。
 - 角色頭頂顯示最新已完成的簡報、主張或評核。最近兩位以短句預覽，其他角色及窄畫面只顯示省略號。滑鼠停留、鍵盤聚焦或觸控可讀內容，Escape 關閉。執行中的回覆只提示處理中，切換庭次清除舊內容，下方保留完整紀錄。
-- 開庭與評審分別採用敲槌和按「開始評審」時的介面語言（`language` 為 `zh-Hant` 或 `en`）。模型同次回覆可附另一語言的短摘要 `caption`。切換介面語言即更新角色預設名稱、對話雲與操作提示。摘要標明用途，只供顯示，不送入後續論證或評審。舊紀錄或缺摘要時，偵測到不同語言就顯示工作類型與可用的材料編號，可展開原文。切換語言不呼叫模型，不改寫引文或使用者命名。以 `ARENA_STOPPED_ONLY=1 node tests/arena_browser.cjs` 驗收停止、語言與沿用流程。
+- 手寫命題以漢字與英文字詞估計語言，單一股票代碼不作判斷。確認視窗預選命題語言，無法判斷時沿用介面語言。使用者可改選，切換介面不改寫手寫草稿。範本命題直接使用所選語言的內建文字。
+- 確認後，庭次的 `language`（`zh-Hant` 或 `en`）固定黑板、準備、攻防、評審和整份公報的語言。評審即使在切換介面或重啟後才加入，也沿用原庭次語言。重新選擇輸出語言需沿用配置另開新庭。操作按鈕與操作提示跟隨介面。來源引文保持原文。
+- 選擇與手寫命題不同的語言時，開庭請求附上原題語言 `topicLanguage`。先發方的立論員在原有準備回合提供單一譯題 `boardTopic`，僅供黑板與公報使用。檢索、舉證、重新編輯及存檔保留 `topic` 原題。譯題缺漏或格式無效時標示原題，不追加模型呼叫。新庭次不要求或儲存另一語言的 `caption`。未綁定語言的舊紀錄仍可按介面語言顯示公報欄位及既有摘要，不重跑模型。
 - 3D 畫面直接點左、右書堆分別檢視新聞及 Wiki，隱藏重複圖譜按鈕，鍵盤及無 WebGL 的操作入口保留。預設為標的資料庫，從庭次事件進入則顯示封存證據。共享新聞的三維力導向引擎，在背景排列既有節點及連線。旋轉、縮放、重設視角、懸停讀標題與選取高亮直接鄰居都不改寫來源或加入開庭材料。沒有快照時不補造新聞關聯，位置與距離不代表因果。
 - 驗收指令為 `ARENA_PANES_ONLY=1 node tests/arena_browser.cjs`（分隔線、看板與對話雲）、 `ARENA_GUIDE_ONLY=1 node tests/arena_browser.cjs`（入席與法槌）、`ARENA_ATELIER_ONLY=1 node tests/arena_browser.cjs`（取書與圖譜）和 `node --test tests/arena_motion.test.cjs tests/arena_ui.cjs tests/arena_controls.cjs`（路徑、深度、分階段送出）。
 
@@ -126,7 +128,7 @@ protocol 3 允許左右各一位，使用在席角色兼任空缺的立論、駁
 - 評審在同一次獨立評核中可提交 `edition.focus`（已評核的命題 ID）與 `edition.chart`（逐項分布 findings、加權票 votes、四輪裁決 rounds、免圖表 none）。無效建議忽略。各席編排建議各計一次，平票或缺少建議時優先採有引文的命題、已記錄的加權票或逐項分布。票數、分數與裁決沿用封存資料，編排不參與計分，顯示報紙也不再請求模型。
 - 3D 木製印刷機從草稿起常駐前排中央，拖曳機身可在前排移動，按 Escape 取消移動。放下時保留角色的取書通道與工作，拖動不開報紙、不轉動相機。切換庭次保留位置，重新載入回到中央。
 - 結案或部分完成且至少一位評審成功評核已裁決的實際命題後，印刷機才循環出紙並在出紙處提示可閱讀與另存。點擊紙張、機身、提示或下方終刊開啟同一份公報，按 Escape 關閉。減少動態時靜態展示，無 WebGL 仍能讀終刊。未分勝負可刊出，舊庭次若無總票只列逐項判斷。全部評審失敗、取消、中斷和等候評審都不出刊。換庭或沿用配置即撤下舊報。
-- 「另存 HTML」會以當前介面語言下載單一離線公報，內含圖表、裁決與可展開的引用。只封裝公報，不含腳本、席位設定或整份證據包。離線檔保留外部原文連結，造訪原始網站仍需連線。
+- 「另存 HTML」以敲槌確認的語言下載單一離線公報，檔名及 HTML 語言標記一致，內含圖表、裁決與可展開的引用。只封裝公報，不含腳本、席位設定或整份證據包。離線檔保留外部原文連結，造訪原始網站仍需連線。
 - 公報列出命題、焦點論證、評審理由與不同意見、可用的圖表和評分表。展開命題查閱回應關係、評核及逐字引文。瀏覽器驗收用 `ARENA_EDITION_ONLY=1 node tests/arena_browser.cjs`，評核與編排隔離用 `node --test tests/arena.test.mjs`。
 
 ## 4. 工程分期與驗收門檻
@@ -183,7 +185,7 @@ The second authorized run (`ed8ebfda-70f5-462a-b697-4ad9c1b2ec14`) used Codex `g
 
 The bench signs and reviewer plaque use translated button labels on 3D surfaces. Their click and drop targets follow the camera. Native buttons remain available to keyboard users and as the fallback without WebGL. The gavel only starts a new debate from a ready draft. Start review is a separate action after the four rounds. Readiness, model use and the next target are shown together.
 
-Given a new court with a question, dragging a character onto one sign leaves only the other sign highlighted. Once both sides have a configured character, clicking the gavel twice during submission starts one discussion. The review step requires a separate click. Opening a saved hearing preserves the sealed record.
+Given a new court with a question, dragging a character onto one sign leaves only the other sign highlighted. Once both sides have a configured character, clicking the gavel opens a language check. Only confirmation starts the hearing, once. The hearing language also governs the review and archived issue. The review step requires a separate click. Opening a saved hearing preserves the sealed record.
 
 ## 2026-12-19　恢復原庭次與啟動評審
 
