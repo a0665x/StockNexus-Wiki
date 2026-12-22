@@ -12,9 +12,15 @@
 - **想深入自己的研究問題。** 專題研究（L2）會取用相關的 L1 觀點與證據。例如先問「AI 需求是否改善毛利？」，之後追查資本支出時，也能沿用同一批證據。
 - **看到新聞關聯，想接著追問。** 選取一篇新聞或一個 Wiki 觀點，就能請 Chat Agent 根據目前選取的內容和引用，說明這些報導為什麼有關。
 
-**LLM Wiki · 3D 新聞關聯圖**　窄螢幕可左右滑動，點圖查看原尺寸。
+## 建議如何使用
 
-<pre><a href="dist/webui_1.png"><img src="dist/webui_1.png" width="410" alt="LLM Wiki 中的 NVDA 觀點、引用與分類時間軸"></a>  <a href="dist/webui_2.png"><img src="dist/webui_2.png" width="410" alt="NVDA 的 3D 新聞關聯圖與選取的新聞"></a></pre>
+1. **用剩餘額度累積知識庫。** 當 Codex 額度快用完，或其他服務的 token 額度即將重置時，先挑一檔股票和幾篇近期新聞，執行一次 L1 增量更新。核對引用後，下次研究就能從這批觀點接著查。
+2. **為自己的本機 LLM 蒐集訓練資料。** 建議從 L1 觀點著手，挑選有權再利用的來源，把每個主張、支持證據、反證與引用整理成一筆範例。逐筆對照原文確認，再保留一部分供訓練後評估。
+3. **用辯論擂台（Arena）查證有疑問的新聞。** 把報導的結論改寫成可檢驗的問題，例如「星艦第 16 次試飛會改變 SpaceX 到年底的前景嗎？」先比較正反雙方的結辯，再打開評審報告《The Arena Ledger》，查看哪些主張仍缺乏證據。
+
+**LLM Wiki · 3D 新聞關聯圖 · Arena 辯論過程 · 評審報告**　左右滑動瀏覽，點圖查看原尺寸。
+
+<pre><a href="dist/webui_1.png"><img src="dist/webui_1.png" width="410" alt="LLM Wiki 中的 NVDA 觀點、引用與分類時間軸"></a>  <a href="dist/webui_2.png"><img src="dist/webui_2.png" width="410" alt="NVDA 的 3D 新聞關聯圖與選取的新聞"></a>  <a href="docs/media/arena-closing.jpg"><img src="docs/media/arena-closing.jpg" height="206" alt="星艦第 16 次試飛辯題進入第四輪，正反雙方進行結辯"></a>  <a href="docs/media/arena-ledger.jpg"><img src="docs/media/arena-ledger.jpg" height="206" alt="評審報告《The Arena Ledger》呈現投票結果與八項主張的判定"></a></pre>
 
 [![原始研究流程示意圖；點圖開啟互動資料流。](docs/media/stocknexus-architecture-zh-TW.png)](https://a0665x.github.io/StockNexus-Wiki/guide/#dataflow)
 

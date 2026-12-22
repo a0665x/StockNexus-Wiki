@@ -8,6 +8,45 @@ async function court(t,run=null){
  w.fetch=async url=>({ok:true,json:async()=>url.endsWith('/arena/catalog')?{adapters:[{id:'codex',name:'Codex',available:true,models:['small','medium','large']},{id:'ollama',name:'Ollama',available:true,models:['local:small','local:large']},{id:'claude',name:'Claude',available:true,models:[],manualModel:true}]}:url.endsWith('/context/catalog')?{instruments:[]}:url.endsWith('/runs')?{runs:run?[run]:[]}:url.includes('/run?')?run:{}});
  for(const file of ['arena-models.js','arena-live.js','arena-progress.js','arena.js'])if(fs.existsSync('dist/'+file))w.eval(fs.readFileSync('dist/'+file,'utf8'));await tick();return {w,$};
 }
+test('An open Arena picks up new Chat models in quick setup and individual seats, saving IDs rather than labels',async t=>{
+ const {w,$}=await court(t),original=w.fetch;
+ const models=[{id:'gpt-6.3-astra',name:'GPT-6.3-Astra'},{id:'small'},{id:'medium'}];
+ w.fetch=async path=>path==='/api/chat/models'?{ok:true,json:async()=>({models})}:original(path);
+ const choices=id=>[...$(id).options].map(o=>[o.value,o.text]);
+ $('openConnections').click();
+ $('setupModel').value='medium'; // The user can change the selection while the catalog loads.
+ await tick();
+ assert.deepEqual(choices('setupModel'),models.map(m=>[m.id,m.name||m.id]));
+ assert.equal($('setupModel').value,'medium');
+ $('setupModel').value=models[0].id;$('setupModel').onchange();$('fillSeats').click();
+ const draft=()=>JSON.parse(w.localStorage.getItem('stocknexus.arena.v1.NASDAQ:TSLA')).seats;
+ assert.equal(draft()['pro-scout'].model,'gpt-6.3-astra');
+ models.unshift({id:'next',name:'New model'});
+ w.document.querySelector('[data-seat="pro-scout"]').click();await tick();
+ assert.deepEqual(choices('model'),models.map(m=>[m.id,m.name||m.id]));
+ assert.equal($('model').value,'gpt-6.3-astra');
+ $('model').value='next';$('binding').dispatchEvent(new w.Event('submit',{cancelable:true}));
+ assert.equal(draft()['pro-scout'].model,'next');
+ assert.equal(draft()['con-scout'].model,'gpt-6.3-astra');
+});
+test('A late or failed Chat refresh cannot overwrite a newer catalog or another runtime',async t=>{
+ const {w,$}=await court(t),original=w.fetch;
+ const pending=[];
+ w.fetch=path=>path==='/api/chat/models'?new Promise(resolve=>pending.push(resolve)):original(path);
+ const respond=id=>({ok:true,json:async()=>({models:[{id},{id:'small'}]})});
+ const runtime=id=>{$('setupRuntime').value=id;$('setupRuntime').onchange();};
+ const ids=()=>[...$('setupModel').options].map(o=>o.value);
+ $('openConnections').click();
+ runtime('ollama');runtime('codex');
+ pending[1](respond('new'));await tick();
+ pending[0](respond('old'));await tick();
+ assert.deepEqual(ids(),['new','small']);
+ runtime('ollama');runtime('codex');runtime('ollama');
+ pending[2](respond('newer'));await tick();
+ assert.deepEqual(ids(),['local:small','local:large']);
+ runtime('codex');pending[3]({ok:false,json:async()=>({error:'offline'})});await tick();
+ assert.deepEqual(ids(),['newer','small']);
+});
 test('My agent opens an editor with the entire runtime catalog and saves a different Ollama model without altering a sealed run',async t=>{
  const {w,$}=await court(t);$('saved').querySelector('button').click();assert.equal($('soul').open,true);
  assert.equal($('model').tagName,'SELECT');assert.deepEqual([...$('model').options].map(o=>o.value),['small','medium','large']);

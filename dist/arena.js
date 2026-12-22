@@ -288,10 +288,32 @@
   function removeSeat(seat) {
     if(busy)return;if(!editable(seat)){sealedNotice();return;}const target=reviewing()?reviewDraft.seats:draft.seats,p=target[seat];if(!p)return;profiles=[p,...profiles.filter(other=>other.name!==p.name)].slice(0,32);write(prefix+'profiles',profiles);delete target[seat];reviewing()?saveReview():markChanged();drawPalette();drawSeats();$('notice').textContent='';
   }
+  let codexNames=new Map(),codexRequest=0;
+  async function refreshCodex(runtime){
+    // Reopening the editor should see the same catalog as Chat without
+    // probing every local runtime or changing an existing seat assignment.
+    const codex=adapters.find(a=>a.id==='codex');
+    if(runtime!=='codex'||checking||!codex?.available)return;
+    const request=++codexRequest;
+    let models;
+    try{({models}=await api('/api/chat/models'));}
+    catch{return;} // Keep the last working Arena catalog on a transient failure.
+    if(request!==codexRequest||!Array.isArray(models)||!models.length||models.some(m=>!m?.id))return;
+    const names=new Map(models.map(m=>[m.id,m.name||m.id]));
+    const unchanged=codex.models.length===models.length&&codex.models.every((id,i)=>
+      id===models[i].id&&codexNames.get(id)===names.get(id));
+    if(unchanged)return;
+    codexNames=names;
+    codex.models=[...names.keys()];
+    if($('soul').open&&$('runtime').value==='codex')modelOptions('model','manualModel',codex,$('model').value);
+    if($('setupRuntime').value==='codex')setupModels($('setupModel').value);
+    else readiness();
+  }
   function modelOptions(id,manualId,adapter,value){
     const values=[...adapter.models];if(adapter.manualModel)values.push('__manual');
     if(value&&value!=='__manual'&&!values.includes(value)&&!adapter.manualModel)values.push(value);
-    $(id).replaceChildren(...values.map(m=>option(m,m==='__manual'?'自訂模型 ID':m)));
+    const names=adapter.id==='codex'?codexNames:null;
+    $(id).replaceChildren(...values.map(m=>option(m,m==='__manual'?'自訂模型 ID':names?.get(m)||m)));
     $(id).value=adapter.manualModel?'__manual':values.includes(value)?value:values[0]||'';
     $(manualId).required=!!adapter.manualModel;
   }
@@ -328,20 +350,26 @@
     $('binding').querySelector('[type=submit]').disabled=!editable(seat);
     $('sealedProfile').hidden=editable(seat);$('copyProfile').hidden=!observed?.seats?.[seat];
     $('remove').hidden=!seat||!editable(seat)||!currentSeats()[seat];$('profileHint').hidden=!!seat;$('binding').querySelector('[type=submit]').textContent=seat?'確認入席':'儲存代理人';$('soul').showModal();readiness();
+    if(editable(seat))refreshCodex($('runtime').value);
   }
   async function checkAdapters() {
     const buttons=[$('refresh'),$('recheckConnections')];
     if(buttons[0].disabled)return;
+    ++codexRequest;
     checking=true;readiness();
     for(const button of buttons){button.disabled=true;button.setAttribute('aria-busy','true');}
     try{adapters=(await api('/api/arena/catalog')).adapters;bridge=true;}
     catch{adapters=fallback;bridge=false;}
     finally{checking=false;for(const button of buttons){button.disabled=false;button.removeAttribute('aria-busy');}}
-    if($('soul').open)adapterMenu();drawConnections();readiness();
+    if($('soul').open)adapterMenu();
+    drawConnections();
+    if($('soul').open)refreshCodex($('runtime').value);
+    else if($('connections').open)refreshCodex($('setupRuntime').value);
   }
-  function setupModels(){
+  function setupModels(preferred){
     const a=adapters.find(a=>a.id===$('setupRuntime').value)||fallback[0];
-    modelOptions('setupModel','setupManualModel',a,a.models.includes('gpt-6.1-sol')?'gpt-6.1-sol':a.models[0]);
+    const model=[preferred,'gpt-6.1-sol'].find(id=>a.models.includes(id))||a.models[0];
+    modelOptions('setupModel','setupManualModel',a,model);
     $('setupManualModelRow').hidden=!a.manualModel;
     readiness();
   }
@@ -350,9 +378,8 @@
     const old=$('setupRuntime').value,model=$('setupModel').value;
     $('setupRuntime').replaceChildren(...adapters.map(a=>option(a.id,a.name+(a.available?' · 已連線':' · 未就緒'))));
     $('setupRuntime').value=adapters.find(a=>a.available&&a.id===old)?.id||
-      adapters.find(a=>a.available&&a.models.length&&!a.manualModel)?.id||adapters.find(a=>a.available)?.id||'codex';setupModels();
-    if($('setupRuntime').value===old&&[...$('setupModel').options].some(o=>o.value===model))$('setupModel').value=model;
-    readiness();
+      adapters.find(a=>a.available&&a.models.length&&!a.manualModel)?.id||adapters.find(a=>a.available)?.id||'codex';
+    setupModels($('setupRuntime').value===old?model:undefined);
     $('runtimeCards').replaceChildren(...adapters.map(a=>{
       const row=el('section'),head=el('header'),state=el('span',a.available?'已連線':'未就緒');row.dataset.runtime=a.id;state.className=a.available?'runtime-ready':'runtime-offline';
       head.append(el('h3',a.name),state);row.append(head,el('small',auth[a.id]?.kind),el('p',auth[a.id]?.hint),el('p',a.connection));
@@ -578,7 +605,7 @@
   $('dismiss').onclick=()=>$('soul').close();
   $('appearance').onchange=()=>$('portrait').replaceChildren(portrait(editing.avatar,$('appearance').value));
   $('remove').onclick=()=>{removeSeat(editing.seat);$('soul').close();};
-  $('runtime').onchange=()=>{$('model').value='';$('manualModel').value='';adapterMenu();};
+  $('runtime').onchange=()=>{$('model').value='';$('manualModel').value='';adapterMenu();refreshCodex($('runtime').value);};
   $('refresh').onclick=checkAdapters;
 
   $('editTopic').onclick=openBoard;
@@ -592,11 +619,11 @@
   court.addEventListener('arena-move-result',e=>$('notice').textContent=e.detail.ok?'角色已放下，正在返回原任務或自己的位置。':'這裡太靠近家具或其他角色，請換個方向。');
   $('copyProfile').onclick=async()=>{const seat=editing.seat;if(!observed?.seats?.[seat])return;const p={...observed.seats[seat]};$('soul').close();await view('');openSeat(seat,p);};
   $('instrument').onchange=()=>selectStock($('instrument').value);
-  $('openConnections').onclick=()=>{$('setupStatus').textContent='';$('connections').showModal();drawConnections();};
+  $('openConnections').onclick=()=>{$('setupStatus').textContent='';$('connections').showModal();drawConnections();refreshCodex($('setupRuntime').value);};
   for(const id of ['connections','soul'])$(id).addEventListener('close',readiness);
   $('closeConnections').onclick=()=>$('connections').close();
   $('recheckConnections').onclick=checkAdapters;
-  $('setupRuntime').onchange=()=>{$('setupManualModel').value='';$('setupStatus').textContent='';setupModels();};
+  $('setupRuntime').onchange=()=>{$('setupManualModel').value='';$('setupStatus').textContent='';setupModels();refreshCodex($('setupRuntime').value);};
   $('setupModel').onchange=$('setupManualModel').oninput=()=>{$('setupStatus').textContent='';readiness();};
   function seatEveryone(){
     if(busy||checking||loadingRun||cancelling||observed&&!reviewing())return;

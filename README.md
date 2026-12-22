@@ -12,9 +12,15 @@ A single earnings report can generate dozens of headlines. Some repeat the same 
 - **Investigate your own questions.** A custom study (L2) draws on the relevant parts of the L1 graph. You can ask how AI demand affects margins and reuse the same evidence for a separate question about capital spending.
 - **Ask about connections you discover.** Select an article or a Wiki viewpoint and ask the Chat Agent to explain the connection using the current selection and its citations.
 
-**LLM Wiki · 3D news graph** — Scroll horizontally on narrow screens. Select either screenshot to see it at full size.
+## Suggested ways to use StockNexus
 
-<pre><a href="dist/webui_1.png"><img src="dist/webui_1.png" width="410" alt="NVDA viewpoints, citations and timeline in LLM Wiki"></a>  <a href="dist/webui_2.png"><img src="dist/webui_2.png" width="410" alt="3D news graph with a selected NVDA story"></a></pre>
+1. **Turn remaining tokens into a reusable Wiki.** When you're close to your Codex limit or another service's token allowance is about to reset, pick one stock and a few recent articles. Run an incremental L1 update, check the citations, and use the saved viewpoints as a starting point next time.
+2. **Collect examples for a local LLM.** Start with L1 viewpoints whose source material you have permission to reuse. Pair each claim with supporting evidence, counterevidence and citations. Verify each example against the articles and set some aside for evaluation before training.
+3. **Put a headline to the test in the Debate Arena.** Turn a doubtful claim into a question like “Does Starship Flight 16 change the outlook for SpaceX by year-end?” Compare both sides' closing arguments, then open *The Arena Ledger* to see which claims the reviewers found insufficiently supported.
+
+**LLM Wiki · 3D news graph · Debate Arena · The Arena Ledger** — Scroll horizontally to browse. Select any screenshot to see it at full size.
+
+<pre><a href="dist/webui_1.png"><img src="dist/webui_1.png" width="410" alt="NVDA viewpoints, citations and timeline in LLM Wiki"></a>  <a href="dist/webui_2.png"><img src="dist/webui_2.png" width="410" alt="3D news graph with a selected NVDA story"></a>  <a href="docs/media/arena-closing.jpg"><img src="docs/media/arena-closing.jpg" height="206" alt="Round four of the Starship Flight 16 debate with both sides presenting closing arguments"></a>  <a href="docs/media/arena-ledger.jpg"><img src="docs/media/arena-ledger.jpg" height="206" alt="The Arena Ledger showing the reviewers’ votes and findings on eight claims"></a></pre>
 
 [![Original research-flow illustration. Click to explore the interactive dataflow.](docs/media/stocknexus-architecture-en.png)](https://a0665x.github.io/StockNexus-Wiki/guide/en.html#dataflow)
 
