@@ -1,5 +1,7 @@
 # REST、Swagger 與 MCP 邊界
 
+外部 Agent 入口為 `GET /api/agent/workflows`，可由 `/api/capabilities` 的 `agent_workflows` 發現。見 [Agent 操作指南](../docs/AGENT_API.md)、[流程定義](../news_atlas/agent_workflows.py)及[隔離 HTTP 驗收](../tests/test_agent_http.py)。
+
 The optional graph sync and compact jobs query parameters are documented alongside their [response and fallback contracts](references/wiki-cache-classifier-20261120.md#runtime-behavior). Existing callers can still read the full endpoints.
 
 入口：[PROJECT_MAP.md](PROJECT_MAP.md)。完整操作表與 request 示意保留於 [docs/API.md](../docs/API.md)，此處只提供開發定位，避免兩份巨型 API 清單漂移。

@@ -23,6 +23,7 @@ from news_atlas import api, credentials, chat_proxy, price_lens
 from news_atlas.graph_cache import build_cached, lookup_cached
 from news_atlas.graph_payload import graph_payload
 from news_atlas.openapi import specification
+from news_atlas.api_reference import TEXT_PATH, plain_text
 from news_atlas.channels import classify, version as channel_version
 
 cache_logger=logging.getLogger('news_atlas.graph_cache')
@@ -178,6 +179,20 @@ class Handler(BaseHTTPRequestHandler):
             handle(self);return
         if path == '/api/capabilities':
             self.json_response(200,api.capabilities());return
+        if path == '/api/agent/workflows':
+            from news_atlas.agent_workflows import catalog
+            self.json_response(200,catalog(specification(getattr(self.server,'server_port',8765))));return
+        if path == TEXT_PATH:
+            spec = specification(getattr(self.server, 'server_port', 8765))
+            data = plain_text(spec).encode('utf-8')
+            self.send_response(200)
+            self.send_header('Content-Type', 'text/plain; charset=utf-8')
+            self.send_header('Content-Length', str(len(data)))
+            self.send_header('X-Content-Type-Options', 'nosniff')
+            self.send_header('Cache-Control', 'no-cache')
+            self.end_headers()
+            self.wfile.write(data)
+            return
         if path == '/openapi.json':
             self.json_response(200,specification(getattr(self.server,'server_port',8765)));return
         if path == '/api/schema':

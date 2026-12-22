@@ -31,7 +31,7 @@ const server=createServer(async(req,res)=>{
   if(action==='events'){streamArena(req,res,arena,url.searchParams.get('id'));return;}
   const result=action==='catalog'?{adapters:await catalog()}:action==='runs'?{runs:arena.list()}:action==='run'?arena.get(url.searchParams.get('id')):action==='start'?await arena.start(body):action==='review'?await arena.review(body):action==='cancel'?arena.cancel(body.id):action==='observe'?await arena.observe(body):null;
   if(result===null){res.writeHead(404);res.end('{}');return;}
-  res.writeHead(200,{'Content-Type':'application/json'});res.end(JSON.stringify(result));
+  res.writeHead(['start','review'].includes(action)?202:200,{'Content-Type':'application/json'});res.end(JSON.stringify(result));
  }catch(e){res.writeHead(e.status||500,{'Content-Type':'application/json'});res.end(JSON.stringify({error:e.message}));}
 });
 server.listen(join(directory,'chat.sock'),()=>console.log('FIXTURE_BRIDGE_READY'));

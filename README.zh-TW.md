@@ -78,6 +78,17 @@ npx --no-install codex login
 
 進階匯入仍可使用 [JSONL 文件匯入 skill](skills/stocknexus-document-import/) 與 [匯入格式說明](spec/DOCUMENT_IMPORT.md)。這是既有資料匯入途徑，日常 PDF 研究以 Project 流程為主。
 
+## 讓自己的 Agent 透過 HTTP 操作
+
+服務啟動後，把[英文純文字 API 說明](http://127.0.0.1:8765/docs/agent.txt)、[操作流程清單](http://127.0.0.1:8765/api/agent/workflows)與 [OpenAPI 規格](http://127.0.0.1:8765/openapi.json)交給 Agent。三者都能直接用 HTTP 讀取，無需執行 JavaScript。[Agent 操作指南](docs/AGENT_API.md)提供可直接執行的 HTTP 範例、工作追蹤方式、模型使用說明與隔離測試。
+
+```text
+請使用 http://127.0.0.1:8765，讀取 /api/agent/workflows 與 /openapi.json。
+先從目錄確認 NASDAQ:NVDA，再依 evidence 流程整理最近七天的既有研究。
+列出原始新聞連結、L1 引用、已保存的 L2 run ID，以及資料缺口。
+這次僅查本機資料，不下載新聞、不更改設定、不啟動工作或呼叫模型。
+```
+
 ## 用 AI Agent 操作內附技能
 
 在能讀取本機檔案、連到 StockNexus 服務的 AI Agent 中開啟這個 repo，再貼上下列提示詞。範例會指定要讀的技能檔，不必另外安裝 skill；股票、服務網址與資料夾路徑請換成自己的設定。線上操作導覽只供示範，不會執行提示詞或存取你的本機資料。

@@ -1,1 +1,35 @@
-<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>StockNexus Wiki · API</title><link rel="stylesheet" href="/vendor/swagger-ui.css"><link rel="stylesheet" href="/workbench-help.css"></head><body><nav class="api-navigation" aria-label="API"><a href="/">← StockNexus Wiki</a><a href="/openapi.json">OpenAPI JSON</a><a href="/api/schema">Data schema</a><span class="help-heading"><span class="visually-hidden" id="apiUsageName">API 使用說明</span><button type="button" class="help-trigger" aria-labelledby="apiUsageName workbenchHelpWord" aria-describedby="apiUsageHelp"></button></span><span id="apiUsageHelp" class="help-tip" role="tooltip" hidden>搜尋會更新同一主機的快取。各端點的說明會標示寫入行為。</span></nav><div id="swagger-ui"></div><script src="/vendor/swagger-ui-bundle.js"></script><script>SwaggerUIBundle({url:'/openapi.json',dom_id:'#swagger-ui',deepLinking:true,validatorUrl:null,persistAuthorization:false,displayRequestDuration:true,defaultModelsExpandDepth:0});</script><script src="/workbench-help.js"></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>StockNexus Wiki · API</title>
+  <link rel="alternate" type="text/plain" href="/docs/agent.txt" title="Plain-text API reference">
+  <link rel="alternate" type="application/json" href="/openapi.json" title="OpenAPI specification">
+  <link rel="stylesheet" href="/vendor/swagger-ui.css">
+  <link rel="stylesheet" href="/workbench-help.css">
+</head>
+<body>
+  <nav class="api-navigation" aria-label="API">
+    <a href="/">← StockNexus Wiki</a>
+    <a href="/docs/agent.txt">Agent reference (text)</a>
+    <a href="/api/agent/workflows">Agent workflows (JSON)</a>
+    <a href="/openapi.json">OpenAPI JSON</a>
+    <a href="/api/schema">Data schema</a>
+    <span class="help-heading">
+      <span class="visually-hidden" id="apiUsageName">API usage</span>
+      <button type="button" class="help-trigger" aria-labelledby="apiUsageName workbenchHelpWord" aria-describedby="apiUsageHelp"></button>
+    </span>
+    <span id="apiUsageHelp" class="help-tip" role="tooltip" hidden>Search updates the local cache. For cached research, start with GET /api/context/catalog. Check the workflow flags before writing data or calling a model.</span>
+  </nav>
+  <div id="swagger-ui"></div>
+  <script src="/vendor/swagger-ui-bundle.js"></script>
+  <script>
+    SwaggerUIBundle({
+      url: '/openapi.json', dom_id: '#swagger-ui', deepLinking: true, validatorUrl: null,
+      persistAuthorization: false, displayRequestDuration: true, defaultModelsExpandDepth: 0
+    });
+  </script>
+  <script src="/workbench-help.js"></script>
+</body>
+</html>

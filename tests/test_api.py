@@ -30,6 +30,84 @@ class APIContractTests(unittest.TestCase):
         restored=self.store.load_snapshot(json.loads(data)['id'])
         self.assertEqual(len(restored['source_graphs']['google']['articles']),1001)
 
+    def test_agent_discovers_evidence_stream_and_session_history(self):
+        _,data=self.request('GET','/openapi.json')
+        paths=json.loads(data)['paths']
+        for name in ('library','packet'):
+            self.assertEqual(paths['/api/arena/'+name]['get']['parameters'][0]['name'],'instrument')
+        stream=paths['/api/arena/events']['get']
+        self.assertIn('text/event-stream',stream['responses']['200']['content'])
+        self.assertTrue(stream['parameters'][0]['required'])
+        start=paths['/api/arena/start']['post']
+        fields=start['requestBody']['content']['application/json']['schema']['properties']
+        self.assertEqual(fields['materials']['maxItems'],8)
+        self.assertIn('topicLanguage',fields)
+        for name in ('history','conversation'):
+            self.assertEqual(paths['/api/chat/'+name]['post']['security'],[{'ChatSession':[]}])
+        self.assertNotIn('/api/chat/tool',paths)
+        for path,methods in paths.items():
+            if 'post' in methods and path.startswith(('/api/arena/','/api/projects/','/api/wiki/','/api/chat/','/api/documents/')):
+                self.assertIn('Origin',[p['name'] for p in methods['post'].get('parameters',[]) if p.get('required')],path)
+
+    def test_agent_can_resolve_every_active_operation_from_bdd_workflows(self):
+        def read(path):
+            head,raw=self.request('GET',path)
+            self.assertIn(b'200 OK',head,path)
+            return json.loads(raw)
+        catalog=read(read('/api/capabilities')['agent_workflows'])
+        paths=read(catalog['openapi'])['paths']
+        expected={op['operationId'] for methods in paths.values() for op in methods.values() if not op.get('deprecated')}
+        steps={step for flow in catalog['workflows'] for step in flow['when']}
+        self.assertEqual(steps,expected)
+        self.assertEqual(set(catalog['operations']),expected)
+        for name,item in catalog['operations'].items():
+            op=paths[item['path']][item['method'].lower()]
+            self.assertEqual(op['operationId'],name)
+            self.assertEqual(item['model'],op['x-agent']['model'])
+        for name in ('arena_observe','write_research_query','start_document_job','chat_turn'):
+            self.assertTrue(catalog['operations'][name]['model'])
+        for name in ('read_database_l1','arena_library','wiki_post_plan'):
+            self.assertFalse(catalog['operations'][name]['model'])
+        self.assertTrue(catalog['operations']['chat_conversation']['destructive'])
+        self.assertNotIn('bind_document_source',steps)
+
+    def test_agent_can_find_the_fields_passed_to_the_next_operation(self):
+        paths=specification()['paths']
+        for path,method,status,keys in [
+            ('/api/context/catalog','get','200',{'instruments'}),
+            ('/api/context/news','get','200',{'items','next_offset'}),
+            ('/api/wiki/plan','post','200',{'plan_id','expires_in'}),
+            ('/api/wiki/jobs','post','202',{'job_id'}),
+            ('/api/wiki/jobs','get','200',{'jobs'}),
+            ('/api/wiki/research/job','get','200',{'status','payload'}),
+            ('/api/arena/run','get','200',{'status','verdicts'}),
+            ('/api/projects/create','post','200',{'id'}),
+            ('/api/documents/jobs','post','202',{'id','status'})]:
+            schema=paths[path][method]['responses'][status]['content']['application/json']['schema']
+            self.assertLessEqual(keys,set(schema.get('properties',{})),path)
+
+    def test_agent_docs_are_readable_in_english_without_javascript(self):
+        _,html=self.request('GET','/docs')
+        self.assertIn(b'lang="en"',html)
+        for link in ('/docs/agent.txt','/openapi.json','/api/agent/workflows'):
+            self.assertIn(f'href="{link}"'.encode(),html)
+        _,payload=self.request('GET','/openapi.json')
+        spec=json.loads(payload)
+        header,body=self.request('GET',spec['externalDocs']['url'])
+        self.assertIn(b'text/plain',header)
+        reference=body.decode()
+        self.assertNotRegex(reference,r'[\u3400-\u9fff]')
+        self.assertIn('Authorization: Bearer',reference)
+        self.assertIn('text/event-stream',reference)
+        for path,methods in spec['paths'].items():
+            for method,op in methods.items():
+                entry=f"{method.upper()} {path} [{op['operationId']}]"
+                self.assertTrue(op['description'].strip(),entry)
+                self.assertNotRegex(op['summary']+op['description'],r'[\u3400-\u9fff]')
+                self.assertIn(entry,reference)
+                self.assertIn(op['description'],reference)
+        self.assertIn('410',reference)
+
     def test_contract_and_local_docs(self):
         spec=specification();names=[]
         for path,methods in spec['paths'].items():

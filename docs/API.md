@@ -1,4 +1,6 @@
-# GraphNews 可視化與 API 功能表
+# StockNexus Wiki 可視化與 API 功能表
+
+使用自己的 Agent 時，先看 [HTTP 操作範例與 BDD 流程](AGENT_API.md)。`GET /api/agent/workflows` 提供各情境的操作順序，`GET /openapi.json` 提供部署版本的參數、回應與授權要求。
 
 啟動 `python3 server.py` 後開啟 `/docs`（Swagger UI）、`/openapi.json`（OpenAPI 3.1）、`/api/schema`（統一 JSON Schema）。Swagger 靜態資源隨專案提供，不依賴 CDN。修改 Python 後需重啟 server；瀏覽器重新整理即可載入新前端。
 

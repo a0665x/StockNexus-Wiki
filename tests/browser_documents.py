@@ -165,8 +165,10 @@ def main():
                 docs = browser.page(url + '/docs')
                 docs.wait("!!document.querySelector('#swagger-ui .info')&&!!document.querySelector('#workbenchHelpWord')")
                 click(docs,'button[aria-describedby=apiUsageHelp]')
-                docs.check('API navigation exposes its help and both machine-readable contracts',
-                           "document.querySelector('#apiUsageHelp').innerText.includes('快取')&&"
+                docs.check('API navigation exposes English help, agent reference and machine-readable contracts',
+                           "document.querySelector('#apiUsageHelp').innerText.includes('cache')&&"
+                           "!!document.querySelector('nav a[href=\"/docs/agent.txt\"]')&&"
+                           "!!document.querySelector('nav a[href=\"/api/agent/workflows\"]')&&"
                            "!!document.querySelector('nav a[href=\"/openapi.json\"]')&&!!document.querySelector('nav a[href=\"/api/schema\"]')")
                 assert docs.js('window.languageErrors') == []
                 assert not unexpected, unexpected

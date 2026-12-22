@@ -78,6 +78,18 @@ Each Project owns its originals and results. Folder monitoring lists changes; AI
 
 The [JSONL import skill](skills/stocknexus-document-import/) and [import format reference](spec/DOCUMENT_IMPORT.md) remain available for advanced imports. Use the Project workflow for everyday PDF research.
 
+## Connect your own agent over HTTP
+
+Start the server and give your agent the [plain-text API reference](http://127.0.0.1:8765/docs/agent.txt), [workflow catalog](http://127.0.0.1:8765/api/agent/workflows) and [OpenAPI contract](http://127.0.0.1:8765/openapi.json). All three are available without JavaScript. The [Agent guide](docs/AGENT_API.md) includes runnable HTTP examples, job tracking, model usage and an isolated end-to-end test.
+
+```text
+Use http://127.0.0.1:8765. Read /api/agent/workflows and /openapi.json.
+Follow the evidence workflow for NASDAQ:NVDA over the last seven days.
+Check the exact instrument in the catalog first. Use cached data only.
+Return source links, L1 citations, saved L2 run IDs and missing coverage.
+Do not download data, change settings, start jobs or call models.
+```
+
 ## Use the bundled skills with an AI agent
 
 Open this repository in an AI agent that can read local files and access your StockNexus server. Paste one of the prompts below; each names the skill file to read, so no separate skill installation is required. Replace the example stock, server URL and folder paths as needed. The online guide is a demonstration; it does not run these prompts or access your local data.
