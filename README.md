@@ -2,7 +2,13 @@
 
 # <img src="dist/stocknexus-wiki.png" alt="StockNexus Wiki" width="420">
 
-A single earnings report can generate dozens of headlines. Some repeat the same announcement. Others draw conflicting conclusions from the same numbers. StockNexus Wiki helps you clean up a noisy stock news feed, see what each source adds, and trace a research conclusion back to the articles behind it.
+An open-source stock research workbench for news graphs, evidence-linked AI viewpoints, and multi-agent debates.
+
+## Product demo
+
+<a href="https://a0665x.github.io/StockNexus-Wiki/demo/?v=12"><img src="docs/media/product-demo-en-poster.jpg" width="760" alt="Watch the 92-second StockNexus Wiki product demo"></a>
+
+**[▶ Watch demo](https://a0665x.github.io/StockNexus-Wiki/demo/?v=12)**
 
 ## What does it help you do?
 

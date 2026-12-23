@@ -17,9 +17,13 @@ Inspect both 1536 × 1186 exports. In each upper panel, a pixel comparison with 
 
 ## 歷史影片資產
 
-依 2026-11-08 使用者要求，影片已從兩份 README 移除；原資產留存，沒有刪除原片。
+依 2026-11-08 使用者要求，舊版 Research Desk 影片已從兩份 README 移除；原資產留存，沒有刪除原片。
 
 - `research-demo.mp4`：影片 C / Research Desk，約 62 秒，源自使用者的 `stocknexus-promo/out/v3/stocknexus-research.webm`。
 - `research-preview.gif`：原片 20–27 秒的 800px／6fps 預覽。
 - 原始影片 SHA-256：`ee64048bcda11916ad5d275cfedc97bad8f727979990c7e9a88c558f58e667b4`。
 - 音樂：Close Up — Michael Ramir C. / Mixkit。[來源](https://mixkit.co/free-stock-music/tag/technology/) · [授權](https://mixkit.co/license/modal/musicFree/)。
+
+## Current product demo
+
+[Watch the English product demo (V12)](../demo/index.html) · [MP4](product-demo-en.mp4)

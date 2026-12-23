@@ -2,7 +2,9 @@
 
 # <img src="dist/stocknexus-wiki.png" alt="StockNexus Wiki" width="420">
 
-一家公司公布財報後，同一份數字可能變成幾十則標題。有些報導只是轉述同一份公告，有些卻對毛利或需求得出相反的解讀。StockNexus Wiki 幫你清理股票新聞裡的雜訊，去除重複報導、把相關新聞放在一起，再沿著引用查清楚每個觀點的依據。
+開源股票研究工作台：新聞圖譜、可追溯的 AI 觀點與多代理人辯論。
+
+**[▶ 觀看英文介紹影片](https://a0665x.github.io/StockNexus-Wiki/demo/?v=12)**
 
 ## 解決什麼問題？
 
