@@ -26,4 +26,4 @@ Inspect both 1536 × 1186 exports. In each upper panel, a pixel comparison with 
 
 ## Current product demo
 
-[Watch the English product demo (V12)](../demo/index.html) · [MP4](product-demo-en.mp4)
+[Watch the English product demo (V13)](../demo/index.html) · [MP4](product-demo-en.mp4)

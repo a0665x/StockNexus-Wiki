@@ -4,7 +4,7 @@
 
 開源股票研究工作台：新聞圖譜、可追溯的 AI 觀點與多代理人辯論。
 
-**[▶ 觀看英文介紹影片](https://a0665x.github.io/StockNexus-Wiki/demo/?v=12)**
+**[▶ 觀看英文介紹影片](https://a0665x.github.io/StockNexus-Wiki/demo/?v=13)**
 
 ## 解決什麼問題？
 
