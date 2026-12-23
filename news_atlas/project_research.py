@@ -1,10 +1,11 @@
 """Project research owns its history; L1 publications are frozen inputs, not storage."""
+from contextlib import closing
 import json
 import sqlite3
 import os
 import uuid
 
-from .wiki.research import Research, bundle as build_bundle, parse_lens, taxonomy
+from .wiki.research import Research, bundle as build_bundle, parse_lens, classification_index, instant, now
 from .wiki.store import WikiStore, digest, encode
 
 
@@ -48,7 +49,8 @@ def pin_news(projects, ident, selections):
             if not path.exists():
                 temporary=directory/(uuid.uuid4().hex+'.sqlite3')
                 try:
-                    with sqlite3.connect(temporary) as target:
+                    # Commit and close the WAL before publishing the main file under a new name.
+                    with closing(sqlite3.connect(temporary)) as target, target:
                         db.backup(target)
                         target.execute('DELETE FROM nodes WHERE created_version>?',(version,))
                         target.execute('DELETE FROM edges WHERE created_version>?',(version,))
@@ -56,6 +58,8 @@ def pin_news(projects, ident, selections):
                         for table in ('jobs','research_jobs','research_lenses'):
                             target.execute('DELETE FROM '+table)
                         target.execute("DELETE FROM research_objects WHERE kind IN ('run','snapshot','lens_revision','model_receipt')")
+                        target.execute("""DELETE FROM research_objects WHERE kind IN ('classification','taxonomy')
+                                        AND json_extract(payload,'$.available_at')>?""",(created,))
                         revisions=sorted({c['article_revision_id'] for n in target.execute('SELECT payload FROM nodes') for c in json.loads(n[0]).get('citations',[])})
                         from .wiki.grounding import record_membership
                         record_membership(target,revisions,created)
@@ -74,7 +78,7 @@ def history_store(projects, ident):
         if not target.execute("SELECT 1 FROM metadata WHERE key='project_history_imported'").fetchone():
             # Repair access to historical generations, including pre-fix empty retries.
             for path in sorted((projects.folder(ident)/'artifacts'/'states').glob('*/wiki.sqlite3')):
-                with sqlite3.connect(path.resolve().as_uri()+'?mode=ro', uri=True) as source:
+                with closing(sqlite3.connect(path.resolve().as_uri()+'?mode=ro', uri=True)) as source:
                     for table in ('research_objects','research_lenses','research_jobs'):
                         columns = [r[1] for r in source.execute('PRAGMA table_info('+table+')')]
                         if not columns: continue
@@ -105,8 +109,10 @@ class ProjectResearch(Research):
             if not (folder/'wiki.sqlite3').is_file():raise ValueError('Saved news L1 is unavailable; restore the Project backup')
             store=WikiStore(self.projects.root,pin['instrument'],folder=folder)
             with store.connection() as db:
-                news_lens=parse_lens({'scope_mode':'project',**body},'PROJECT:'+self.ident,taxonomy(db),clock)
-                source=build_bundle(db,news_lens)
+                cutoff=instant(body['as_of']) if body.get('as_of') else clock or instant(now())
+                index=classification_index(db,min(cutoff,instant(pin['created_at'])))
+                news_lens=parse_lens({'scope_mode':'project',**body},'PROJECT:'+self.ident,index[0],clock)
+                source=build_bundle(db,news_lens,index)
             prefix=pin['instrument']+'@'+str(pin['version'])+':'
             for item in source['opinions']:
                 item=dict(item,source_instrument=pin['instrument'],source_version=pin['version'],node_id=item['revision_id'])

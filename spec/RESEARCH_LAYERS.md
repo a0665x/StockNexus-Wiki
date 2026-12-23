@@ -2,6 +2,16 @@
 
 # 雙層研究 Wiki 契約與 BDD 邊界
 
+## 2026-12-23 個股分類演化
+
+本節更新舊版候選詞、同義詞和回補契約。個股的 LLM 可在現有分類之外提出多個新概念。選單以 ✦ 標出個股動態分類，圖例、觀點群、節點與 L2 使用相同字串 ID。選擇多標籤節點時優先使用篩選中的分類配色。分類計數可重疊，不能相加當成文章數。
+
+- **寫入與沿用**　`chat/wiki.mjs` 的 v11 提示保留正式 labels，另收每筆最多四個 candidates，可附英文名稱和最多四個同義詞。後端仍接受舊三欄格式。下次新聞整理取最近 96 筆候選中的最多 24 個名稱作提示，不把全部個股概念塞回模型。v10 已寫入的新聞與分段可接續，不重取新聞。
+- **穩定索引**　`news_atlas/wiki/concepts.py` 從不可變 classification 的 candidate_terms 建立讀取投影。識別鍵包含股票、面向及正規化名稱，支援全半形、大小寫、空白及模型明示的同義詞。同一面向只有唯一相符時才沿用別名。已有兩個 ID 時不強制合併。任意輸入的候選詞不會變成觀點。模型的語意分類仍須抽查。Project 自有文件不開放這層分類。
+- **歷史與成本**　純新增正式詞或調整 aliases 可沿用舊版分類，正式定義改變仍需重評。合併接受相容詞表，額外的正式詞維持未評估。歷史截止時間篩除後來的判斷。Project 固定新聞先關閉暫存 SQLite 再發布，查詢限制在固定版本。L2 以實際選到的內容、排序分數、引用、關係、條件與缺口判斷是否需要重算。無關的名稱改動不應觸發融合。動態分類的未知狀態經 NOT 篩選仍是未知。Arena 的證據 ID、書籍和已存報告保持原始引用。
+- **選擇性回補**　在最新版本選取 ✦ 分類，按「預覽回補範圍」。POST `/api/wiki/research/concept-preview` 傳 instrument、concept_id、model、reasoning_effort、date_range，僅讀取所選日期尚未評估該概念的已分類觀點根，列出總數、本次最多 24 個與模型呼叫下限。不同封包長度或重試會增加呼叫。使用者同意後以相同參數及 confirmation 呼叫 `concept-review`，範圍變更或重送須重查。沿用 classify_l1 工作、停止及分批進度，單批最多四筆。正負結果均另外保存成 concept-review-v1。取消或失敗後重新預覽只處理剩餘項目。不會自動掃遍全部歷史。
+- **驗收入口**　`tests/test_wiki_evolution.py`、`tests/browser_wiki_evolution.py`、`tests/test_arena.py`、`tests/test_merge_data.py`、`tests/test_wiki_parallel.py` 與 `tests/chat-wiki.test.mjs`。以暫存資料庫、模擬模型及 Chromium 驗證，正式股票資料只在副本比對。
+
 文件／混合 Wiki 的資料隔離、未知發布日期與限時 L2 排除說明，依 [2026-12-04 範圍與時間契約](references/document-scope-and-time.md)。匯入時間不得替代發布日期；來源公司標記不會自動授權股票維護。
 
 For the current L1 backfill packet format, partial classification, L2 reading and the distinction between a published graph and ongoing work, see the [November 20 acceptance record](references/wiki-cache-classifier-20261120.md).

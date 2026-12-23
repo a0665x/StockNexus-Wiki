@@ -210,18 +210,30 @@ def wiki_merge(src,dst,stats,stamp):
     # Research snapshots are self-contained immutable artifacts. Local owner is not portable.
     # Archive foreign personal results under an import owner, never expose as local results.
     from news_atlas.wiki.research import taxonomy as active_taxonomy
+    from news_atlas.wiki.classifier import compatible_term
+    from news_atlas.wiki.concepts import REVIEW
     local_tax=active_taxonomy(dst)
+    local_terms={t['id']:t for t in local_tax['terms']}
     incoming_tax={json.loads(r['payload'])['revision_id']:json.loads(r['payload']) for r in src.execute("SELECT payload FROM research_objects WHERE kind IN ('taxonomy','taxonomy_archive')")} if 'research_objects' in st else {}
     for t in sorted(RESEARCH_TABLES & st):
         for raw in src.execute('SELECT * FROM '+t):
             r=dict(raw)
             if t=='research_objects' and r['kind'] in ('taxonomy','classification'):
                 value=json.loads(r['payload'])
-                if r['kind']=='classification' and value.get('classifier_version')=='llm-v1':
+                if r['kind']=='classification' and value.get('classifier_version') in ('llm-v1', REVIEW):
                     source_tax=incoming_tax.get(value['taxonomy_revision'])
-                    if source_tax and encoded(source_tax['terms'])==encoded(local_tax['terms']):
-                        mapped={**value,'available_at':stamp,'taxonomy_revision':local_tax['revision_id'],'original_taxonomy_revision':value['taxonomy_revision'],'taxonomy_mapping':'identical_definitions_and_aliases','assignments':[{**a,'taxonomy_revision':local_tax['revision_id']} for a in value['assignments']]}
-                        ident='classification-'+digest([value['opinion_revision'],local_tax['revision_id'],'llm-v1'])
+                    terms=source_tax.get('terms',[]) if source_tax else []
+                    if terms and all(compatible_term(t,local_terms.get(t['id'])) for t in terms):
+                        missing=set(local_terms).difference(t['id'] for t in terms)
+                        missing.update(value.get('unassessed_term_ids',[]))
+                        mapped={**value,'available_at':stamp,'taxonomy_revision':local_tax['revision_id'],
+                                'original_taxonomy_revision':value['taxonomy_revision'],
+                                'taxonomy_mapping':'compatible_definitions',
+                                'assignments':[{**a,'taxonomy_revision':local_tax['revision_id']} for a in value['assignments']]}
+                        if missing:mapped['unassessed_term_ids']=sorted(missing)
+                        review=value['classifier_version']==REVIEW
+                        key=value['concept_id'] if review else local_tax['revision_id']
+                        ident='classification-'+digest([value['opinion_revision'],key,value['classifier_version']])
                         if not dst.execute('SELECT 1 FROM research_objects WHERE id=?',(ident,)).fetchone():
                             union_row(dst,'research_objects',{'id':ident,'kind':'classification','owner':'','created_at':stamp,'payload':encoded(mapped)},stats)
                 if r['kind']=='taxonomy':

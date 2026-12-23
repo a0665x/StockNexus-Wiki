@@ -169,15 +169,15 @@ def query(root, resource, params, now=None):
         return {**meta,'bars':values,'status':'cached' if values else 'unavailable','provider':'massive','adjusted':True,'includes_dividends':False,'knowledge_mode':'latest_cached_vintage_not_historical_as_known','change_percent':change,'metric':'last_close / first_close - 1, percent','actual_start':values[0]['date'] if values else None,'actual_end':values[-1]['date'] if values else None,'coverage':'available cached trading sessions only','institutional_flows':'unavailable'}
     wiki=root/'llm_wiki'/ticker/'wiki.sqlite3'
     if not wiki.exists(): return {**page([]),'status':'unavailable','reason':'No L1 Wiki created'}
-    from .wiki.research import taxonomy,parse_lens,bundle,obj,OWNER
+    from .wiki.research import classification_index,instant,parse_lens,bundle,obj,OWNER
     with connect(wiki) as db:
         if json.loads(db.execute("SELECT value FROM metadata WHERE key='instrument'").fetchone()[0])!=ident: raise ValueError('Wiki instrument mismatch')
         if resource=="l1":
             if not db.execute("SELECT 1 FROM research_objects WHERE kind='taxonomy' AND owner=''").fetchone():
                 return {**page([]),'status':'unavailable','reason':'Taxonomy not initialized'}
-            tax=taxonomy(db)
-            lens=parse_lens({'query':text or 'overview','lookback_days':integer(params,'days',7,1,3660),'as_of':end},ident,tax)
-            result=bundle(db,lens)
+            index=classification_index(db,instant(end))
+            lens=parse_lens({'query':text or 'overview','lookback_days':integer(params,'days',7,1,3660),'as_of':end},ident,index[0])
+            result=bundle(db,lens,index)
             return {**meta,**result,'knowledge_mode':'as_known','retrieval_limit':24}
         if params.get('id'):
             run=obj(db,params['id'],'run');snapshot=obj(db,run['snapshot'],'snapshot')

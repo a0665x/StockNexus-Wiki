@@ -125,6 +125,42 @@ class ArenaGatewayTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             evidence_packet(self.root, "NYSE:TSLA")
 
+    def test_stock_concept_review_cannot_change_a_hearing_source_or_wiki_book(self):
+        from news_atlas.wiki import classifier
+        from news_atlas.context_api import query
+        def runner(s, job, article, context):
+            if job['payload']['operation']=='classify_l1':
+                return {'proposal':{'opinions':[dict(opinion_revision=n['id'],candidates=[],
+                        labels=[dict(term_id=article['taxonomy']['terms'][0]['id'],
+                        rationale='Evidence',confidence='medium')],unclassified_reason='')
+                        for n in article['opinions']]}}
+            p=proposal(article)
+            if article['title']=='Orders':
+                p['nodes'][0]['classification']['candidates']=[
+                    dict(facet='topic',label='Order book',definition='Orders by quarter')]
+            return {'proposal':p}
+        service=WikiService(self.repo,runner=runner,start_worker=False)
+        store=service.store(self.stock)
+        for row in self.rows:
+            plan=service.plan(dict(instrument=self.stock,articles=[row],model='fixture'))
+            service.start({'plan_id':plan['plan_id']})
+            service.process(store)
+        term,=[t for t in store.graph()['taxonomy']['terms'] if t.get('dynamic')]
+        feed=query(self.root,'l1',dict(instrument=self.stock,query='Order book'))
+        self.assertIn(term['id'],feed['lens']['soft_terms'])
+        self.assertTrue(feed['opinions'])
+        def capture():
+            packet=evidence_packet(self.root,self.stock,topic='Orders')
+            return packet['context'],packet['sources'],library(self.root,self.stock)['library']['wiki']
+        original=capture()
+        args=store,'fixture','medium',term['id']
+        plan=classifier.concept_review(*args)
+        self.assertEqual(plan['total'],1)
+        classifier.concept_review(*args,confirmation=plan['confirmation'])
+        classifier.process(store,service)
+        self.assertEqual(classifier.concept_review(*args)['pending'],0)
+        self.assertEqual(capture(),original)
+
     def test_pinned_l1_original_and_l2_interpretation_read_without_wiki_write(self):
         service = WikiService(
             self.repo,

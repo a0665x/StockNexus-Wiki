@@ -11,7 +11,7 @@ import uuid
 
 from .opinions import keywords, timestamp, vix_sources, consolidate, validate_lineage, VIX
 
-PROMPT_VERSION = 'wiki-extract-v10'
+PROMPT_VERSION = 'wiki-extract-v11'
 KINDS = ('Claim', 'Event', 'Thesis')
 RELATIONS = ('SUPPORTS', 'CONTRADICTS', 'UPDATES', 'EXTENDS', 'DEPENDS_ON', 'RELATED_TO', 'TEMPORALLY_PRECEDES')
 
@@ -322,7 +322,8 @@ class WikiStore:
         refs=[n['id'] for n in context if n['kind']=='ArticleRevision']
         from .research import taxonomy
         with self.connection() as db:
-            article['_taxonomy']=taxonomy(db)
+            from .concepts import with_hints
+            article['_taxonomy']=with_hints(db,taxonomy(db))
             article['_related_articles']=[json.loads(r[0]) for r in db.execute('SELECT payload FROM articles WHERE id IN (SELECT value FROM json_each(?))',(encode(refs),))]
             if job['payload'].get('include_vix'):
                 article['_vix_news']=vix_sources(db,group,job['created_at'])

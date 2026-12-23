@@ -22,6 +22,7 @@
  <label><span data-ui="operation"></span><select id="wikiOperation"><option value="update"></option><option value="review"></option></select></label>
  <div class="wiki-actions"><button id="wikiStart" class="wiki-primary" disabled></button><button id="wikiPause" hidden></button></div>
  <button type="button" id="wikiBrowse"></button><button type="button" id="wikiCompare"></button><div class="help-heading"><label id="wikiModelNoteName" for="wikiModel" data-ui="model"></label><button type="button" class="help-trigger" aria-labelledby="wikiModelNoteName workbenchHelpWord" aria-describedby="wikiModelNote"></button></div><select id="wikiModel"></select><span id="wikiModelNote" class="help-tip" role="tooltip" hidden></span>
+ <section id="wikiConceptPanel" hidden><strong id="wikiConceptName"></strong><small id="wikiConceptHelp"></small><button type="button" id="wikiConceptPreview"></button><small id="wikiConceptStatus" role="status"></small></section>
  <label class="wiki-check"><input type="checkbox" id="wikiContinuous"><span data-ui="continuous"></span></label>
 
  <div id="wikiStartTip" class="wiki-tip" role="tooltip" hidden></div></aside>
@@ -290,7 +291,7 @@
  function jobProgress(content,job){
   const {done,total}=workUnits(job);
   if(!total)return;
-  meter(content,job.payload.operation==='classify_l1'?t('本次分類觀點','Opinions classified this job'):t('本次已整理新聞','Articles processed this job'),done,total);
+  meter(content,job.payload.concept_label?t('回補分類 · ','Category review · ')+job.payload.concept_label:job.payload.operation==='classify_l1'?t('本次分類觀點','Opinions classified this job'):t('本次已整理新聞','Articles processed this job'),done,total);
   const estimates=lastJobs.filter(isActive).map(remainingMs);
   if(estimates.every(value=>value!==null)){
    const minutes=Math.ceil(estimates.reduce((sum,ms)=>sum+ms,0)/60000);
@@ -425,6 +426,7 @@
    button.disabled=stopping||busy;button.classList.toggle('wiki-working',stopping);button.setAttribute('aria-busy',String(stopping));button.onclick=stopMaintenance;
   }
   lockDates(busy||maintained||stopping,maintained);
+  conceptControls();
   $('wikiContinuous').disabled=busy||maintained||stopping||$('wikiOperation').value==='review';
   if(maintained)$('wikiContinuous').checked=!!lastConfig.enabled;
   const canRetryWhileWatching=lastConfig.strategy==='root'&&lastConfig.enabled&&!active&&!lastConfig.catch_up&&hasPendingEvidence();
@@ -488,7 +490,8 @@
    const p=classifier.payload,count=p.failed_count??p.failed_ids?.length??0;
    if(active!==classifier&&isActive(classifier))jobProgress(content,classifier);
    if(isActive(classifier)&&p.recovering)content.append(el('small',t('正在分批重試觀點分類','Retrying classification in smaller batches')));
-   if(count)content.append(el('small',t(`分類已保存 ${p.done}/${p.total} 個觀點，${count} 個待補。可在本次工作結束後繼續整理。`,`Classification saved for ${p.done}/${p.total} opinions. ${count} need another attempt after this job.`)));
+   if(count&&p.concept_id)content.append(el('small',t('請重新選擇此動態分類並預覽剩餘回補範圍。','Select this category and preview the remaining reviews.')));
+   if(count&&!p.concept_id)content.append(el('small',t(`分類已保存 ${p.done}/${p.total} 個觀點，${count} 個待補。可在本次工作結束後繼續整理。`,`Classification saved for ${p.done}/${p.total} opinions. ${count} need another attempt after this job.`)));
    if(classifier.status==='failed'&&classifier!==lastJobs[0]&&!count)content.append(el('small',classifier.error||t('觀點分類已停止','Opinion classification stopped')));
   }
   if(!active&&lastJobs[0]?.payload.last_usage)content.append(el('small',t('最近一組已回報 token ','Latest reported batch tokens ')+tokenText(lastJobs[0].payload.last_usage)));
@@ -763,12 +766,17 @@
    }catch(e){if(valid()){stateReadyFor='';activity();pollError=e.uiMessage||e.message;panel.dataset.pace='';$('wikiPaceSummary').replaceChildren();$('wikiLive').dataset.state='offline';$('wikiLive').replaceChildren(el('strong',t('連線中斷，無法確認模型狀態','Connection lost. Model status unknown.')));status(e.uiMessage||e.message,true);}return false;}
   }finally{polling=false;}
  }
- const termColor=n=>data?.taxonomy?.terms.find(t=>(n.classification_terms||[]).includes(t.id))?.color;
+ function primaryTerm(n){
+  const tags=n.classification_terms||[],chosen=$('wikiAssessment').value;
+  if(chosen&&tags.includes(chosen))return data?.taxonomy?.terms.find(x=>x.id===chosen);
+  return data?.taxonomy?.terms.find(x=>tags.includes(x.id));
+ }
+ const termColor=n=>primaryTerm(n)?.color;
  const roleName=role=>role==='support'?t('支持論證','Supporting arguments'):t('反對論證','Counterarguments');
  const roleColor=role=>role==='support'?'#73ddca':'#efa88c';
  const nodeColor=n=>n.wikiDim?'#1a293a':n.argument_role?roleColor(n.argument_role):termColor(n)||(n.id===focusRoot?'#ffe0a0':n.wikiContext?'#687b8e':({ArticleRevision:'#78b7e7',Claim:'#83dfbf',Event:'#e6bc76',Thesis:'#c3a2ee',CustomerOpinion:'#f1b4df'})[n.kind]);
  function nodeHeading(n){
-  const box=el('div',undefined,'wiki-node-heading'),term=data?.taxonomy?.terms.find(t=>(n.classification_terms||[]).includes(t.id));
+  const box=el('div',undefined,'wiki-node-heading'),term=primaryTerm(n);
   box.append(el('strong',(n.layer||'L1')+' · '+(kindNames()[n.kind]||n.kind)));
   const line=el('div'),swatch=el('span',undefined,'wiki-node-swatch');swatch.style.backgroundColor=nodeColor(n);line.append(swatch,document.createTextNode(n.wikiDim?t('暗色：非目前選取分支','Dimmed: outside selected branch'):n.argument_role?roleName(n.argument_role):term?t('分類：','Category: ')+termLabel(term):n.wikiContext?t('灰色：引用／相依背景','Gray: evidence/dependency context'):t('類型色：','Type color: ')+(kindNames()[n.kind]||n.kind)));box.append(line);
   if(n.research_question)box.append(el('small',t('研究問題：','Research question: ')+n.research_question));
@@ -785,7 +793,7 @@
  let legendRenderer=null;
  function paintShapeLegend(){
   const box=$('wikiShapeLegend');if(!box||!graph)return;const nodes=graph.graphData().nodes,groups=new Map();
-  for(const n of nodes){const term=data?.taxonomy?.terms.find(t=>(n.classification_terms||[]).includes(t.id));const key=n.argument_role||term?.id||n.kind;if(!groups.has(key))groups.set(key,{n,label:n.argument_role?roleName(n.argument_role):term?termLabel(term):kindNames()[n.kind]});}
+  for(const n of nodes){const term=primaryTerm(n);const key=n.argument_role||term?.id||n.kind;if(!groups.has(key))groups.set(key,{n,label:n.argument_role?roleName(n.argument_role):term?termLabel(term):kindNames()[n.kind]});}
   const key=language()+JSON.stringify([...groups].map(([id,{n,label}])=>[id,label,n.kind,n.argument_role,!!n.wikiContext,nodeColor({...n,wikiDim:false})]));
   if(box.dataset.key!==key){
    box.dataset.key=key;delete box.dataset.painted;
@@ -884,6 +892,7 @@
   pendingMount=null;
   combine();if(!data)return;classificationChoices();
   if(renderedWiki?.base!==baseData||renderedWiki?.run!==researchRun)hiddenPositions.clear();
+  conceptControls();
   const kind=$('wikiKind').value,category=$('wikiAssessment').value,relation=$('wikiRelation').value,budget=Number($('wikiBudget').value);
   const specialIds=new Set(viewpoints().filter(n=>classificationTags(n).includes(category)).flatMap(n=>data.opinion_groups?.[n.id]||[n.id]));
   const layer=$('wikiLayer').value;const priority=new Set(researchRun?.bundle.opinions.flatMap(o=>[o.revision_id,...o.evidence.map(e=>e.revision_id)])||[]);const matches=data.nodes.filter(n=>(layer==='both'||(n.layer||'L1')===layer)&&(!kind||n.kind===kind)&&(!category||(category.startsWith('__')?specialIds.has(n.id):(n.classification_terms||[]).includes(category)))&&(n.layer!=='L2'||n.reveal_index<reveal)).sort((a,b)=>(b.layer==='L2'?2:priority.has(b.id)?1:0)-(a.layer==='L2'?2:priority.has(a.id)?1:0)).slice(0,budget);
@@ -985,13 +994,69 @@
   }catch(e){$('wikiEmpty').hidden=false;$('wikiEmpty').textContent=t('3D 無法啟動；請從下方觀點列表閱讀。','3D unavailable; read the viewpoint list below.');}
  }
  function classificationTerms(){return [...(data?.taxonomy?.terms||[]),{id:'__pending',label:t('待分類','Pending classification'),color:'#adc4d5'},{id:'__unclassified',label:t('未歸類','Unclassified'),color:'#bba7d6'}];}
- function classificationTags(n){const valid=new Set((data?.taxonomy?.terms||[]).map(x=>x.id)),tags=(n.classification_terms||[]).filter(id=>valid.has(id));return tags.length?tags:[n.classification_status==='unclassified'?'__unclassified':'__pending'];}
+ let classificationSource,validTags;
+ function classificationTags(n){
+  const source=data?.taxonomy?.terms;
+  if(!validTags||source!==classificationSource){classificationSource=source;validTags=new Set((source||[]).map(x=>x.id));}
+  const tags=(n.classification_terms||[]).filter(id=>validTags.has(id));
+  return tags.length?tags:[n.classification_status==='unclassified'?'__unclassified':'__pending'];
+ }
+ function categoryRows(){
+  const grouped=new Map();
+  for(const row of viewpoints())for(const id of classificationTags(row)){
+   if(!grouped.has(id))grouped.set(id,[]);
+   grouped.get(id).push(row);
+  }
+  return grouped;
+ }
  function classificationChoices(){
   const select=$('wikiAssessment');if(document.activeElement===select)return;
-  const rows=viewpoints(),terms=classificationTerms();
-  choices('wikiAssessment',[['',t('全部分類','All classifications')],...terms.map(x=>[x.id,termLabel(x)+' · '+rows.filter(n=>classificationTags(n).includes(x.id)).length])]);
-  for(const o of select.options){const term=terms.find(x=>x.id===o.value);if(term){o.style.color=term.color;o.title=language()==='en'?termLabel(term):term.definition||term.label;}}
+  const grouped=categoryRows(),terms=classificationTerms(),byId=new Map(terms.map(x=>[x.id,x]));
+  const entries=terms.map(x=>[x.id,(x.dynamic?'✦ ':'')+termLabel(x)+' · '+(grouped.get(x.id)?.length||0)]);
+  choices('wikiAssessment',[['',t('全部分類','All classifications')],...entries]);
+  for(const o of select.options){const term=byId.get(o.value);if(term){o.style.color=term.color;o.title=language()==='en'?termLabel(term):term.definition||term.label;}}
  }
+ let previewing=false,conceptScope='';
+ function conceptControls(){
+  const box=$('wikiConceptPanel');if(!box)return;
+  const id=$('wikiAssessment').value,terms=data?.taxonomy?.terms||[];
+  const active=terms.find(x=>x.dynamic&&x.id===id);
+  box.hidden=!terms.some(x=>x.dynamic)||data?.instrument!==current()||!!$('wikiVersion').value;
+  const scope=[current(),id,$('wikiVersion').value,JSON.stringify(range()),language()].join('|');
+  if(scope!==conceptScope){conceptScope=scope;$('wikiConceptStatus').textContent='';}
+  if(box.hidden)return;
+  $('wikiConceptName').textContent='✦ '+(active?termLabel(active):t('個股動態分類','Stock-specific categories'));
+  $('wikiConceptHelp').textContent=active?t('新觀點會自動分類。可另外檢查所選日期內的舊觀點，預覽不會使用額度。','New opinions are tagged automatically. Preview a review of earlier opinions in the selected dates at no model cost.'):t('從上方分類選擇 ✦ 標籤，可檢視或回補舊觀點。一個觀點可以屬於多類。','Select a ✦ category above to inspect or review earlier opinions. One opinion can have several labels.');
+  const button=$('wikiConceptPreview');
+  button.hidden=!active;
+  button.disabled=previewing||busy||!validDates()||!info?.writable||!$('wikiModel').value||!!info?.bridge_update_required||lastJobs.some(isActive)||!!lastConfig.catch_up||!!lastConfig.enabled;
+  button.textContent=previewing?t('正在核對…','Checking…'):t('預覽回補範圍','Preview review scope');
+ }
+ $('wikiConceptPreview').onclick=async()=>{
+  if(previewing||$('wikiConceptPreview').disabled)return;
+  const mine=generation,scope=conceptScope,ident=current(),dates=range(),modelChoice=$('wikiModel').value;
+  const [model,reasoning_effort]=modelChoice.split('|'),concept_id=$('wikiAssessment').value;
+  const body={instrument:ident,concept_id,date_range:dates,model,reasoning_effort};
+  const valid=()=>mine===generation&&scope===conceptScope&&ident===current()&&!panel.hidden&&
+    modelChoice===$('wikiModel').value&&JSON.stringify(dates)===JSON.stringify(range());
+  const note=$('wikiConceptStatus');
+  previewing=true;note.textContent='';conceptControls();
+  try{
+   const plan=await api('research/concept-preview',body);
+   if(!valid())return;
+   if(!plan.total){note.textContent=t('此範圍沒有待回補的已分類觀點。','No previously classified opinions need review in this date range.');return;}
+   const period=dates?dates.start+' → '+dates.end:t('全部日期','All dates');
+   const summary=t('待評估 '+plan.pending+' 筆，本次 '+plan.total+' 筆。至少 '+plan.min_calls+' 次模型呼叫，分批或重試可能增加用量。','Review '+plan.total+' of '+plan.pending+' pending opinions. At least '+plan.min_calls+' model calls. Smaller batches and retries can increase usage.');
+   note.textContent=summary;
+   if(!root.confirm([ident+' · '+$('wikiConceptName').textContent,period+' · '+model,summary,t('使用模型額度開始回補？','Use model quota to start this review?')].join('\n'))||!valid())return;
+   await api('research/concept-review',{...body,confirmation:plan.confirmation});
+   cache.invalidateState(ident);root.AtlasBackgroundTasks?.refresh();
+   if(!valid())return;
+   jobStateEpoch++;note.textContent=t('已排入回補，可在進度區停止。','Review queued. Stop it in the progress panel.');
+   await load();
+  }catch(e){if(valid())note.textContent=e.uiMessage||e.message;}
+  finally{previewing=false;conceptControls();}
+ };
  $('wikiAssessment').onblur=classificationChoices;
  function filterTerm(id,resetKind=true){$('wikiAssessment').value=id;if(resetKind)$('wikiKind').value='';render();saveRuntime();}
  function combine(){
@@ -1041,7 +1106,6 @@
  function versionInfo(){const box=$('wikiVersionInfo'),change=data.changes?.find(v=>v.version===data.version);box.replaceChildren(el('summary',t('此版本的變更','Changes in this version')));if(!change){box.append(el('p',t('此版本沒有變更摘要','No change summary for this version')));return;}box.append(el('p',`v${change.version} · ${change.model} · ${new Date(change.created_at).toLocaleString(language())}`),el('p',t(`新增 ${change.added} 節點、${change.relations} 關係；${change.updates} 個觀點更新連結。`,`Added ${change.added} nodes and ${change.relations} relations; ${change.updates} viewpoint update links.`)));for(const title of change.titles)box.append(el('p',title));}
  function selectedBounds(){const dates=range();if(!dates)return null;const a=stamp(dates.start),b=stamp(dates.end);return Number.isFinite(a)&&Number.isFinite(b)&&a>10000&&a<=b?{start:a,end:b}:null;}
  function viewpoints(){const bounds=selectedBounds();return (data?.opinion_index||[]).flatMap(n=>{const dates=(n.dates||[]).filter(d=>!bounds||(stamp(d)>=bounds.start&&stamp(d)<=bounds.end));return bounds&&!dates.length?[]:[{...n,date:dates.at(-1)||'unknown'}];});}
- function chartTerms(){const rows=viewpoints(),chosen=$('wikiAssessment').value;return classificationTerms().filter(c=>(!chosen||chosen===c.id)&&rows.some(n=>classificationTags(n).includes(c.id)));}
 
  let followedViewpoint=null;
  function evidenceChainDetails(box,n){
@@ -1102,7 +1166,7 @@
   title.tabIndex=-1;title.focus({preventScroll:true});
   if(innerWidth<=800)box.scrollIntoView({block:'nearest'});
  }
- function overview(){const box=$('wikiInsights'),rows=viewpoints();box.replaceChildren(el('summary',t('觀點群與分類','Opinion groups and classifications')));for(const term of chartTerms()){const items=rows.filter(n=>classificationTags(n).includes(term.id)),branch=el('details',undefined,'wiki-category');branch.dataset.category=term.id;branch.open=treeOpen.has(term.id);branch.append(el('summary',termLabel(term)+' · '+items.length));const populate=()=>{if(branch.dataset.loaded)return;branch.dataset.loaded='true';viewpointButtons(branch,items);};branch.ontoggle=()=>{branch.open?treeOpen.add(term.id):treeOpen.delete(term.id);if(branch.open)populate();};if(branch.open)populate();box.append(branch);}}
+ function overview(){const box=$('wikiInsights'),grouped=categoryRows(),chosen=$('wikiAssessment').value;box.replaceChildren(el('summary',t('觀點群與分類','Opinion groups and classifications')));for(const term of classificationTerms()){const items=grouped.get(term.id);if(!items||(chosen&&chosen!==term.id))continue;const branch=el('details',undefined,'wiki-category');branch.dataset.category=term.id;branch.open=treeOpen.has(term.id);branch.append(el('summary',termLabel(term)+' · '+items.length));const populate=()=>{if(branch.dataset.loaded)return;branch.dataset.loaded='true';viewpointButtons(branch,items);};branch.ontoggle=()=>{branch.open?treeOpen.add(term.id):treeOpen.delete(term.id);if(branch.open)populate();};if(branch.open)populate();box.append(branch);}}
  function timeline(){
   const rows=viewpoints().map(n=>({date:stamp(n.date),tags:[...new Set(classificationTags(n))]}));
   const present=new Set(rows.flatMap(n=>n.tags));

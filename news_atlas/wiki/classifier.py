@@ -9,12 +9,18 @@ import datetime as dt
 import uuid
 from .store import now, digest, encode
 from .research import taxonomy, put, instant, OWNER
+from . import concepts
 
 COLORS=['#7de3bd','#7db6f2','#d3a5ef','#efbc78','#ec9da6','#91cbd3','#c7cb80']
 
+def compatible_term(old, current):
+    # Alias edits do not change a proposition or its assigned concept.
+    return current is not None and {**old, 'aliases':current['aliases']} == current
+
+
 def assignments(db,revision,cutoff=None):
-    # Additive definitions do not invalidate labels whose complete old vocabulary
-    # is unchanged. Keep their exact original revision; never pretend new terms
+    # Additions and alias changes preserve the meanings of the original terms.
+    # Keep their exact original revision; never pretend new terms
     # have been evaluated, and never borrow future knowledge for a cutoff.
     taxonomies={}
     for r in db.execute("SELECT payload FROM research_objects WHERE kind='taxonomy' AND owner=''"):
@@ -22,7 +28,7 @@ def assignments(db,revision,cutoff=None):
         if cutoff and instant(tax['available_at'])>cutoff:continue
         taxonomies[tax['revision_id']]={t['id']:t for t in tax['terms']}
     target=taxonomies.get(revision,{})
-    compatible={key:sorted(set(target)-set(terms)) for key,terms in taxonomies.items() if terms and all(target.get(i)==t for i,t in terms.items())}
+    compatible={key:sorted(set(target)-set(terms)) for key,terms in taxonomies.items() if terms and all(compatible_term(t,target.get(i)) for i,t in terms.items())}
     out={}
     for r in db.execute("SELECT payload FROM research_objects WHERE kind='classification' AND owner='' ORDER BY created_at,id"):
         a=json.loads(r[0]);source=a.get('taxonomy_revision')
@@ -30,7 +36,9 @@ def assignments(db,revision,cutoff=None):
         if cutoff and instant(a['available_at'])>cutoff:continue
         previous=out.get(a['opinion_revision'])
         if previous and previous['taxonomy_revision']==revision and source!=revision:continue
-        if source!=revision:a={**a,'unassessed_term_ids':compatible[source]}
+        if source!=revision:
+            missing=set(compatible[source]) | set(a.get('unassessed_term_ids', []))
+            a={**a,'unassessed_term_ids':sorted(missing)}
         out[a['opinion_revision']]=a
     return out
 
@@ -45,7 +53,16 @@ def validate(raw,node,tax):
         if x['term_id'] in seen:continue
         seen.add(x['term_id']);items.append({'opinion_revision':node['id'],'taxonomy_revision':tax['revision_id'],'term_id':x['term_id'],'claim_ids':[node['id']+':claim'],'rationale':x['rationale'],'confidence_band':x['confidence'],'classifier_version':'llm-v1'})
     for c in candidates:
-        if not isinstance(c,dict) or set(c)!={'facet','label','definition'} or c['facet'] not in ('topic','driver','analysis_dimension') or any(not isinstance(c[k],str) or not 1<=len(c[k])<=300 for k in ('label','definition')):raise ValueError('Invalid candidate term')
+        if (not isinstance(c,dict) or
+                not {'facet','label','definition'} <= set(c) <= {'facet','label','definition','aliases','label_en'} or
+                c['facet'] not in ('topic','driver','analysis_dimension') or
+                any(not isinstance(c[k],str) or not c[k].strip() or len(c[k])>300 for k in ('label','definition'))):
+            raise ValueError('Invalid candidate term')
+        aliases = c.get('aliases', [])
+        if (not isinstance(aliases, list) or len(aliases)>4 or
+                any(not isinstance(a,str) or not a.strip() or len(a)>100 for a in aliases) or
+                not isinstance(c.get('label_en',''),str) or len(c.get('label_en',''))>100):
+            raise ValueError('Invalid concept aliases')
     return {'opinion_revision':node['id'],'taxonomy_revision':tax['revision_id'],'available_at':now(),'assignments':items,'candidate_terms':candidates,'classifier_version':'llm-v1','status':'classified' if items else 'unclassified','unclassified_reasons':[] if items else [raw['unclassified_reason']]}
 
 def save(db,record):
@@ -79,6 +96,7 @@ def groups(graph):
 
 def enrich(db,graph,cutoff=None):
     tax=taxonomy(db,cutoff);known=assignments(db,tax['revision_id'],cutoff)
+    tax,known,assessed=concepts.projection(db,tax,known,cutoff)
     members=groups(graph);labels={n['id']:set() for n in graph['nodes']}
     roots_by_node={ident:[] for ident in labels}
     for root,ids in members.items():
@@ -90,7 +108,18 @@ def enrich(db,graph,cutoff=None):
         own=known.get(n['id']);labels[n['id']].update(x['term_id'] for x in (own or {}).get('assignments',[]))
         n['classification_taxonomy_revision']=(own or {}).get('taxonomy_revision');n['unassessed_term_ids']=(own or {}).get('unassessed_term_ids',[])
         n.update(layer='L1',classification_terms=sorted(labels[n['id']]),classification_status=(own or {}).get('status','pending'),opinion_roots=roots_by_node[n['id']])
-    graph['taxonomy']={**tax,'terms':[{**t,'color':COLORS[int(digest(t['id'])[:8],16)%len(COLORS)],'opinion_ids':[r for r in members if t['id'] in labels[r]],'node_ids':[i for i in labels if t['id'] in labels[i]]} for t in tax['terms']]}
+    # Invert once. A growing per-stock vocabulary must not rescan all nodes per term.
+    indexed = {t['id']:{**t, 'color':COLORS[int(digest(t['id'])[:8],16)%len(COLORS)],
+                       'opinion_ids':[], 'node_ids':[]} for t in tax['terms']}
+    for node, tags in labels.items():
+        for ident in tags:
+            indexed[ident]['node_ids'].append(node)
+            if node in members:
+                indexed[ident]['opinion_ids'].append(node)
+    roots = set(members)
+    for ident, reviewed in assessed.items():
+        indexed[ident]['unassessed_count'] = len(roots) - len(roots.intersection(reviewed))
+    graph['taxonomy']={**tax,'terms':list(indexed.values())}
     graph['opinion_groups']=members
     from .workbench import news_day
     byid={n['id']:n for n in graph['nodes']}
@@ -124,6 +153,7 @@ def enqueue(store,model,effort,date_range=None):
         pending=[n for n in graph['nodes'] if n['id'] in eligible and n['id'] not in done and n['id'] not in superseded]
         active=db.execute("SELECT id,status,payload FROM research_jobs WHERE json_extract(payload,'$.operation')='classify_l1' AND status IN ('queued','running')").fetchone()
         if active:
+            if json.loads(active['payload']).get('concept_id'):raise ValueError('動態分類回補進行中，請等待完成')
             if json.loads(active['payload']).get('date_range')!=date_range:raise ValueError('分類工作日期範圍不同，請先停止舊工作再開始')
             return {'job_id':active['id'],'status':active['status']}
         if not pending:return {'status':'unchanged','pending':0}
@@ -235,14 +265,15 @@ def _save_progress(db, key, payload, known, expected):
     failed = set(payload.get('failed_ids', []))
     # A different publisher may have assigned one of these revisions during the model call.
     if missing and all(ident in failed for ident in missing):
-        missing = _unresolved(payload, assignments(db, payload['taxonomy']['revision_id']))
+        missing = _unresolved(payload, completed(db, payload))
     payload['failed_ids'] = [ident for ident in missing if ident in failed]
     payload['done'] = len(payload['opinion_ids']) - len(missing)
     if any(ident not in failed for ident in missing):
         status, error = 'queued', None
     elif missing:
         status = 'failed'
-        error = f'尚有 {len(missing)} 個觀點未分類。已保存其他批次，可按繼續整理補做。'
+        action = '請重新預覽此分類再回補。' if payload.get('concept_id') else '可按繼續整理補做。'
+        error = f'尚有 {len(missing)} 個觀點未分類。已保存其他批次，{action}'
     else:
         status, error = 'completed', None
     db.execute('UPDATE research_jobs SET status=?,payload=?,error=?,updated_at=? WHERE id=? AND status=?',
@@ -260,7 +291,7 @@ def process(store, service):
         payload = json.loads(row['payload'])
         fields = job_fields(store, job)
         tax = payload['taxonomy']
-        known = assignments(db, tax['revision_id'])
+        known = completed(db, payload)
         failed = set(payload.get('failed_ids', []))
         remaining = [ident for ident in _unresolved(payload, known) if ident not in failed]
         if not remaining:
@@ -321,7 +352,10 @@ def process(store, service):
             if db.execute('SELECT status FROM research_jobs WHERE id=?',(job['id'],)).fetchone()[0] != 'running':
                 return
             for record in records:
-                save(db, record)
+                if payload.get('concept_id'):
+                    save_review(db, record, payload['concept_id'])
+                else:
+                    save(db, record)
             status = _save_progress(db, job['id'], payload, {*known, *batch}, 'running')
         if status == 'queued':
             service.wake.set()
@@ -351,3 +385,75 @@ def process(store, service):
     finally:
         job_state(store, job, 'research_jobs')
         service.active = None
+
+
+def concept_review(store, model, effort, concept_id, dates=None, confirmation=None):
+    """Preview or queue one bounded review. Confirmation binds scope, model and revisions."""
+    from .grounding import inactive_nodes, membership
+    from .workbench import news_day
+    with store.connection() as db:
+        db.execute('BEGIN IMMEDIATE' if confirmation else 'BEGIN')
+        tax = taxonomy(db)
+        base = assignments(db, tax['revision_id'])
+        projected, _, assessed = concepts.projection(db, tax, base)
+        if not isinstance(concept_id, str) or concept_id not in assessed:
+            raise ValueError('此個股沒有這個動態分類')
+        term = next(t for t in projected['terms'] if t['id']==concept_id)
+        inactive = inactive_nodes(db, membership(db)[0])
+        nodes = {r['id']:json.loads(r['payload']) for r in db.execute(
+            'SELECT id,payload FROM nodes ORDER BY created_version DESC,id') if r['id'] not in inactive}
+        edges = [json.loads(r['payload']) for r in db.execute('SELECT source,target,payload FROM edges')
+                 if r['source'] in nodes and r['target'] in nodes]
+        superseded = {e['target']['stable_id'] for e in edges if e['relation_type']=='UPDATES'}
+        roots = groups({'nodes':list(nodes.values()), 'edges':edges})
+        if dates:
+            sources = {r['id'] for r in db.execute('SELECT id,payload FROM articles')
+                       if (day:=news_day(json.loads(r['payload']).get('published_at')))
+                       and dates['start'] <= day <= dates['end']}
+            roots = {root:members for root,members in roots.items() if any(
+                i in sources or any(c['article_revision_id'] in sources for c in nodes[i].get('citations',[]))
+                for i in members)}
+        pending = [i for i in nodes if i in roots and i in base and
+                   i not in superseded and i not in assessed[concept_id]]
+        ids = pending[:24]
+        # Only this one concept is authorized. Never send the entire growing index.
+        frozen = {'revision_id':tax['revision_id'], 'terms':[{**term,'aliases':term['aliases'][:4]}],
+                  'review_only':True}
+        ticket = digest([store.instrument, frozen, dates, model, effort, ids])
+        if not confirmation:
+            return dict(confirmation=ticket, total=len(ids), pending=len(pending),
+                        min_calls=(len(ids)+MAX_OPINIONS-1)//MAX_OPINIONS, model=model)
+        if ticket!=confirmation or not ids:
+            raise ValueError('範圍或已評估內容已變動，請重新預覽')
+        config=db.execute("SELECT value FROM metadata WHERE key='config'").fetchone()
+        if config and json.loads(config[0]).get('enabled'):
+            raise ValueError('請先等待目前整理完成或停止持續維護')
+        if (db.execute("SELECT 1 FROM jobs WHERE status IN ('queued','running')").fetchone() or
+                db.execute("SELECT 1 FROM research_jobs WHERE status IN ('queued','running')").fetchone()):
+            raise ValueError('已有工作進行中，未重複排入')
+        ident, stamp = uuid.uuid4().hex, now()
+        payload = dict(operation='classify_l1', concept_id=concept_id, concept_label=term['label'],
+                       date_range=dates, model=model, reasoning_effort=effort, taxonomy=frozen,
+                       opinion_ids=ids, done=0, total=len(ids))
+        db.execute('INSERT INTO research_jobs VALUES (?,?,?,?,?,?,NULL)',
+                   (ident, OWNER, 'queued', stamp, stamp, encode(payload)))
+        return dict(job_id=ident, status='queued', total=len(ids))
+
+
+def completed(db, payload):
+    if not payload.get('concept_id'):
+        return assignments(db, payload['taxonomy']['revision_id'])
+    return {r[0] for r in db.execute("""SELECT json_extract(payload,'$.opinion_revision')
+            FROM research_objects WHERE kind='classification' AND owner=''
+            AND json_extract(payload,'$.classifier_version')=?
+            AND json_extract(payload,'$.concept_id')=?""", (concepts.REVIEW, payload['concept_id']))}
+
+
+def save_review(db, record, concept_id):
+    if record['candidate_terms']:
+        raise InvalidBatch('A targeted review cannot create other concepts')
+    record.update(classifier_version=concepts.REVIEW, concept_id=concept_id)
+    for a in record['assignments']:
+        a['classifier_version'] = concepts.REVIEW
+    ident = 'classification-' + digest([record['opinion_revision'], concept_id, concepts.REVIEW])
+    put(db, 'classification', record, '', ident)

@@ -387,7 +387,10 @@ class ParallelTests(unittest.TestCase):
             if len(calls)==2:raise RuntimeError('interrupted')
             return {'proposal':proposal(a),'usage':{}}
         self.service.runner=runner;self.start((15,),1)
-        self.service.process(self.store)
+        # Simulate the first committed segment from the pre-concept prompt.
+        from unittest.mock import patch
+        with patch('news_atlas.wiki.parallel.PROMPT_VERSION', 'wiki-extract-v10'):
+            self.service.process(self.store)
         self.assertEqual(self.store.jobs()[0]['status'],'failed')
         self.assertEqual(self.store.jobs()[0]['done'],0)
         self.assertEqual(self.store.graph()['version'],1)

@@ -49,7 +49,7 @@ def graph_epoch(db, store):
     """O(1) saved-knowledge identity from the same SQLite read snapshot."""
     photo = db.execute('SELECT token FROM graph_view_revision WHERE id=1').fetchone()
     stat = store.path.stat()
-    return digest([stat.st_dev, stat.st_ino, *photo])
+    return digest(['concepts-v1', stat.st_dev, stat.st_ino, *photo])
 
 
 def disk_stamp(store):
@@ -132,7 +132,7 @@ class GraphViews:
         return {**reply,'kind':'full','graph':graph}
 
 
-JOB_FIELDS = ('last_decisions','model','workers','workers_state','operation','stage','strategy','current_title','current_size',
+JOB_FIELDS = ('concept_id','concept_label','last_decisions','model','workers','workers_state','operation','stage','strategy','current_title','current_size',
               'retry_pass','retry_pending_count','retry_recovered','read_count','coverage_level',
               'failed_tree_count','last_tree_failure','current_date','group_info','last_usage','reasoning_effort','done','usage','recovering','last_batch_error')
 

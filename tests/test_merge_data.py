@@ -38,6 +38,20 @@ class MergeDataTests(unittest.TestCase):
         before=self.count(target.path,'research_objects');run(self.a,self.b)
         self.assertEqual(self.count(target.path,'research_objects'),before)
 
+    def test_merge_preserves_classification_when_destination_has_extra_terms(self):
+        from news_atlas.wiki.research import Research
+        self.wiki(self.sa,[row(title='Data center demand',suffix='classified')])
+        target=self.wiki(self.sb,[row(title='Other news',suffix='local')])
+        research=Research(target)
+        tax=research.read('taxonomy')
+        tax['terms'][3]['aliases'].append('電力能源')
+        tax['terms'].append({**tax['terms'][0],'id':'topic.new_topic','label':'新增類別'})
+        research.update_taxonomy(dict(expected_revision=tax['revision_id'],terms=tax['terms']))
+        run(self.a,self.b)
+        node=next(n for n in target.graph()['nodes'] if n['kind']=='Claim' and n['title']=='Data center demand')
+        self.assertIn('driver.demand',node['classification_terms'])
+        self.assertEqual(node['unassessed_term_ids'],['topic.new_topic'])
+
     def test_forged_cache_trigger_is_rejected_before_import(self):
         source=self.wiki(self.sa,[row(suffix='source')])
         with source.connection() as db:

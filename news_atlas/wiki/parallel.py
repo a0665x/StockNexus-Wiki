@@ -127,8 +127,11 @@ def process(service, store, max_groups=None):
                             return
                         segment=[meta['root_id'],[a['revision_id'] for a in group],
                                  sorted(a['revision_id'] for _, _, targets in tree for a in targets),meta['part']]
-                        keys=[digest([PROMPT_VERSION, *segment, 'vix'])] if job['payload'].get('include_vix') else [
-                            digest([PROMPT_VERSION, *segment]),digest(['wiki-extract-v8', *segment])]
+                        # Concept suggestions do not change evidence coverage or invalidate old work.
+                        suffix=['vix'] if job['payload'].get('include_vix') else []
+                        versions=[PROMPT_VERSION,'wiki-extract-v10']
+                        if not suffix:versions.append('wiki-extract-v8')
+                        keys=[digest([version,*segment,*suffix]) for version in versions]
                         checkpoint=keys[0]
                         with store.connection() as db:
                             saved=db.execute('SELECT 1 FROM wiki_segments WHERE key IN (SELECT value FROM json_each(?))',(json.dumps(keys),)).fetchone()

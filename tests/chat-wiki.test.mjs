@@ -197,3 +197,17 @@ test('root hard deadline and terminal stream errors are distinct from silence',a
  mode='rate';await assert.rejects(compiler.run(job),e=>e.wiki_code==='rate_limit');
  mode='early';await assert.rejects(compiler.run(job),/stream ended before turn completion/);
 });
+
+test('stock concept hints stay separate from frozen IDs and aliases have bounded output',async()=>{
+ const compiler=createWikiCompiler(()=>({run:async(prompt,options)=>{
+  const classification=options.outputSchema.properties.nodes.items.properties.classification.properties;
+  const fields=classification.candidates.items.properties;
+  assert.equal(fields.aliases.maxItems,4);
+  assert.equal(fields.label_en.type,'string');
+  assert.match(prompt,/concept_hints/);
+  assert.match(prompt,/CoWoS/);
+  assert.match(prompt,/Use ONLY existing term IDs/);
+  return {items:[],finalResponse:'{"nodes":[],"relations":[]}'};
+ }}));
+ await compiler.run({...input,article:{...input.article,_taxonomy:{terms:[],concept_hints:[{facet:'topic',label:'CoWoS'}]}}});
+});

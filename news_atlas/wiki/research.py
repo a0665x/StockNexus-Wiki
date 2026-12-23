@@ -115,13 +115,22 @@ def canonical_ast(value,terms,depth=0):
         return {'op':op,'value':v}
     raise ValueError('不支援的篩選條件')
 
-def allowed(ast,text,labels):
+def allowed(ast,text,labels,unknown=lambda term: False):
+    """Three-valued conditions. A missing assessment stays unknown under NOT."""
     op=ast['op']
     if op=='all':return True
-    if op=='term':return ast['value'] in labels
+    if op=='term':
+        if ast['value'] in labels:return True
+        return None if unknown(ast['value']) else False
     if op=='text':return matches(text,ast['value'])
-    if op=='not':return not allowed(ast['arg'],text,labels)
-    return (all if op=='and' else any)(allowed(a,text,labels) for a in ast['args'])
+    if op=='not':
+        result=allowed(ast['arg'],text,labels,unknown)
+        return None if result is None else not result
+    values=[allowed(a,text,labels,unknown) for a in ast['args']]
+    decisive=op=='or'
+    if decisive in values:return decisive
+    return None if None in values else not decisive
+
 
 # Browsing metadata only: never a retrieval constraint or model confidence.
 RESEARCH_FACETS = (
@@ -182,8 +191,15 @@ def epochs(db):
         consumed_prefix+=1
     return {'ingest_epoch_consumed':consumed_prefix,'corpus':digest([sources,nodes,edges,status_events]),'taxonomy':tax['revision_id'],'ingest':len(sources),'consumed':sum(1 for x in sources if x[0] in done),'pending':sum(1 for x in sources if x[0] not in done)}
 
-def bundle(db,lens):
-    cutoff=instant(lens['time_spec']['as_of']);start=instant(lens['time_spec']['start']);tax=taxonomy(db,cutoff)
+def classification_index(db, cutoff):
+    from .classifier import assignments
+    from .concepts import projection
+    tax=taxonomy(db,cutoff)
+    return projection(db,tax,assignments(db,tax['revision_id'],cutoff),cutoff)
+
+
+def bundle(db,lens,index=None):
+    cutoff=instant(lens['time_spec']['as_of']);start=instant(lens['time_spec']['start'])
     from .grounding import load, membership
     current_membership=lens['time_policy'].get('cutoff_mode')!='fixed'
     chains=load(db,as_of=cutoff,current_membership=current_membership)
@@ -221,8 +237,10 @@ def bundle(db,lens):
         seen=set()
         while key in updates and key not in seen:seen.add(key);key=updates[key]
         return key
-    from .classifier import groups, assignments as model_assignments
-    classified=model_assignments(db,tax['revision_id'],cutoff)
+    from .classifier import groups
+    tax,classified,assessed=index or classification_index(db,cutoff)
+    soft_terms=[term for term in tax['terms'] if term['id'] in lens['soft_terms']]
+    query_terms=re.findall(r'[a-z0-9]{2,}|[\u3400-\u9fff]{2,}',lens['query'].lower())
     membership=groups({'nodes':list(nodes.values()),'edges':edges})
     inherited={i:[] for i in nodes}
     for root,members in membership.items():
@@ -253,10 +271,20 @@ def bundle(db,lens):
         classification=classified.get(n['id'],{})
         items=[*classification.get('assignments',[]),*inherited.get(n['id'],[])]
         labels=[a['term_id'] for a in items];assignments.extend(items)
-        if not allowed(lens['filter_ast'],text,labels):excluded['hard_filter']+=1;continue
-        terms=re.findall(r'[a-z0-9]{2,}|[\u3400-\u9fff]{2,}',lens['query'].lower())
-        soft_hits=sum(any(matches(text,a) for a in [t['label'],*t['aliases']]) for t in tax['terms'] if t['id'] in lens['soft_terms'])
-        score=sum(1 for x in terms if matches(text,x))+soft_hits+2*len(set(labels)&set(lens['soft_terms']))
+        def unknown(term):
+            if term in assessed:
+                return n['id'] not in assessed[term]
+            return (not classification.get('classifier_version') or
+                    term in classification.get('unassessed_term_ids', ()))
+        matches_filter=allowed(lens['filter_ast'],text,labels,unknown)
+        if not matches_filter:
+            if matches_filter is None:
+                excluded['unassessed']=excluded.get('unassessed',0)+1
+            else:
+                excluded['hard_filter']+=1
+            continue
+        soft_hits=sum(any(matches(text,a) for a in [t['label'],*t['aliases']]) for t in soft_terms)
+        score=sum(1 for x in query_terms if matches(text,x))+soft_hits+2*len(set(labels)&set(lens['soft_terms']))
         evid=[]
         for c in cites:
             a=articles[c['article_revision_id']]
@@ -293,6 +321,8 @@ def bundle(db,lens):
     manifest['period_count']=sum(n.get('evidence_role')=='period' for n in selected)
     manifest['background_count']=sum(n.get('evidence_role')=='background' for n in selected)
     result={'lens':lens,'manifest':manifest,'opinions':selected,'relations':relations,'assignments':[a for a in assignments if a['opinion_revision'] in selected_ids],'features':[],'outcomes':[], 'computed_at':now(), 'gaps':['價格資料缺少可驗證的歷史可知性，價格動能 unavailable','沒有可比歷史敘事基線，不推斷敘事轉強','僅引用已取得的標題與摘要；新聞來源取得可能不完整','既有觀點採相容包裝，成立條件及展望未知','分類採模型標籤；未分類仍可由全文召回，新增術語尚未評估時沿用原版本標籤']}
+    if excluded.get('unassessed'):
+        result['gaps'].append(f"有 {excluded['unassessed']} 個觀點尚未評估所選分類，未當作符合或排除的證據。")
     if manifest['background_count']:
         result['gaps'].append('背景資料不是期間內事件，不納入期間事件數；無日期不得以匯入時間補成事件日期。')
     if excluded['unknown_date']:
@@ -303,9 +333,18 @@ def bundle(db,lens):
         result['gaps'].append('此歷史時間點尚無 Project 文件歸屬紀錄，無法確定當時哪些文件在研究範圍內。')
     manifest['snapshot_id']='snapshot-'+digest(result)
     # Exclude clock/observation timestamp from content fingerprint. Time eligibility itself is included.
-    effective={'opinions':selected,'relations':relations,'taxonomy':tax,'query':lens['query'],'filter':lens['filter_ast'],'dimensions':lens['dimensions'],'time_policy':lens['time_policy'],'gaps':result['gaps']}
-    result['input_hash']=digest(effective)
+    # A new name elsewhere in the stock must not spend another fusion call.
+    # Labels used for display are retained in the snapshot, not treated as new evidence.
+    result['input_hash']=snapshot_hash(result)
     return result
+
+def snapshot_hash(bundle):
+    lens=bundle['lens']
+    opinions=[{k:v for k,v in item.items() if k!='labels'} for item in bundle['opinions']]
+    return digest(dict(opinions=opinions,relations=bundle['relations'],
+        query=lens['query'],filter=lens['filter_ast'],dimensions=lens['dimensions'],
+        time_policy=lens['time_policy'],gaps=bundle['gaps']))
+
 
 def validate_fusion(proposal,b):
     if not isinstance(proposal,dict) or set(proposal)!={'claims','summary','support','counter','narrative','gaps'}:raise ValueError('L2 輸出 schema 錯誤')
@@ -340,8 +379,11 @@ class Research:
     def prepare(self,body,clock=None):
         with self.store.connection() as db:
             db.execute('BEGIN IMMEDIATE')
-            tax=taxonomy(db);lens=parse_lens(body,self.store.instrument,tax,clock)
-            b=bundle(db,lens);snapshot='snapshot-'+digest(b)
+            clock=clock or instant(now())
+            cutoff=instant(body['as_of']) if body.get('as_of') else clock
+            index=classification_index(db,cutoff)
+            lens=parse_lens(body,self.store.instrument,index[0],clock)
+            b=bundle(db,lens,index);snapshot='snapshot-'+digest(b)
             return lens,b,snapshot
 
     @timed('research_query')
@@ -372,6 +414,10 @@ class Research:
                 saved=self._lens(db,body['lens_id'])
                 if saved['revision']!=body.get('expected_revision'):raise ValueError('研究條件已變更，請重新載入')
                 if saved['mode']=='pinned':raise ValueError('固定快照不能刷新；請建立新的研究')
+                if saved.get('run_id') and saved.get('input_hash')!=b['input_hash']:
+                    old=obj(db,saved['run_id'],'run')
+                    if snapshot_hash(obj(db,old['snapshot'],'snapshot'))==b['input_hash']:
+                        saved['input_hash']=b['input_hash']
                 if saved.get('input_hash')==b['input_hash'] and saved.get('run_id'):
                     saved.update(checked_epochs=b['manifest']['epochs'],checked_at=now(),last_error=None)
                     self._save(db,saved)
@@ -457,9 +503,11 @@ class Research:
             db.execute('BEGIN IMMEDIATE');old=taxonomy(db)
             if body.get('expected_revision')!=old['revision_id']:raise ValueError('分類版本衝突')
             terms=body.get('terms')
-            if not isinstance(terms,list) or not 1<=len(terms)<=200:raise ValueError('分類數量錯誤')
+            if not isinstance(terms,list) or not all(isinstance(t,dict) for t in terms):raise ValueError('分類數量錯誤')
             ids=set()
-            terms=[{k:v for k,v in t.items() if k not in ('color','opinion_ids','node_ids')} for t in terms]
+            terms=[{k:v for k,v in t.items() if k not in ('color','opinion_ids','node_ids')} for t in terms
+                   if not (t.get('dynamic') and str(t.get('id','')).startswith('concept.'))]
+            if not 1<=len(terms)<=200:raise ValueError('分類數量錯誤')
             for t in terms:
                 if set(t)!={'id','facet','label','aliases','definition','include','exclude','related_terms','status'} or t['facet'] not in ('topic','driver','analysis_dimension') or not re.fullmatch(r'(topic|driver|analysis)\.[a-z_]+',t['id']) or t['id'] in ids:raise ValueError('分類格式或 ID 錯誤')
                 ids.add(t['id'])
@@ -586,6 +634,19 @@ def handle_research(handler,service,path,params,can_write):
             handler.json_response(200,{'busy':bool(active),'instruments':active,'active_job':dict(job) if job else None});return
         if active:raise ValueError('請先停止 L1 資料補足，再開始進階觀點分析：'+', '.join(active))
     research=Research(service.store(stock))
+    if path in ('concept-preview','concept-review'):
+        from .classifier import concept_review
+        from .workbench import settings
+        if handler.command!='POST':raise ValueError('POST required')
+        ticket=body.get('confirmation') if path=='concept-review' else None
+        if path=='concept-review' and (not isinstance(ticket,str) or not ticket):
+            raise ValueError('請先預覽本次分類範圍')
+        with service.lock:
+            result=concept_review(research.store, service.options(body), settings(body)['reasoning_effort'],
+                                  body.get('concept_id'), service.date_range(body), ticket)
+        if ticket:service.wake.set()
+        handler.json_response(202 if ticket else 200,result)
+        return
     if path in ('compare','comparison-candidates','comparisons','comparison'):
         from .comparison import candidates, enqueue
         with research.store.connection() as db:
