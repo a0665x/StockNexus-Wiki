@@ -6,9 +6,9 @@ An open-source stock research workbench for news graphs, evidence-linked AI view
 
 ## Product demo
 
-<a href="https://a0665x.github.io/StockNexus-Wiki/demo/?v=12"><img src="docs/media/product-demo-en-poster.jpg" width="760" alt="Watch the 92-second StockNexus Wiki product demo"></a>
+<a href="https://a0665x.github.io/StockNexus-Wiki/demo/?v=13"><img src="docs/media/product-demo-en-poster.jpg" width="760" alt="Watch the 92-second StockNexus Wiki product demo"></a>
 
-**[▶ Watch demo](https://a0665x.github.io/StockNexus-Wiki/demo/?v=12)**
+**[▶ Watch demo](https://a0665x.github.io/StockNexus-Wiki/demo/?v=13)**
 
 ## What does it help you do?
 
