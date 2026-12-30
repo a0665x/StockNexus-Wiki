@@ -6,7 +6,7 @@ const colors=Object.fromEntries(Object.entries(defaultColors).map(([p,value])=>[
 const sourceNames = { google: 'Google', yahoo: 'Yahoo', massive: 'Massive' };
 const relationNames = { shared_entity: '共同實體', shared_topic: '共同主題', similar_title: '相似標題' };
 let articles = [], relations = [], hovered = null, selected = null, controller = null, exportMeta = {}, currentSearch = 0, snapshotLoadTicket = 0;
-let newsFitPending=false;
+let newsFitPending=false,newsResumeFrame=0,newsResumeTask;
 let graph = null, newsBatches = null, newsLayout = null, fitTimer = null, sourceArticles = new Map(), lastNetworkRender=null;
 let viewRelationJob=null,viewRelationState={phase:"idle",pairs_checked:0},viewRevision=0,viewRequestedSettings=null,restoredRelationSeed=null,restoredRelationViews=[],restoringRelations=false;
 const completedRelationViews=new Map();
@@ -1204,11 +1204,23 @@ globalThis.AtlasWikiContext={
   confirmedSearch:()=>({instrument:exportMeta.instrument||'',ticker:exportMeta.ticker||''}),
   selection(mode){
     const groups=AtlasView.groups(basePayload),visibleSources=mode==='global'?providers:viewSources();
-    const focus=new Set(highlightMode==='category'&&viewMode==='network'?[...categoryTrace.nodes.keys()]:[selected,...lockedRoots,...graphTrace().nodes.keys()].filter(Boolean));
+    const focus=mode==='focus'&&new Set(highlightMode==='category'&&viewMode==='network'?[...categoryTrace.nodes.keys()]:[selected,...lockedRoots,...graphTrace().nodes.keys()].filter(Boolean));
     const rows=visibleSources.flatMap(p=>(groups[p]?.articles||[]).filter(a=>mode!=='focus'||focus.has(a.id)||focus.has(p+'::'+a.id)));
-    return {graph_universe:{ticker:(exportMeta.ticker||'').toUpperCase(),separate:isSeparate(),articles:viewSources().flatMap(p=>(groups[p]?.articles||[]).map(a=>({id:a.id,provider:p})))},graph_selection:highlightMode!=='category'?{ticker:(exportMeta.ticker||'').toUpperCase(),trees:(activeTrace.trees||[]).map(tree=>({root_id:tree.root,title:focusView.articles.find(a=>a.id===tree.root)?.title||tree.root,articles:[...tree.nodes.keys()].map(id=>focusView.articles.find(a=>a.id===id)).filter(Boolean).map(a=>({id:a.id.split('::').at(-1),provider:a.source.provider}))}))}:{ticker:(exportMeta.ticker||'').toUpperCase(),trees:[]},graph_settings:{relation_settings:basePayload.relation_settings||relationUI?.applied()||{},exploration:{...exploration}},price_horizon:priceLens?.state().horizon||3,graph_edges:relations.slice(0,30000).map(e=>({source:AtlasView.endpoint(e.source),target:AtlasView.endpoint(e.target),weight:Math.max(0,Math.min(100,Number(e.weight||e.score||1)))})),articles:rows.map(a=>({id:a.id,title:a.title,summary:a.summary||'',url:a.url,published_at:a.published_at,source:{provider:a.source.provider,publisher:a.source.publisher,...(a.source.published_precision==='date'?{published_precision:'date'}:{})}})),sources:visibleSources,search:{instrument:exportMeta.instrument||'',query:exportMeta.query||'',ticker:exportMeta.ticker||'',rss_region:exportMeta.rss_region||'TW'}};
+    // The status and scope labels only need the selection, not serialized edges.
+    const graphRelations=relations;
+    const byId=highlightMode!=='category'&&activeTrace.trees?.length?new Map(focusView.articles.map(a=>[a.id,a])):null;
+    return {graph_universe:{ticker:(exportMeta.ticker||'').toUpperCase(),separate:isSeparate(),articles:viewSources().flatMap(p=>(groups[p]?.articles||[]).map(a=>({id:a.id,provider:p})))},graph_selection:highlightMode!=='category'?{ticker:(exportMeta.ticker||'').toUpperCase(),trees:(activeTrace.trees||[]).map(tree=>({root_id:tree.root,title:byId.get(tree.root)?.title||tree.root,articles:[...tree.nodes.keys()].map(id=>byId.get(id)).filter(Boolean).map(a=>({id:a.id.split('::').at(-1),provider:a.source.provider}))}))}:{ticker:(exportMeta.ticker||'').toUpperCase(),trees:[]},graph_settings:{relation_settings:basePayload.relation_settings||relationUI?.applied()||{},exploration:{...exploration}},price_horizon:priceLens?.state().horizon||3,get graph_edges(){return graphRelations.slice(0,30000).map(e=>({source:AtlasView.endpoint(e.source),target:AtlasView.endpoint(e.target),weight:Math.max(0,Math.min(100,Number(e.weight||e.score||1)))}));},articles:rows.map(a=>({id:a.id,title:a.title,summary:a.summary||'',url:a.url,published_at:a.published_at,source:{provider:a.source.provider,publisher:a.source.publisher,...(a.source.published_precision==='date'?{published_precision:'date'}:{})}})),sources:visibleSources,search:{instrument:exportMeta.instrument||'',query:exportMeta.query||'',ticker:exportMeta.ticker||'',rss_region:exportMeta.rss_region||'TW'}};
   },
-  visible(open){$('newsFloatingTools').hidden=open;document.querySelector('.layout').inert=open;if(open){globalThis.scheduleNewsWorkspace?.();clearTimeout(fitTimer);graph?.pauseAnimation();}else if(viewMode==='network')requestAnimationFrame(resumeNews);}
+  visible(open){
+    cancelAnimationFrame(newsResumeFrame);clearTimeout(newsResumeTask);
+    $('newsFloatingTools').hidden=open;document.querySelector('.layout').inert=open;
+    if(open){
+      globalThis.scheduleNewsWorkspace?.();clearTimeout(fitTimer);graph?.pauseAnimation();
+    }else if(viewMode==='network'){
+      // Let the active toolbar paint before resuming expensive WebGL work.
+      newsResumeFrame=requestAnimationFrame(()=>{newsResumeTask=setTimeout(resumeNews,0);});
+    }
+  }
 };
 
 // News and Wiki own separate persisted runtime records. No automatic source search.

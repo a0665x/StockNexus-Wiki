@@ -6,6 +6,7 @@
 
 | 使用者操作 | 目前行為及 spec | 程式入口 |
 | --- | --- | --- |
+| 切頁回饋、3D 恢復與延遲驗收 | [四工作區載入與效能](references/workspace-latency.md) · 已發布圖譜、操作鎖、文件增量、相機與延遲對照 | `dist/wiki-view.js`、`dist/projects.js`、`dist/app.js`、`tests/browser_workspace_latency.py` |
 | 台股／美股選擇與 Wiki 銜接 | [交易所與選股](references/taiwan-market.md) · TWSE／TPEX 公司簡稱、RSS、交易所隔離、行情限制 | `dist/stock-market.js`、`dist/app.js`、`dist/wiki-view.js`、`news_atlas/search.py` |
 | 搜尋新聞、分類、高亮 | [來源標籤](references/news-source-tags.md)：RSS category／Massive keywords 保留來源；不同於規則 channels、Wiki AI 分類 | `news_atlas/source_tags.py`、`graph_payload.py`、`dist/index.html` |
 | News 星系與來源分組 | [渲染恢復](references/news-source-grouping-20261209.md)：重建 mesh 後維持動畫；單一指定與分群高亮是不同模式 | `dist/app.js`、`dist/index.html` |

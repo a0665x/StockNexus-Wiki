@@ -225,9 +225,9 @@
  async function choose(id){if(id===NEW_PROJECT)id='';entry=id?'open':'create';closeFileTip();$('projectFileOverview').replaceChildren();$('projectFileDetails').open=false;if(selected)questionDrafts.set(selected,{question:$('projectResearchQuestion').value,layer:$('wikiProjectLayer').value});const draft=questionDrafts.get(id);$('projectResearchQuestion').value=draft?.question||'';$('wikiProjectLayer').value=draft?.layer||'l1';$('researchView').hidden=$('wikiProjectLayer').value!=='l2';taxonomy=null;const version=++ticket;selected=id;$('projectPicker').value=id||NEW_PROJECT;$('projectGraphState').value='live';state=null;researchJob=null;researchRun=null;generation=null;cursor=0;wikiStamp='';nodes.clear();edges.clear();rendered.clear();selectedNode=null;selectedEdge=null;draw();$('projectError').textContent='';$('projectFiles').replaceChildren();$('projectResearchResult').replaceChildren();
   for(const item of readers.values()){item.wrapper.hidden=true;item.chat?.setVisible?.(false);}
   entryMode();
-  if(!id){const url=new URL(location.href);url.searchParams.delete('project');history.replaceState({},'',url);$('activeProject').textContent=t('新增專案','New project');$('projectSettings').hidden=true;$('projectFileSection').hidden=true;render();return;}
+  if(!id){const url=new URL(location.href);url.searchParams.delete('project');if(visible)history.replaceState(history.state,'',url);$('activeProject').textContent=t('新增專案','New project');$('projectSettings').hidden=true;$('projectFileSection').hidden=true;render();return;}
   try{const value=await api('status?'+new URLSearchParams({project:id}));if(version!==ticket)return;state=value;restoreViewPreferences();const settings=state.semantic_job?.settings||state.semantic_published?.settings;if(settings){$('crossDocument').checked=settings.cross_document;$('candidateLimit').value=settings.candidate_limit;}sourceChoices();mountReader();render();
-   try{localStorage.setItem('stocknexus.activeProject',id);}catch{}const url=new URL(location.href);url.searchParams.set('project',id);history.replaceState({},'',url);
+   try{localStorage.setItem('stocknexus.activeProject',id);}catch{}const url=new URL(location.href);url.searchParams.set('project',id);if(visible)history.replaceState(history.state,'',url);
    await loadGraph();if(surface==='wiki'){await loadRuns();await loadTaxonomy();}
   }catch(e){if(version===ticket)err(e);}
  }
@@ -237,7 +237,7 @@
    if(version!==ticket||request!==graphRequest||layer!==surface)return;
    if(!data.events){nodes=new Map((data.nodes||[]).map(n=>[n.id,n]));edges=new Map((data.edges||[]).map(e=>[e.id,e]));}else for(const event of data.events){for(const n of event.nodes)nodes.set(n.id,n);for(const e of event.edges)edges.set(e.id,e);}
    const changed=generation!==data.generation||cursor!==data.cursor||!data.events;generation=data.generation;cursor=data.cursor||0;graphDraft=!!data.draft;if(changed){if(selectedNode&&!nodes.has(selectedNode.id))currentReader().replaceChildren(make('h3',t('原文與關聯','Sources and relations')));selectedNode=nodes.get(selectedNode?.id)||null;if(selectedEdge&&!edges.has(selectedEdge.id))selectedEdge=null;revision++;draw();}render();
-  }catch(e){if(version===ticket)err(e);}
+  }catch(e){if(version===ticket&&request===graphRequest&&layer===surface)err(e);}
  }
  function matches(n){const source=$('graphSource').value,q=$('graphSearch').value.toLowerCase(),news=['news','news_source'].includes(n.kind)||(n.provider&&n.provider!=='document');let match=(surface!=='documents'||!news)&&(source==='all'||(source==='news'?news:!news));
   const category=$('projectCategory').value;if(surface==='wiki'&&category&&taxonomy){const ids=new Set(taxonomy.terms.find(t=>t.id===category)?.node_ids||[]);match=match&&ids.has(n.id);}
@@ -267,7 +267,8 @@
  $('projectGraph').addEventListener('webglcontextlost',event=>{event.preventDefault();graphFailed(Error(event.statusMessage||'WebGL context lost'),'context-lost');},true);
  $('projectGraph').addEventListener('webglcontextrestored',()=>{if(graphFailure?.kind!=='context-lost')return;graphFailure=null;graphMessage();draw();},true);
  $('retryProjectGraph').onclick=()=>{disposeRenderer();graphFailure=null;graphMessage();draw();};
- document.addEventListener('visibilitychange',()=>{if(visible&&!document.hidden&&!renderer&&!graphFailure)draw();else syncGraphAnimation();});
+ let drawPending=false;
+ document.addEventListener('visibilitychange',()=>{if(visible&&!document.hidden&&drawPending&&!graphFailure)draw();else syncGraphAnimation();});
  window.addEventListener('pagehide',disposeRenderer);
  window.addEventListener('pageshow',event=>{if(event.persisted)draw();});
  function draw(){selectionLabel();const all=[...nodes.values()],shown=all.filter(matches).slice(0,2400),ids=new Set(shown.map(n=>n.id)),type=$('edgeType').value;
@@ -275,7 +276,8 @@
   $('projectEmpty').hidden=shown.length>0;$('graphCount').textContent=t('顯示 ','Showing ')+shown.length+' / '+all.length+t(' 節點 · ',' nodes · ')+links.length+t(' 關聯',' links')+(graphDraft?' · '+t('建構中','Draft'):'');
   $('projectNodes').replaceChildren();for(const n of shown.slice(0,120)){const li=make('li'),button=make('button',n.title||n.id);button.type='button';button.dataset.node=n.id;button.onclick=()=>details(n);li.append(button);$('projectNodes').append(li);}
   if(graphFailure){graphMessage();return;}
-  if(!visible||document.hidden||(!renderer&&!shown.length))return;
+  drawPending=!visible||document.hidden;
+  if(drawPending||(!renderer&&!shown.length))return;
   try{
   if(typeof ForceGraph3D!=='function')throw Error(t('3D 元件尚未載入，請重試。','The 3D component is not loaded. Please retry.'));
   if(!renderer){renderer=ForceGraph3D()($('projectGraph'));renderer.showNavInfo(false).backgroundColor(getComputedStyle(root).getPropertyValue('--bg').trim()||'#141617').nodeLabel(n=>String(n.title||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))).nodeColor(n=>projectFocus?.nodeColor(n)||color(treeKey(n))).nodeVal(n=>n.kind==='document'||n.kind==='news_source'?55:n.kind==='section'?6:2).linkColor(e=>projectFocus?.edgeColor(e)||baseEdgeColor(e)).linkWidth(e=>exploratory(e)?.35:e.origin==='llm'?1.6:.4).onNodeClick(details).onLinkClick(edgeDetails).onBackgroundClick(event=>{if(!pointerOnGraph||!event||!$('projectGraph').contains(event.target))return;clearGraphSelection();}).cooldownTicks(50);renderer.cameraPosition({x:0,y:0,z:1500});renderer.d3Force('charge').strength(-12).distanceMax(180);renderer.d3Force('link').distance(e=>e.origin==='llm'?140-60*tightness():35).strength(e=>e.origin==='llm'?(exploratory(e)?.045:.12)*(.5+tightness()):.25);let particles=[];const home=alpha=>{for(const n of particles)for(const k of ['x','y','z'])n['v'+k]+=(n['home'+k]-n[k])*.008*alpha;};home.initialize=ns=>{particles=ns;};renderer.d3Force('galaxy',home);renderer.d3Force('center',null);renderer.renderer?.()?.setPixelRatio?.(Math.min(window.devicePixelRatio||1,1.5));}
@@ -508,7 +510,43 @@
  for(const [id,side] of [['projectLeftSplit','left'],['projectRightSplit','right']]){let start=null;const bar=$(id);bar.onpointerdown=e=>{start={x:e.clientX,width:$(side==='left'?'projectLeft':'projectRight').getBoundingClientRect().width};bar.setPointerCapture(e.pointerId);};bar.onpointermove=e=>{if(!start)return;const width=Math.max(160,Math.min(480,start.width+(e.clientX-start.x)*(side==='left'?1:-1)));root.style.setProperty('--project-'+side,width+'px');renderer?.width($('projectGraph').clientWidth);};bar.onpointerup=bar.onpointercancel=()=>{start=null;};bar.onkeydown=e=>{if(!['ArrowLeft','ArrowRight'].includes(e.key))return;e.preventDefault();const width=$(side==='left'?'projectLeft':'projectRight').getBoundingClientRect().width;root.style.setProperty('--project-'+side,Math.max(160,Math.min(480,width+(e.key==='ArrowRight'?20:-20)))+'px');renderer?.width($('projectGraph').clientWidth);};}
  new ResizeObserver(()=>{if(renderer&&visible)renderer.width($('projectGraph').clientWidth).height(Math.max(180,$('projectGraph').clientHeight));}).observe($('projectGraph'));
  window.addEventListener('atlas-language',localize);
- window.AtlasProjects={context:metadata,select:choose,settings:()=>$('projectRelationDialog').showModal(),async show(mode='documents',id,stock){const request=++surfaceRequest;visible=true;closeFileTip();if(surface!==mode){selectedNode=null;selectedEdge=null;currentReader().replaceChildren(make('h3',t('原文與關聯','Sources and relations')));}surface=mode;generation=null;cursor=0;wikiStamp='';nodes.clear();edges.clear();await ready;if(!visible||request!==surfaceRequest)return;if(mode==='wiki'){await loadCatalog();if(!visible||request!==surfaceRequest)return;}if(id&&id!==selected)await choose(id);else{sourceChoices();render();await stateChecks.refresh();}if(!visible||request!==surfaceRequest)return;if(mode==='wiki'){loadRuns();loadTaxonomy();}syncGraphAnimation();},hide(){closeFileTip();surfaceRequest++;visible=false;stateChecks?.changed();projectFocus?.clear();renderer?.pauseAnimation();for(const r of readers.values())r.chat?.setVisible?.(false);}};
+ window.AtlasProjects={
+  context:metadata,select:choose,settings:()=>$('projectRelationDialog').showModal(),
+  async show(mode='documents',id){
+   const request=++surfaceRequest,switched=surface!==mode;
+   const current=()=>visible&&request===surfaceRequest;
+   visible=true;closeFileTip();
+   // On the same layer, display the existing controls and renderer immediately.
+   // poll() will reconcile the graph from the last generation and cursor.
+   if(switched){
+    selectedNode=null;selectedEdge=null;
+    currentReader().replaceChildren(make('h3',t('原文與關聯','Sources and relations')));
+    surface=mode;graphRequest++;generation=null;cursor=0;wikiStamp='';
+    nodes.clear();edges.clear();rendered.clear();draw();render();
+   }else if(!id||id===selected){
+    if(drawPending)draw();else syncGraphAnimation();
+   }
+   await ready;
+   if(!current())return;
+   if(mode==='wiki'){
+    await loadCatalog();
+    if(!current())return;
+   }
+   if(id&&id!==selected){
+    await choose(id);
+    return;
+   }
+   if(mode==='wiki')sourceChoices();
+   await stateChecks.refresh();
+   if(!current())return;
+   if(mode==='wiki'){loadRuns();loadTaxonomy();}
+  },
+  hide(){
+   closeFileTip();surfaceRequest++;graphRequest++;visible=false;
+   stateChecks?.changed();projectFocus?.clear();renderer?.pauseAnimation();
+   for(const r of readers.values())r.chat?.setVisible?.(false);
+  }
+ };
  async function loadModels(){
   if(modelsLoading)return;modelsLoading=true;modelError='';render();const old=$('projectModel').value;let m={models:[]};
   try{const r=await fetch('/api/wiki/models');const value=await r.json();if(!r.ok)throw Error(value.error);m=value;}catch(error){modelError=error.message||String(error);}finally{
@@ -519,5 +557,5 @@
  // Translate the shell before catalog/model reads; network latency must not
  // expose the template's Chinese labels inside an English workbench.
  localize();
- const ready=(async()=>{try{await loadCatalog();await loadModels();let id=new URLSearchParams(location.search).get('project');try{id=id||localStorage.getItem('stocknexus.activeProject');}catch{}if(ticket===0)await choose(catalog.projects.some(p=>p.id===id)?id:NEW_PROJECT);localize();}catch(e){err(e);}})();stateChecks=window.AtlasPolling.create({poll,enabled:()=>!!selected&&!!state,foreground:()=>visible,active:()=>docBusy()||wikiBusy()||!!researchJob||['queued','running'].includes(state?.research_job?.status)});stateChecks.start();
+ const ready=(async()=>{try{loadModels();await loadCatalog();let id=new URLSearchParams(location.search).get('project');try{id=id||localStorage.getItem('stocknexus.activeProject');}catch{}if(ticket===0)await choose(catalog.projects.some(p=>p.id===id)?id:NEW_PROJECT);localize();}catch(e){err(e);}})();stateChecks=window.AtlasPolling.create({poll,enabled:()=>!!selected&&!!state,foreground:()=>visible,active:()=>docBusy()||wikiBusy()||!!researchJob||['queued','running'].includes(state?.research_job?.status)});stateChecks.start();
 })();

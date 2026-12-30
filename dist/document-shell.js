@@ -29,7 +29,7 @@
    const workbench=document.importNode(html.querySelector('#projectWorkbench'),true);
    workbench.hidden=true;workbench.style.display='none';shell.append(workbench);
    const css=document.createElement('link');css.rel='stylesheet';css.href='/projects.css?v=20261208-project-picker';
-   const script=document.createElement('script');script.src='/projects.js?v=20261209-graph-recovery';
+   const script=document.createElement('script');script.src='/projects.js?v=20261230-workspace';
    try{
     document.head.append(css);
     await new Promise((resolve,reject)=>{

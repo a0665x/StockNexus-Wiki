@@ -149,6 +149,12 @@ test('a drag or hidden tab defers the graph without suspending worker progress',
  assert.equal(graphReads,before);
  w.document.hidden=false;w.document.dispatchEvent(new w.Event('visibilitychange'));await tick();
  assert.equal(wiki.runtime.state().version,129);
+ w.document.body.classList.add('arena-open');wiki.suspend();
+ const covered=graphReads;version++;await tick();
+ assert.match($('wikiPublishedResult').textContent,/v130/);
+ assert.equal(graphReads,covered,'covered Wiki polls work but does not fetch a new graph');
+ w.document.body.classList.remove('arena-open');wiki.resume();await tick();
+ assert.equal(wiki.runtime.state().version,130);
 });
 
 test('saved Wiki paints the opinion, then complete market and citation details before mounting the large graph',async t=>{
@@ -221,4 +227,60 @@ test('a failed node retains snapshot quotes and a filter change discards the que
  frame();frame();
  assert.equal(mounts.length,1);
  assert.equal(wiki.graph().graphData().nodes.length,2);
+});
+
+test('a slow model catalog never holds back the saved graph or enables processing early',async t=>{
+ const {w,wiki,$,frame,mounts}=fixture(t,null);
+ const fetch=w.fetch;
+ let release;
+ w.fetch=(url,options)=>url.endsWith('/models')?
+  new Promise(resolve=>{release=()=>resolve(fetch(url,options));}):fetch(url,options);
+ const opening=wiki.show();await flush();frame();frame();
+ assert.equal(mounts.length,1);
+ assert.equal($('wikiInstrument').value,'NYSE:TSM');
+ assert.match($('wikiSelection').textContent,/沒有文章/);
+ assert.equal($('wikiStart').disabled,true);
+ assert.equal($('wikiModel').disabled,true);
+ release();await opening;await flush();
+ assert.equal($('wikiModel').value,'fixture|low');
+ assert.equal($('wikiStart').disabled,false);
+ assert.equal(mounts.length,1);
+});
+
+test('a covered Wiki defers a pending mount and builds a large tree only on expansion',async t=>{
+ const {w,wiki,$,frame,mounts}=fixture(t,null);
+ const fetch=w.fetch;
+ w.fetch=async(url,options)=>{
+  const response=await fetch(url,options);
+  if(!url.includes('/graph?'))return response;
+  const value=await response.json();
+  for(let i=0;i<80;i++){
+   value.graph.taxonomy.terms.push({id:'t'+i,label:'Tag '+i,color:'#73ddca'});
+   value.graph.opinion_index[0].classification_terms.push('t'+i);
+  }
+  return {ok:true,json:async()=>value};
+ };
+ await wiki.show();
+ w.document.body.classList.add('arena-open');wiki.suspend();
+ frame();frame();assert.equal(mounts.length,0);
+ w.document.body.classList.remove('arena-open');wiki.resume();
+ frame();frame();assert.equal(mounts.length,1);
+ const tree=$('wikiInsights');
+ assert.equal(tree.querySelectorAll('.wiki-category').length,0);
+ tree.querySelector('summary').click();await new Promise(resolve=>setTimeout(resolve,10));
+ assert.equal(tree.querySelectorAll('.wiki-category').length,81);
+ assert.equal(tree.querySelector('.wiki-category').dataset.category,'dc');
+ assert.equal(tree.querySelector('.wiki-category:last-child').dataset.category,'t79');
+});
+
+test('a model catalog failure leaves saved data readable without a stale executable model',async t=>{
+ const {w,wiki,$,frame}=fixture(t,null);
+ const fetch=w.fetch;
+ w.fetch=(url,options)=>url.endsWith('/models')?Promise.reject(Error('offline')):fetch(url,options);
+ await wiki.show();frame();frame();
+ assert.equal(wiki.runtime.state().version,126);
+ assert.ok(wiki.graph().graphData().nodes.length);
+ assert.equal($('wikiModel').value,'');
+ assert.equal($('wikiStart').disabled,true);
+ assert.match($('wikiStatus').textContent,/仍可檢視/);
 });

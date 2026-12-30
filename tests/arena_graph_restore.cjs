@@ -19,13 +19,21 @@ let server,browser;
  await page.route('**/arena-models/cosmos-scene.glb',r=>r.abort());
  await page.goto(base+'/arena',{waitUntil:'domcontentloaded'});
  await page.waitForFunction(()=>window.AtlasRuntime?.state().counts.loaded===3&&window.AtlasWiki?.runtime.data().nodes.length===(window.denseWiki?800:2));
- // Reproduce a layout whose cooldown elapsed while the Arena kept its renderer paused.
- if(process.env.ARENA_DENSE_WIKI)await page.evaluate(()=>AtlasWiki.graph().cooldownTime(800));
+ // A cold Arena entry preloads data, but must not allocate the hidden Wiki renderer.
+ assert.equal(await page.evaluate(()=>!!AtlasWiki.graph()),false);
  await page.waitForTimeout(1600);
  console.log('HIDDEN',JSON.stringify(await page.evaluate(()=>({audit:graphAudit,graphs:graphInstances.map(g=>({camera:g.cameraPosition(),size:[g.width(),g.height()],bounds:g.getGraphBbox()}))}))));
  await page.locator('#modeNetwork').click();await page.waitForTimeout(8500);
  const news=await page.evaluate(()=>{const g=graphInstances[0];return {camera:g.cameraPosition(),bounds:g.getGraphBbox(),size:[g.width(),g.height()]};});
- await page.locator('#modeWiki').click();await page.waitForFunction(()=>!document.querySelector('#wikiPanel').hidden);await page.waitForTimeout(4500);
+ await page.locator('#modeWiki').click();
+ await page.waitForFunction(()=>!document.querySelector('#wikiPanel').hidden&&!!AtlasWiki.graph());
+ if(process.env.ARENA_DENSE_WIKI){
+  // Interrupt the newly mounted layout and let its cooldown expire behind Arena.
+  await page.evaluate(()=>{AtlasWiki.graph().cooldownTime(800);document.querySelector('#modeArena').click();});
+  await page.waitForTimeout(1600);
+  await page.locator('#modeWiki').click();
+ }
+ await page.waitForTimeout(4500);
  const wiki=await page.evaluate(()=>{const g=AtlasWiki.graph();return {camera:g.cameraPosition(),bounds:g.getGraphBbox(),size:[g.width(),g.height()]};});
  console.log('VISIBLE',JSON.stringify({news,wiki}));
  const hiddenFits=await page.evaluate(()=>graphAudit.filter(e=>e.arena));assert.deepEqual(hiddenFits,[],'An Arena background preload must not fit a camera around unrendered/unsettled nodes');

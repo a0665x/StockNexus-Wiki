@@ -224,6 +224,27 @@ def main():
                 assert page.js("__projectRuntimes.get("+json.dumps(ident)+").state().scope_kind")== 'project'
                 checkpoint(page,'pale-edge-exact-sources-and-explicit-chat-expansion')
 
+                # A round trip should keep the live renderer and ask only for changes.
+                page.js('''window.documentGraph=__projectGraph;
+                    window.documentNodes=__projectGraph.graphData().nodes;
+                    window.semanticURLs=[];
+                    const realFetch=window.fetch;
+                    window.fetch=(url,...args)=>{
+                      if(String(url).includes('/semantic?'))semanticURLs.push(new URL(url,location.href));
+                      return realFetch(url,...args);
+                    };true''')
+                click(page,'#modeNetwork')
+                wait(page,"document.querySelector('#documentsPanel').hidden")
+                page.js("semanticURLs.length=0")
+                click(page,'#modeDocuments')
+                wait(page,"semanticURLs.length>0")
+                assert page.js("!!semanticURLs[0].searchParams.get('generation') && +semanticURLs[0].searchParams.get('after')>0")
+                wait(page,"performance.getEntriesByType('resource').some(entry=>entry.name===semanticURLs[0].href)")
+                assert page.js("__projectGraph===documentGraph && __projectGraph.graphData().nodes===documentNodes && documentNodes.length>0")
+                assert page.js("document.querySelector('#edgeType').value==='evidence'")
+                assert before==(len(semantic_calls),len(calls))
+                checkpoint(page,'return-to-documents-reuses-graph-and-cursor')
+
                 open_project_wiki();wait(page,"document.querySelector('#updateButton').textContent==='開始整理 L1'")
                 assert '文件圖可用' in page.js("document.querySelector('#updateScope').textContent")
                 assert not calls

@@ -2,6 +2,7 @@
 
 NAV_COPY_2330=1 tests an isolated copy of the local Taiwan News & Wiki databases.
 NAV_OUT sets the local directory for JSON timing samples and screenshots.
+NAV_ASSET_ROOT points to a trusted local checkout containing the comparison dist/.
 """
 import base64
 import datetime as dt
@@ -190,6 +191,17 @@ def exercise(page, output, gate, release):
     page.js('history.forward()')
     page.wait("!$('documentsPanel').hidden")
     state('forward from Arena','modeDocuments')
+    # Do not wait for each destination to finish. A late resume must not animate
+    # a hidden canvas or steal the active route from the last pointer click.
+    for mode in ['modeWiki','modeNetwork','modeWiki','modeDocuments']:
+        click('#'+mode)
+    page.wait("!$('documentsPanel').hidden && location.hash==='#documents'")
+    state('rapid switches end in Documents','modeDocuments')
+    frames="([graph,AtlasWiki.graph()].map(g=>g.renderer().info.render.frame))"
+    before=page.js(frames)
+    page.js("new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(done,80))))")
+    after=page.js(frames)
+    check('hidden WebGL frames stop', before==after, [before,after])
     go('modeWiki')
     for width in [390,320,768]:
         viewport(page,width,844)
@@ -204,7 +216,11 @@ def exercise(page, output, gate, release):
     assert not failures,failures
 
 
-def main():
+def main(scenario=exercise):
+    if os.environ.get('NAV_ASSET_ROOT'):
+        assets=Path(os.environ['NAV_ASSET_ROOT']).resolve()
+        assert (assets/'dist/index.html').is_file()
+        server.ROOT=assets
     out = os.environ.get('NAV_OUT')
     output = Path(out) if out else None
     if output:output.mkdir(exist_ok=True,parents=True)
@@ -242,7 +258,7 @@ def main():
             assert bridge.stdout.readline().strip()=='FIXTURE_BRIDGE_READY'
             browser=Browser(root/'browser')
             page=browser.page(url,'zh-Hant',PROBE)
-            exercise(page,output,gate,release)
+            scenario(page,output,gate,release)
             assert not writes,writes
         finally:
             if browser:browser.close()
