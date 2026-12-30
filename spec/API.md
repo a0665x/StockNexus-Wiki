@@ -76,7 +76,7 @@ Swagger 首頁列出下列可串接的操作。整條 HTTP 流程的隔離驗收
 3. GET `/api/wiki/models`，POST `/api/wiki/plan` 指定 model、instrument、news_db:true、scope:global 及 date_range。update 編譯新證據，review 重新評估已處理證據。POST `/api/wiki/jobs` 送 plan_id，GET 同路徑帶 instrument 觀察目前工作。
 4. GET `/api/context/graph` 帶 instrument，選 collection=nodes 或 edges。後續頁帶首次回傳的 version 和 next_offset 作為 offset。edges 加節點 id 可讀取該節點全部入邊與出邊，包括 SUPPORTS、CONTRADICTS 及 UPDATES。完整分頁獨立於 3D 預算。模型維護仍以批次選取相關觀點。
 5. GET `/api/wiki/research/availability`，POST query，GET job，依 payload.run_id 讀 run，再 save 為 live 或 pinned。刷新 live 傳 lens_id 與 expected_revision。來源更正可以 source-status 登記 corrected 或 retracted 並附理由。舊 run 保留原快照。
-6. GET `/api/chat/models` 回傳目前 Codex 全目錄。`POST /api/chat/turn` 可指定 model。Wiki 的目錄只列名稱屬於 Sol、Luna、Mini、Nano 的模型，兩處重用主機五分鐘的 model/list 快取。
+6. GET `/api/chat/models` 回傳目前 Codex 全目錄。`POST /api/chat/turn` 可指定 model。Wiki、Project 與文件處理共用 Chat 的完整可見模型目錄及主機五分鐘的 model/list 快取。Wiki 依目錄驗證模型 ID 與支援的推理深度。
 
 7. 合併後可用 research/comparison-candidates 以 q、offset 搜尋同股的精確觀點 ref。POST research/compare 傳 instrument、refs（兩個）、model 與選用 reasoning_effort；GET research/job 查看狀態，完成後依 payload.comparison_id 讀 research/comparison。research/comparisons 可分頁查看本機比對紀錄。
 

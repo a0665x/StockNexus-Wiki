@@ -27,7 +27,7 @@ test('Wiki single flight cancellation prevents late result',async()=>{
  compiler.cancel(input.job_id);release({items:[],finalResponse:'{}'});await assert.rejects(pending,/cancelled/);
 });
 
-test('model picker reads paginated Codex model/list without inference',async()=>{
+async function catalogFixture(pages){
  const {readModels}=await import('../chat/models.mjs');
  const {PassThrough}=await import('node:stream');const {EventEmitter}=await import('node:events');
  const requests=[];
@@ -35,12 +35,43 @@ test('model picker reads paginated Codex model/list without inference',async()=>
   const child=new EventEmitter();child.stdin=new PassThrough();child.stdout=new PassThrough();child.kill=()=>{};
   child.stdin.on('data',chunk=>{for(const line of chunk.toString().trim().split('\n')){
    const m=JSON.parse(line);requests.push(m.method);if(m.method==='initialized')continue;
-   const value=m.method==='initialize'?{}:m.params.cursor?{data:[{model:'gpt-6.1-sol',displayName:'GPT-6.1-Sol',hidden:false}],nextCursor:null}:{data:[{model:'hidden',hidden:true}],nextCursor:'next'};
+   const value=m.method==='initialize'?{}:pages.shift();
    setImmediate(()=>child.stdout.write(JSON.stringify({id:m.id,result:value})+'\n'));
   }});return child;
  }});
- assert.equal(result.default_model,'gpt-6.1-sol');assert.deepEqual(result.models.map(m=>m.id),['gpt-6.1-sol']);
+ return {result,requests};
+}
+
+test('model picker reads paginated Codex model/list without inference',async()=>{
+ const {result,requests}=await catalogFixture([
+  {data:[{model:'hidden',hidden:true},{model:'future-astra',isDefault:true}],nextCursor:'next'},
+  {data:[{model:'gpt-6.1-sol',displayName:'GPT-6.1-Sol',hidden:false}],nextCursor:null}
+ ]);
+ assert.equal(result.default_model,'gpt-6.1-sol');assert.deepEqual(result.models.map(m=>m.id),['future-astra','gpt-6.1-sol']);
  assert.deepEqual(requests,['initialize','initialized','model/list','model/list']);
+});
+
+test('accounts without the preferred model get a visible default, or none for an empty catalog',async()=>{
+ const {result}=await catalogFixture([{data:[{model:'other'},{model:'hidden',hidden:true,isDefault:true},{model:'future',isDefault:true}]}]);
+ assert.equal(result.default_model,'future');
+ assert.equal((await catalogFixture([{data:[{model:'only'}]}])).result.default_model,'only');
+ assert.equal((await catalogFixture([{data:[]}])).result.default_model,'');
+});
+
+test('a new login can retry an empty catalog and later discover new models without restarting',async()=>{
+ const {modelCatalog}=await import('../chat/models.mjs');
+ let now=0,reads=0;
+ const list=modelCatalog('fixture',{},{
+  now:()=>now,read:async()=>({models:[[],[{id:'a'}],[{id:'a'},{id:'new-family'}]][reads++]})
+ });
+ assert.deepEqual((await list()).models,[]);
+ assert.deepEqual((await list()).models,[{id:'a'}]);
+ assert.equal((await list()).models.length,1);
+ now+=300001;
+ const [a,b]=await Promise.all([list(),list()]);
+ assert.equal(a.models[1].id,'new-family');
+ assert.deepEqual(a,b);
+ assert.equal(reads,3);
 });
 
 test('cancel during catalog lookup cannot launch a paid model turn',async()=>{

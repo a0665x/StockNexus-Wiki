@@ -55,6 +55,32 @@ function fixture(t,selected='n0'){
 }
 const flush=()=>new Promise(resolve=>setImmediate(resolve));
 
+test('Wiki waits for saved settings before enabling a catalog with Astra listed first',async t=>{
+ const {w,wiki,$}=fixture(t,null);
+ const base=w.fetch;
+ let release;
+ w.fetch=async(url,options)=>{
+  const response=await base(url,options);
+  if(url.includes('/jobs?'))await new Promise(resolve=>{release=resolve;});
+  if(url.endsWith('/models')){
+   const catalog=await response.json();
+   catalog.models.unshift({id:'gpt-6.3-astra',name:'Astra',reasoning:[{reasoningEffort:'high'}]});
+  }
+  return response;
+ };
+ const opening=wiki.show();await flush();
+ const picker=$('wikiModel');
+ assert.ok(release);
+ assert.equal(picker.disabled,true);
+ assert.equal(picker.value,'fixture|low');
+ release();await opening;
+ assert.equal(picker.disabled,false);
+ assert.equal(picker.value,'fixture|low');
+ picker.value='gpt-6.3-astra|high';
+ picker.dispatchEvent(new w.Event('input'));
+ assert.equal(picker.value,'gpt-6.3-astra|high');
+});
+
 test('a late initial graph cannot discard the in-flight Continue response',async t=>{
  const {w,wiki,$}=fixture(t,null);
  const base=w.fetch;

@@ -57,6 +57,8 @@ npx --no-install codex login
 
 Look for `Chat: running` and refresh the workbench. For a one-time upload, expand **Import files from another device** and clear **Monitor a folder on the service computer**.
 
+**Codex models** come from the signed-in host account. Chat, Wiki, Projects, documents and Arena share its visible catalog. After pulling changes, run `./run.sh up` and reload the page. If startup reports a Codex version mismatch, run `./run.sh chat setup` when jobs are idle, then `./run.sh up` again. The next catalog request after five minutes checks for new models. You can inspect [the local model list](http://127.0.0.1:8765/api/wiki/models) without starting a model turn.
+
 ## Research a stock
 
 1. **Explore the news.** Choose a stock and date range. Open a story in the 3D graph to inspect the rule behind a connection and read the original source.

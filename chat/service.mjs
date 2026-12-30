@@ -31,10 +31,8 @@ export function researchEvidence(run,days=7,clock=Date.now()){
 async function body(req){let size=0,chunks=[];for await(const c of req){size+=c.length;if(size>32*1024*1024)throw fail('Context too large',413);chunks.push(c);}try{return JSON.parse(Buffer.concat(chunks));}catch{throw fail('Invalid JSON');}}
 function send(res,status,data){res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(data));}
 export function createService({makeThread,makeWikiThread,wikiModel=WIKI_DEFAULT_MODEL,listModels,historyPath,wikiTracePath}={}){
- // Wiki batches use the lightweight families advertised by the installed catalog.
- const lightweight=m=>/(?:^|[-_.])(sol|luna|mini|nano)(?:[-_.]|$)/i.test(m.id);
  const wikiTrace=createWikiTrace(wikiTracePath);wikiTrace({event:'state',stage:'service',status:'started'});
- const wiki=createWikiCompiler(makeWikiThread,{trace:wikiTrace,validateModel:listModels?async (model,effort)=>{const m=(await listModels()).models.find(m=>m.id===model);if(!m||!lightweight(m))throw fail('Selected model is not in the Codex catalog',400);if(effort&&m.reasoning?.length&&!m.reasoning.some(r=>(r.reasoningEffort||r.effort||r)===effort))throw fail('Unsupported reasoning effort for selected model',400);}:null});
+ const wiki=createWikiCompiler(makeWikiThread,{trace:wikiTrace,validateModel:listModels?async (model,effort)=>{const m=(await listModels()).models.find(m=>m.id===model);if(!m)throw fail('Selected model is not in the Codex catalog',400);if(effort&&m.reasoning?.length&&!m.reasoning.some(r=>(r.reasoningEffort||r.effort||r)===effort))throw fail('Unsupported reasoning effort for selected model',400);}:null});
  const arena=createArena({directory:historyPath?join(dirname(historyPath),'arena'):null,adapters:createArenaAdapters({makeWikiThread,listModels})});
  const history=createHistory(historyPath);
  const sessions=new Map();
@@ -60,8 +58,7 @@ export function createService({makeThread,makeWikiThread,wikiModel=WIKI_DEFAULT_
   }
   if(['/models','/wiki/models'].includes(path)&&req.method==='GET'){
    if(!listModels)throw fail('Model catalog unavailable',503);
-   const catalog=await listModels();
-   return send(res,200,path==='/models'?catalog:{...catalog,models:catalog.models.filter(lightweight)});
+   return send(res,200,await listModels());
   }
   if(path==='/status'&&req.method==='GET')return send(res,200,{ready:true,wiki_ready:!!makeWikiThread,wiki_worker_limit:WIKI_WORKER_LIMIT,wiki_model:wikiModel,wiki_reference_protocol:'turn-local-v1'});
   if(req.method!=='POST')throw fail('Not found',404);

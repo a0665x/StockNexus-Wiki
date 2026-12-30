@@ -30,8 +30,10 @@ def workflow_responses(paths):
     result('context/graph',{**page,'version':integer,'collection':string()})
     result('context/l1',{'opinions':rows,'retrieval_limit':integer,'status':string()})
     result('context/prices',{'bars':rows,'status':string()})
+    effort=obj({'reasoningEffort':string(),'description':string()})
+    model=obj({'id':string(),'name':string(),'description':string(),'reasoning':arr(effort)})
     for path in ('chat/models','wiki/models','documents/models'):
-        result(path,{'models':arr(obj({'id':string(),'name':string()})),'default_model':string()})
+        result(path,{'models':arr(model),'default_model':string(),'source':string()})
     result('wiki/plan',{'plan_id':string(),'instrument':string(),'expires_in':integer,'base_version':integer},'post')
     job={'job_id':{'type':['string','null']},'status':string(),'run_id':string()}
     result('wiki/jobs',job,'post','202')

@@ -100,7 +100,7 @@
   if(node.options.length===items.length&&items.every(([v,n],i)=>node.options[i].value===String(v)&&node.options[i].textContent===String(n)))return;
   node.replaceChildren(...items.map(([v,n])=>option(n,v)));if([...node.options].some(o=>o.value===old))node.value=old;
  }
- const ui={documents:['加入 L1 的文件（選填）','Documents for L1 (optional)'],layer:['觀點層','Opinion layer'],instrument:['股票新聞（選填）','Stock news (optional)'],scope:['來源範圍','Evidence scope'],dates:['整理日期（UTC）','News dates (UTC)'],start:['自定義時間起始','Custom start date'],end:['自定義時間結束','Custom end date'],operation:['維護方式','Operation'],model:['L1／L2 輕量模型與思考深度','L1/L2 lightweight model and reasoning depth'],continuous:['持續檢查這個日期範圍的新證據','Watch new evidence in this fixed date range'],version:['版本','Version'],viewStart:['版本內新聞起日（UTC）','News from (UTC)'],viewEnd:['版本內新聞迄日（UTC）','News through (UTC)'],kind:['節點','Nodes'],relation:['關係','Relations'],budget:['渲染上限','Render budget'],category:['觀點分類','Classification'],connected:['只顯示有連線的節點','Show only connected nodes']};
+ const ui={documents:['加入 L1 的文件（選填）','Documents for L1 (optional)'],layer:['觀點層','Opinion layer'],instrument:['股票新聞（選填）','Stock news (optional)'],scope:['來源範圍','Evidence scope'],dates:['整理日期（UTC）','News dates (UTC)'],start:['自定義時間起始','Custom start date'],end:['自定義時間結束','Custom end date'],operation:['維護方式','Operation'],model:['L1／L2 模型與思考深度','L1/L2 model and reasoning depth'],continuous:['持續檢查這個日期範圍的新證據','Watch new evidence in this fixed date range'],version:['版本','Version'],viewStart:['版本內新聞起日（UTC）','News from (UTC)'],viewEnd:['版本內新聞迄日（UTC）','News through (UTC)'],kind:['節點','Nodes'],relation:['關係','Relations'],budget:['渲染上限','Render budget'],category:['觀點分類','Classification'],connected:['只顯示有連線的節點','Show only connected nodes']};
  const relationLabels={
   SUPPORTS:['支持','Supports'],CONTRADICTS:['反證','Contradicts'],UPDATES:['修訂','Updates'],EXTENDS:['延伸','Extends'],
   DEPENDS_ON:['依賴','Depends on'],RELATED_TO:['相關','Related to'],TEMPORALLY_PRECEDES:['時間先於','Precedes'],
@@ -164,7 +164,19 @@
   catch(e){if(ident===current()&&mine===generation)status(e.uiMessage||e.message,true);}
   finally{if(ident===current()&&statusMessage===label)status('');pendingActions.delete(key);button.disabled=false;button.textContent=messageText(restore);button.classList.remove('wiki-working');button.setAttribute('aria-busy','false');}
  }
- function modelChoices(){const old=$('wikiModel').value;choices('wikiModel',models.flatMap(m=>(m.reasoning?.length?m.reasoning:[{reasoningEffort:'low'}]).map(r=>{const effort=r.reasoningEffort||r.effort||r;return [m.id+'|'+effort,m.name+' · '+effort];})));if([...$('wikiModel').options].some(o=>o.value===old))$('wikiModel').value=old;}
+ function modelChoices(){
+  const picker=$('wikiModel'),old=picker.value;
+  const items=models.flatMap(m=>(m.reasoning?.length?m.reasoning:['low']).map(r=>{
+   const effort=r.reasoningEffort||r.effort||r;
+   return [m.id+'|'+effort,(m.name||m.id)+' · '+effort];
+  }));
+  choices('wikiModel',items);
+  if(!items.length||picker.value===old)return;
+  // Catalog order can change independently of the configured default.
+  const prefix=cache.peekCatalog('models')?.default_model+'|';
+  const defaults=items.filter(([value])=>value.startsWith(prefix));
+  if(defaults.length)picker.value=defaults.find(([value])=>value===prefix+'medium')?.[0]||defaults[0][0];
+ }
  function inputDefinition(){return info?.instruments?.find(row=>row.instrument===current())?.inputs;}
  function scopeNote(){
   const collection=$('wikiDocuments').value,stock=$('wikiInstrument').value;
@@ -445,6 +457,7 @@
   $('wikiStart').classList.toggle('wiki-working',busy||waiting);$('wikiStart').setAttribute('aria-busy',String(busy||waiting));
   $('wikiStart').textContent=busy?t('準備整理…','Preparing…'):waiting?t('整理中…','Processing…'):lastCoverage?t('繼續整理','Continue processing'):t('開始整理','Start processing');
   const checking=checkingModels||!!savedInstrument&&stateReadyFor!==current();
+  $('wikiModel').disabled=checkingCatalog||checking||!models.length;
   if(checking&&!busy)$('wikiStart').textContent=checkingModels?t('確認模型…','Checking models…'):t('確認工作狀態…','Checking work status…');
   $('wikiStart').disabled=resolvingScope||!validDates()||busy||waiting||checking||info?.bridge_update_required||!info?.writable||!$('wikiModel').value||!current();const maintained=!!active||!!lastConfig.enabled||!!lastConfig.catch_up;
   const stopping=stoppingStocks.has(current());
@@ -1601,10 +1614,11 @@
    if(!preferred&&data&&((search.instrument&&search.instrument!==data.instrument)||(search.ticker&&search.ticker!==data.instrument.split(':')[1])))clearStock();
    resumeGraph();$('relationOpen').textContent=t('Wiki 設定','Wiki settings');
    // Model availability gates execution, never a read of an already published graph.
-   const modelCatalog=cache.catalog('models',30000).catch(()=>null).then(catalog=>{
+   // The host already caches successful catalogs across all workspaces.
+   const modelCatalog=cache.catalog('models',0).catch(()=>null).then(catalog=>{
     if(valid()){
      models=catalog?.models||[];modelChoices();
-     checkingModels=false;$('wikiModel').disabled=false;
+     checkingModels=false;
      if(dialog.open)dirtySettings();
      activity();
     }

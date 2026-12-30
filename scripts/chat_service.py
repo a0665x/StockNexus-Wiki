@@ -11,6 +11,16 @@ import sys
 import time
 ROOT=Path(__file__).resolve().parents[1]
 
+def codex_versions():
+    """Compare local packages with the repository pins without invoking npm."""
+    try:deps=json.loads((ROOT/'package.json').read_text())['dependencies']
+    except (OSError,ValueError,KeyError):return
+    for name in ('@openai/codex','@openai/codex-sdk'):
+        if name not in deps:continue
+        try:version=json.loads((ROOT/'node_modules'/name/'package.json').read_text())['version']
+        except (OSError,ValueError,KeyError):continue  # prerequisites() handles missing dependencies.
+        yield name,version,deps[name]
+
 def prerequisites():
     node=shutil.which('node')
     if not node:return None,'Node.js 20+ is not on PATH. Install/activate Node.js, then run ./run.sh chat setup.'
@@ -32,6 +42,11 @@ def manage(action,data=None):
     if isinstance(pid,int):
         try:running=str(ROOT/'chat/service.mjs').encode() in Path(f'/proc/{pid}/cmdline').read_bytes()
         except OSError:pass
+    if action in ('start','status'):
+        for name,version,pinned in codex_versions():
+            if version!=pinned:
+                print(f'Chat: version mismatch for {name} {version} (expected {pinned}). '
+                      'When idle, run ./run.sh chat setup and ./run.sh up to sync the Codex packages.')
     if action=='status':
         print('Chat: '+('running' if running else 'stopped'))
         if running and record.get('revision')!=module_revision():
@@ -71,6 +86,8 @@ def manage(action,data=None):
 
 def module_revision():
     signature=hashlib.sha256()
+    for name,version,_ in codex_versions():
+        signature.update(f'{name}@{version}\0'.encode())
     for module in sorted((ROOT/'chat').glob('*.mjs')):
         signature.update(module.name.encode()+b'\0'+module.read_bytes())
     return signature.hexdigest()

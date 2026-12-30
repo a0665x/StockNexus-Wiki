@@ -63,7 +63,7 @@ GROUP_HELP = {
     'write_project_research_cancel': ('Stop project L2 research', 'Cancel active research for the project. Check the original job id with kind=job.'),
 
     'chat_status': ('Check the host Chat bridge', 'Check ready and wiki_ready before opening a session or starting a model workflow.'),
-    'chat_models': ('List Chat models', 'Display each model name and send its id to chat_turn. Wiki builds use their own filtered model catalog.'),
+    'chat_models': ('List Chat models', 'Display each model name and send its id to chat_turn. Wiki jobs use the same Codex catalog.'),
     'chat_session': ('Open a Chat session', 'Select news, wiki or project. A project session requires project. Keep token private and retain owner only to reopen the same history.'),
     'chat_sync': ('Synchronize context and acknowledge commands', 'Supply context.revision, the current selection and optional graph. Continue polling commands during a turn and acknowledge each command by id.'),
     'chat_turn': ('Send a message and stream the answer', 'Synchronize context first. Read NDJSON events through done or error. Save the conversation id and check cancelled before accepting the answer.'),
@@ -73,7 +73,7 @@ GROUP_HELP = {
     'chat_reset': ('Start a fresh conversation', 'Stop any active turn first. Send an empty JSON object to reset the current thread and retain earlier conversations.'),
 
     'wiki_get_status': ('Check Wiki readiness and available data', 'Inspect writable, bridge_ready, instruments, news_databases and document_collections before planning a build.'),
-    'wiki_get_models': ('List models eligible for Wiki jobs', 'Choose an id from this filtered list and check supported reasoning efforts before creating a plan.'),
+    'wiki_get_models': ('List models eligible for Wiki jobs', 'Choose a model id from the same Codex catalog as Chat and check its supported reasoning efforts before creating a plan.'),
     'wiki_get_graph': ('Read a Wiki graph or synchronize updates', 'Pin version for consistent reads. With sync=1 send the previous token as since and handle full, delta or unchanged responses.'),
     'wiki_get_jobs': ('Check L1 jobs and coverage', 'Match job_id to an id in jobs or classification_jobs. Use view=compact for polling. Inspect errors and coverage before consuming a new version.'),
     'wiki_get_article': ('Retrieve an exact Wiki source revision', 'Send the article_revision_id from a citation as id together with its instrument.'),

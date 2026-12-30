@@ -31,7 +31,7 @@ test('chat can switch to a full catalog model and resume its conversation indepe
   try {
     const getModels=async path=>JSON.parse((await request(service,path)).body).models.map(m=>m.id);
     assert.deepEqual(await getModels('/models'),['future-sol','future-astra']);
-    assert.deepEqual(await getModels('/wiki/models'),['future-sol']);
+    assert.deepEqual(await getModels('/wiki/models'),['future-sol','future-astra']);
     const key=JSON.parse((await request(service,'/session',{})).body).token;
     await request(service,'/sync',{context:{revision:1}},key);
     for(const model of ['future-sol','future-astra','future-astra']){
@@ -40,5 +40,25 @@ test('chat can switch to a full catalog model and resume its conversation indepe
     }
     assert.deepEqual(starts,[{model:'future-sol',previous:undefined},{model:'future-astra',previous:'conversation'}]);
     assert.equal((await request(service,'/turn',{model:'unknown',message:'test'},key)).status,400);
+  } finally {service.shutdown();}
+});
+
+test('Wiki passes a catalog Astra model and its supported effort to the compiler',async()=>{
+  const model='gpt-6.3-astra', starts=[];
+  const service=createService({
+    listModels:async()=>({models:[{id:model,reasoning:[{reasoningEffort:'high'}]}]}),
+    makeWikiThread:(id,effort)=>{
+      starts.push({id,effort});
+      return {run:async()=>({items:[],finalResponse:'{"nodes":[],"relations":[]}'})};
+    }
+  });
+  try {
+    const job={job_id:'a'.repeat(32),instrument:'NASDAQ:TSLA',model,reasoning_effort:'high',article:{title:'Test'},context:[]};
+    const compile=changes=>request(service,'/wiki/compile',{...job,...changes});
+    const result=await compile({});
+    assert.equal(result.status,200,result.body);
+    assert.equal((await compile({model:'unknown'})).status,400);
+    assert.equal((await compile({reasoning_effort:'unsupported'})).status,400);
+    assert.deepEqual(starts,[{id:model,effort:'high'}]);
   } finally {service.shutdown();}
 });
