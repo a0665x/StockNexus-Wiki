@@ -780,6 +780,34 @@ async function restoreSnapshot(id,workspaceSaved=null,label=null) {
   }catch(error){if(ticket===snapshotLoadTicket)$('saveStatus').textContent='載入失敗：'+error.message;}
   finally{if(ticket===snapshotLoadTicket){restoringRelations=false;setSnapshotTarget();progress.setAttribute('aria-busy','false');updateActivity();globalThis.scheduleNewsWorkspace?.();}}
 }
+// Stop queuing frames from the outgoing canvas while the click is pending.
+// Click still owns routing. A cancelled press must restore the same live graph.
+function visibleWorkbenchGraph(){
+  if(newsVisible()&&!snapshotPaint)return graph;
+  const wiki=$('wikiPanel');
+  if(wiki&&!wiki.hidden&&!wiki.classList.contains('project-wiki')&&!document.body.classList.contains('arena-open')){
+    return globalThis.AtlasWiki?.graph?.();
+  }
+}
+function pauseOutgoingGraph(event){
+  const button=event.target.closest('button');
+  if(event.button!==0||!event.isPrimary||!button||button.disabled||button.classList.contains('active'))return;
+  const outgoing=visibleWorkbenchGraph();
+  if(!outgoing)return;
+  outgoing.pauseAnimation();
+  const controller=new AbortController();
+  function release(end){
+    if(end.pointerId!=null&&end.pointerId!==event.pointerId)return;
+    controller.abort();
+    setTimeout(()=>{
+      if(outgoing===visibleWorkbenchGraph())outgoing.resumeAnimation();
+    },0);
+  }
+  window.addEventListener('blur',release,{signal:controller.signal});
+  for(const name of ['pointerup','pointercancel'])window.addEventListener(name,release,{capture:true,signal:controller.signal});
+}
+$('workbenchModes')?.addEventListener?.('pointerdown',pauseOutgoingGraph);
+
 $('modeNetwork').onclick=()=>{if(viewMode!=='network'||graphFailure||!graph)switchMode('network');};$('modeTimeline').onclick=()=>switchMode('timeline');
 $('channelFilter').onchange=()=>{channelFilter=$('channelFilter').value;timelineFocusRequested=true;rebuild();};
 function zoomTimeline(value){

@@ -26,14 +26,17 @@
   function attach(canvas,getState){
     const ctx=canvas?.getContext?.('2d'),initial=getState(),renderer=initial.graph?.renderer?.();
     if(!ctx||!renderer?.render)return {refresh(){},dispose(){}};
-    const originalRender=renderer.render,lights=new Map(),links=new Map(),materials=appearance();let disposed=false,lastTime=null;
+    const originalRender=renderer.render,lights=new Map(),links=new Map(),materials=appearance();let disposed=false,lastTime=null,dirty=true;
     function draw(dt){
       if(disposed)return;const {graph,trace,config,colors,active,visible=true,reducedMotion=false,hitGuide=null}=getState();
+      if(!dirty&&!active&&!lights.size&&!links.size)return;
+      dirty=false;
       const rect=canvas.getBoundingClientRect(),dpr=Math.min(root.devicePixelRatio||1,2),w=Math.round(rect.width*dpr),h=Math.round(rect.height*dpr);
       if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
       ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,rect.width,rect.height);
       if(!graph||!visible||document.hidden||!config.enabled||config.brightness===0){lights.clear();links.clear();return;}
       if(!active&&!lights.size)return;
+      dirty=true;
       const camera=graph.camera(),projected=new Map(),wantedLinks=new Map();
       const data=graph.graphData().nodes,ids=new Set(data.map(n=>n.id));
       for(const id of lights.keys())if(!ids.has(id))lights.delete(id);

@@ -17,7 +17,10 @@ function fixture(t,selected='n0'){
   taxonomy:{terms:[{id:'dc',label:'資料中心',color:'#73ddca'}]},
   opinion_index:nodes.slice(0,2).map(n=>({...n,dates:['2026-12-19']}))};
  let serial=0,body={nodes:[],links:[]};
+ const budget={};
  const renderer=new Proxy({
+  warmupTicks(n){budget.warmup=n;return renderer;},
+  cooldownTicks(n){budget.cooldown=n;return renderer;},
   graphData(value){if(!value)return body;body=value;return renderer;},
   controls:()=>({}),cameraPosition:()=>({x:1,y:2,z:3})
  },{get:(obj,key)=>obj[key]||(()=>renderer)});
@@ -48,7 +51,7 @@ function fixture(t,selected='n0'){
   return {ok:true,json:async()=>value};
  };
  for(const file of ['i18n','adaptive-poll','wiki-cache','wiki-view'])w.eval(fs.readFileSync('dist/'+file+'.js','utf8'));
- return {w,$,wiki:w.AtlasWiki,frame,runTimers,mounts,reads};
+ return {w,$,wiki:w.AtlasWiki,frame,runTimers,mounts,reads,budget};
 }
 const flush=()=>new Promise(resolve=>setImmediate(resolve));
 
@@ -172,6 +175,17 @@ test('saved Wiki paints the opinion, then complete market and citation details b
  assert.match(mounts[0],/Verified n0/);
  assert.equal(wiki.graph().graphData().nodes.length,800);
  assert.equal(wiki.graph().graphData().links.length,526);
+});
+
+test('dense first fit advances four steps without cutting the layout budget or changing a later filter',async t=>{
+ const {w,wiki,$,frame,budget}=fixture(t,null);
+ await wiki.show();
+ frame();frame();
+ assert.equal(wiki.graph().graphData().nodes.length,800);
+ assert.deepEqual(budget,{warmup:4,cooldown:66});
+ $('wikiKind').value='Claim';$('wikiKind').dispatchEvent(new w.Event('change'));
+ assert.equal(wiki.graph().graphData().nodes.length,2);
+ assert.deepEqual(budget,{warmup:0,cooldown:70});
 });
 
 test('without a saved opinion the category list paints first and hiding defers the mount until return',async t=>{

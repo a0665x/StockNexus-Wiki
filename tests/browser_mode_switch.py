@@ -220,6 +220,11 @@ def main(scenario=exercise):
     if os.environ.get('NAV_ASSET_ROOT'):
         assets=Path(os.environ['NAV_ASSET_ROOT']).resolve()
         assert (assets/'dist/index.html').is_file()
+        # The server also resolves market catalogs relative to ROOT.
+        for market in ('tw','us'):
+            path=assets/'news_atlas'/f'{market}_stocks.json'
+            if not path.is_file():
+                raise ValueError(f'Comparison checkout missing {path}')
         server.ROOT=assets
     out = os.environ.get('NAV_OUT')
     output = Path(out) if out else None

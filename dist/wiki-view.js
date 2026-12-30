@@ -907,7 +907,8 @@
  root.addEventListener('blur',cancelPress);
  root.addEventListener('atlas-wiki-visibility',()=>{if(panel.hidden)cancelPress();});
  // Keep the last layout coordinates of filtered-out nodes within the same snapshot.
- function updateGraphNodes(subset,edges,ids){
+ let layoutWarmup=0;
+ function updateGraphNodes(subset,edges,ids,warmup=0){
   const previous=new Map(graph.graphData().nodes.map(n=>[n.id,n]));
   if(renderedWiki?.base===baseData&&renderedWiki.run===researchRun){
    for(const [id,n] of previous){
@@ -919,6 +920,12 @@
    hiddenPositions.delete(n.id);
    return node;
   });
+  // Only change the engine settings when entering or leaving a dense initial
+  // layout. Ordinary refreshes must preserve the renderer's own tick settings.
+  if(warmup!==layoutWarmup){
+   graph.warmupTicks(warmup).cooldownTicks(70-warmup);
+   layoutWarmup=warmup;
+  }
   graph.graphData({nodes,links:edges.map(e=>({source:e.source.stable_id,target:e.target.stable_id,edge:e}))});
  }
  // The first ForceGraph frame and legend readback can monopolize the main
@@ -954,7 +961,11 @@
    if(existing)graph.resumeAnimation();
    if(pendingChart)scheduleTimeline();
   }
-  const paint=()=>requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(finish,0)));
+  // Large overviews already have reading content. Yield for the shell once.
+  const paint=()=>requestAnimationFrame(()=>{
+   if(data?.opinion_index?.length>=200&&!selectedDetail)setTimeout(finish,0);
+   else requestAnimationFrame(()=>setTimeout(finish,0));
+  });
   // A slow or lost detail request must not hold the graph until HTTP timeout.
   if(priorityRead)mountTimer=setTimeout(paint,1500);
   else paint();
@@ -1028,7 +1039,8 @@
  function mountGraph(subset,edges,ids,nextKey){
   try{
    if(!graph){
-    graph=root.ForceGraph3D()(canvas).width(Math.max(1,canvas.clientWidth)).height(Math.max(1,canvas.clientHeight)).backgroundColor('#141617').showNavInfo(false).nodeId('id')
+    const width=canvas.clientWidth,height=canvas.clientHeight;
+    graph=root.ForceGraph3D()(canvas).width(Math.max(1,width)).height(Math.max(1,height)).backgroundColor('#141617').showNavInfo(false).nodeId('id')
      .nodeColor(nodeColor)
      .nodeVal(nodeSize).nodeLabel(nodeTooltip).onEngineTick(()=>{
       shapeArguments();
@@ -1056,7 +1068,11 @@
    if(firstGraph){fitPending='initial';initialTicks=0;fitInstrument=data.instrument;}
    const previous=renderedWiki;
    if(!previous||previous.base!==baseData||previous.run!==researchRun||previous.reveal!==reveal||previous.key!==nextKey||previous.lang!==language()){
-    updateGraphNodes(subset,edges,ids);
+    // Compute four of the original five pre-fit steps before the first costly
+    // dense frame. Reset both budgets on the next data change (same renderer).
+    const warmup=firstGraph&&!savedViewport&&subset.length>=600&&graph.warmupTicks?4:0;
+    if(warmup)initialTicks=warmup;
+    updateGraphNodes(subset,edges,ids,warmup);
     renderedWiki={base:baseData,run:researchRun,reveal,key:nextKey,lang:language()};
    }
    if(savedViewport){
@@ -1090,7 +1106,7 @@
   const grouped=categoryRows(),terms=classificationTerms(),byId=new Map(terms.map(x=>[x.id,x]));
   const entries=terms.map(x=>[x.id,(x.dynamic?'✦ ':'')+termLabel(x)+' · '+(grouped.get(x.id)?.length||0)]);
   choices('wikiAssessment',[['',t('全部分類','All classifications')],...entries]);
-  for(const o of select.options){const term=byId.get(o.value);if(term){o.style.color=term.color;o.title=language()==='en'?termLabel(term):term.definition||term.label;}}
+  for(const o of Array.from(select.options)){const term=byId.get(o.value);if(term){o.style.color=term.color;o.title=language()==='en'?termLabel(term):term.definition||term.label;}}
  }
  let previewing=false,conceptScope='';
  function conceptControls(){
@@ -1295,8 +1311,7 @@
   if(!wikiVisible())return;
   requestAnimationFrame(()=>{
    if(snapshot!==pendingChart||data!==snapshot||!wikiVisible())return;
-   // Give the 3D canvas its first frame before laying out a large SVG. With a
-   // priority detail read, the chart can proceed while waiting for the server.
+   // Mount the canvas before laying out a large SVG, unless waiting on a detail read.
    if(pendingMount&&!priorityRead)return;
    pendingChart=null;timeline();
   });
@@ -1575,8 +1590,7 @@
   if(news.instrument||news.ticker){preferred=null;++scopeTicket;resolvingScope=false;}
   if(!preferred&&news.instrument&&data&&data.instrument!==news.instrument)clearStock();
   panel.hidden=false;panel.inert=false;root.dispatchEvent(new Event('atlas-wiki-visibility'));hooks.visible(true);
-  // Batch geometry reads after the shell has updated its active mode.
-  requestAnimationFrame(()=>{if(valid()&&wikiVisible())layout.refresh();});
+  // The layout observer measures the newly visible panel.
   checkingCatalog=true;checkingModels=true;
   $('wikiModel').disabled=true;$('wikiStart').disabled=true;
   if(marketFilter)for(const r of panel.querySelectorAll('.stock-market input'))r.disabled=true;

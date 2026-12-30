@@ -226,6 +226,8 @@
    // A background graph refresh may arrive between pointerdown and click.
    // Keep each existing button attached while its term is still available.
    const remaining=new Map(Array.from(legend.children,b=>[b.dataset.term,b]));
+   // Avoid indexing a live HTMLCollection for every item of a large new legend.
+   const initial=remaining.size?null:document.createDocumentFragment();
    terms.forEach((term,i)=>{
     let b=remaining.get(term.id);
     if(!b){
@@ -234,9 +236,11 @@
     }
     if(b.textContent!==term.name)b.textContent=term.name;
     b.style.setProperty('--series',term.color);b.setAttribute('aria-pressed',String(term.id===selected));
-    if(legend.children[i]!==b)legend.insertBefore(b,legend.children[i]||null);
+    if(initial)initial.appendChild(b);
+    else if(legend.children[i]!==b)legend.insertBefore(b,legend.children[i]||null);
     remaining.delete(term.id);
    });
+   if(initial)legend.appendChild(initial);
    for(const removed of remaining.values())removed.remove();
    legend.setAttribute('aria-label',t('觀點分類','Viewpoint classifications'));
    svg.setAttribute('aria-label',t('觀點數量。滾輪縮放、拖曳或用方向鍵平移，選取長條查看觀點。多標籤觀點可計入多個分類。','Viewpoint counts. Wheel to zoom, drag or use arrow keys to pan. Select a bar to read its viewpoints. A viewpoint may count in multiple series.'));
