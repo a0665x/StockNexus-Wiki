@@ -65,7 +65,7 @@
     }
     $('forceRefresh').checked=false;
     function save(){
-      const draft={rss_region:$('rssRegion').value||'TW',query:$('query').value,ticker:$('ticker').value,sources:providers.filter(p=>$('source-'+p).checked),dates:dates.state()};
+      const draft={rss_region:$('rssRegion').value||'TW',query:$('query').value,ticker:$('ticker').dataset?.instrument||$('ticker').value,sources:providers.filter(p=>$('source-'+p).checked),dates:dates.state()};
       const ok=write('searchDraft',draft);$('searchDraftStatus').textContent=ok?'':'瀏覽器儲存不可用；重新整理後無法保留搜尋設定。';return ok;
     }
     for(const id of ['query','ticker','rssRegion','forceRefresh',...providers.map(p=>'source-'+p)])for(const event of ['input','change'])$(id).addEventListener(event,save);

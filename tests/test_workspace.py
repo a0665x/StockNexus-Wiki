@@ -50,6 +50,15 @@ class WorkspaceTests(unittest.TestCase):
         with self.assertRaises(ValueError):save(other,'wiki',{'controls':{'key':'secret'}})
         save(other,'wiki',{'controls':{'wikiModel':'fixture|low'}})
         self.assertEqual(read(other)['news'],state['news'])
+    def test_wiki_taiwan_stock_and_maintenance_depth_persist_together(self):
+        for level in ('low','medium','high'):
+            value={'instrument':'TWSE:2330','controls':{'wikiCoverageLevel':level,'wikiWorkers':'5'}}
+            save(self.store,'wiki',value)
+            self.assertEqual(read(self.store)['wiki'],value)
+        with self.assertRaises(ValueError):
+            save(self.store,'wiki',{'controls':{'wikiCoverageLevel':'invalid'}})
+        self.assertEqual(read(self.store)['wiki']['controls']['wikiCoverageLevel'],'high')
+
     def test_wiki_connected_filter_and_pan_target(self):
         camera={'x':90,'y':50,'z':240}
         target={'x':12,'y':5,'z':-9}

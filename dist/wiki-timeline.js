@@ -121,12 +121,15 @@
    const start=clamp(view?.start??bounds.start,bounds.start,bounds.end-count+1);
    return {start,count,end:start+count-1};
   }
+  let drawnWidth=0,drawnHeight=0;
   function draw(){
+   drawnWidth=drawnHeight=0;
    reset.disabled=!selected&&!view;
    if(!bounds){delete box.dataset.start;delete box.dataset.end;svg.replaceChildren();return;}
    const {start,end,count}=interval();box.dataset.start=start;box.dataset.end=end;
    const width=svg.clientWidth,height=svg.clientHeight;
    if(width<52||height<36)return;
+   drawnWidth=width;drawnHeight=height;
    const left=36,right=12,base=height-24,plotWidth=width-left-right,plotHeight=base-12;
    const bins=Math.min(60,count),groups=Array.from({length:bins},()=>new Map());
    for(const row of rows){
@@ -215,7 +218,9 @@
    svg.focus({preventScroll:true});
   };
   reset.onclick=()=>{view=null;if(selected)selectTerm('');else draw();};
-  new ResizeObserver(draw).observe(svg);
+  new ResizeObserver(()=>{
+   if(svg.clientWidth&&svg.clientHeight&&(svg.clientWidth!==drawnWidth||svg.clientHeight!==drawnHeight))draw();
+  }).observe(svg);
   function update(next){
    rows=next.rows;terms=next.terms;bounds=next.bounds;selected=next.selected;
    // A background graph refresh may arrive between pointerdown and click.

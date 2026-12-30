@@ -158,7 +158,7 @@ def main():
                 assert page.js("document.getElementById('wikiApplyStatus').textContent") == 'Applying settings…'
                 check_english(page, 'Apply settings pending after language switch')
                 release_api(page)
-                page.wait("document.getElementById('wikiStatus').textContent.startsWith('Settings applied;')")
+                page.wait("document.getElementById('wikiStatus').textContent==='Settings applied. Nothing left in this target. Model remains idle.'")
                 check_english(page, 'Apply settings completed')
                 page.js("apiFixture=null;document.getElementById('researchOpen').click()")
                 page.wait("!document.getElementById('researchPanel').hidden&&!document.getElementById('researchSubmit').disabled")

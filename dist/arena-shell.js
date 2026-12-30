@@ -21,7 +21,8 @@
   }
   function returnFocus(){(fromWiki?$('modeWiki'):$('modeNetwork')).focus();}
   function markMode(){
-    const id=window.AtlasDocuments?.active()?'modeDocuments':active?'modeArena':$('wikiPanel').hidden?'modeNetwork':'modeWiki';
+    const id=active?'modeArena':window.AtlasDocuments?.active()?window.AtlasDocuments.selectedMode():
+      $('wikiPanel').hidden?'modeNetwork':'modeWiki';
     for(const button of modes.querySelectorAll('button:not([hidden])')){
       const current=button.id===id;
       button.classList.toggle('active',current);
@@ -71,6 +72,7 @@
     if(!fromWiki)window.AtlasWikiContext?.visible(false);else window.AtlasWiki?.resume?.();
     if(dest)history.pushState({},'',dest);
   }
+  trigger.disabled=false;
   trigger.onclick=()=>activate();
   function route(dest){
     if(location.pathname+location.search+location.hash!==dest)history.pushState({},'',dest);
@@ -110,6 +112,7 @@
   shell.addEventListener('keydown',e=>{if(e.key==='Escape' && e.target!==frame){leave(sourceUrl);returnFocus();}});
   window.addEventListener('resize',fit);
   window.addEventListener('popstate',()=>{
+    if(window.AtlasDocuments?.restoreRoute())return;
     if(location.pathname==='/arena')activate(false);
     else{
       if(active)leave();
@@ -142,6 +145,6 @@
     if(changed&&update.hidden)updateLabel();
     update.hidden=!changed;
   }
-  window.AtlasArenaShell={leave:()=>leave(),checkRevision};
+  window.AtlasArenaShell={leave:()=>leave(),checkRevision,markMode};
   if(location.pathname==='/arena')activate(false);
 })();

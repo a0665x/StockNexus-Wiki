@@ -1,7 +1,11 @@
 """Search orchestration: reuse covered windows, fetch gaps, commit partial successes."""
 import calendar
 import datetime as dt
+from functools import lru_cache
+import json
 import os
+from pathlib import Path
+import re
 import threading
 from .model import TICKER, deduplicate
 from .providers import acquire
@@ -11,13 +15,21 @@ from .relation_settings import settings as relation_settings
 
 _LOCKS = [threading.Lock() for _ in range(32)]
 
+@lru_cache(maxsize=1)
+def taiwan_companies():
+    return json.loads(Path(__file__).with_name('tw_stocks.json').read_text(encoding='utf8'))['stocks']
+
+
 def normalize_request(body, today=None):
     if not isinstance(body, dict):
         raise ValueError('搜尋內容必須是 JSON object')
     today = today or dt.datetime.now(dt.timezone.utc).date()
     query, ticker = str(body.get('query', '')).strip(), str(body.get('ticker', '')).strip().upper()
     ident=body.get('instrument','')
-    if ':' in ticker:ident=ticker
+    if ':' in ticker:
+        if ident and ticker != str(ident).upper():
+            raise ValueError('股票識別不一致')
+        ident=ticker
     if ident:
         from .wiki.store import instrument
         ident=instrument(str(ident).upper());symbol=ident.split(':',1)[1]
@@ -25,6 +37,15 @@ def normalize_request(body, today=None):
         ticker=symbol
     if len(query) > 200 or len(ticker) > 20:
         raise ValueError('搜尋文字太長')
+    taiwan = ident and ident.startswith(('TWSE:', 'TPEX:'))
+    if taiwan:
+        if not re.fullmatch('[0-9]{4,6}[A-Z]?', ticker):
+            raise ValueError('台股代號格式錯誤，例如 TWSE:2330、TPEX:6488')
+        company = taiwan_companies().get(ticker)
+        if company and company[0] != ident.split(':')[0]:
+            raise ValueError('台股交易所不符，請使用 ' + company[0] + ':' + ticker)
+        if company and not query:
+            query = company[1]
     if not query:
         query = ticker
     sources = body.get('sources', [])
@@ -36,6 +57,8 @@ def normalize_request(body, today=None):
         raise ValueError('股票代碼只能包含英數字、句點、連字號或 ^；請勿在代碼欄填入句子')
     if sources == ['massive'] and not ticker:
         raise ValueError('請在股票代碼欄填寫 Massive 要查詢的代碼')
+    if taiwan and 'massive' in sources:
+        raise ValueError('台股新聞請選用 Google 或 Yahoo RSS，不支援美股 Massive 來源')
     start = dt.date.fromisoformat(body.get('start') or (today - dt.timedelta(days=6)).isoformat())
     last = dt.date.fromisoformat(body.get('end') or today.isoformat())
     # A half-open interval ends at the start date's next anniversary.
@@ -48,7 +71,7 @@ def normalize_request(body, today=None):
         raise ValueError('force_refresh 必須是布林值')
     if not isinstance(body.get('defer_relations', False), bool):
         raise ValueError('defer_relations 必須是布林值')
-    return {'instrument':ident,'defer_relations':body.get('defer_relations',False),'relation_settings':relation_settings(body.get('relation_settings')),'rss_region':validate_region(body.get('rss_region')),'query': query, 'ticker': ticker, 'sources': sources, 'start': start.isoformat(),
+    return {'instrument':ident,'defer_relations':body.get('defer_relations',False),'relation_settings':relation_settings(body.get('relation_settings')),'rss_region':validate_region(body.get('rss_region', 'TW' if taiwan else None)),'query': query, 'ticker': ticker, 'sources': sources, 'start': start.isoformat(),
             'end': (last + dt.timedelta(days=1)).isoformat(), 'display_end': last.isoformat(),
             'force_refresh': body.get('force_refresh', False)}
 

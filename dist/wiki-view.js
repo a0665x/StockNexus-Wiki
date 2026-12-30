@@ -44,9 +44,22 @@
  <div id="wikiTimeline" class="wiki-timeline"></div></section><details id="wikiInsights" class="wiki-insights"></details></div></main>
  <div id="wikiResizeRight" class="wiki-resize" role="separator" tabindex="0" aria-orientation="vertical" aria-controls="wikiSide"></div><aside id="wikiSide" class="wiki-detail"><section id="wikiDetail"></section></aside></div>`;
  document.body.append(panel);
+ const marketFilter=root.AtlasMarkets?.picker('wiki',$('wikiInstrument').parentElement,changeMarket);
+ const refreshStockSearch=root.AtlasMarkets?.wikiSearch($('wikiInstrument'));
+ const findNews=el('button');findNews.type='button';findNews.id='marketFindNews';findNews.hidden=true;
+ $('wikiInstrument').parentElement.after(findNews);
+ findNews.onclick=()=>{
+   const selected=marketFilter.get();
+   $('modeNetwork').click();
+   $('newsMarket'+selected).click();
+   if($('openSearch').offsetWidth)$('openSearch').click();
+   $('ticker').focus();
+ };
+ root.AtlasMarkets?.ready.then(()=>{if(info)refreshInputChoices(true);});
  const dialog=el('dialog',undefined,'wiki-settings');dialog.id='wikiSettings';dialog.dataset.ownI18n='true';dialog.innerHTML=`<form method="dialog"><button id="wikiSettingsClose">×</button></form><h2 id="wikiSettingsTitle"></h2><label><span id="wikiLanguageLabel"></span><select id="wikiLanguages"><option value="both"></option><option value="zh-Hant">繁體中文</option><option value="en">English</option></select></label><div class="help-heading"><label for="wikiStrategy" id="wikiStrategyLabel"></label><button type="button" class="help-trigger" aria-labelledby="wikiStrategyLabel workbenchHelpWord" aria-describedby="wikiStrategyNote"></button></div><select id="wikiStrategy"><option value="lexical"></option><option value="chronological"></option><option value="root"></option><option value="fusion"></option></select><span id="wikiStrategyNote" class="help-tip" role="tooltip" hidden></span><p id="wikiStrategyState" class="wiki-note"></p><div class="help-heading"><label for="wikiEvidenceSize" id="wikiEvidenceLabel"></label><button type="button" class="help-trigger" aria-labelledby="wikiEvidenceLabel workbenchHelpWord" aria-describedby="wikiEvidenceNote"></button></div><select id="wikiEvidenceSize"><option>5</option><option>10</option><option>15</option><option>20</option></select><span id="wikiEvidenceNote" class="help-tip" role="tooltip" hidden></span><div id="wikiDepthControl"><label for="wikiCoverageLevel" id="wikiDepthLabel"></label><select id="wikiCoverageLevel" aria-describedby="wikiDepthNote"></select><small id="wikiDepthNote"></small></div><div class="help-heading"><label for="wikiWorkers" id="wikiWorkersLabel"></label><button type="button" class="help-trigger" aria-labelledby="wikiWorkersLabel workbenchHelpWord" aria-describedby="wikiWorkersNote"></button></div><select id="wikiWorkers" aria-describedby="wikiWorkersNote wikiApplyStatus"><option>1</option><option>3</option><option>5</option><option>10</option></select><span id="wikiWorkersNote" class="help-tip" role="tooltip" hidden></span><div class="wiki-settings-actions"><span id="wikiApplyStatus" role="status"></span><button id="wikiApply" class="wiki-primary" hidden>Apply</button></div>`;document.body.append(dialog);
- const open=el('button','LLM Wiki');open.id='modeWiki';$('modeTimeline').after(open);
- const arenaButton=el('button',t('資訊辯論場','Information Debate Arena'));arenaButton.id='modeArena';open.after(arenaButton);
+ const open=$('modeWiki')||el('button','LLM Wiki');
+ if(!open.id){open.id='modeWiki';$('modeTimeline').after(open);}
+ if(!$('modeArena')){const arena=el('button',t('資訊辯論場','Information Debate Arena'));arena.id='modeArena';open.after(arena);}
 
 
  let data=null,info=null,graph=null,plan=null,busy=false,models=[],pollTimer=null,previewTimer=null,generation=0,request=0,previewSerial=0;
@@ -160,13 +173,28 @@
   $('wikiInputTimeNote').textContent=t('所選集合的全部文件都會納入整理，來源資料保持獨立。發布日期未知的節點可在「全部日期」閱讀；限定日期的圖譜與 L2 不把匯入時間當發布日期。','All documents in the selected collection are processed; source data stays separate. Read undated nodes with All dates. Date-filtered graphs and L2 never use import time as publication time.');
   $('wikiScope').disabled=!!collection;if(collection)$('wikiScope').value='global';
  }
+ function changeMarket(){
+  // Clear the old scope before rendering another market. Never create a mixed
+  // workspace, start a job or choose an arbitrary company from a filter click.
+  ++scopeTicket;resolvingScope=false;savedInstrument='';
+  $('wikiDocuments').value='';$('wikiInstrument').value='';
+  clearStock();instrumentChoices('');rememberInputs();activity();strategyNote();saveRuntime();
+ }
  function instrumentChoices(preferred=current()){
   const saved=savedInstrument,definition=info?.instruments?.find(row=>row.instrument===saved)?.inputs;
   const rows=new Map((info?.news_databases||[]).map(s=>[s.instrument,`${s.instrument} · ${s.articles}`]));
   for(const item of info?.instruments||[])if(!item.inputs)rows.set(item.instrument,rows.get(item.instrument)||item.instrument);
   if(preferred&&!preferred.startsWith('RESEARCH:')&&!rows.has(preferred))rows.set(preferred,preferred);
-  choices('wikiInstrument',[['',t('不選股票（只使用文件）','No stock (documents only)')],...rows]);
-  $('wikiInstrument').value=definition?definition.stock||'':saved||preferred;$('wikiInstrument').disabled=false;
+  const stock=definition?definition.stock||'':saved||preferred;
+  if(stock&&marketFilter)marketFilter.set(root.AtlasMarkets.market(stock));
+  const shown=[...rows].filter(([id])=>!marketFilter||root.AtlasMarkets.market(id)===marketFilter.get())
+    .map(([id,label])=>[id,marketFilter?label.replace(id,[id.split(':').at(-1),root.AtlasMarkets.name(id)].filter(Boolean).join(' ')):label]);
+  const empty=t('選擇股票或只用文件','Select stock or use documents only');
+  choices('wikiInstrument',[['',empty],...shown]);
+  $('wikiInstrument').value=stock;$('wikiInstrument').disabled=false;
+  refreshStockSearch?.(marketFilter.get());
+  findNews.hidden=!marketFilter||shown.length>0||!!definition;
+  findNews.textContent=marketFilter?.get()==='TW'?t('尚無台股，前往新聞圖譜搜尋','Find Taiwan stocks in News Graph'):t('尚無美股，前往新聞圖譜搜尋','Find US stocks in News Graph');
   choices('wikiDocuments',[['',t('不加入文件','No documents')],...(info?.document_collections||[]).map(c=>[c.id,`${c.id} · ${Object.values(c.sources).reduce((a,b)=>a+b,0)} ${t('節點','nodes')}`])]);
   if(definition)$('wikiDocuments').value=definition.collection;
   scopeNote();
@@ -660,7 +688,7 @@
   latestPublishedVersion=Math.max(latestPublishedVersion,Number(value.version)||0);
   classStamp=classificationStamp(meta||value);
   if(changed){
-   baseData=value;combine();refreshInputChoices();versionChoices();classificationChoices();
+   baseData=value;combine();refreshInputChoices();versionChoices();
    render();if(focusRoot&&data.nodes.some(n=>n.id===focusRoot))focusGalaxy(focusRoot,false);
   }
   activity();
@@ -766,10 +794,23 @@
    }catch(e){if(valid()){stateReadyFor='';activity();pollError=e.uiMessage||e.message;panel.dataset.pace='';$('wikiPaceSummary').replaceChildren();$('wikiLive').dataset.state='offline';$('wikiLive').replaceChildren(el('strong',t('連線中斷，無法確認模型狀態','Connection lost. Model status unknown.')));status(e.uiMessage||e.message,true);}return false;}
   }finally{polling=false;}
  }
+ // Keep taxonomy order when several labels match, without scanning every term per node.
+ let indexedTerms,termIndex=new Map();
  function primaryTerm(n){
+  const terms=data?.taxonomy?.terms;
+  if(!terms)return;
+  if(terms!==indexedTerms){
+   indexedTerms=terms;
+   termIndex=new Map(terms.map((term,rank)=>[term.id,{term,rank}]));
+  }
   const tags=n.classification_terms||[],chosen=$('wikiAssessment').value;
-  if(chosen&&tags.includes(chosen))return data?.taxonomy?.terms.find(x=>x.id===chosen);
-  return data?.taxonomy?.terms.find(x=>tags.includes(x.id));
+  if(chosen&&tags.includes(chosen))return termIndex.get(chosen)?.term;
+  let first;
+  for(const id of tags){
+   const match=termIndex.get(id);
+   if(match&&(!first||match.rank<first.rank))first=match;
+  }
+  return first?.term;
  }
  const termColor=n=>primaryTerm(n)?.color;
  const roleName=role=>role==='support'?t('支持論證','Supporting arguments'):t('反對論證','Counterarguments');
@@ -788,8 +829,8 @@
  // Reuse the renderer's own Three constructors; keep picking/dragging on the real mesh.
  function shapeArguments(){for(const n of graph.graphData().nodes){const mesh=n.__threeObj;if(!n.argument_role||!mesh?.geometry||mesh.geometry.userData.argumentRole===n.argument_role)continue;
   const cube=n.argument_role==='counter',v=cube?[[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]]:[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]],faces=cube?[[0,2,1],[0,3,2],[4,5,6],[4,6,7],[0,1,5],[0,5,4],[3,7,6],[3,6,2],[1,2,6],[1,6,5],[0,4,7],[0,7,3]]:[[0,2,4],[2,1,4],[1,3,4],[3,0,4],[2,0,5],[1,2,5],[3,1,5],[0,3,5]];
-  const geometry=mesh.geometry.clone(),Attribute=mesh.geometry.attributes.position.constructor;geometry.setIndex(null);for(const key of Object.keys(geometry.attributes))geometry.deleteAttribute(key);geometry.setAttribute('position',new Attribute(new Float32Array(faces.flatMap(f=>f.flatMap(i=>v[i].map(x=>x*(cube?4:7))))),3));geometry.computeVertexNormals();geometry.computeBoundingSphere();geometry.computeBoundingBox();geometry.userData.argumentRole=n.argument_role;mesh.geometry=geometry;
- }paintShapeLegend();}
+  const geometry=mesh.geometry.clone(),Attribute=mesh.geometry.attributes.position.constructor;geometry.setIndex(null);for(const key of Object.keys(geometry.attributes))geometry.deleteAttribute(key);geometry.setAttribute('position',new Attribute(new Float32Array(faces.flatMap(f=>f.flatMap(i=>v[i].map(x=>x*(cube?4:7))))),3));geometry.computeVertexNormals();geometry.computeBoundingSphere();geometry.computeBoundingBox();geometry.userData={...geometry.userData,argumentRole:n.argument_role};mesh.geometry=geometry;
+ }if(!$('wikiShapeLegend')?.dataset.painted)paintShapeLegend();}
  let legendRenderer=null;
  function paintShapeLegend(){
   const box=$('wikiShapeLegend');if(!box||!graph)return;const nodes=graph.graphData().nodes,groups=new Map();
@@ -802,15 +843,25 @@
     entry.append(el('span',undefined,'wiki-shape-slot'),el('span',label));return entry;
    }));
   }
-  if(box.dataset.painted||[...groups.values()].some(({n})=>!n.__threeObj?.geometry))return;
+  if(box.dataset.painted)return;
+  // Ordinary nodes are spheres. Avoid a synchronous GPU readback per category.
+  const slots=box.querySelectorAll('.wiki-shape-slot'),argumentsToPaint=[];
+  let i=0;
+  for(const {n,label} of groups.values()){
+   const slot=slots[i++];
+   if(n.argument_role){argumentsToPaint.push({n,label,slot});continue;}
+   slot.classList.add('wiki-sphere');
+   slot.style.color=nodeColor({...n,wikiDim:false});
+  }
+  if(!argumentsToPaint.length){box.dataset.painted='true';return;}
+  if(argumentsToPaint.some(({n})=>n.__threeObj?.geometry?.userData?.argumentRole!==n.argument_role))return;
   try{
    legendRenderer ||= new (graph.renderer().constructor)({alpha:true,antialias:true});legendRenderer.setSize(48,48);legendRenderer.setPixelRatio(Math.min(devicePixelRatio,2));legendRenderer.setClearColor(0x000000,0);
    const scene=new (graph.scene().constructor)(),camera=graph.camera().clone();camera.aspect=1;camera.position.set(18,14,24);camera.lookAt(0,0,0);camera.updateProjectionMatrix();for(const light of graph.lights())scene.add(light.clone());
-   const slots=box.querySelectorAll('.wiki-shape-slot');let i=0;
-   for(const {n,label} of groups.values()){
+   for(const {n,label,slot} of argumentsToPaint){
     const mesh=n.__threeObj.clone();mesh.material=n.__threeObj.material.clone();mesh.material.color.set(nodeColor({...n,wikiDim:false}));mesh.position.set(0,0,0);scene.add(mesh);
     try{
-     legendRenderer.render(scene,camera);const icon=el('img');icon.src=legendRenderer.domElement.toDataURL();icon.alt=label;icon.width=32;icon.height=32;slots[i++].replaceChildren(icon);
+     legendRenderer.render(scene,camera);const icon=el('img');icon.src=legendRenderer.domElement.toDataURL();icon.alt=label;icon.width=32;icon.height=32;slot.replaceChildren(icon);
     }finally{scene.remove(mesh);mesh.material.dispose();}
    }
    box.dataset.painted='true';
@@ -990,7 +1041,7 @@
     graph.cameraPosition(savedViewport.position,savedViewport.target);
     savedViewport=null;
    }
-   if(focusRoot&&!ids.has(focusRoot)){focusRoot=null;focusIds=null;}styleFocus();paintShapeLegend();
+   if(focusRoot&&!ids.has(focusRoot)){focusRoot=null;focusIds=null;}styleFocus();paintShapeLegend();panel.dataset.mounted='true';
   }catch(e){$('wikiEmpty').hidden=false;$('wikiEmpty').textContent=t('3D 無法啟動；請從下方觀點列表閱讀。','3D unavailable; read the viewpoint list below.');}
  }
  function classificationTerms(){return [...(data?.taxonomy?.terms||[]),{id:'__pending',label:t('待分類','Pending classification'),color:'#adc4d5'},{id:'__unclassified',label:t('未歸類','Unclassified'),color:'#bba7d6'}];}
@@ -1374,10 +1425,16 @@
   requestAnimationFrame(()=>{if(instrument===fitInstrument)fitVisible(settled);});
  }
  function resumeGraph(){
-  if(panel.hidden||document.body.classList.contains('arena-open'))return;
+  if(panel.hidden||panel.classList.contains('project-wiki')||document.body.classList.contains('arena-open'))return;
   if(pendingMount)scheduleMount();
   if(fitPending)graph?.d3ReheatSimulation();
-  graph?.resumeAnimation();scheduleFit();
+  if(!graph)return;
+  const currentGraph=graph;
+  // Reuse the last frame. Skip expensive force ticks for intermediate destinations.
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+   if(graph!==currentGraph||panel.hidden||panel.classList.contains('project-wiki')||document.body.classList.contains('arena-open'))return;
+   graph.resumeAnimation();scheduleFit();
+  }));
  }
  function preload(news){
   if(!panel.hidden||!(news?.ticker||news?.instrument))return;
@@ -1433,8 +1490,9 @@
   // restored only when there is no confirmed News stock.
   if(news.instrument||news.ticker){preferred=null;++scopeTicket;resolvingScope=false;}
   if(!preferred&&news.instrument&&data&&data.instrument!==news.instrument)clearStock();
-  panel.hidden=false;root.dispatchEvent(new Event('atlas-wiki-visibility'));layout.refresh();hooks.visible(true);
+  panel.hidden=false;panel.inert=false;root.dispatchEvent(new Event('atlas-wiki-visibility'));layout.refresh();hooks.visible(true);
   checkingCatalog=true;
+  if(marketFilter)for(const r of panel.querySelectorAll('.stock-market input'))r.disabled=true;
   if(!data){paintSelection(0);activity();status(()=>t('正在載入 Wiki 狀態…','Loading Wiki status…'),false,true);}
   try{
    await root.AtlasWorkspace?.ready;if(!valid())return;
@@ -1497,10 +1555,11 @@
    else if(!info.bridge_ready||!models.length)status(()=>t('模型橋接或目錄尚未就緒，仍可檢視已保存的 Wiki。','Model bridge or catalog unavailable. Saved Wikis remain available.'),true);
   }catch(e){if(valid()){checkingCatalog=false;graphLoadError=e.message;activity();status(e.uiMessage||e.message,true);}}
 
+  finally{if(ticket===openEpoch&&marketFilter)for(const r of panel.querySelectorAll('.stock-market input'))r.disabled=false;}
  }
- function hide(e){e?.preventDefault();checkingCatalog=false;stateReadyFor='';saveRuntime();priorityRead=null;panel.hidden=true;root.dispatchEvent(new Event('atlas-wiki-visibility'));openEpoch++;showPending=null;dialog.close();pollTimer?.stop();clearTimeout(previewTimer);invalidate();request++;graph?.pauseAnimation();hooks.visible(false);$('relationOpen').textContent=root.AtlasI18n?.t('關聯設定')||'Edge settings';$('modeNetwork').focus({preventScroll:true});}
+ function hide(e,{keepCovered=false}={}){e?.preventDefault();checkingCatalog=false;stateReadyFor='';saveRuntime();priorityRead=null;panel.inert=true;panel.hidden=true;root.dispatchEvent(new Event('atlas-wiki-visibility'));openEpoch++;showPending=null;dialog.close();pollTimer?.stop();clearTimeout(previewTimer);invalidate();request++;graph?.pauseAnimation();if(!keepCovered)hooks.visible(false);$('relationOpen').textContent=root.AtlasI18n?.t('關聯設定')||'Edge settings';if(!keepCovered&&document.activeElement===document.body)$('modeNetwork').focus({preventScroll:true});}
  $('wikiInstrument').addEventListener('focus',()=>refreshCatalog(true));
- open.onclick=()=>{if(panel.hidden)return show();};
+ open.disabled=false;open.onclick=()=>{if(panel.hidden)return show();};
  $('relationOpen').addEventListener('click',e=>{if(panel.hidden)return;e.preventDefault();e.stopImmediatePropagation();appliedSettings=appliedSettings||draftSettings();syncGraphUniverse();strategyNote();dialog.showModal();},true);
  $('wikiDocuments').addEventListener('change',changeInputs);
  $('wikiInstrument').addEventListener('change',changeInputs);
@@ -1573,7 +1632,7 @@
   }if(action.revision!==wikiRuntime.state().revision)throw Error('Wiki 已更新，請重新讀取狀態');if(action.kind==='select_article'){const n=data.nodes.find(n=>n.id===action.id);if(!n)throw Error('Unknown Wiki node');focusGalaxy(n.id);details(n);if(n.kind!=='ArticleRevision'&&n.layer!=='L2')await openViewpoint(n);}else if(action.kind==='set'&&wikiRuntime.state().controls.some(c=>c.id===action.id&&c.options.some(o=>o.value===String(action.value)))){const control=$(action.id);control.value=action.value;if(action.id==='wikiVersion')await selectVersion();else if(action.id==='wikiLayer')$(action.id).dispatchEvent(new Event('change'));else render();saveRuntime();}else throw Error('此 Wiki 操作不在允許清單');return wikiRuntime.state();}
  };
  root.AtlasWiki.runtime=wikiRuntime;
- if(root.location?.hash==='#wiki')show();
+ if(root.location?.hash==='#wiki'&&root.history?.state?.wikiSource!=='project')show();
  root.AtlasWorkspace?.ready.then(()=>preload(hooks.confirmedSearch?.()));
  root.AtlasWiki.chat=root.AtlasChatPanel?.mount({runtime:wikiRuntime,detail:$('wikiSide'),prefix:'wiki',title:'觀點詳情'});
 

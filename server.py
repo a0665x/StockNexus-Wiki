@@ -222,7 +222,9 @@ class Handler(BaseHTTPRequestHandler):
             self.json_response(200 if saved else 404, saved or {'error':'快照不存在'})
             return
         files = {'/workbench.css': ('dist/workbench.css','text/css; charset=utf-8'), '/wiki-comparison.js': ('dist/wiki-comparison.js','text/javascript; charset=utf-8'), '/research-view.js': ('dist/research-view.js','text/javascript; charset=utf-8'), '/floating-resize.js': ('dist/floating-resize.js','text/javascript; charset=utf-8'), '/knowledge-mining.svg': ('dist/knowledge-mining.svg','image/svg+xml'), '/wiki-layout.js': ('dist/wiki-layout.js','text/javascript; charset=utf-8'), '/workspace.js': ('dist/workspace.js','text/javascript; charset=utf-8'), '/stocknexus-wiki.png': ('dist/stocknexus-wiki.png','image/png'), '/wiki-view.js': ('dist/wiki-view.js','text/javascript; charset=utf-8'), '/wiki-view.css': ('dist/wiki-view.css','text/css; charset=utf-8'), '/view-relations.js': ('dist/view-relations.js','text/javascript; charset=utf-8'), '/price-chart.js': ('dist/price-chart.js','text/javascript; charset=utf-8'), '/docking.js': ('dist/docking.js','text/javascript; charset=utf-8'), '/price-lens.js': ('dist/price-lens.js','text/javascript; charset=utf-8'), '/chat-panel.js': ('dist/chat-panel.js','text/javascript; charset=utf-8'), '/chat-panel.css': ('dist/chat-panel.css','text/css; charset=utf-8'), '/relation-settings.js': ('dist/relation-settings.js','text/javascript; charset=utf-8'), '/time-lens.js': ('dist/time-lens.js','text/javascript; charset=utf-8'), '/docs': ('dist/docs.html','text/html; charset=utf-8'), '/docs/': ('dist/docs.html','text/html; charset=utf-8'), '/vendor/swagger-ui-bundle.js': ('dist/vendor/swagger-ui-bundle.js','text/javascript; charset=utf-8'), '/vendor/swagger-ui.css': ('dist/vendor/swagger-ui.css','text/css; charset=utf-8'), '/interaction.js': ('dist/interaction.js','text/javascript; charset=utf-8'), '/date-range.js': ('dist/date-range.js','text/javascript; charset=utf-8'), '/glow.js': ('dist/glow.js','text/javascript; charset=utf-8'), '/i18n.js': ('dist/i18n.js','text/javascript; charset=utf-8'), '/explorer-ui.js': ('dist/explorer-ui.js','text/javascript; charset=utf-8'), '/schema/news-atlas.schema.json': ('schema/news-atlas.schema.json','application/json; charset=utf-8'), '/': ('dist/index.html', 'text/html; charset=utf-8'), '/3d-force-graph.min.js': ('dist/3d-force-graph.min.js', 'text/javascript; charset=utf-8'), '/app.js': ('dist/app.js', 'text/javascript; charset=utf-8'), '/graph-view.js': ('dist/graph-view.js', 'text/javascript; charset=utf-8'), '/timeline.js': ('dist/timeline.js', 'text/javascript; charset=utf-8')}
-        for name in ('adaptive-poll.js','document-shell.js','background-tasks.js','documents-i18n.js'):
+        files['/us-stocks.json'] = ('news_atlas/us_stocks.json','application/json; charset=utf-8')
+        files['/tw-stocks.json'] = ('news_atlas/tw_stocks.json','application/json; charset=utf-8')
+        for name in ('adaptive-poll.js','document-shell.js','background-tasks.js','documents-i18n.js','stock-market.js'):
             files['/'+name]=('dist/'+name,'text/javascript; charset=utf-8')
         files['/news-layout.js'] = ('dist/news-layout.js', 'text/javascript; charset=utf-8')
         files['/vendor/news-force.min.js'] = ('dist/vendor/news-force.min.js', 'text/javascript; charset=utf-8')
@@ -421,12 +423,14 @@ class Handler(BaseHTTPRequestHandler):
             key = str(body.get('massive_key', '')).strip() or credentials.load_key(self.store.path) or os.environ.get('MASSIVE_API_KEY', '')
             if len(key) > 512 or any(ord(c) < 32 or ord(c) > 126 for c in key):
                 raise ValueError('API key 格式不正確')
+            # Validate exchange ownership before starting the streaming response.
+            scoped = self.store.for_query(request) if isinstance(self.store, GraphRepository) else self.store
         except (ValueError, TypeError, OverflowError) as exc:
             self.json_response(400, {'error': str(exc) if not isinstance(exc, json.JSONDecodeError) else '無效 JSON'})
             return
         if self.path=='/api/search/result':
             graph=None;sources=[];done={}
-            for event in search_events(request,key,self.store):
+            for event in search_events(request,key,scoped):
                 if 'graph' in event: graph=event['graph']
                 if event['type']=='source': sources.append({k:v for k,v in event.items() if k not in ('graph','articles')})
                 if event['type']=='done': done=event
@@ -439,7 +443,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header('X-Content-Type-Options', 'nosniff')
         self.end_headers()
         try:
-            for event in search_events(request, key, self.store):
+            for event in search_events(request, key, scoped):
                 self.wfile.write((json.dumps(event, ensure_ascii=False) + '\n').encode())
                 self.wfile.flush()
         except (BrokenPipeError, ConnectionResetError):

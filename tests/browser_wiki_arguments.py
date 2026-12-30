@@ -18,6 +18,8 @@ def main():
     window.resultJob={id:'fixture',status:'running',done:0,payload:{model:'fixture',strategy:'root',stage:'compiling',revisions:['a']},usage:{}};
     const prior=fetch;window.fetch=async(url,options)=>{
      if(!url.startsWith('/api/wiki/'))return prior(url,options);
+     // Date counts use a read-only POST, also for a saved L1 snapshot.
+     if(url==='/api/wiki/range-counts'&&options?.method==='POST')return {ok:true,json:async()=>({selected:1,reused:1,pending:0})};
      if(options?.method&&options.method!=='GET'){modelWrites.push(url);throw Error('Unexpected model write');}
      let data={};
      if(url.includes('/research/runs?'))data={runs:[]};
@@ -31,6 +33,8 @@ def main():
    page.js('AtlasWiki.show()');page.wait("AtlasWiki.runtime.state().counts.loaded===1")
    page.js("""window.runFixture={snapshot:'snapshot-1',bundle:{lens:{instrument:'NASDAQ:TSLA',query:'Growth versus risk'},relations:[{source:{stable_id:'b',revision_id:'b'},target:{stable_id:'a',revision_id:'a'},relation_type:'CONTRADICTS',rationale:'Higher costs challenge growth',evidence_refs:[]}],opinions:[{claim_id:'l1a',revision_id:'a',kind:'Thesis',title:'Demand',statement:'Demand',labels:['topic'],evidence:[{revision_id:'news-a',quote:'Reported demand'}]},{claim_id:'l1b',revision_id:'b',kind:'Thesis',title:'Costs',statement:'Costs',labels:[],evidence:[]}]},result:{claims:[{id:'c1',statement:'Demand supports growth <img src=x onerror=alert(1)>',derived_from:['l1a'],assumptions:[],invalidating_conditions:[]},{id:'c2',statement:'Costs limit growth',derived_from:['l1b'],assumptions:[],invalidating_conditions:[]}],support:['c1'],counter:['c2']}};AtlasWiki.setResearch(runFixture,'r1');window.g=AtlasWiki.graph();""")
    page.wait("g.graphData().nodes.filter(n=>n.argument_role&&n.__threeObj?.geometry.userData.argumentRole).length===2")
+   page.check('argument geometry metadata never leaks into shared L1 spheres',
+              "g.graphData().nodes.every(n=>n.__threeObj.geometry.userData.argumentRole===n.argument_role)")
    page.check('frozen L1 counterevidence appears in the combined graph',"g.graphData().links.some(l=>l.edge.relation_type==='CONTRADICTS'&&l.edge.rationale==='Higher costs challenge growth')")
    page.check('saved support and counter become distinct real 3D meshes',"(()=>{const ns=g.graphData().nodes.filter(n=>n.argument_role);return ns.find(n=>n.argument_role==='support').__threeObj.geometry.attributes.position.count===24&&ns.find(n=>n.argument_role==='counter').__threeObj.geometry.attributes.position.count===36})()")
    page.wait("document.querySelectorAll('#wikiShapeLegend img').length>0")

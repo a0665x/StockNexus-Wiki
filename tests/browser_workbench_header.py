@@ -101,7 +101,9 @@ def run(page):
     page.language('en')
     page.wait("$('headerResize').getAttribute('aria-label')==='Resize header height'")
     click(page,'#openSearch')
-    assert abs(rect(page,'.left')['top']-taller)<1
+    # The drawer must leave both the resizable header and the four modes reachable.
+    modes=rect(page,'#workbenchModes')
+    assert abs(rect(page,'.left')['top']-(taller+modes['height']))<1
     pos=point(page,EDGE,.85)
     for count in (1,2):
         mouse(page,'mousePressed',pos,button='left',buttons=1,clickCount=count)

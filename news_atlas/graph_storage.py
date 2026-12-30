@@ -155,6 +155,10 @@ class GraphRepository:
             ident=instrument(request['instrument'])
             if ident.split(':')[1]!=request.get('ticker'):raise ValueError('股票識別不一致')
             with store.connection() as db:
+                db.execute('BEGIN IMMEDIATE')
+                previous=db.execute("SELECT value FROM graph_metadata WHERE key='instrument'").fetchone()
+                if previous and previous[0]!=ident and any(i.startswith(('TWSE:', 'TPEX:')) for i in (ident,previous[0])):
+                    raise ValueError('此代號已屬於其他交易所，保留原有新聞資料')
                 db.execute("INSERT OR REPLACE INTO graph_metadata VALUES ('instrument',?)",(ident,))
         from .search import query_key
         # A newly explicit ticker can reuse matching previously-unassigned searches.

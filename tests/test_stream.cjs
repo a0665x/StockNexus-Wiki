@@ -4,7 +4,7 @@ const fs = require('node:fs');
 class Element {
   constructor() { this.value=''; this.children=[]; this.handlers={}; this.style={}; this.className=''; this.disabled=false; this.classList={add(){},remove(){},toggle(){},contains(){return false}}; }
   reportValidity(){return true}
-  closest(){return null}
+  closest(selector){return selector==='label'?this:null}
   setAttribute(name,value){this[name]=value}
   append(...e){this.children.push(...e)} replaceChildren(...e){this.children=e}
   addEventListener(name,cb){this.handlers[name]=cb} getBoundingClientRect(){return {width:900,height:600,left:0,top:0}} click(){}
@@ -32,6 +32,10 @@ Element.prototype.ownerDocument=context.document;
 Element.prototype.getClientRects=()=>[];
 Element.prototype.querySelector=()=>new Element();
 context.document.querySelector=()=>new Element();
+// The market picker itself runs in browser_stock_market.py. This VM tests streaming.
+context.AtlasMarkets={name:()=>'',market:()=> 'US',initNews:()=>({
+  current:()=>get('ticker').value,sync:()=>get('ticker').value,restore(){}
+})};
 vm.createContext(context);vm.runInContext(fs.readFileSync('dist/i18n.js','utf8'),context);vm.runInContext(fs.readFileSync('dist/explorer-ui.js','utf8'),context);vm.runInContext(fs.readFileSync('dist/graph-view.js','utf8'),context);vm.runInContext(fs.readFileSync('dist/timeline.js','utf8'),context);vm.runInContext(fs.readFileSync('dist/glow.js','utf8'),context);vm.runInContext(fs.readFileSync('dist/date-range.js','utf8'),context);vm.runInContext(fs.readFileSync('dist/interaction.js','utf8'),context);vm.runInContext(fs.readFileSync('dist/time-lens.js','utf8'),context);vm.runInContext(fs.readFileSync('dist/app.js','utf8'),context);
 (async()=>{
   get('start').value='2026-01-01';get('end').value='2026-01-07';

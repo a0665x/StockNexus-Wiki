@@ -50,10 +50,12 @@ def save(store,section,value):
         if run_id is not None and (not isinstance(run_id,str) or not 0<len(run_id)<=150):
             raise ValueError('Invalid saved research run')
         controls=value.get('controls',{})
-        keys={'wikiLayer','wikiScope','wikiModel','wikiOperation','wikiRange','wikiStartDate','wikiEndDate','wikiRangeStart','wikiRangeEnd','wikiVersion','wikiKind','wikiRelation','wikiBudget','wikiAssessment','wikiConnectedOnly','wikiLanguages','wikiEvidenceSize','wikiStrategy','wikiContinuous','wikiWorkers'}
+        keys={'wikiLayer','wikiScope','wikiModel','wikiOperation','wikiRange','wikiStartDate','wikiEndDate','wikiRangeStart','wikiRangeEnd','wikiVersion','wikiKind','wikiRelation','wikiBudget','wikiAssessment','wikiConnectedOnly','wikiLanguages','wikiEvidenceSize','wikiStrategy','wikiCoverageLevel','wikiContinuous','wikiWorkers'}
         if not isinstance(controls,dict) or set(controls)-keys or any(not isinstance(v,(str,bool,int,float)) or len(str(v))>150 for v in controls.values()):raise ValueError('Invalid Wiki controls')
         if 'wikiConnectedOnly' in controls and type(controls['wikiConnectedOnly']) is not bool:
             raise ValueError('Invalid connected nodes filter')
+        if 'wikiCoverageLevel' in controls and controls['wikiCoverageLevel'] not in ('low','medium','high'):
+            raise ValueError('Invalid saved maintenance depth')
         if 'wikiWorkers' in controls and str(controls['wikiWorkers']) not in ('1','3','5','10'):
             raise ValueError('Invalid saved worker count')
         layout=value.get('layout')

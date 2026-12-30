@@ -49,7 +49,8 @@ function date(value) { if (!value) return '日期未知'; const d = new Date(val
 // A saved graph owns its reading state. Form edits only prepare the next request.
 let snapshotAbort=null,pendingSnapshot='', readingSession=0, readingTrail=[], readingIndex=-1, listOffset=0;
 let hitListOnly=false, allListPosition=null, missedQuery='';
-const clockET=new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
+const newsClock=timeZone=>new Intl.DateTimeFormat('en-CA',{timeZone,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
+const clockET=newsClock('America/New_York'),clockTW=newsClock('Asia/Taipei');
 function publication(row,detail=false){
   const value=row.published_at, stamp=new Date(value);
   if(!value||!Number.isFinite(stamp.getTime()))return tagText('日期未知','Date unknown');
@@ -57,14 +58,16 @@ function publication(row,detail=false){
     return value.slice(0,10)+tagText(' · 僅日期',' · Date only');
   const utc=stamp.toISOString().slice(0,19).replace('T',' ')+' UTC';
   const rounded=(row.source?.provider==='google'||row.source?.via==='google_news_rss')&&stamp.getUTCMinutes()===0&&stamp.getUTCSeconds()===0;
-  return utc+(detail?' · '+clockET.format(stamp)+' ET':'')+
+  const localTime=!detail?'':AtlasMarkets.market(exportMeta.instrument)==='TW'?clockTW.format(stamp)+' UTC+8':clockET.format(stamp)+' ET';
+  return utc+(detail?' · '+localTime:'')+
     (rounded?tagText(detail?' · 來源標示整點，實際發稿時間請核對原文':' · 整點待核',detail?' · On the hour. Verify the publication time at the publisher.':' · Check time'):'');
 }
 function renderNewsContext(){
   const box=$('newsContext'),symbol=graphSymbol(),snap=exportMeta.snapshot_created_at;
   const range=[exportMeta.start,exportMeta.end].filter(Boolean).join(' – ');
   const target=pendingSearchMeta?.ticker||pendingSnapshot;
-  const scope=[symbol&&tagText('目前圖譜 ','Viewing ')+(exportMeta.instrument||symbol),range,snap&&tagText('快照 ','Saved ')+date(snap)].filter(Boolean);
+  const company=AtlasMarkets.name(exportMeta.instrument||'');
+  const scope=[symbol&&tagText('目前圖譜 ','Viewing ')+symbol,company,range,snap&&tagText('快照 ','Saved ')+date(snap)].filter(Boolean);
   if(target)scope.push(tagText('正在載入 ','Loading ')+target);
   box.hidden=!scope.length;box.textContent=scope.join(' · ');
   $('draftCaption').textContent=tagText('下次搜尋條件 · 送出後才會換圖','Next search · Submit to change graph');
@@ -170,7 +173,7 @@ $('graph').addEventListener('webglcontextrestored',()=>{if(graphFailure?.kind===
 function newsVisible(){
   // A warm workspace can deliver nodes before the Wiki script mounts its panel.
   const wiki=$('wikiPanel');
-  return viewMode==='network'&&!graphFailure&&!document.body.classList.contains('arena-open')&&(wiki?wiki.hidden:location.hash!=='#wiki');
+  return viewMode==='network'&&!graphFailure&&!document.body.classList.contains('documents-open')&&!document.body.classList.contains('arena-open')&&(wiki?wiki.hidden:location.hash!=='#wiki');
 }
 function fitNews(settled=false){if(!newsFitPending||!graph||!newsVisible()||!graph.graphData().nodes.length)return;graph.scene().updateMatrixWorld(true);graph.zoomToFit(0,65);if(settled)newsFitPending=false;}
 function resumeNews(){if(!graph||!newsVisible()||snapshotPaint)return;if(newsFitPending){graph.d3ReheatSimulation();clearTimeout(fitTimer);fitTimer=setTimeout(()=>fitNews(),1000);}graph.resumeAnimation();}
@@ -375,6 +378,7 @@ function rebuild(payload,relationUpdate=false) {
   updateGraphMessage(); $('export').disabled = !focusView.articles.length;
   syncSnapshotButton();
   const groups = AtlasView.groups(basePayload);
+  $('view-massive').closest('label').hidden=AtlasMarkets.market(exportMeta.instrument)==='TW'&&!groups.massive?.articles.length;
   for (const p of providers) $('view-count-'+p).textContent = groups[p]?.articles.length || 0;
   const total = viewSources().reduce((n,p)=>n+(groups[p]?.total_articles ?? groups[p]?.articles.length ?? 0),0);
   $('viewLimit').textContent = `${AtlasI18n.t('所選來源')} ${total} · ${AtlasI18n.t('完整資料保留')}`;
@@ -520,7 +524,7 @@ function applyMode(){
   $('modeTimeline').classList.toggle('active',timeline);
   $('modeTimeline').setAttribute('aria-pressed',String(timeline));
   $('stageHint').textContent=timeline?(AtlasI18n.language()==='en'?'Select a date cell to inspect its news. Hover to see links between cells.':'點日期格檢視該日新聞，移入格子查看跨格關聯線'):'拖曳節點牽動關聯 · 空白旋轉 · Ctrl＋左鍵拖拉平移 · 金色線跨來源';
-  if(graph){if(timeline||graphFailure)graph.pauseAnimation();else if(!snapshotPaint)graph.resumeAnimation();}
+  if(graph){if(!newsVisible())graph.pauseAnimation();else if(!snapshotPaint)graph.resumeAnimation();}
   syncHighlightUI();updateGraphMessage();
 }
 function switchMode(mode){if(mode==='network'&&(graphFailure||!graph)){retryGraph();return;}interaction?.clear();rememberNetwork(true);timelineFocusRequested=true;viewMode=mode;applyMode();rebuild();}
@@ -554,6 +558,9 @@ function acceptSearchGraph(payload,final=false){
   const count=payload.total_articles??Object.values(AtlasView.groups(payload)).reduce((n,g)=>n+g.articles.length,0);
   if(pendingSearchMeta){
     if(!count&&!final&&focusView.articles.length)return;
+    if(AtlasMarkets.market(pendingSearchMeta.instrument)==='TW'&&!$('view-google').checked&&!$('view-yahoo').checked){
+      $('view-google').checked=$('view-yahoo').checked=true;
+    }
     exportMeta=pendingSearchMeta;priceLens?.bind(graphSymbol());pendingSearchMeta=null;resetReading();clearFocus();timelineCutoff=null;
     networkPositions.clear();internalLengths.clear();selected=null;$('nodeJson').replaceChildren();$('article').replaceChildren();
   }
@@ -594,6 +601,7 @@ const today = new Date(); $('end').value = today.toISOString().slice(0, 10); $('
 $('start').value = new Date(today.getTime() - 6 * 86400000).toISOString().slice(0, 10); $('start').max = $('end').value;
 const dateRange=AtlasDates.init($);
 const persistSearchDraft=AtlasUI.initSearch($,dateRange);
+const stockMarket=AtlasMarkets.initNews(persistSearchDraft);
 dateRange.onChange(()=>{persistSearchDraft();if(!focusView.articles.length){timelineBounds=AtlasTimeline.range([],{start:$('start').value,end:$('end').value});syncTimeFocus();}});
 if(timeLensAvailable)timeLens=AtlasTimeLens.init($,{getState:()=>({config:timeFocus,dates:sizeBounds(),viewport:displaySizeBounds(),components:priceLens?.components}),onChange:updateTimeCurve,onBusy:busy=>{if(!busy)touchFocus();}});
 $('timeBellEditor').hidden=!timeLensAvailable;$('timeLensStatus').hidden=timeLensAvailable;
@@ -601,18 +609,22 @@ $('timeBellEditor').open=AtlasUI.read('timeCurveOpen',true);$('timeBellEditor').
 $('timeSizeEnabled').onchange=updateTimeFocus;$('timeFocusSlider').oninput=updateTimeFocus;syncTimeFocus();
 $('form').addEventListener('submit', async e => {
   if(e.target&&e.target!==$('form'))return;
-  e.preventDefault(); if (controller || saving) return;dateRange.refresh();if(!$('form').reportValidity())return;persistSearchDraft();
-  const sources = [...document.querySelectorAll('.sources input:checked')].map(x => x.value);
-  const query = $('query').value.trim(), instrument = $('ticker').value.trim().toUpperCase(), ticker = instrument.split(':').at(-1), key = $('key').value.trim()||($('rememberKey').checked?AtlasUI.read('massiveKey',''):'');
+  e.preventDefault(); if (controller || saving) return;
+  if(!stockMarket.current())await AtlasMarkets.ready;
+  if(controller||saving)return;
+  const instrument=stockMarket.sync();
+  if(!instrument){$('ticker').reportValidity();return;}
+  dateRange.refresh();if(!$('form').reportValidity())return;persistSearchDraft();
+  const sources = [...document.querySelectorAll('.sources input:checked:not(:disabled)')].map(x => x.value);
+  const query = $('query').value.trim(), ticker = instrument.split(':').at(-1), key = $('key').value.trim()||($('rememberKey').checked?AtlasUI.read('massiveKey',''):'');
   persistKey();
   const status = $('status'); status.replaceChildren(); sourceStates = {};
-  if(!/^[A-Z][A-Z0-9_-]{1,15}:[A-Z0-9][A-Z0-9.-]{0,19}$/.test(instrument)){status.append(el('p','請填入完整股票識別，例如 NASDAQ:GOOGL。','error'));$('ticker').reportValidity();return;}
   if (!sources.length || (!query && !ticker)) { status.append(el('p', '請選擇來源並填寫關鍵字或股票代碼。', 'error')); return; }
   if(pendingSnapshot){snapshotLoadTicket++;setSnapshotTarget();$('saveStatus').setAttribute('aria-busy','false');$('saveStatus').textContent='';}
   const request = ++currentSearch;controller = new AbortController();const searchController=controller;sourceArticles=new Map();
   const preferred=relationUI?.preferred();relationUI?.setSearchBusy(true);
   pendingSearchMeta={query,ticker,instrument,rss_region:$('rssRegion').value||'TW',start:$('start').value,end:$('end').value,sources:{}};
-  const searchBody={...pendingSearchMeta,defer_relations:!!globalThis.AtlasViewRelations,sources,massive_key:key,force_refresh:$('forceRefresh').checked,relation_settings:preferred};
+  const searchBody={...pendingSearchMeta,defer_relations:!!globalThis.AtlasViewRelations,sources,massive_key:sources.includes('massive')?key:'',force_refresh:$('forceRefresh').checked,relation_settings:preferred};
   searchPhase='sources';searchStarted=Date.now();operationNotice='';timelineFocusRequested=true;
   clearInterval(searchClock);searchClock=setInterval(updateActivity,1000);updateGraphMessage();
   $('submit').disabled = true; $('cancel').hidden = false; $('progress').hidden = false; $('progress').max = sources.length; $('progress').value = 0;
@@ -768,7 +780,7 @@ async function restoreSnapshot(id,workspaceSaved=null,label=null) {
   }catch(error){if(ticket===snapshotLoadTicket)$('saveStatus').textContent='載入失敗：'+error.message;}
   finally{if(ticket===snapshotLoadTicket){restoringRelations=false;setSnapshotTarget();progress.setAttribute('aria-busy','false');updateActivity();globalThis.scheduleNewsWorkspace?.();}}
 }
-$('modeNetwork').onclick=()=>switchMode('network');$('modeTimeline').onclick=()=>switchMode('timeline');
+$('modeNetwork').onclick=()=>{if(viewMode!=='network'||graphFailure||!graph)switchMode('network');};$('modeTimeline').onclick=()=>switchMode('timeline');
 $('channelFilter').onchange=()=>{channelFilter=$('channelFilter').value;timelineFocusRequested=true;rebuild();};
 function zoomTimeline(value){
   const scroller=$('timeline'),old=Number($('timelineZoomValue').dataset?.zoom)||1;
@@ -1063,7 +1075,7 @@ syncSourceColors();
   globalThis.AtlasRuntime={state,data,act,record:note,activity:()=>({search:!!controller,saving,relations:!!relationActivity.busy,root_search:rootSearchBusy,ticker:exportMeta.ticker||'',search_ticker:controller?(pendingSearchMeta||exportMeta).ticker||'':''})};
 })();
 
-if(globalThis.AtlasPrice)priceLens=AtlasPrice.init($,{articles:()=>focusView.articles,ticker:graphSymbol,focus:()=>({bounds:sizeBounds(),date:timeFocus.date}),onDate:date=>updateTimeCurve({date}),onChange:()=>{syncTimeFocus();if(viewMode==='timeline')renderTimeline();const n=articles.find(a=>a.id===selected);if(n)showArticle(n,false);}});
+if(globalThis.AtlasPrice)priceLens=AtlasPrice.init($,{isTaiwan:()=>AtlasMarkets.market(exportMeta.instrument)==='TW',articles:()=>focusView.articles,ticker:graphSymbol,focus:()=>({bounds:sizeBounds(),date:timeFocus.date}),onDate:date=>updateTimeCurve({date}),onChange:()=>{syncTimeFocus();if(viewMode==='timeline')renderTimeline();const n=articles.find(a=>a.id===selected);if(n)showArticle(n,false);}});
 
 globalThis.addEventListener?.('atlas-dock',layoutTimeBar);
 
@@ -1165,11 +1177,14 @@ async function selectResearchStock(ident){
   if(exportMeta.instrument===ident&&focusView.articles.length)return {instrument:ident,articles:focusView.articles.length};
   controller?.abort();currentSearch++;snapshotLoadTicket++;viewRelationJob?.cancel();
   const searchAt=currentSearch,symbol=ident.split(':')[1],end=new Date(),start=new Date(end.getTime()-364*86400000);
-  const body={instrument:ident,ticker:symbol,query:symbol,start:start.toISOString().slice(0,10),end:end.toISOString().slice(0,10),rss_region:$('rssRegion').value,sources:[...providers],defer_relations:true};
+  await AtlasMarkets.ready;
+  if(ticket!==externalStockTicket||searchAt!==currentSearch)return;
+  const tw=AtlasMarkets.market(ident)==='TW',sources=providers.filter(p=>!tw||p!=='massive');
+  const body={instrument:ident,ticker:symbol,query:AtlasMarkets.keyword(ident),start:start.toISOString().slice(0,10),end:end.toISOString().slice(0,10),rss_region:tw?'TW':$('rssRegion').value,sources,defer_relations:true};
   exportMeta={...body};priceLens?.bind(graphSymbol());pendingSearchMeta=null;setSnapshotTarget();selected=null;resetReading();
   networkPositions.clear();internalLengths.clear();clearFocus();
-  $('ticker').value=ident;$('query').value=symbol;autoQuerySymbol=symbol;
-  for(const p of providers){$('source-'+p).checked=true;$('view-'+p).checked=true;}
+  $('ticker').value=ident;$('query').value=body.query;$('rssRegion').value=body.rss_region;stockMarket.restore();
+  for(const p of providers){$('source-'+p).checked=sources.includes(p);$('view-'+p).checked=true;}
   $('start').value=body.start;$('end').value=body.end;dateRange.setCustom();persistSearchDraft();
   $('article').replaceChildren();$('nodeJson').replaceChildren();sourceStates={};
   rebuild({articles:[],relations:[]});
@@ -1193,28 +1208,29 @@ globalThis.AtlasWikiContext={
     const rows=visibleSources.flatMap(p=>(groups[p]?.articles||[]).filter(a=>mode!=='focus'||focus.has(a.id)||focus.has(p+'::'+a.id)));
     return {graph_universe:{ticker:(exportMeta.ticker||'').toUpperCase(),separate:isSeparate(),articles:viewSources().flatMap(p=>(groups[p]?.articles||[]).map(a=>({id:a.id,provider:p})))},graph_selection:highlightMode!=='category'?{ticker:(exportMeta.ticker||'').toUpperCase(),trees:(activeTrace.trees||[]).map(tree=>({root_id:tree.root,title:focusView.articles.find(a=>a.id===tree.root)?.title||tree.root,articles:[...tree.nodes.keys()].map(id=>focusView.articles.find(a=>a.id===id)).filter(Boolean).map(a=>({id:a.id.split('::').at(-1),provider:a.source.provider}))}))}:{ticker:(exportMeta.ticker||'').toUpperCase(),trees:[]},graph_settings:{relation_settings:basePayload.relation_settings||relationUI?.applied()||{},exploration:{...exploration}},price_horizon:priceLens?.state().horizon||3,graph_edges:relations.slice(0,30000).map(e=>({source:AtlasView.endpoint(e.source),target:AtlasView.endpoint(e.target),weight:Math.max(0,Math.min(100,Number(e.weight||e.score||1)))})),articles:rows.map(a=>({id:a.id,title:a.title,summary:a.summary||'',url:a.url,published_at:a.published_at,source:{provider:a.source.provider,publisher:a.source.publisher,...(a.source.published_precision==='date'?{published_precision:'date'}:{})}})),sources:visibleSources,search:{instrument:exportMeta.instrument||'',query:exportMeta.query||'',ticker:exportMeta.ticker||'',rss_region:exportMeta.rss_region||'TW'}};
   },
-  visible(open){$('newsFloatingTools').hidden=open;document.querySelector('.layout').inert=open;if(open){if(typeof rememberNews==='function'&&!workspaceRestoring)rememberNews();clearTimeout(fitTimer);graph?.pauseAnimation();}else if(viewMode==='network')resumeNews();}
+  visible(open){$('newsFloatingTools').hidden=open;document.querySelector('.layout').inert=open;if(open){globalThis.scheduleNewsWorkspace?.();clearTimeout(fitTimer);graph?.pauseAnimation();}else if(viewMode==='network')requestAnimationFrame(resumeNews);}
 };
 
 // News and Wiki own separate persisted runtime records. No automatic source search.
 let workspaceRestoring=true,workspaceTimer;
-const tickerSymbol=()=>String($('ticker').value).trim().toUpperCase().split(':').at(-1);
-let autoQuerySymbol=tickerSymbol();
-function syncTickerQuery(){const symbol=tickerSymbol(),parts=$('query').value.split(/[,，]/).map(x=>x.trim()).filter(Boolean);if(autoQuerySymbol&&parts[0]?.toUpperCase()===autoQuerySymbol)parts.shift();if(symbol&&symbol!==parts[0]?.toUpperCase())parts.unshift(symbol);$('query').value=parts.join(', ');autoQuerySymbol=symbol;persistSearchDraft();}
-$('ticker').addEventListener('change',()=>{$('ticker').value=$('ticker').value.trim().toUpperCase();syncTickerQuery();});
 function rememberNews(){if(workspaceRestoring||controller||pendingSnapshot)return;const value={draft:AtlasUI.read('searchDraft',{}),viewportVersion:3};if(focusView.articles.length&&viewSources().length){value.snapshot=savedPayload();const c=!newsFitPending&&graph?.cameraPosition();value.camera=c?{x:c.x,y:c.y,z:c.z}:null;}AtlasWorkspace.save('news',value);}
 globalThis.addEventListener('pagehide',rememberNews);
 globalThis.scheduleNewsWorkspace=()=>{if(workspaceRestoring)return;clearTimeout(workspaceTimer);workspaceTimer=setTimeout(rememberNews,1000);};
 for(const event of ['input','change','pointerup','click'])document.addEventListener(event,e=>{if(e.target.closest?.('#wikiPanel,#wikiSettings,.chat-compose'))return;scheduleNewsWorkspace();});
 globalThis.AtlasNewsReady=AtlasWorkspace.ready.then(async()=>{try{
  const value=AtlasWorkspace.state.news;
- if(value?.draft){const d=value.draft;for(const id of ['query','ticker','rssRegion'])if(d[id==='rssRegion'?'rss_region':id]!==undefined)$(id).value=d[id==='rssRegion'?'rss_region':id];dateRange.restore(d.dates);for(const p of providers)if(d.sources)$('source-'+p).checked=d.sources.includes(p);persistSearchDraft();}
+ if(value?.draft){const d=value.draft;for(const id of ['query','ticker','rssRegion'])if(d[id==='rssRegion'?'rss_region':id]!==undefined)$(id).value=d[id==='rssRegion'?'rss_region':id];dateRange.restore(d.dates);for(const p of providers)if(d.sources)$('source-'+p).checked=d.sources.includes(p);stockMarket.restore();persistSearchDraft();}
  if(value?.snapshot){await restoreSnapshot(null,value.snapshot);if(value.camera&&value.viewportVersion===3){newsFitPending=false;graph?.cameraPosition(value.camera);}}
  else if(!focusView.articles.length){
-  const symbol=tickerSymbol()||AtlasWorkspace.state.wiki?.instrument?.split(':')[1];
-  if(symbol){const body={ticker:symbol,query:$('query').value||symbol,start:$('start').value,end:$('end').value,rss_region:$('rssRegion').value,sources:providers.filter(p=>$('source-'+p).checked),defer_relations:true};const response=await fetch('/api/cache/graph',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});if(!response.ok){const error=await response.json();throw Error(error.error||'無法讀取本機新聞');}if(response.ok){const result=await response.json();exportMeta={...body,instrument:AtlasWorkspace.state.wiki?.instrument?.endsWith(':'+symbol)?AtlasWorkspace.state.wiki.instrument:''};priceLens?.bind(graphSymbol());rebuild(result.graph);$('saveStatus').textContent='已從本機 DB 恢復新聞，未重新抓取來源。';}}
-  if(!focusView.articles.length){const response=await fetch('/api/snapshots');if(response.ok){const saved=(await response.json()).snapshots?.find(s=>!symbol||s.ticker===symbol||s.name?.includes(symbol));if(saved)await restoreSnapshot(saved.id);}}
+  await AtlasMarkets.ready;
+  const draft=$('ticker').value.trim();
+  const instrument=draft?stockMarket.current():AtlasWorkspace.state.wiki?.instrument;
+  const symbol=instrument?.split(':')[1];
+  if(symbol){
+   const tw=AtlasMarkets.market(instrument)==='TW';
+   const body={instrument,ticker:symbol,query:$('query').value||(tw?AtlasMarkets.keyword(instrument):symbol),start:$('start').value,end:$('end').value,rss_region:$('rssRegion').value,sources:providers.filter(p=>(!tw||p!=='massive')&&$('source-'+p).checked),defer_relations:true};const response=await fetch('/api/cache/graph',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});if(!response.ok){const error=await response.json();throw Error(error.error||'無法讀取本機新聞');}if(response.ok){const result=await response.json();exportMeta={...body};priceLens?.bind(graphSymbol());rebuild(result.graph);$('saveStatus').textContent='已從本機 DB 恢復新聞，未重新抓取來源。';}}
+  if(!focusView.articles.length&&(!draft||symbol)){const response=await fetch('/api/snapshots');if(response.ok){const saved=(await response.json()).snapshots?.find(s=>!symbol||s.ticker===symbol);if(saved)await restoreSnapshot(saved.id);}}
  }
- if(!$('ticker').value.includes(':')){const symbol=tickerSymbol()||exportMeta.ticker;if(symbol){const ws=AtlasWorkspace.state.wiki?.instrument;const id=exportMeta.instrument||(ws?.split(':')[1]===symbol?ws:null);if(id)$('ticker').value=id;}}
- autoQuerySymbol=tickerSymbol();
+ if(!$('ticker').value.trim()&&exportMeta.instrument)$('ticker').value=exportMeta.instrument;
+ stockMarket.restore();
  }catch(e){$('saveStatus').textContent='工作畫面恢復失敗：'+e.message;}finally{workspaceRestoring=false;scheduleNewsWorkspace();}});

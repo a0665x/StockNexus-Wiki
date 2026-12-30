@@ -33,3 +33,26 @@ test('Project lazy template stays hidden until its language owner mounts',async 
  assert.equal($('documentsPanel').querySelector('[role=status]'),null);
  assert.ok($('projectLeft').textContent.includes('English template'));
 });
+
+test('a late Project failure cannot cover News, and the next click retries',async t=>{
+ const w=new JSDOM('<nav id="workbenchModes"><button id="modeNetwork"></button><button id="modeDocuments"></button><button id="modeWiki"></button><button id="modeArena"></button></nav><section id="wikiPanel" hidden><div class="wiki-layout"><aside id="wikiControls"></aside></div></section>',{url:'http://localhost/',runScripts:'outside-only'}).window;
+ t.after(()=>w.close());
+ const $=id=>w.document.getElementById(id);
+ w.ResizeObserver=class{observe(){}};
+ const replies=[];
+ w.fetch=url=>url==='/projects'?new Promise(resolve=>replies.push(resolve)):Promise.resolve({ok:false});
+ w.eval(fs.readFileSync('dist/document-shell.js','utf8'));
+ $('modeDocuments').click();
+ assert.ok($('documentsPanel').querySelector('[role=status]'));
+ $('modeNetwork').click();
+ replies.shift()({ok:false});await tick();
+ assert.equal($('documentsPanel').hidden,true);
+ assert.equal($('modeNetwork').getAttribute('aria-pressed'),'true');
+ assert.equal($('documentsPanel').querySelector('[role=alert]'),null);
+ $('modeDocuments').click();
+ replies.shift()({ok:false});await tick();
+ assert.ok($('documentsPanel').querySelector('[role=alert]'));
+ $('modeDocuments').click();
+ assert.equal($('documentsPanel').querySelector('[role=alert]'),null);
+ assert.equal(replies.length,1);
+});
